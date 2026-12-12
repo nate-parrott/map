@@ -1,0 +1,530 @@
+import type { Buffer, Device, Pipeline, RenderPass, Texture, VertexLayout } from '../gfx/device.ts';
+import { INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest } from '../shared/format.ts';
+import { metersPerWorld, xToLon, yToLat } from '../shared/geo.ts';
+import { buildingSize, cutMeters, BUILDING_BASE, effectiveMeters, FILLS, GROW_ZOOMS, hexToRgb, leafZoom, LINE_CLASSES, lineWidth, pxPerMeter, SIDEWALK, snug, stops, streetness, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../shared/style.ts';
+import { type Camera, project } from './camera.ts';
+import { clearDay, type Env, grade, light as lightOf } from './env.ts';
+import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
+import { Life, type Put } from './life.ts';
+import { Scene, type SceneNode } from './scene.ts';
+import { TransitNet } from './transit.ts';
+import { clamp, lerp, mat4, type Mat4, mul, normalize, smoothstep, type Vec3 } from './math.ts';
+import { fetchGzip, type Tile, TileSet } from './tiles.ts';
+
+const OCCL_HEIGHT = 150;     // px of height the occlusion map can represent
+const FILL_AT = 140, LINE_AT = FILL_AT + 256;
+const FRAME_FLOATS = FILL_AT + 32 * 4 * 4;
+const MAX_DYN = 6144;
+const DRAW_STRIDE = 256;     // bytes; matches the strictest uniform alignment
+const MAX_DRAWS = 384;
+/** zooms from which trains and stations say which routes they are */
+const TRAIN_SIGNS = 14.6, STATION_ROUTES = 14;
+/** Objects grow and shrink this much behind the zoom: time constant in ms, and zoom levels at most. */
+const EASE = 150, EASE_MAX = 0.6;
+
+const MODEL_LAYOUT: VertexLayout[] = [
+  { stride: MODEL_STRIDE, step: 'vertex', attributes: [
+    { location: 0, format: 'snorm8x4', offset: 0 }, { location: 1, format: 'sint16x4', offset: 4 }, { location: 2, format: 'snorm8x4', offset: 12 },
+    { location: 3, format: 'unorm8x4', offset: 16 }, { location: 4, format: 'sint16x2', offset: 20 } ] },
+  { stride: INSTANCE_STRIDE, step: 'instance', attributes: [
+    { location: 5, format: 'float32x4', offset: 0 }, { location: 6, format: 'float32x4', offset: 16 }, { location: 7, format: 'unorm8x4', offset: 32 }, { location: 8, format: 'uint8x4', offset: 36 }, { location: 9, format: 'float32x2', offset: 40 } ] },
+];
+const FILL_LAYOUT: VertexLayout[] = [{ stride: 8, step: 'vertex', attributes: [{ location: 0, format: 'sint16x2', offset: 0 }, { location: 1, format: 'uint8x4', offset: 4 }] }];
+const EDGE_LAYOUT: VertexLayout[] = [{ stride: 12, step: 'vertex', attributes: [{ location: 0, format: 'sint16x2', offset: 0 }, { location: 1, format: 'snorm8x4', offset: 4 }, { location: 2, format: 'uint8x4', offset: 8 }] }];
+const LINE_LAYOUT: VertexLayout[] = [{ stride: 16, step: 'vertex', attributes: [{ location: 0, format: 'sint16x2', offset: 0 }, { location: 1, format: 'snorm8x4', offset: 4 }, { location: 2, format: 'uint8x4', offset: 8 }, { location: 3, format: 'uint16x2', offset: 12 }] }];
+const ROUTE_LAYOUT: VertexLayout[] = [{ stride: 40, step: 'vertex', attributes: [{ location: 0, format: 'float32x2', offset: 0 }, { location: 1, format: 'float32x2', offset: 8 }, { location: 2, format: 'float32x2', offset: 16 }, { location: 3, format: 'float32x3', offset: 24 }, { location: 4, format: 'unorm8x4', offset: 36 }] }];
+const LABEL_LAYOUT: VertexLayout[] = [{ stride: 16, step: 'vertex', attributes: [{ location: 0, format: 'float32x2', offset: 0 }, { location: 1, format: 'float32x2', offset: 8 }] }];
+
+/** Everything that trades looks for speed. Safe to change between frames via `setQuality`. */
+export type Quality = {
+  /** shadow map size (0 = none), samples per pixel (1 few, 2 full), contact shading on/off */
+  shadow: number; shadowSoft: 1 | 2; occlusion: boolean;
+  /** a still view redraws its shade every nth frame */
+  shadeEvery: number;
+  /** holds objects back by this many zoom levels; mesh detail (1 = normal, higher = finer) */
+  hold: number; mesh: number;
+  trees: boolean; grain: boolean; weather: boolean; streets: boolean; vehicles: boolean; wildlife: boolean; clouds: boolean;
+};
+export const FULL_QUALITY: Quality = { shadow: 2048, shadowSoft: 2, occlusion: true, shadeEvery: 2, hold: 0, mesh: 1, trees: true, grain: true, weather: true, streets: true, vehicles: true, wildlife: true, clouds: true };
+const OCCL = 384;
+type ModelBatch = { model: number; coarse: boolean; airborne: boolean; shadow: boolean; buffer: Buffer; offset: number; count: number; draw: number; /** every instance of the run is out: the next cell's run may join on */ full: boolean };
+type Dyn = { model: number; airborne: boolean; x: number; y: number; rot: number; span: number; unit: number; lift: number; anim: number; tint: [number, number, number]; mark: number; front: number; shadow: boolean };
+const WHITE: [number, number, number] = [1, 1, 1];
+export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
+
+export class Renderer {
+  readonly tiles: TileSet;
+  private labels: LabelLayer;
+  private pipes: Record<'fill' | 'edge' | 'line' | 'ground' | 'model' | 'shadow' | 'occl' | 'blur' | 'label' | 'route' | 'weather', Pipeline>;
+  private frameBuf: Buffer;
+  private drawBuf: Buffer;
+  private frame = new Float32Array(FRAME_FLOATS);
+  private draws = new Float32Array((MAX_DRAWS * DRAW_STRIDE) / 4);
+  private drawCount = 0;
+  private shadowTex: Texture;
+  private occlTex: Texture; private occlTmp: Texture; private occlDepth: Texture;
+  private grainTex: Texture;
+  private modelV: Buffer; private modelI: Buffer;
+  private dynBuf: Buffer;
+  private dynData = new ArrayBuffer(MAX_DYN * INSTANCE_STRIDE);
+  private dyn: Dyn[] = [];
+  private routeV: Buffer | null = null; private routeI: Buffer | null = null; private routeCount = 0;
+  readonly scene: Scene;
+  readonly net: TransitNet;
+  readonly life: Life;
+  env: Env = clearDay();
+  private halo: number; private entrance: number;
+  private mpw: number;
+  private batches: ModelBatch[] = [];
+  /** soft shapes that can stay on the coarse mesh longer */
+  private foliage = new Set<number>();
+  /** everything in tiles that is not a building */
+  private props = new Set<number>();
+  private trains = new Set<number>();
+  /** what the shadow and occlusion maps were last drawn for */
+  private shadeKey = ''; private shadeAge = 0;
+  private words = new Map<string, LabelData>();
+  private signs = new Map<string, LabelData>();
+  private tints = new Map<string, [number, number, number]>();
+  /** zoom objects are grown to, and the one they are sized for; both ease after the camera's */
+  private grown = NaN; private sized = 0;
+  /** camera of the last frame */
+  private stood = '';
+
+  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality) {
+    const manifest: MapManifest = await (await fetch(`${base}/map.json`)).json();
+    const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`);
+    return new Renderer(device, base, manifest, models, raster, scale, q);
+  }
+
+  constructor(readonly device: Device, base: string, readonly manifest: MapManifest, models: ArrayBuffer, raster: TextRasterizer, scale: number, private q: Quality) {
+    this.mpw = metersPerWorld(manifest.center[1]);
+    manifest.models.forEach((m, i) => { if (/^(tree|conifer|bush|graves|umbrella|headstone|obelisk)/.test(m.name)) this.foliage.add(i); if (this.foliage.has(i) || /^(mausoleum|sailboat)$/.test(m.name)) this.props.add(i); if (m.name.startsWith('train')) this.trains.add(i); });
+    this.tiles = new TileSet(device, base, manifest);
+    this.scene = new Scene(manifest);
+    this.net = new TransitNet(manifest);
+    this.life = new Life(manifest, this.net, this.mpw);
+    this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
+    this.labels = new LabelLayer(device, raster, scale);
+    const pipe = (label: string, shader: string, buffers: VertexLayout[], blend: 'none' | 'alpha' | 'multiply', depth: 'off' | 'test' | 'test-write', cull: 'none' | 'back', depthBias?: { constant: number; slope: number }) => device.createPipeline({ label, shader, buffers, blend, depth, cull, depthBias });
+    this.pipes = {
+      fill: pipe('fill', 'fill', FILL_LAYOUT, 'none', 'off', 'none'),
+      edge: pipe('edge', 'edge', EDGE_LAYOUT, 'alpha', 'off', 'none'),
+      line: pipe('line', 'line', LINE_LAYOUT, 'alpha', 'off', 'none'),
+      ground: pipe('ground', 'ground', [], 'multiply', 'off', 'none'),
+      model: pipe('model', 'model', MODEL_LAYOUT, 'none', 'test-write', 'back'),
+      shadow: pipe('shadow', 'model_shadow', MODEL_LAYOUT, 'none', 'test-write', 'back', { constant: 3, slope: 2 }),
+      occl: pipe('occlusion', 'model_occl', MODEL_LAYOUT, 'none', 'test-write', 'back'),
+      blur: pipe('blur', 'blur', [], 'none', 'off', 'none'),
+      route: pipe('route', 'route', ROUTE_LAYOUT, 'alpha', 'off', 'none'),
+      weather: pipe('weather', 'weather', [], 'alpha', 'off', 'none'),
+      label: pipe('label', 'label', LABEL_LAYOUT, 'alpha', 'off', 'none'),
+    };
+    this.frameBuf = device.createBuffer('uniform', FRAME_FLOATS * 4);
+    this.drawBuf = device.createBuffer('uniform', MAX_DRAWS * DRAW_STRIDE);
+    this.shadowTex = this.makeShadow();
+    this.occlTex = device.createTexture(OCCL, OCCL, 'rgba8', 'linear-clamp');
+    this.occlTmp = device.createTexture(OCCL, OCCL, 'rgba8', 'linear-clamp');
+    this.occlDepth = device.createTexture(OCCL, OCCL, 'depth24', 'linear-clamp');
+    this.grainTex = device.createTexture(256, 256, 'rgba8', 'linear-repeat', { mipmaps: true });
+    device.writeTexture(this.grainTex, 0, 0, 256, 256, makeGrain(256));
+    device.generateMipmaps(this.grainTex);
+    this.modelV = device.createBuffer('vertex', new Uint8Array(models, 0, manifest.vertexBytes));
+    this.modelI = device.createBuffer('index', new Uint16Array(models, manifest.vertexBytes));
+    this.dynBuf = device.createBuffer('vertex', this.dynData.byteLength);
+    FILLS.forEach((f, i) => { this.frame.set([f.pattern, 0, 0, 0], FILL_AT + i * 4 + 128); });
+  }
+  /** 0..1: how much of the city around a place is towers. */
+  towers = (x: number, y: number) => {
+    const t = this.manifest.tall, u = (x - t.x) / t.cell - 0.5, v = (y - t.y) / t.cell - 0.5, i = Math.floor(u), j = Math.floor(v);
+    const at = (a: number, b: number) => (a < 0 || b < 0 || a >= t.cols || b >= t.rows ? 0 : (t.digits.charCodeAt(b * t.cols + a) - 48) / 9);
+    return lerp(lerp(at(i, j), at(i + 1, j), u - i), lerp(at(i, j + 1), at(i + 1, j + 1), u - i), v - j);
+  };
+  private makeShadow() { const n = this.q.shadow || 64; return this.device.createTexture(n, n, 'depth24', 'compare'); }
+  setQuality(q: Quality) {
+    const resize = (q.shadow || 64) !== this.shadowTex.width;
+    this.q = { ...q };
+    this.life.show = { vehicles: q.vehicles, wildlife: q.wildlife, clouds: q.clouds };
+    if (resize) { this.shadowTex.destroy(); this.shadowTex = this.makeShadow(); }
+    this.shadeKey = '';
+  }
+  /** Lights up everything reachable from a station (null clears). */
+  focusStation(index: number | null) {
+    this.routeV?.destroy(); this.routeI?.destroy();
+    this.routeV = this.routeI = null; this.routeCount = 0;
+    if (index === null) return null;
+    const h = this.net.highlight(index, this.manifest.center);
+    if (h.indices.length) { this.routeV = this.device.createBuffer('vertex', h.vertices); this.routeI = this.device.createBuffer('index', h.indices); this.routeCount = h.indices.length; }
+    return h;
+  }
+  /** The lettering changed (font, size): draw every label again. */
+  relabel() { this.labels.clear(); }
+  pickLabel(x: number, y: number) { return this.labels.pick(x, y); }
+  nodeOf(label: LabelData): SceneNode | null { return this.scene.nodes.find((n) => n.labels.includes(label)) ?? null; }
+
+  private pushDraw(v: number[]): number {
+    if (this.drawCount >= MAX_DRAWS) return MAX_DRAWS - 1;
+    this.draws.set(v, (this.drawCount * DRAW_STRIDE) / 4);
+    return this.drawCount++;
+  }
+
+  /** Moves `grown` and `sized` toward the camera's zoom. */
+  private ease(zoom: number, dt: number) {
+    const d = zoom - this.grown;
+    // a jump to somewhere else is not a zoom
+    if (!(Math.abs(d) < 2)) this.grown = zoom;
+    else { const left = clamp(d * Math.exp(-dt / EASE), -EASE_MAX, EASE_MAX); this.grown = Math.abs(left) < 0.002 ? zoom : zoom - left; }
+    // at true scale buildings have to fit the streets they stand on, so there size follows the map
+    this.sized = zoom - (zoom - this.grown) * (1 - smoothstep(16.2, 17.4, zoom));
+  }
+  /** How big the objects of a tile are drawn. */
+  private scaleOf(t: Tile) {
+    // Past the deepest baked level, let objects scale with the map instead of shrinking apart.
+    const zoom = t.children.length || t.z >= this.manifest.maxLevel ? this.sized : Math.min(this.sized, leafZoom(t.z));
+    const bs = buildingSize(zoom, this.mpw), over = 2 ** (this.sized - zoom);
+    return { unit: bs.unit * over, prop: bs.prop * over, pow: bs.pow, heightBoost: bs.heightBoost };
+  }
+  /** The baked building, tree or other object under a screen point: what it is and where it stands. */
+  pickThing(cam: Camera, sx: number, sy: number): { name: string; lat: number; lon: number } | null {
+    const { from, dir } = cam.ray(sx, sy), ws = cam.worldSize, cut = this.cut(cam.zoom) || Infinity, held = this.grown - this.q.hold;
+    // the stretch of the ray that is near enough to the ground to hit something, seen from above
+    const at = (z: number) => (z - from[2]) / Math.min(dir[2], -0.05), k0 = at(700), gx = from[0] + dir[0] * k0, gy = from[1] + dir[1] * k0, lx = dir[0] * (at(0) - k0), ly = dir[1] * (at(0) - k0), l2 = lx * lx + ly * ly || 1;
+    let best: { name: string; lat: number; lon: number } | null = null, nearest = Infinity;
+    for (const t of this.tiles.visible) {
+      if (!t.things) continue;
+      const f = t.things, k = 1 / 2 ** t.z, [ox, oy] = cam.toWorld(t.x * k, t.y * k), s = this.scaleOf(t);
+      for (const r of t.runs!) {
+        if (!this.q.trees && this.foliage.has(r.proto)) continue;
+        const m = this.manifest.models[r.proto], n = upperBound(r.births, held);
+        for (let i = 0; i < n; i++) {
+          const o = (r.offset + i * INSTANCE_STRIDE) / 4, x = ox + f[o] * k * ws, y = oy - f[o + 1] * k * ws, w = f[o + 4], d = f[o + 5], box = w > 0;
+          const u = clamp(((x - gx) * lx + (y - gy) * ly) / l2, 0, 1), reach = box ? Math.max(BUILDING_BASE, w, d) * s.unit * 1.5 : m.radius * f[o + 7] * s.prop * 1.5;
+          if (Math.hypot(x - gx - lx * u, y - gy - ly * u) > reach) continue;
+          const kind = Math.floor(f[o + 11]), fit = kind === 5 || kind === 6 ? snug(f[o + 11] - kind, cam.zoom, kind === 6) : 1, grow = Math.min(1, (held - f[o + 3]) / GROW_ZOOMS);
+          const side = (v: number) => effectiveMeters(v, s.pow) * s.unit * fit * grow, half = box ? side(w) / 2 : m.radius * f[o + 7] * s.prop * grow;
+          // (buildings stand behind their front, the rest around their middle)
+          const lo = [-half, box ? 0 : -half, 0], hi = [half, box ? side(d) : half, box ? Math.min(cut, side(f[o + 6]) * s.heightBoost) : m.height * f[o + 7] * s.prop * grow];
+          const c = Math.cos(f[o + 2]), sn = Math.sin(f[o + 2]), px = from[0] - x, py = from[1] - y;
+          const p = [px * c + py * sn, -px * sn + py * c, from[2]], v = [dir[0] * c + dir[1] * sn, -dir[0] * sn + dir[1] * c, dir[2]];
+          let a = 0, b = nearest;
+          for (let q = 0; q < 3; q++) { const inv = 1 / (v[q] || 1e-9), e = (lo[q] - p[q]) * inv, g = (hi[q] - p[q]) * inv; a = Math.max(a, Math.min(e, g)); b = Math.min(b, Math.max(e, g)); }
+          if (a < b) { nearest = a; best = { name: m.name, lat: yToLat((t.y + f[o + 1]) * k), lon: xToLon((t.x + f[o]) * k) }; }
+        }
+      }
+    }
+    return best;
+  }
+  /** Height in px that buildings end at, 0 = they don't. */
+  private cut(zoom: number) { const m = cutMeters(zoom), bs = buildingSize(this.sized, this.mpw); return m < 700 ? effectiveMeters(m, bs.pow) * bs.unit * bs.heightBoost : 0; }
+
+  /** Returns true while an eased state change still needs frames. */
+  render(cam: Camera, dpr: number, dt: number): boolean {
+    const env = this.env, lit = lightOf(env);
+    const dev = this.device, zo = dev.clipZ === 'zero-to-one';
+    const vp = cam.viewProj(zo), ws = cam.worldSize;
+    this.ease(cam.zoom, dt);
+    this.tiles.update(cam, vp, this.grown);
+    this.scene.shops(this.tiles.visible, cam.zoom);
+    const busy = this.scene.step(dt, this.grown) || this.grown !== cam.zoom;
+
+    // ---- per-draw constants
+    this.drawCount = 0;
+    this.batches = [];
+    const held = this.grown - this.q.hold, meshy = 1 / this.q.mesh;
+    const tileDraws: { t: Tile; d: number; casing: number; props: number }[] = [];
+    for (const t of this.tiles.visible) {
+      const k = 1 / 2 ** t.z, [ox, oy] = cam.toWorld(t.x * k, t.y * k);
+      const { unit, prop, pow, heightBoost } = this.scaleOf(t);
+      const row = (mode: number, u = unit) => [ox, oy, k * ws, 0, u, u, pow, heightBoost, held, GROW_ZOOMS, mode, 0];
+      const d = this.pushDraw(row(0)), casing = this.pushDraw(row(1)), props = prop === unit ? d : this.pushDraw(row(0, prop));
+      tileDraws.push({ t, d, casing, props });
+      const cells = t.head!.cells, seen = Array.from({ length: cells * cells }, (_, i) => this.tiles.inView(t, (i % cells) / cells, Math.floor(i / cells) / cells, 1 / cells));
+      if (t.inst) for (const r of t.runs!) {
+        if (!seen[r.cell] || (!this.q.trees && this.foliage.has(r.proto))) continue;
+        const isProp = this.props.has(r.proto), at = isProp ? props : d;
+        const count = upperBound(r.births, held);
+        if (!count) continue;
+        const last = this.batches[this.batches.length - 1], full = count === r.births.length;
+        if (last && last.full && last.draw === at && last.model === r.proto && last.offset + last.count * INSTANCE_STRIDE === r.offset) { last.count += count; last.full = full; continue; }
+        this.batches.push({ model: r.proto, airborne: false, shadow: true, coarse: (isProp ? prop : unit) < (isProp ? 3.0 : 2.85) * meshy, buffer: t.inst, offset: r.offset, count, draw: at, full });
+      }
+    }
+    const ppm = pxPerMeter(cam.zoom, this.mpw);
+    this.collect(cam, vp, ppm, env, dt);
+    this.batches.sort((a, b) => a.model - b.model);
+
+    // ---- frame constants
+    const { right, fwd2 } = cam.basis();
+    const sun = normalize([-0.60 * right[0] - 0.16 * fwd2[0], -0.60 * right[1] - 0.16 * fwd2[1], lerp(0.86, 0.46, lit.gold)]);
+    const c = [cam.ground(0, 0), cam.ground(cam.width, 0), cam.ground(0, cam.height), cam.ground(cam.width, cam.height)];
+    const x0 = Math.min(...c.map((p) => p[0])), x1 = Math.max(...c.map((p) => p[0])), y0 = Math.min(...c.map((p) => p[1])), y1 = Math.max(...c.map((p) => p[1]));
+    const light = this.lightMatrix(sun, c, cam);
+    const bias = new Float32Array([0.5, 0, 0, 0, 0, zo ? -0.5 : 0.5, 0, 0, 0, 0, zo ? 1 : 0.5, 0, 0.5, 0.5, zo ? 0 : 0.5, 1]);
+    const pad = 70, ow = x1 - x0 + pad * 2, oh = y1 - y0 + pad * 2, ocx = (x0 + x1) / 2, ocy = (y0 + y1) / 2;
+    const occl = mat4();
+    occl[0] = 2 / ow; occl[5] = 2 / oh; occl[10] = zo ? -1 / 400 : -2 / 400; occl[12] = -ocx * occl[0]; occl[13] = -ocy * occl[5]; occl[14] = 1; occl[15] = 1;
+    const f = this.frame;
+    f.set(vp, 0); f.set(light, 16); f.set(mul(bias, light), 32); f.set(occl, 48); f.set(mul(bias, occl), 64);
+    f.set([...cam.eye(), 0], 80);
+    f.set([...sun, 1 / this.shadowTex.width], 84);
+    f.set([...lit.key, 0], 88);
+    f.set([...lit.sky, 0], 92);
+    f.set([...lit.bounce, 0], 96);
+    const street = streetness(cam.zoom);
+    f.set([cam.zoom, OCCL_HEIGHT, dpr, street], 100);
+    const fz = Math.floor(cam.zoom), fr = cam.zoom - fz;
+    const grain = (z: number): [number, number, number] => { const k = (512 * 2 ** z) / 256; return [frac(cam.x * k), frac(-cam.y * k), 2 ** (z - cam.zoom) / 256]; };
+    const ga = grain(fz), gb = grain(fz + 1);
+    f.set([...ga, fr], 104); f.set([...gb, 0], 108);
+    f.set([x0 - 4, y0 - 4, x1 + 4, y1 + 4], 112);
+    f.set([cam.width, cam.height, this.cut(cam.zoom), 0], 116);
+    const T = env.time % 4000;
+    f.set([T, lit.night, env.wet, env.ground], 120);
+    f.set([env.cloud, env.fog, env.wind, env.focus], 124);
+    f.set([env.rain, env.snow, this.q.shadow ? this.q.shadowSoft : 0, this.q.grain ? 1 : 0], 128);
+    const drift = env.time * 0.0035 * (0.4 + env.wind), cloud = (z: number): [number, number, number] => { const k = (512 * 2 ** z) / 1500; return [frac(cam.x * k - drift), frac(-cam.y * k + drift * 0.4), 2 ** (z - cam.zoom) / 1500]; };
+    f.set([...cloud(fz), fr], 132); f.set([...cloud(fz + 1), 0], 136);
+    FILLS.forEach((k, i) => f.set([...grade(k.color, env, k.name === 'water' ? 'water' : 'land'), k.bevel], FILL_AT + i * 4));
+    LINE_CLASSES.forEach((l, i) => {
+      const tr = i >= TRANSIT_FIRST_CLASS, o = LINE_AT + i * 4;
+      let c = grade(l.color, env, tr ? 'transit' : l.profile === 7 ? 'paving' : 'road'), e = grade(l.casing, env, 'casing');
+      if (l.paved && street > 0) { c = mix3(c, grade(l.paved, env, 'paving'), street); e = mix3(e, grade(l.profile === 6 ? l.casing : l.pavement ?? SIDEWALK, env, 'paving'), street); }
+      f.set([...c, lineWidth(i, cam.zoom)], o);
+      f.set([...e, l.profile], o + 128);
+    });
+
+    const texel = 1 / OCCL, flip = zo ? 1 : 0;
+    const blurH = this.pushDraw([0, 0, 0, 0, 0, 0, 0, 0, texel, 0, 0, flip]), blurV = this.pushDraw([0, 0, 0, 0, 0, 0, 0, 0, 0, texel, 0, flip]);
+    const [ox, oy] = cam.toWorld(this.manifest.center[0], this.manifest.center[1]), tw = stops(TRANSIT_WIDTH, cam.zoom) * 1.15;
+    const routeGlow = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 1, 0]), routeCore = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 0, 0]);
+
+    this.layoutLabels(cam, vp, lit.night > 0.5 ? 'night' : 'day');
+    dev.beginFrame();
+    dev.writeBuffer(this.frameBuf, 0, f);
+    dev.writeBuffer(this.drawBuf, 0, this.draws.subarray(0, (this.drawCount * DRAW_STRIDE) / 4));
+
+    // Shade is redrawn every frame while anything in view changes; a still view only has swaying
+    // trees and passing vehicles, whose shadows can lag a frame.
+    const key = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt},${cam.width},${cam.height},${sun},${this.batches.length},${busy}`;
+    const stale = busy || key !== this.shadeKey || ++this.shadeAge >= this.q.shadeEvery;
+    this.shadeKey = key;
+    if (stale) {
+    this.shadeAge = 0;
+    if (this.q.shadow) dev.pass({ label: 'shadow', target: { depth: this.shadowTex }, clearDepth: true }, (p) => { p.setPipeline(this.pipes.shadow); this.drawModels(p, true, true, true); });
+    dev.pass({ label: 'occlusion', target: { color: this.occlTex, depth: this.occlDepth }, clearColor: [0, 0, 0, 0], clearDepth: true }, (p) => { if (this.q.occlusion) { p.setPipeline(this.pipes.occl); this.drawModels(p, true, false); } });
+    for (const [src, dst, d] of [[this.occlTex, this.occlTmp, blurH], [this.occlTmp, this.occlTex, blurV]] as const)
+      dev.pass({ label: 'blur', target: { color: dst } }, (p) => { p.setPipeline(this.pipes.blur); this.bind(p, d); p.setTexture(0, src); p.draw(3); });
+    }
+
+    const water = grade(FILLS[0].color, env, 'water');
+    dev.pass({ label: 'main', clearColor: [...water, 1], clearDepth: true }, (p) => {
+      p.setTexture(2, this.grainTex);
+      p.setPipeline(this.pipes.fill);
+      for (const { t, d } of tileDraws) if (t.fillV) { this.bind(p, d); p.setVertexBuffer(0, t.fillV); p.setIndexBuffer(t.fillI!, 'uint32'); p.drawIndexed(t.head!.fillCount); }
+      p.setPipeline(this.pipes.edge);
+      for (const { t, d } of tileDraws) if (t.edgeV) { this.bind(p, d); p.setVertexBuffer(0, t.edgeV); p.setIndexBuffer(t.edgeI!, 'uint32'); p.drawIndexed(t.head!.edgeCount); }
+      p.setPipeline(this.pipes.line);
+      for (const group of ['low', 'high', 'transit'] as const) for (const casing of [true, false]) for (const td of tileDraws) {
+        const r = td.t.head!.lines[group];
+        if (!td.t.lineV || !r[1]) continue;
+        this.bind(p, casing ? td.casing : td.d);
+        p.setVertexBuffer(0, td.t.lineV); p.setIndexBuffer(td.t.lineI!, 'uint32'); p.drawIndexed(r[1], r[0]);
+      }
+      p.setTexture(0, this.shadowTex); p.setTexture(1, this.occlTex);
+      p.setPipeline(this.pipes.ground); this.bind(p, 0); p.draw(6);
+      p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.drawGround(p);
+      if (this.routeV) {
+        p.setPipeline(this.pipes.route); p.setVertexBuffer(0, this.routeV); p.setIndexBuffer(this.routeI!, 'uint32');
+        for (const d of [routeGlow, routeCore]) { this.bind(p, d); p.drawIndexed(this.routeCount); }
+      }
+      p.setTexture(0, this.shadowTex);
+      p.setPipeline(this.pipes.model); this.drawModels(p, false);
+      if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); }
+      p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.draw(p);
+    });
+    dev.endFrame();
+    return busy || this.labels.starved;
+  }
+
+  private bind(p: RenderPass, draw: number) {
+    p.setUniforms(0, this.frameBuf, 0, FRAME_FLOATS * 4);
+    p.setUniforms(1, this.drawBuf, draw * DRAW_STRIDE, 48);
+  }
+  private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false) {
+    p.setIndexBuffer(this.modelI, 'uint16');
+    for (const b of this.batches) {
+      if ((b.airborne && !airborne) || (casting && !b.shadow)) continue;
+      const model = this.manifest.models[b.model], m = coarse || b.coarse ? model.lo : model.hi;
+      this.bind(p, b.draw);
+      p.setVertexBuffer(0, this.modelV, m.vertexOffset);
+      p.setVertexBuffer(1, b.buffer, b.offset);
+      p.drawIndexed(m.indexCount, m.indexOffset, b.count);
+    }
+  }
+  private near(vp: Mat4, cam: Camera, x: number, y: number, r: number) {
+    const [sx, sy] = project(vp, x, y, 0, cam.width, cam.height), m = r + 60;
+    return sx > -m && sx < cam.width + m && sy > -m && sy < cam.height + m;
+  }
+  /** Orthographic sun fitted to the visible ground, snapped to texels so shadows don't crawl. */
+  private lightMatrix(sun: Vec3, corners: [number, number][], cam: Camera): Mat4 {
+    const up: Vec3 = [0, 1, 0];
+    const lx = normalize([up[1] * sun[2] - up[2] * sun[1], up[2] * sun[0] - up[0] * sun[2], up[0] * sun[1] - up[1] * sun[0]]);
+    const ly: Vec3 = [sun[1] * lx[2] - sun[2] * lx[1], sun[2] * lx[0] - sun[0] * lx[2], sun[0] * lx[1] - sun[1] * lx[0]];
+    const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const H = 260;
+    let ax = 1e9, bx = -1e9, ay = 1e9, by = -1e9, az = 1e9, bz = -1e9;
+    for (const [x, y] of corners) for (const z of [0, H]) {
+      const p: Vec3 = [x, y, z], u = dot(p, lx), v = dot(p, ly), w = dot(p, sun);
+      if (z === 0) { ax = Math.min(ax, u); bx = Math.max(bx, u); ay = Math.min(ay, v); by = Math.max(by, v); }
+      az = Math.min(az, w); bz = Math.max(bz, w);
+    }
+    ax -= 30; bx += 60; ay -= 60; by += 60;
+    const tx = (bx - ax) / this.shadowTex.width, ty = (by - ay) / this.shadowTex.width, s = cam.worldSize;
+    const mx = cam.x * s, my = -cam.y * s;
+    const snap = (v: number, o: number, t: number) => Math.floor((v + o) / t) * t - o;
+    const w = bx - ax, h = by - ay;
+    ax = snap(ax, (mx * lx[0] + my * lx[1]) % (tx * 65536), tx); ay = snap(ay, (mx * ly[0] + my * ly[1]) % (ty * 65536), ty);
+    const zo = this.device.clipZ === 'zero-to-one', dz = bz - az + 80;
+    const o = mat4(), sx = 2 / w, sy = 2 / h, sz = (zo ? -1 : -2) / dz;
+    for (let k = 0; k < 3; k++) { o[k * 4] = lx[k] * sx; o[k * 4 + 1] = ly[k] * sy; o[k * 4 + 2] = sun[k] * sz; }
+    o[12] = -(ax + w / 2) * sx; o[13] = -(ay + h / 2) * sy; o[14] = zo ? (bz + 40) / dz : ((bz + 40) / dz) * 2 - 1; o[15] = 1;
+    return o;
+  }
+  /** Landmarks, pins, vehicles, wildlife: gathered fresh each frame into one instance buffer. */
+  private collect(cam: Camera, vp: Mat4, ppm: number, env: Env, dt: number) {
+    const dyn = this.dyn, z = cam.zoom, face = (-cam.bearing * Math.PI) / 180;
+    dyn.length = 0;
+    const near = (x: number, y: number, r: number) => this.near(vp, cam, x, y, r);
+    const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true }); };
+    for (const n of this.scene.nodes) {
+      const d = n.data;
+      n.seen = false;
+      if (n.show <= 0.01) continue;
+      let [x, y] = cam.toWorld(d.x, d.y);
+      const unit = this.scene.unit(n, this.sized, this.mpw) * n.show;
+      const reach = Math.max(d.span * ppm * 0.6, d.radius * unit) + d.height * unit;
+      if (!near(x, y, reach)) continue;
+      // a dropped pin is its own marker: no glow, no ring
+      const plain = d.model === this.scene.dropped, mark = plain ? 0 : n.marked ? 0.42 : n.selected ? 0.22 : n.matched ? 0.14 : n.hovered ? 0.1 : 0, forced = this.scene.forced(n);
+      if (d.venue && d.base !== undefined) {
+        // building, street front, and a roof sign that turns to the viewer
+        const base = this.manifest.bases[d.base], trade = this.manifest.trades[d.venue], wall: [number, number, number] = n.marked ? MARK_TINT : d.tint ? [d.tint[0] / 255, d.tint[1] / 255, d.tint[2] / 255] : WHITE, bias = forced ? 255 : 254;
+        put(base.model, x, y, d.rot, unit, { tint: wall, mark, lift: n.lift, front: bias });
+        put(trade.front, x, y, d.rot, unit, { tint: this.tint(trade.color), lift: n.lift, front: bias });
+        x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
+        put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit, front: 255, mark: mark * 0.5, tint: MARK_TINT });
+      } else dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary ? face : d.rot, span: d.span * n.show, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1 });
+      if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 });
+      const [sx, sy] = project(vp, x, y, 0, cam.width, cam.height), [, top] = project(vp, x, y, d.height * unit + n.lift, cam.width, cam.height);
+      n.seen = true; n.sx = sx; n.sy = sy; n.top = top; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.85);
+    }
+    if (z > 16.2) for (const [mx, my, rot] of this.manifest.entrances) {
+      const [x, y] = cam.toWorld(mx, my);
+      if (near(x, y, 30)) put(this.entrance, x, y, rot, Math.max(2.6, ppm * 1.4) * Math.min(1, (z - 16.2) / 0.4));
+    }
+    this.life.step(cam, env, dt, put, near, this.tiles.visible);
+
+    dyn.sort((a, b) => Number(a.airborne) - Number(b.airborne) || a.model - b.model || Number(a.shadow) - Number(b.shadow));
+    const draw = this.pushDraw([0, 0, 1, 0, 1, ppm, 1, 1, z, GROW_ZOOMS, 0, 0]), dv = new DataView(this.dynData);
+    for (let i = 0; i < dyn.length; i++) {
+      const q = dyn[i], o = i * INSTANCE_STRIDE;
+      dv.setFloat32(o, q.x, true); dv.setFloat32(o + 4, -q.y, true); dv.setFloat32(o + 8, q.rot, true); dv.setFloat32(o + 12, -100, true);
+      dv.setFloat32(o + 16, q.span, true); dv.setFloat32(o + 20, 0, true); dv.setFloat32(o + 24, 0, true); dv.setFloat32(o + 28, q.unit, true);
+      for (let k = 0; k < 3; k++) dv.setUint8(o + 32 + k, q.tint[k] * 255);
+      dv.setUint8(o + 35, 255 * (1 - q.mark));
+      dv.setUint8(o + 36, q.front); dv.setUint8(o + 37, 1); dv.setUint8(o + 38, 1); dv.setUint8(o + 39, (q.model * 37) & 255);
+      dv.setFloat32(o + 40, q.lift, true); dv.setFloat32(o + 44, q.anim, true);
+      const last = this.batches[this.batches.length - 1];
+      if (last && last.buffer === this.dynBuf && last.model === q.model && last.airborne === q.airborne) last.count++;
+      else this.batches.push({ model: q.model, coarse: q.unit < (this.trains.has(q.model) ? 3.3 : 1.4), airborne: q.airborne, shadow: q.shadow, buffer: this.dynBuf, offset: o, count: 1, draw, full: false });
+    }
+    if (dyn.length) this.device.writeBuffer(this.dynBuf, 0, new Uint8Array(this.dynData, 0, dyn.length * INSTANCE_STRIDE));
+  }
+  private tint(h: string) { let c = this.tints.get(h); if (!c) this.tints.set(h, (c = hexToRgb(h))); return c; }
+  /** Street names, painted along the carriageway. */
+  private layoutStreets(cam: Camera, vp: Mat4) {
+    const words: Parameters<LabelLayer['layoutGround']>[0] = [], z = cam.zoom, ppm = pxPerMeter(z, this.mpw), W = cam.width, H = cam.height, { right } = cam.basis();
+    if (z > 16 && this.q.streets) for (const t of this.tiles.visible) {
+      const k = 1 / 2 ** t.z;
+      for (const [name, tx, ty, angle, len, cls] of t.head!.streets) {
+        const w = lineWidth(cls, z);
+        if (w < 12.5) continue;
+        const [x, y] = cam.toWorld((t.x + tx) * k, (t.y + ty) * k);
+        if (!this.near(vp, cam, x, y, 40)) continue;
+        let label = this.words.get(name);
+        if (!label) this.words.set(name, (label = { text: name, x: 0, y: 0, kind: 'street', min: 16, max: 24, rank: 9 }));
+        let c = Math.cos(angle), s = Math.sin(angle);
+        if (c * right[0] + s * right[1] < 0) { c = -c; s = -s; }
+        words.push({ label, place: (lw, lh) => {
+          const size = Math.max(0.72, Math.min(1.5, (w * 0.62) / lh)), hw = (lw * size) / 2, hh = (lh * size) / 2;
+          if (hw * 2 > len * ppm * 0.96) return null;
+          const at = (a: number, b: number) => project(vp, x + c * a - s * b, y + s * a + c * b, 0, W, H);
+          const q = [at(-hw, hh), at(hw, hh), at(-hw, -hh), at(hw, -hh)];
+          return q.flatMap((p) => [p[0], p[1]]);
+        } });
+      }
+    }
+    this.labels.layoutGround(words);
+  }
+  private layoutLabels(cam: Camera, vp: Mat4, theme: 'day' | 'night') {
+    const z = cam.zoom, W = cam.width, H = cam.height, out: Placed[] = [];
+    this.labels.setTheme(theme);
+    this.layoutStreets(cam, vp);
+    if (z > TRAIN_SIGNS) for (const v of this.life.drawn) if (v.kind === 'train' && this.net.routes.has(v.route)) {
+      let l = this.signs.get(v.route);
+      if (!l) this.signs.set(v.route, (l = { text: v.route, x: 0, y: 0, kind: 'train', min: 0, max: 24, rank: 0, routes: [v.route] }));
+      const [x, y] = project(vp, v.x, v.y, v.top, W, H);
+      if (x > -20 && y > -20 && x < W + 20 && y < H + 20) out.push({ label: l, x, y: y - 4, rank: 0 });
+    }
+    for (const l of this.scene.labels) {
+      if (z < l.min || z > l.max) continue;
+      const [wx, wy] = cam.toWorld(l.x, l.y);
+      if (Math.abs(wx) > W * 1.6 || Math.abs(wy) > H * 2.2) continue;
+      const [sx, sy] = project(vp, wx, wy, 0, W, H);
+      if (sx < -120 || sy < -30 || sx > W + 120 || sy > H + 30) continue;
+      out.push({ label: l, x: sx, y: sy, rank: l.rank });
+    }
+    const focus = this.env.focus > 0.5;
+    for (const n of this.scene.nodes) {
+      if (!n.seen || n.show < 0.5) continue;
+      const strong = this.scene.forced(n), d = n.data, unit = this.scene.unit(n, this.sized, this.mpw);
+      // a forced node always names itself: prefer its sign / name over bullets
+      const pick = strong ? n.labels.find((l) => l.kind !== 'bullets') : undefined;
+      for (const l of pick ? [pick] : n.labels) {
+        if (!pick && (z < l.min || z > l.max || (l.kind === 'bullets' && z < STATION_ROUTES))) continue;
+        const foot = d.span ? 3 * unit : Math.min(d.radius, 7) * 0.72 * unit;
+        out.push({ label: l, x: n.sx, y: n.sy + foot * Math.cos(cam.pitch) + (l.kind === 'sign' || l.kind === 'bullets' ? 10 : 11), rank: strong ? -2 : focus && d.station === undefined ? 9 : l.rank });
+      }
+    }
+    const clear = z < 13.5 ? this.scene.nodes.filter((n) => n.seen && n.data.kind === 'landmark' && !n.data.span && n.show > 0.5).map((n) => [n.sx - n.half * 0.7, n.top, n.sx + n.half * 0.7, n.sy] as [number, number, number, number]) : [];
+    const stood = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt}`;
+    this.labels.layout(out, W, H, clear, stood !== this.stood);
+    this.stood = stood;
+  }
+}
+
+const mix3 = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const frac = (v: number) => v - Math.floor(v);
+function upperBound(a: Float32Array, v: number) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
+
+/** Tileable clay surface: r = broad mottling, g = fine speckle, ba = normal of thumb-dented height. */
+function makeGrain(n: number): Uint8Array {
+  const hash = (x: number, y: number, s: number) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const noise = (x: number, y: number, cells: number, s: number) => {
+    const u = (x / n) * cells, v = (y / n) * cells, i = Math.floor(u), j = Math.floor(v), q = (t: number) => t * t * t * (t * (t * 6 - 15) + 10), a = q(u - i), b = q(v - j);
+    const g = (p: number, r: number) => hash(((p % cells) + cells) % cells, ((r % cells) + cells) % cells, s);
+    return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b;
+  };
+  const fbm = (x: number, y: number, c: number, o: number, s: number) => { let v = 0, w = 0.5, t = 0; for (let k = 0; k < o; k++) { v += noise(x, y, c << k, s + k) * w; t += w; w *= 0.5; } return v / t; };
+  const h = new Float32Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) h[y * n + x] = fbm(x, y, 8, 3, 11) * 0.75 + noise(x, y, 40, 71) * 0.25;
+  const out = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const at = (i: number, j: number) => h[((j + n) % n) * n + ((i + n) % n)], k = (y * n + x) * 4;
+    out[k] = fbm(x, y, 4, 4, 3) * 255;
+    out[k + 1] = (noise(x, y, 64, 31) * 0.55 + noise(x, y, 24, 47) * 0.45) * 255;
+    out[k + 2] = 127.5 + Math.max(-1, Math.min(1, (at(x - 1, y) - at(x + 1, y)) * 7)) * 127;
+    out[k + 3] = 127.5 + Math.max(-1, Math.min(1, (at(x, y - 1) - at(x, y + 1)) * 7)) * 127;
+  }
+  return out;
+}

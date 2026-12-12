@@ -1,0 +1,1760 @@
+[
+ {
+  "name": "Katz's Delicatessen",
+  "kind": "deli",
+  "neighborhood": "Lower East Side",
+  "address": "205 E Houston St, New York, NY",
+  "rank": 1,
+  "blurb": "Hang on to your paper ticket and tip the cutter for a taste of pastrami while you wait. In 2026 the deli reopened the Ludlow Room, a tiled dining room that had spent decades as a meat cooler.",
+  "tags": [
+   "pastrami",
+   "jewish",
+   "deli",
+   "sandwiches",
+   "late night"
+  ],
+  "links": [
+   {
+    "title": "A long-hidden room at Katz's is now open to the public again",
+    "source": "EV Grieve",
+    "url": "https://evgrieve.com/2026/05/a-long-hidden-room-at-katzs-is-now-open.html?m=1"
+   },
+   {
+    "title": "Katz's Deli reopens 'secret' dining room closed to public for nearly 80 years",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/katzs-deli-reopens-secret-dining-room-closed-to-public-for-nearly-80-years/?p=239371"
+   }
+  ]
+ },
+ {
+  "name": "Russ & Daughters",
+  "kind": "deli",
+  "neighborhood": "Lower East Side",
+  "address": "179 E Houston St, New York, NY",
+  "rank": 1,
+  "blurb": "Joel Russ sold herring from a pushcart before renaming the shop for his three daughters in 1933. Counter staff still slice smoked salmon thin enough to read through, and the line of number holders still argues about cream cheese.",
+  "tags": [
+   "appetizing",
+   "smoked fish",
+   "bagels",
+   "jewish"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   },
+   {
+    "title": "Russ & Daughters in NYC celebrates 100 years of appetizing and family",
+    "source": "WUNC / NPR",
+    "url": "https://www.wunc.org/2025-09-06/russ-daughters-in-nyc-celebrates-100-years-of-appetizing-and-family"
+   }
+  ]
+ },
+ {
+  "name": "Joe's Pizza",
+  "kind": "pizza",
+  "neighborhood": "Greenwich Village",
+  "address": "7 Carmine St, New York, NY",
+  "rank": 1,
+  "blurb": "Naples-born Pino Pozzuoli opened on Bleecker in 1975 and later slid three doors down to Carmine. Fold the plain cheese slice, stand on the sidewalk, and notice how little has been done to improve it.",
+  "tags": [
+   "slice",
+   "pizza",
+   "late night",
+   "classic"
+  ],
+  "links": [
+   {
+    "title": "Joe's Pizza: What's The Story Behind New York's Most Famous Pizza Joint?",
+    "source": "Country and Town House",
+    "url": "https://www.countryandtownhouse.com/?p=306762"
+   },
+   {
+    "title": "Joe's Pizza",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/joes-pizza-1"
+   }
+  ]
+ },
+ {
+  "name": "L'Industrie Pizzeria",
+  "kind": "pizza",
+  "neighborhood": "West Village",
+  "address": "104 Christopher St, New York, NY",
+  "rank": 2,
+  "blurb": "The Williamsburg slice shop crossed the river in 2023 and brought its crowds along. Thin, crackling slices get finished with cold burrata, and since chairs are scarce most people eat leaning on something.",
+  "tags": [
+   "slice",
+   "burrata",
+   "pizza",
+   "lines"
+  ],
+  "links": [
+   {
+    "title": "L'Industrie Pizzeria (West Village)",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com:443/new-york/reviews/lindustrie-pizzeria-west-village"
+   },
+   {
+    "title": "Best New York Pizza",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/best-new-york-pizza?package_page=35547"
+   }
+  ]
+ },
+ {
+  "name": "Scarr's Pizza",
+  "kind": "pizza",
+  "neighborhood": "Lower East Side",
+  "address": "35 Orchard St, New York, NY",
+  "rank": 2,
+  "blurb": "Scarr Pimentel mills flour in the basement for slices that look like 1978 and taste more carefully considered. The bigger room across from the original still draws a line, especially for the Hot Boi pie.",
+  "tags": [
+   "slice",
+   "pizza",
+   "house milled flour"
+  ],
+  "links": [
+   {
+    "title": "Scarr Pimentel's New York pizza empire",
+    "source": "Cultured",
+    "url": "https://www.culturedmag.com/article/2026/04/23/food-scarr-pimentel-new-york-pizza/"
+   },
+   {
+    "title": "Best New York Pizza",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/best-new-york-pizza?package_page=35547"
+   }
+  ]
+ },
+ {
+  "name": "Veselka",
+  "kind": "restaurant",
+  "neighborhood": "East Village",
+  "address": "144 2nd Ave, New York, NY",
+  "rank": 1,
+  "blurb": "Ukrainian comfort at the corner of East 9th Street since 1954: pierogi, borscht and stuffed cabbage under bright lights. Round-the-clock weekend hours came back in April 2026, restoring the neighborhood's right to dumplings at 3 a.m.",
+  "tags": [
+   "ukrainian",
+   "pierogi",
+   "borscht",
+   "late night",
+   "diner"
+  ],
+  "links": [
+   {
+    "title": "Hooray for 3am pierogi! Veselka will once again be open 24/7 starting on this date",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/hooray-for-3am-pierogi-veselka-will-once-again-be-open-24/7-starting-on-this-date-040926"
+   },
+   {
+    "title": "Veselka to resume 24-hour service",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/veselka-to-resume-24-hour-service/"
+   }
+  ]
+ },
+ {
+  "name": "B & H Dairy",
+  "kind": "restaurant",
+  "neighborhood": "East Village",
+  "address": "127 2nd Ave, New York, NY",
+  "rank": 2,
+  "blurb": "A sliver of a kosher dairy counter where soup arrives with thick buttered challah whether or not you came for bread. It survived months without gas after the 2015 Second Avenue explosion and still takes a summer break.",
+  "tags": [
+   "kosher",
+   "vegetarian",
+   "challah",
+   "soup",
+   "lunch counter"
+  ],
+  "links": [
+   {
+    "title": "B&H Dairy is on its annual summer break",
+    "source": "EV Grieve",
+    "url": "https://evgrieve.com/2026/06/b-dairy-is-on-its-annual-summer-break.html"
+   },
+   {
+    "title": "Iconic NYC Dairy Restaurant Faces Uncertain Future After East Village Explosion",
+    "source": "Tablet",
+    "url": "https://www.tabletmag.com/sections/news/articles/iconic-nyc-dairy-restaurant-faces-uncertain-future-after-recent-east-village-explosion"
+   }
+  ]
+ },
+ {
+  "name": "Superiority Burger",
+  "kind": "burger",
+  "neighborhood": "East Village",
+  "address": "119 Avenue A, New York, NY",
+  "rank": 2,
+  "blurb": "Brooks Headley left fancy pastry work for a meatless burger in 2015 and has since grown into a full diner on Avenue A. Regulars come as much for the vegetables, the gelato and the odd specials.",
+  "tags": [
+   "vegetarian",
+   "burger",
+   "gelato",
+   "diner"
+  ],
+  "links": [
+   {
+    "title": "Superiority Burger",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/reviews/superiority-burger"
+   },
+   {
+    "title": "The Full NYT Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Kabawa",
+  "kind": "restaurant",
+  "neighborhood": "East Village",
+  "address": "8 Extra Pl, New York, NY",
+  "rank": 1,
+  "blurb": "Barbados-born Paul Carmichael cooks a prix fixe love letter to the Caribbean in the alley space that once held Momofuku Ko. The Times ranked it first in the city in 2026, so plan well ahead.",
+  "tags": [
+   "caribbean",
+   "tasting menu",
+   "counter",
+   "momofuku"
+  ],
+  "links": [
+   {
+    "title": "The New York Times just named this Caribbean stunner the best restaurant in all of New York",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/the-new-york-times-just-named-this-caribbean-stunner-the-best-restaurant-in-all-of-new-york-051226"
+   },
+   {
+    "title": "Why Kabawa in NYC is one of the best restaurants in the US",
+    "source": "Lonely Planet",
+    "url": "https://www.lonelyplanet.com/articles/kabawa-new-york-city-best-restaurant"
+   }
+  ]
+ },
+ {
+  "name": "Carnitas Ramírez",
+  "kind": "taco",
+  "neighborhood": "East Village",
+  "address": "210 E 3rd St, New York, NY",
+  "rank": 2,
+  "blurb": "A taqueria devoted to the entire pig, from shoulder to the parts most menus leave out. Pick your cuts, accept crisp chicharron on top, and find a spot among the small crowd doing the same.",
+  "tags": [
+   "mexican",
+   "tacos",
+   "carnitas",
+   "pork"
+  ],
+  "links": [
+   {
+    "title": "The 100 Best Restaurants in New York",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/100-best-new-york-restaurants"
+   },
+   {
+    "title": "The Full NYT Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Punjabi Grocery & Deli",
+  "kind": "curry",
+  "neighborhood": "East Village",
+  "address": "114 E 1st St, New York, NY",
+  "rank": 2,
+  "blurb": "Kulwinder Singh opened this narrow vegetarian counter in 1993 for fellow cab drivers who needed lunch at any hour. Rideshare apps thinned the taxis, but the combo rice platter remains one of downtown's kindest prices.",
+  "tags": [
+   "punjabi",
+   "vegetarian",
+   "cheap eats",
+   "taxi"
+  ],
+  "links": [
+   {
+    "title": "East Village Icon Punjabi Deli Remains Bustling, Beloved, Perfect",
+    "source": "Hell Gate",
+    "url": "https://hellgatenyc.com/punjabi-deli-east-village-still-perfect-review-nyc/"
+   },
+   {
+    "title": "Cabbie Favorite Punjabi Deli is Still Cheap and Delicious",
+    "source": "The Lo-Down",
+    "url": "https://www.thelodownny.com/?p=93917"
+   }
+  ]
+ },
+ {
+  "name": "Ray's Candy Store",
+  "kind": "icecream",
+  "neighborhood": "East Village",
+  "address": "113 Avenue A, New York, NY",
+  "rank": 2,
+  "blurb": "Ray Alvarez has been pouring egg creams opposite Tompkins Square Park since 1974, straight through the 1988 riot. Come at night for Belgian fries, soft serve and whoever else is awake on Avenue A.",
+  "tags": [
+   "egg cream",
+   "soft serve",
+   "fries",
+   "late night"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   },
+   {
+    "title": "An afternoon with Ray",
+    "source": "EV Grieve",
+    "url": "https://evgrieve.com/2025/01/an-afternoon-with-ray.html?hl=en&m=1"
+   }
+  ]
+ },
+ {
+  "name": "McSorley's Old Ale House",
+  "kind": "beer",
+  "neighborhood": "East Village",
+  "address": "15 E 7th St, New York, NY",
+  "rank": 1,
+  "blurb": "Your choices are light or dark, served two mugs at a time over sawdust. The bar dates itself to 1854, kept women out until a court case in 1970, and has barely dusted the walls since.",
+  "tags": [
+   "ale",
+   "irish",
+   "saloon",
+   "historic"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   }
+  ]
+ },
+ {
+  "name": "Wu's Wonton King",
+  "kind": "dumpling",
+  "neighborhood": "Two Bridges",
+  "address": "165 E Broadway, New York, NY",
+  "rank": 2,
+  "blurb": "Big round tables, crab, suckling pig and wonton soup on a Cantonese menu built for groups who bring their own wine. A 2026 family shuffle sent one Wu uptown, but the East Broadway kitchen carried on.",
+  "tags": [
+   "cantonese",
+   "wontons",
+   "byob",
+   "seafood",
+   "groups"
+  ],
+  "links": [
+   {
+    "title": "Derek Wu Moves Uptown, But Ownership Has Not Changed at Wu's Wonton King",
+    "source": "The Lo-Down",
+    "url": "https://www.thelodownny.com/leslog/2026/06/derek-wu-moves-uptown-but-ownership-has-not-changed-at-wus-wonton-king.html"
+   }
+  ]
+ },
+ {
+  "name": "Shu Jiao Fu Zhou",
+  "kind": "noodles",
+  "neighborhood": "Chinatown",
+  "address": "295 Grand St, New York, NY",
+  "rank": 3,
+  "blurb": "Cash, a disposable plate and slippery Fujianese noodles coated in peanut sauce. Add a round of pork and chive dumplings and you have one of the cheapest satisfying meals left below Houston Street.",
+  "tags": [
+   "fujianese",
+   "peanut noodles",
+   "dumplings",
+   "cheap eats"
+  ],
+  "links": [
+   {
+    "title": "Chinatown's Best Restaurants",
+    "source": "DiningOut",
+    "url": "https://diningout.com/new-york/manhattan-chinatown-best-restaurants-nyc/"
+   },
+   {
+    "title": "The Best Chinese Restaurants In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-chinese-food-restaurants-nyc?ifsb=yes"
+   }
+  ]
+ },
+ {
+  "name": "Mei Lai Wah",
+  "kind": "bakery",
+  "neighborhood": "Chinatown",
+  "address": "41 Mott St, New York, NY",
+  "rank": 2,
+  "blurb": "The pork bun institution dates to 1968 and became a phone-camera sensation half a century later. Order at the kiosk and get the pineapple version, named for its crackled sugar lid since no fruit is involved.",
+  "tags": [
+   "pork buns",
+   "pineapple bun",
+   "cantonese",
+   "bakery"
+  ],
+  "links": [
+   {
+    "title": "Chinatown's Best Restaurants",
+    "source": "DiningOut",
+    "url": "https://diningout.com/new-york/manhattan-chinatown-best-restaurants-nyc/"
+   },
+   {
+    "title": "Mei Lai Wah",
+    "source": "NYC Tourism",
+    "url": "https://www.nyctourism.com/places/mei-lai-wah"
+   }
+  ]
+ },
+ {
+  "name": "Nom Wah Tea Parlor",
+  "kind": "dumpling",
+  "neighborhood": "Chinatown",
+  "address": "13 Doyers St, New York, NY",
+  "rank": 1,
+  "blurb": "It opened as a bakery and tea parlor in 1920 on the crooked elbow of Doyers Street. Wilson Tang left finance to run his uncle's place in 2010, keeping the booths and the fat egg rolls.",
+  "tags": [
+   "dim sum",
+   "cantonese",
+   "egg roll",
+   "historic"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   },
+   {
+    "title": "The Enduring Value of New York's Oldest Chinese Restaurant",
+    "source": "Resy",
+    "url": "https://blog.resy.com/2020/08/the-enduring-value-of-new-yorks-oldest-chinese-restaurant/"
+   }
+  ]
+ },
+ {
+  "name": "Lei",
+  "kind": "bar",
+  "neighborhood": "Chinatown",
+  "address": "15 Doyers St, New York, NY",
+  "rank": 2,
+  "blurb": "Annie Shi's 28-seat wine bar pours Burgundy next to Chinese cabernet while Patty Lee sends out celtuce, warm shao bing and short rib. It won the James Beard Award for Best New Restaurant in 2026.",
+  "tags": [
+   "wine",
+   "chinese",
+   "small plates"
+  ],
+  "links": [
+   {
+    "title": "Review: Lei, Chinatown's James Beard-Winning Wine Bar, Lives Up to the Hype",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/chinatowns-james-beard-winning-wine-bar-lives-up-to-the-hype-080326"
+   },
+   {
+    "title": "Chinatown hot spot is named Best New Restaurant by James Beard",
+    "source": "West Side Spirit",
+    "url": "https://www.westsidespirit.com/food-drink/chinatown-hot-spot-is-named-best-new-restaurant-by-james-beard-NN5953953"
+   }
+  ]
+ },
+ {
+  "name": "Golden Diner",
+  "kind": "restaurant",
+  "neighborhood": "Two Bridges",
+  "address": "123 Madison St, New York, NY",
+  "rank": 2,
+  "blurb": "Sam Yoo's 2019 diner sits nearly under the Manhattan Bridge and scrambles American breakfast with the neighborhood's pantry. The honey butter pancakes rise to absurd heights, as do weekend waits.",
+  "tags": [
+   "diner",
+   "pancakes",
+   "brunch",
+   "asian american"
+  ],
+  "links": [
+   {
+    "title": "Golden Diner",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/golden-diner"
+   },
+   {
+    "title": "The Full NYT Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Thai Diner",
+  "kind": "restaurant",
+  "neighborhood": "Nolita",
+  "address": "186 Mott St, New York, NY",
+  "rank": 2,
+  "blurb": "The owners of the beloved Uncle Boons turned their hits into a diner, with phat Thai beside disco fries and babka French toast dyed with Thai tea. It is packed at almost any hour.",
+  "tags": [
+   "thai",
+   "diner",
+   "brunch"
+  ],
+  "links": [
+   {
+    "title": "Thai Diner",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com:443/new-york/reviews/thai-diner"
+   },
+   {
+    "title": "The Full NYT Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Di Palo's Fine Foods",
+  "kind": "deli",
+  "neighborhood": "Little Italy",
+  "address": "200 Grand St, New York, NY",
+  "rank": 2,
+  "blurb": "Fresh mozzarella is pulled daily by descendants of the immigrant who opened a cheese shop on Mott Street in 1910. Take a number, expect a lecture on pecorino, and leave with more than you planned.",
+  "tags": [
+   "italian",
+   "cheese",
+   "mozzarella",
+   "salumi"
+  ],
+  "links": [
+   {
+    "title": "At Di Palo's in Little Italy, fresh mozzarella is the family legacy",
+    "source": "CBS News",
+    "url": "https://www.cbsnews.com/amp/newyork/news/di-palo-the-dig"
+   },
+   {
+    "title": "The Last Latteria of New York's Little Italy",
+    "source": "Italy Segreta",
+    "url": "https://italysegreta.com/the-last-latteria-of-new-yorks-little-italy/"
+   },
+   {
+    "title": "San Gennaro Feast: five treasures of Little Italy",
+    "source": "amNewYork",
+    "url": "https://www.amny.com/lifestyle/eat-and-drink/san-gennaro-feast-five-treasures-little-italy/"
+   }
+  ]
+ },
+ {
+  "name": "Economy Candy",
+  "kind": "shop",
+  "neighborhood": "Lower East Side",
+  "address": "108 Rivington St, New York, NY",
+  "rank": 2,
+  "blurb": "Three generations of Cohens have stacked halvah, wax lips and discontinued-looking chocolate to the ceiling. What began around 1937 is still run by Mitchell and Skye Cohen, and the corner now carries a founder's name.",
+  "tags": [
+   "candy",
+   "halvah",
+   "nostalgia",
+   "sweets"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   },
+   {
+    "title": "Lower East Side shop Economy Candy offers a sweet taste of another era",
+    "source": "JTA",
+    "url": "https://jta.org/?p=1860915"
+   }
+  ]
+ },
+ {
+  "name": "Semma",
+  "kind": "curry",
+  "neighborhood": "Greenwich Village",
+  "address": "60 Greenwich Ave, New York, NY",
+  "rank": 2,
+  "blurb": "Southern Indian home cooking gets full attention here, starting with a triangular dosa dusted in gunpowder spice. The Times put it in its 2026 top ten, which did nothing to help anyone get a table.",
+  "tags": [
+   "south indian",
+   "dosa",
+   "michelin"
+  ],
+  "links": [
+   {
+    "title": "South Indian Food That Goes Back to Its Roots, at Semma",
+    "source": "Oman Observer",
+    "url": "https://www.omanobserver.om/ampArticle/1113404"
+   },
+   {
+    "title": "The Best Dosas In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com:443/new-york/guides/best-dosa-nyc"
+   },
+   {
+    "title": "The Full NYT Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Caffe Reggio",
+  "kind": "coffee",
+  "neighborhood": "Greenwich Village",
+  "address": "119 MacDougal St, New York, NY",
+  "rank": 2,
+  "blurb": "Barber Domenico Parisi spent his savings on an ornate 1902 espresso machine and opened here in 1927, later claiming America's first cappuccino. The dim room did time in The Godfather Part II and Inside Llewyn Davis.",
+  "tags": [
+   "espresso",
+   "cappuccino",
+   "beat generation",
+   "cafe"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   },
+   {
+    "title": "Caffe Reggio",
+    "source": "Atlas Obscura",
+    "url": "https://atlasobscura.com/places/caffe-reggio-new-york-city"
+   }
+  ]
+ },
+ {
+  "name": "The Dead Rabbit",
+  "kind": "bar",
+  "neighborhood": "Financial District",
+  "address": "30 Water St, New York, NY",
+  "rank": 2,
+  "blurb": "Sawdust and pints downstairs, obsessive cocktails above, all named for a nineteenth-century Irish gang. The Irish coffee is the house argument for staying, and the bar throws nearly a week of events for St. Patrick's Day.",
+  "tags": [
+   "irish",
+   "cocktails",
+   "irish coffee",
+   "pub"
+  ],
+  "links": [
+   {
+    "title": "The Dead Rabbit NYC: St. Patrick's Day 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/the-dead-rabbit-nyc-st-patricks-day-2026/"
+   },
+   {
+    "title": "The Dead Rabbit",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/bars/the-dead-rabbit"
+   }
+  ]
+ },
+ {
+  "name": "Fraunces Tavern",
+  "kind": "restaurant",
+  "neighborhood": "Financial District",
+  "address": "54 Pearl St, New York, NY",
+  "rank": 2,
+  "blurb": "The house went up in 1719, hosted the founding of the Chamber of Commerce in 1768, and saw Washington say farewell to his officers upstairs. Today it pairs a museum with a busy tavern.",
+  "tags": [
+   "revolutionary war",
+   "tavern",
+   "whiskey",
+   "historic"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   }
+  ]
+ },
+ {
+  "name": "Keens Steakhouse",
+  "kind": "grill",
+  "neighborhood": "Garment District",
+  "address": "72 W 36th St, New York, NY",
+  "rank": 1,
+  "blurb": "Tens of thousands of clay pipes hang over the dining rooms, left from its days as a smoking club. Albert Keen opened in 1885, and the order remains a towering mutton chop and a scotch.",
+  "tags": [
+   "steak",
+   "mutton chop",
+   "pipes",
+   "scotch"
+  ],
+  "links": [
+   {
+    "title": "I Visited The Iconic NYC Steakhouse Frequented By Teddy Roosevelt",
+    "source": "Tasting Table",
+    "url": "https://www.tastingtable.com/2197992/old-school-steakhouse-new-york-keens-teddy-roosevelt/"
+   },
+   {
+    "title": "America's Classic: Keens Steakhouse",
+    "source": "James Beard Foundation",
+    "url": "https://www.jamesbeard.org/stories/americas-classic-keens-steakhouse"
+   },
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   }
+  ]
+ },
+ {
+  "name": "Grand Central Oyster Bar",
+  "kind": "seafood",
+  "neighborhood": "Midtown East",
+  "address": "89 E 42nd St, New York, NY",
+  "rank": 1,
+  "blurb": "Under Guastavino tile vaults one floor below the trains, countermen have shucked since 1913. Sit at the counter for an oyster pan roast made in swiveling steam kettles, and note it closes on weekends.",
+  "tags": [
+   "oysters",
+   "grand central",
+   "pan roast",
+   "seafood"
+  ],
+  "links": [
+   {
+    "title": "This underground century-old NYC restaurant is officially one of the most unique places to eat in the world",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/this-underground-century-old-nyc-restaurant-is-officially-one-of-the-most-unique-places-to-eat-in-the-world-092525"
+   },
+   {
+    "title": "Your complete guide to eating and drinking in Grand Central Terminal",
+    "source": "MTA Away",
+    "url": "https://away.mta.info/articles/your-complete-guide-to-eating-and-drinking-in-grand-central-terminal"
+   }
+  ]
+ },
+ {
+  "name": "Cho Dang Gol",
+  "kind": "restaurant",
+  "neighborhood": "Koreatown",
+  "address": "55 W 35th St, New York, NY",
+  "rank": 3,
+  "blurb": "Tofu is made in house daily at this homestyle Korean dining room, around since 1997. Get the bubbling soondubu and a seafood pancake, and put your name down early because reservations are not a thing.",
+  "tags": [
+   "korean",
+   "tofu",
+   "stew",
+   "koreatown"
+  ],
+  "links": [
+   {
+    "title": "16 Best Restaurants In NYC's Koreatown",
+    "source": "Tasting Table",
+    "url": "https://tastingtable.com/1263653/best-restaurants-nyc-koreatown"
+   },
+   {
+    "title": "Cho Dang Gol",
+    "source": "Michelin Guide",
+    "url": "https://guide.michelin.com/en/new-york-state/new-york/restaurant/cho-dang-gol"
+   },
+   {
+    "title": "The Full NYT Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Zabar's",
+  "kind": "deli",
+  "neighborhood": "Upper West Side",
+  "address": "2245 Broadway, New York, NY",
+  "rank": 1,
+  "blurb": "Louis and Lillian Zabar started with coffee and smoked fish in 1934. After longtime leader Saul Zabar died in 2025 at 97, the neighborhood mourned and then got back in line for nova, rugelach and gadgets upstairs.",
+  "tags": [
+   "smoked fish",
+   "appetizing",
+   "coffee",
+   "groceries"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   },
+   {
+    "title": "Upper West Side Deli Kings Mourn Loss of Saul Zabar",
+    "source": "West Side Rag",
+    "url": "https://www.westsiderag.com/2025/10/09/upper-west-side-deli-kings-mourn-loss-of-saul-zabar"
+   }
+  ]
+ },
+ {
+  "name": "Barney Greengrass",
+  "kind": "deli",
+  "neighborhood": "Upper West Side",
+  "address": "541 Amsterdam Ave, New York, NY",
+  "rank": 2,
+  "blurb": "The Sturgeon King began in Harlem in 1908 and has held this corner of Amsterdam since 1929. Order sturgeon scrambled with eggs and onions and sit among wallpaper older than your parents.",
+  "tags": [
+   "sturgeon",
+   "appetizing",
+   "jewish",
+   "brunch"
+  ],
+  "links": [
+   {
+    "title": "3 UWS Restaurants Earn a Spot on New York Times 2026 Best NYC Restaurants List",
+    "source": "West Side Rag",
+    "url": "https://www.westsiderag.com/2026/05/12/3-uws-restaurants-earn-a-spot-on-new-york-times-2026-best-nyc-restaurants-list"
+   },
+   {
+    "title": "Why the Upper West Side? Gary Greengrass: 'It's the Hand I Was Dealt'",
+    "source": "West Side Rag",
+    "url": "https://www.westsiderag.com/2024/04/20/why-the-upper-west-side-gary-greengrass-its-the-hand-i-was-dealt"
+   }
+  ]
+ },
+ {
+  "name": "Gray's Papaya",
+  "kind": "grill",
+  "neighborhood": "Upper West Side",
+  "address": "2090 Broadway, New York, NY",
+  "rank": 2,
+  "blurb": "A former Papaya King partner founded the stand in 1973, and this 72nd Street corner is the last one left. Eat two franks standing up with a cup of something tropical, preferably long after midnight.",
+  "tags": [
+   "hot dogs",
+   "papaya drink",
+   "cheap eats"
+  ],
+  "links": [
+   {
+    "title": "UWS Gray's Papaya Giving Away Free Hot Dogs to Dog Dads: What to Know",
+    "source": "West Side Rag",
+    "url": "https://www.westsiderag.com/2026/06/19/uws-grays-papaya-giving-away-free-hot-dogs-to-dog-dads-what-to-know"
+   },
+   {
+    "title": "Nicholas Gray, Founder of Gray's Papaya, Dies at 86",
+    "source": "West Side Rag",
+    "url": "https://www.westsiderag.com/2023/05/25/nicholas-gray-founder-of-grays-papaya-dies-at-86"
+   }
+  ]
+ },
+ {
+  "name": "Levain Bakery",
+  "kind": "bakery",
+  "neighborhood": "Upper West Side",
+  "address": "167 W 74th St, New York, NY",
+  "rank": 2,
+  "blurb": "Two marathoners opened a small bread shop here in 1995 and accidentally set the national standard for enormous cookies. The chocolate chip walnut weighs six ounces, though the banana loaf beside the register has its own loyalists.",
+  "tags": [
+   "cookies",
+   "chocolate chip",
+   "bakery"
+  ],
+  "links": [
+   {
+    "title": "Levain's Hidden Banana Loaf Draws Upper West Side Fans Beyond Its Famous Cookies",
+    "source": "West Side Rag",
+    "url": "https://www.westsiderag.com/2026/07/06/heres-the-uws-dish-levain-bakerys-banana-chocolate-chip-loaf-cake"
+   }
+  ]
+ },
+ {
+  "name": "Tatiana",
+  "kind": "restaurant",
+  "neighborhood": "Lincoln Square",
+  "address": "10 Lincoln Center Plaza, New York, NY",
+  "rank": 2,
+  "blurb": "Kwame Onwuachi's Afro-Caribbean room at Lincoln Center opened in 2022 and topped the Times list two years running. Pastrami suya and egusi dumplings tell a Bronx childhood's story across from the opera.",
+  "tags": [
+   "afro-caribbean",
+   "lincoln center",
+   "destination"
+  ],
+  "links": [
+   {
+    "title": "3 UWS Restaurants Earn a Spot on New York Times 2026 Best NYC Restaurants List",
+    "source": "West Side Rag",
+    "url": "https://www.westsiderag.com/2026/05/12/3-uws-restaurants-earn-a-spot-on-new-york-times-2026-best-nyc-restaurants-list"
+   },
+   {
+    "title": "The 100 Best Restaurants in New York",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/100-best-new-york-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "The Hungarian Pastry Shop",
+  "kind": "coffee",
+  "neighborhood": "Morningside Heights",
+  "address": "1030 Amsterdam Ave, New York, NY",
+  "rank": 2,
+  "blurb": "No wifi has ever been needed to write a dissertation at these tables facing St. John the Divine. Open since 1961, it sells strudel, linzer tarts and bottomless hours to Columbia students and patient novelists.",
+  "tags": [
+   "pastry",
+   "coffee",
+   "columbia",
+   "writers"
+  ],
+  "links": [
+   {
+    "title": "The Hungarian Pastry Shop",
+    "source": "National Trust for Historic Preservation",
+    "url": "https://savingplaces.org/stories/the-hungarian-pastry-shop"
+   },
+   {
+    "title": "Here's the UWS Dish: The Hungarian Pastry Shop's Carrot Cake",
+    "source": "West Side Rag",
+    "url": "https://www.westsiderag.com/2025/01/20/heres-the-uws-dish-the-hungarian-pastry-shops-carrot-cake"
+   }
+  ]
+ },
+ {
+  "name": "Charles Pan-Fried Chicken",
+  "kind": "restaurant",
+  "neighborhood": "Harlem",
+  "address": "340 W 145th St, New York, NY",
+  "rank": 2,
+  "blurb": "Charles Gabriel arrived in the city in 1965 and sold chicken from a park table before he had a truck or a storefront. He still turns it in shallow skillets, and spent 2026 hosting guest Black chefs.",
+  "tags": [
+   "fried chicken",
+   "soul food",
+   "southern"
+  ],
+  "links": [
+   {
+    "title": "This Harlem soul institution is inviting award-winning Black chefs for a year-long series",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/this-harlem-soul-institution-is-inviting-award-winning-black-chefs-for-a-year-long-series-032526"
+   },
+   {
+    "title": "Top Restaurants in Harlem",
+    "source": "DiningOut",
+    "url": "https://diningout.com/new-york/top-restaurants-in-harlem-nyc/"
+   }
+  ]
+ },
+ {
+  "name": "Sylvia's",
+  "kind": "restaurant",
+  "neighborhood": "Harlem",
+  "address": "328 Malcolm X Blvd, New York, NY",
+  "rank": 1,
+  "blurb": "Sylvia Woods opened a small luncheonette in 1962 and fed Harlem, presidents and tour buses with equal insistence. Her family still runs it, with a gospel brunch on Sundays and a 2024 James Beard classics medal.",
+  "tags": [
+   "soul food",
+   "gospel brunch",
+   "ribs"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   },
+   {
+    "title": "A day at Sylvia's",
+    "source": "Resy",
+    "url": "https://blog.resy.com/2026/02/sylvias/"
+   },
+   {
+    "title": "Top Restaurants in Harlem",
+    "source": "DiningOut",
+    "url": "https://diningout.com/new-york/top-restaurants-in-harlem-nyc/"
+   }
+  ]
+ },
+ {
+  "name": "Patsy's Pizzeria",
+  "kind": "pizza",
+  "neighborhood": "East Harlem",
+  "address": "2287 1st Ave, New York, NY",
+  "rank": 2,
+  "blurb": "The coal oven has been scorching thin pies on First Avenue since 1933, when this was Italian Harlem. A new Flatiron flagship opened in 2026, but the original slice window is the pilgrimage.",
+  "tags": [
+   "coal oven",
+   "pizza",
+   "italian harlem"
+  ],
+  "links": [
+   {
+    "title": "This iconic Harlem pizzeria just opened a new flagship in Flatiron",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/this-iconic-harlem-pizzeria-just-opened-a-new-flagship-in-flatiron-032026"
+   },
+   {
+    "title": "Patsy's Pizzeria",
+    "source": "NY Food Atlas, Macaulay Honors College",
+    "url": "https://openlab.macaulay.cuny.edu/nyfoodatlas/locations/patsys-pizzeria/"
+   }
+  ]
+ },
+ {
+  "name": "J.G. Melon",
+  "kind": "burger",
+  "neighborhood": "Upper East Side",
+  "address": "1291 3rd Ave, New York, NY",
+  "rank": 2,
+  "blurb": "Watermelon art on the walls, cash in your pocket, and a rosy burger on a toasted bun with cottage fries. The corner saloon has kept preppies and night owls in close quarters since 1972.",
+  "tags": [
+   "burger",
+   "cash only",
+   "saloon"
+  ],
+  "links": [
+   {
+    "title": "Don't Forget To Bring Cash For One Of NYC's Best Hole-In-The-Wall Burger Spots",
+    "source": "Chowhound",
+    "url": "https://www.chowhound.com/2250995/nyc-best-hole-in-wall-burger-jg-melon/"
+   }
+  ]
+ },
+ {
+  "name": "Bemelmans Bar",
+  "kind": "bar",
+  "neighborhood": "Upper East Side",
+  "address": "35 E 76th St, New York, NY",
+  "rank": 2,
+  "blurb": "The author of Madeline painted these walls for the Carlyle, reportedly in exchange for lodging, and his rabbits still picnic above the banquettes. A pianist works through Gershwin nightly under a gold leaf ceiling.",
+  "tags": [
+   "cocktails",
+   "piano",
+   "murals",
+   "hotel bar"
+  ],
+  "links": [
+   {
+    "title": "Inside New York's Iconic Bemelmans Bar",
+    "source": "Punch",
+    "url": "https://punchdrink.com/articles/bemelmans-bar-history-and-cocktails-carlyle-hotel-new-york/"
+   },
+   {
+    "title": "The 15 Best Luxury Hotel Bars in New York City",
+    "source": "Haute Living",
+    "url": "https://hauteliving.com/2026/07/the-15-best-luxury-hotel-bars-in-new-york-city/792560/"
+   }
+  ]
+ },
+ {
+  "name": "Madonia Brothers Bakery",
+  "kind": "bakery",
+  "neighborhood": "Belmont",
+  "address": "2348 Arthur Ave, Bronx, NY",
+  "rank": 2,
+  "blurb": "Bread has come out of these ovens since 1918, and the cannoli shells wait empty until you ask. Grab an olive loaf while you are there, then eat the cannolo before reaching the corner.",
+  "tags": [
+   "cannoli",
+   "bread",
+   "italian",
+   "arthur avenue"
+  ],
+  "links": [
+   {
+    "title": "The 13 Best Restaurants On Arthur Avenue",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/arthur-avenue-restaurants-bronx"
+   }
+  ]
+ },
+ {
+  "name": "La Piraña Lechonera",
+  "kind": "grill",
+  "neighborhood": "Melrose",
+  "address": "766 E 152nd St, Bronx, NY",
+  "rank": 2,
+  "blurb": "A weekend ritual from a Bronx trailer, where lechón is hacked to order with a machete and crackling shatters across the plate. The wait is long, the music is loud, and garlic sauce is compulsory.",
+  "tags": [
+   "puerto rican",
+   "lechon",
+   "pork",
+   "weekend"
+  ],
+  "links": [
+   {
+    "title": "The 100 Best Restaurants in New York",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/100-best-new-york-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Denino's Pizzeria & Tavern",
+  "kind": "pizza",
+  "neighborhood": "Port Richmond",
+  "address": "524 Port Richmond Ave, Staten Island, NY",
+  "rank": 2,
+  "blurb": "More than eight decades in, this tavern still turns out thin, sturdy bar pies that justify the ferry. Get the clam pie or the one loaded with sausage, then take a pitcher to the back.",
+  "tags": [
+   "pizza",
+   "clam pie",
+   "tavern"
+  ],
+  "links": [
+   {
+    "title": "Best New York Pizza",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/best-new-york-pizza?package_page=35547"
+   }
+  ]
+ },
+ {
+  "name": "Lakruwana",
+  "kind": "curry",
+  "neighborhood": "Stapleton",
+  "address": "668 Bay St, Staten Island, NY",
+  "rank": 2,
+  "blurb": "A Sri Lankan dining room on Bay Street so densely decorated with carvings and masks it feels like a temple to rice and curry. The Times included it among the city's hundred best in 2026.",
+  "tags": [
+   "sri lankan",
+   "curry",
+   "hoppers",
+   "buffet"
+  ],
+  "links": [
+   {
+    "title": "The Full NYT Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Enoteca Maria",
+  "kind": "restaurant",
+  "neighborhood": "St. George",
+  "address": "27 Hyatt St, Staten Island, NY",
+  "rank": 2,
+  "blurb": "Grandmothers from a different country take over the kitchen each day, cooking what they cook at home. The place inspired the film Nonnas and now runs as a nonprofit called Nonnas of the World, by reservation.",
+  "tags": [
+   "nonnas",
+   "home cooking",
+   "italian",
+   "staten island"
+  ],
+  "links": []
+ },
+ {
+  "name": "Razza",
+  "kind": "pizza",
+  "neighborhood": "Downtown Jersey City",
+  "address": "275 Grove St, Jersey City, NJ",
+  "rank": 2,
+  "blurb": "Dan Richer treats dough as a lifelong research project and lets New Jersey farms handle the toppings. Start with the bread and house butter, then a wood-fired pie with blistered edges that crunch audibly.",
+  "tags": [
+   "pizza",
+   "wood fired",
+   "sourdough",
+   "jersey city"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants in Jersey City",
+    "source": "New Jersey Monthly",
+    "url": "https://njmonthly.com/articles/eat-drink/best-restaurants-jersey-city/"
+   },
+   {
+    "title": "The Best Restaurants In Jersey City",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/jersey-city/guides/the-best-restaurants-in-jersey-city"
+   }
+  ]
+ },
+ {
+  "name": "White Mana",
+  "kind": "burger",
+  "neighborhood": "Jersey City Heights",
+  "address": "470 Tonnele Ave, Jersey City, NJ",
+  "rank": 2,
+  "blurb": "Built as a diner for the 1939 World's Fair and parked on Tonnele Avenue since 1946, it remains a round counter with a griddle at its heart. Sliders are smashed into onions and cost very little.",
+  "tags": [
+   "sliders",
+   "diner",
+   "worlds fair",
+   "burgers"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants in Jersey City (2026 Guide)",
+    "source": "The Digest",
+    "url": "https://thedigestonline.com/dining/restaurants-in-jersey-city/"
+   },
+   {
+    "title": "The Best Restaurants In Jersey City",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/jersey-city/guides/the-best-restaurants-in-jersey-city"
+   }
+  ]
+ },
+ {
+  "name": "Bread and Salt",
+  "kind": "pizza",
+  "neighborhood": "Jersey City Heights",
+  "address": "435 Palisade Ave, Jersey City, NJ",
+  "rank": 3,
+  "blurb": "Rick Easton's Roman-style slabs are light, crisp and topped with whatever vegetable deserves attention that day. There is no fixed menu, hours are few, and beans or bread may turn out to be the best order.",
+  "tags": [
+   "roman pizza",
+   "bakery",
+   "jersey city"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants in Jersey City",
+    "source": "New Jersey Monthly",
+    "url": "https://njmonthly.com/articles/eat-drink/best-restaurants-jersey-city/"
+   },
+   {
+    "title": "The Best Restaurants In Jersey City",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/jersey-city/guides/the-best-restaurants-in-jersey-city"
+   }
+  ]
+ },
+ {
+  "name": "New Museum",
+  "kind": "museum",
+  "neighborhood": "Bowery",
+  "address": "235 Bowery, New York, NY",
+  "rank": 1,
+  "blurb": "The stack of white boxes on the Bowery reopened in March 2026 with an angular OMA addition beside it, about 60,000 square feet that doubled its space for new art.",
+  "tags": [
+   "contemporary art",
+   "architecture",
+   "bowery"
+  ],
+  "links": [
+   {
+    "title": "The New New Museum: now with twice the space",
+    "source": "The Art Newspaper",
+    "url": "https://www.theartnewspaper.com/2026/03/18/the-new-new-museum-now-with-twice-the-space"
+   },
+   {
+    "title": "New Museum opens OMA-designed expansion",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/new-museum-opens-oma-designed-expansion/"
+   }
+  ]
+ },
+ {
+  "name": "Whitney Museum of American Art",
+  "kind": "museum",
+  "neighborhood": "Meatpacking District",
+  "address": "99 Gansevoort St, New York, NY",
+  "rank": 1,
+  "blurb": "Renzo Piano's stepped ship of a building hangs American art indoors and city views off its terraces. Friday nights are free after five, and anyone 25 or under never pays at all.",
+  "tags": [
+   "american art",
+   "terraces",
+   "high line",
+   "biennial"
+  ],
+  "links": []
+ },
+ {
+  "name": "Tenement Museum",
+  "kind": "museum",
+  "neighborhood": "Lower East Side",
+  "address": "103 Orchard St, New York, NY",
+  "rank": 1,
+  "blurb": "Guides take small groups through restored apartments at 97 and 103 Orchard, where real immigrant families cooked, sewed and argued over rent. Groups stay tiny and every visit to 97 is guided, so book ahead.",
+  "tags": [
+   "immigration",
+   "history",
+   "tours",
+   "lower east side"
+  ],
+  "links": [
+   {
+    "title": "A Guide to the Tenement Museum",
+    "source": "NYC Tourism",
+    "url": "https://www.nyctourism.com/articles/tenement-museum-guide-lower-east-side/"
+   }
+  ]
+ },
+ {
+  "name": "Museum of Chinese in America",
+  "kind": "museum",
+  "neighborhood": "Chinatown",
+  "address": "215 Centre St, New York, NY",
+  "rank": 2,
+  "blurb": "MOCA tells the Chinese American story from railroad camps to Chinatown storefronts at the edge of the neighborhood it documents. In 2026 it mounted a retrospective of picture book artist Ed Young.",
+  "tags": [
+   "chinese american",
+   "history",
+   "chinatown"
+  ],
+  "links": [
+   {
+    "title": "Ed Young's Bright Worlds to Open at MOCA",
+    "source": "BroadwayWorld",
+    "url": "https://www.broadwayworld.com/article/ED-YOUNGS-BRIGHT-WORLDS-GESTURE-AND-FEELING-IN-60-YEARS-OF-PICTURE-BOOKS-FOR-CHILDREN-To-Open-At-MOCA-20260409"
+   },
+   {
+    "title": "MOCA Luminaries 2026",
+    "source": "I Love NY",
+    "url": "https://www.iloveny.com/thebeat/post/museum-of-chinese-in-america-announces-its-luminaries-for-america250/"
+   }
+  ]
+ },
+ {
+  "name": "The Drawing Center",
+  "kind": "gallery",
+  "neighborhood": "SoHo",
+  "address": "35 Wooster St, New York, NY",
+  "rank": 3,
+  "blurb": "A SoHo ground floor given over entirely to marks on paper, broadly defined. Shows swing from historical finds to artists who barely use pencils, and life drawing sessions let visitors have a go themselves.",
+  "tags": [
+   "drawing",
+   "art",
+   "soho"
+  ],
+  "links": []
+ },
+ {
+  "name": "Judd Foundation",
+  "kind": "museum",
+  "neighborhood": "SoHo",
+  "address": "101 Spring St, New York, NY",
+  "rank": 2,
+  "blurb": "Donald Judd's cast-iron home and studio survives as he arranged it, with art and furniture fixed in place across five floors. Guided visits are small, must be booked, and climb a lot of stairs.",
+  "tags": [
+   "donald judd",
+   "minimalism",
+   "house museum",
+   "soho"
+  ],
+  "links": []
+ },
+ {
+  "name": "Poster House",
+  "kind": "museum",
+  "neighborhood": "Chelsea",
+  "address": "119 W 23rd St, New York, NY",
+  "rank": 3,
+  "blurb": "A museum for paper meant to be pasted over within weeks. Fall 2026 paired Soviet anti-drinking campaigns with Günther Kieser's music posters, and Friday hours stretch to nine at night.",
+  "tags": [
+   "posters",
+   "graphic design",
+   "print"
+  ],
+  "links": []
+ },
+ {
+  "name": "The Frick Collection",
+  "kind": "museum",
+  "neighborhood": "Upper East Side",
+  "address": "1 E 70th St, New York, NY",
+  "rank": 2,
+  "blurb": "Henry Clay Frick's mansion lets Vermeer, Bellini and Rembrandt hang without wall labels, as if the owner just stepped out. Nobody under ten gets in, and Wednesday afternoons are pay what you wish.",
+  "tags": [
+   "old masters",
+   "mansion",
+   "vermeer",
+   "art"
+  ],
+  "links": []
+ },
+ {
+  "name": "The Studio Museum in Harlem",
+  "kind": "museum",
+  "neighborhood": "Harlem",
+  "address": "144 W 125th St, New York, NY",
+  "rank": 2,
+  "blurb": "After more than seven years away it returned in November 2025 to a purpose-built seven floors on 125th Street. A burst sprinkler soaked the gift shop that January, but the art of the African diaspora stayed dry.",
+  "tags": [
+   "black art",
+   "harlem",
+   "contemporary art"
+  ],
+  "links": [
+   {
+    "title": "Harlem's Studio Museum, an important home for Black art, finds a permanent location",
+    "source": "NPR",
+    "url": "https://www.npr.org/2025/11/16/nx-s1-5607245/harlems-studio-museum-an-important-home-for-black-art-finds-a-permanent-location"
+   },
+   {
+    "title": "Studio Museum Evacuates Visitors After \"Sprinkler Emergency\"",
+    "source": "Hyperallergic",
+    "url": "https://hyperallergic.com/studio-museum-evacuates-visitors-after-sprinkler-emergency"
+   }
+  ]
+ },
+ {
+  "name": "Elizabeth Street Garden",
+  "kind": "garden",
+  "neighborhood": "Nolita",
+  "address": "211 Elizabeth St, New York, NY",
+  "rank": 2,
+  "blurb": "Stone lions and salvaged columns loiter among the pear trees at this long-fought-over lot in Nolita. Volunteers keep the gate open through the year, so long as the weather feels warmer than forty degrees.",
+  "tags": [
+   "sculpture",
+   "community garden",
+   "nolita"
+  ],
+  "links": []
+ },
+ {
+  "name": "6th & B Garden",
+  "kind": "garden",
+  "neighborhood": "East Village",
+  "address": "78 Avenue B, New York, NY",
+  "rank": 3,
+  "blurb": "A corner of Alphabet City run by neighbors with plots, paths and firm opinions about native plants. In November 2026 it hosted a native seed library, the sort of event that explains the place better than any sign could.",
+  "tags": [
+   "community garden",
+   "alphabet city",
+   "east village"
+  ],
+  "links": []
+ },
+ {
+  "name": "Bowery Ballroom",
+  "kind": "music",
+  "neighborhood": "Lower East Side",
+  "address": "6 Delancey St, New York, NY",
+  "rank": 2,
+  "blurb": "A balcony, good sightlines and a room just large enough for a band on its way up or happily staying put. Yo La Tengo booked all eight nights of Hanukkah here in 2026 and sold out.",
+  "tags": [
+   "concerts",
+   "indie rock",
+   "live music"
+  ],
+  "links": []
+ },
+ {
+  "name": "Village Vanguard",
+  "kind": "music",
+  "neighborhood": "Greenwich Village",
+  "address": "178 7th Ave S, New York, NY",
+  "rank": 1,
+  "blurb": "Fifteen steps lead down to a triangular basement that has been swinging since 1935. Coltrane and Evans recorded here, the family still runs it, and the house big band has owned Monday nights since 1966.",
+  "tags": [
+   "jazz",
+   "basement",
+   "live music",
+   "big band"
+  ],
+  "links": [
+   {
+    "title": "Top Manhattan Jazz Clubs",
+    "source": "NYC Tourism",
+    "url": "https://www.nyctourism.com/articles/top-manhattan-jazz-clubs/"
+   },
+   {
+    "title": "The Village Vanguard: A Hallowed Basement",
+    "source": "NPR",
+    "url": "https://www.npr.org/2008/08/27/94034531/the-village-vanguard-a-hallowed-basement"
+   }
+  ]
+ },
+ {
+  "name": "Smalls Jazz Club",
+  "kind": "music",
+  "neighborhood": "Greenwich Village",
+  "address": "183 W 10th St, New York, NY",
+  "rank": 2,
+  "blurb": "Seventy-odd people squeeze into a basement where one set runs into another and the jam session begins around midnight. Running since 1994, it is where young players come to be heard by the old ones.",
+  "tags": [
+   "jazz",
+   "jam session",
+   "basement",
+   "live music"
+  ],
+  "links": [
+   {
+    "title": "Top Manhattan Jazz Clubs",
+    "source": "NYC Tourism",
+    "url": "https://www.nyctourism.com/articles/top-manhattan-jazz-clubs/"
+   }
+  ]
+ },
+ {
+  "name": "Metrograph",
+  "kind": "cinema",
+  "neighborhood": "Lower East Side",
+  "address": "7 Ludlow St, New York, NY",
+  "rank": 2,
+  "blurb": "Two screens, a restaurant, a bookshop and its own magazine, all in service of repertory film. A Thanksgiving weekend can jump from Taiwanese spy pictures to trains to a fresh restoration of The Piano.",
+  "tags": [
+   "repertory",
+   "film",
+   "35mm",
+   "bookshop"
+  ],
+  "links": []
+ },
+ {
+  "name": "Film Forum",
+  "kind": "cinema",
+  "neighborhood": "West Village",
+  "address": "209 W Houston St, New York, NY",
+  "rank": 2,
+  "blurb": "The nonprofit house on Houston Street where retrospectives are treated like civic events. Late 2026 brought Rossellini at 120, silent Lubitsch on Mondays, and popcorn that regulars will defend to strangers.",
+  "tags": [
+   "repertory",
+   "art house",
+   "film",
+   "nonprofit"
+  ],
+  "links": []
+ },
+ {
+  "name": "Anthology Film Archives",
+  "kind": "cinema",
+  "neighborhood": "East Village",
+  "address": "32 2nd Ave, New York, NY",
+  "rank": 2,
+  "blurb": "Jonas Mekas and friends made a former courthouse into a fortress for the avant-garde. The Essential Cinema series still rotates, so a Keaton comedy may share an evening with an hour of flickering self-portraits.",
+  "tags": [
+   "avant-garde",
+   "film",
+   "archive",
+   "experimental"
+  ],
+  "links": []
+ },
+ {
+  "name": "La MaMa Experimental Theatre Club",
+  "kind": "theater",
+  "neighborhood": "East Village",
+  "address": "66 E 4th St, New York, NY",
+  "rank": 2,
+  "blurb": "Ellen Stewart's downtown laboratory began in a basement in 1961 and spread along East 4th Street. Expect puppets, opera, dance and languages you do not speak, plus a puppet festival that ran into December 2026.",
+  "tags": [
+   "experimental theater",
+   "puppets",
+   "off off broadway"
+  ],
+  "links": []
+ },
+ {
+  "name": "Argosy Book Store",
+  "kind": "books",
+  "neighborhood": "Midtown East",
+  "address": "116 E 59th St, New York, NY",
+  "rank": 2,
+  "blurb": "Six floors of old books, antique maps and autographs, founded in 1925 by Louis Cohen and now with his family's third generation. Take the elevator up and lose an afternoon to nineteenth-century atlases.",
+  "tags": [
+   "rare books",
+   "maps",
+   "prints",
+   "antiquarian"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   }
+  ]
+ },
+ {
+  "name": "Yu and Me Books",
+  "kind": "books",
+  "neighborhood": "Chinatown",
+  "address": "44 Mulberry St, New York, NY",
+  "rank": 3,
+  "blurb": "An independent shop on Mulberry Street that champions Asian American and immigrant writers, with tea and snug seats for testing the first chapter. Late hours from Thursday to Saturday suit browsing after dumplings.",
+  "tags": [
+   "bookstore",
+   "asian american",
+   "immigrant stories",
+   "cafe"
+  ],
+  "links": []
+ },
+ {
+  "name": "Word Up Community Bookshop",
+  "kind": "books",
+  "neighborhood": "Washington Heights",
+  "address": "2113 Amsterdam Ave, New York, NY",
+  "rank": 3,
+  "blurb": "A collective of neighbors runs this bilingual shop, with lotería nights, an artist market and the Recirculation project for used books. It feels more like a block association that happens to sell novels.",
+  "tags": [
+   "bookstore",
+   "bilingual",
+   "community",
+   "uptown"
+  ],
+  "links": []
+ },
+ {
+  "name": "Bocabierta",
+  "kind": "books",
+  "neighborhood": "East Village",
+  "address": "138 E 3rd St, New York, NY",
+  "rank": 3,
+  "blurb": "A Spanish-language bookstore that opened on East Third Street in November 2026, aiming to fill the hole left when Lectorum and Macondo vanished from 14th Street nearly two decades earlier.",
+  "tags": [
+   "spanish",
+   "bookstore",
+   "libreria",
+   "latin american"
+  ],
+  "links": []
+ },
+ {
+  "name": "Essex Market",
+  "kind": "market",
+  "neighborhood": "Lower East Side",
+  "address": "88 Essex St, New York, NY",
+  "rank": 2,
+  "blurb": "La Guardia's pushcart-clearing market now lives in a bright hall across Delancey from its old sheds. Fishmongers and fruit stands share the floor with Shopsin's gloriously endless menu, Moroccan tagines and an art gallery.",
+  "tags": [
+   "food hall",
+   "groceries",
+   "shopsins",
+   "vendors"
+  ],
+  "links": []
+ },
+ {
+  "name": "C.O. Bigelow",
+  "kind": "shop",
+  "neighborhood": "Greenwich Village",
+  "address": "414 6th Ave, New York, NY",
+  "rank": 3,
+  "blurb": "A working pharmacy under old gaslight fixtures that calls itself the oldest apothecary in the country. The lemon body cream follows an 1870 recipe, and the owner is the third generation of his family behind the counter.",
+  "tags": [
+   "apothecary",
+   "pharmacy",
+   "soap",
+   "historic"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   }
+  ]
+ },
+ {
+  "name": "The Bronx Museum",
+  "kind": "museum",
+  "neighborhood": "Concourse",
+  "address": "1040 Grand Concourse, Bronx, NY",
+  "rank": 3,
+  "blurb": "Free contemporary art on the Grand Concourse, kept open while builders rework the building around it. Saya Woolfalk's show ran from fall 2026, and First Fridays turn the place into a neighborhood party.",
+  "tags": [
+   "contemporary art",
+   "free",
+   "bronx"
+  ],
+  "links": []
+ },
+ {
+  "name": "Casa Amadeo",
+  "kind": "shop",
+  "neighborhood": "Longwood",
+  "address": "786 Prospect Ave, Bronx, NY",
+  "rank": 2,
+  "blurb": "Counted as the city's oldest continuously operating Latin music store, with roots in a 1927 shop started by the Hernández family in East Harlem. This Longwood storefront opened in 1941 and remains a landmark of mambo and salsa memory.",
+  "tags": [
+   "latin music",
+   "records",
+   "salsa",
+   "historic"
+  ],
+  "links": [
+   {
+    "title": "17 NYC businesses that feel like old New York",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   }
+  ]
+ },
+ {
+  "name": "Wave Hill",
+  "kind": "garden",
+  "neighborhood": "Riverdale",
+  "address": "4900 Independence Ave, Bronx, NY",
+  "rank": 2,
+  "blurb": "Twenty-eight acres of gardens and woods look straight across the Hudson at the Palisades. Sit under the pergola, visit the conservatory in winter, and come on a Thursday when admission is free.",
+  "tags": [
+   "garden",
+   "hudson river",
+   "conservatory",
+   "views"
+  ],
+  "links": []
+ },
+ {
+  "name": "Arthur Avenue Retail Market",
+  "kind": "market",
+  "neighborhood": "Belmont",
+  "address": "2344 Arthur Ave, Bronx, NY",
+  "rank": 2,
+  "blurb": "The indoor heart of Belmont's Italian shopping strip, where cigar rollers, butchers and produce stands share one roof. Mike's Deli builds an eggplant parm hero that makes lunch elsewhere unnecessary.",
+  "tags": [
+   "italian",
+   "food hall",
+   "deli",
+   "cigars"
+  ],
+  "links": [
+   {
+    "title": "The 13 Best Restaurants On Arthur Avenue",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/arthur-avenue-restaurants-bronx"
+   }
+  ]
+ },
+ {
+  "name": "St. George Theatre",
+  "kind": "theater",
+  "neighborhood": "St. George",
+  "address": "35 Hyatt St, Staten Island, NY",
+  "rank": 2,
+  "blurb": "A 1929 vaudeville palace with one of the era's largest cantilevered balconies, steps from the ferry. After lives as a roller rink and nightclub, a dance teacher and her daughters saved it from demolition.",
+  "tags": [
+   "vaudeville",
+   "concerts",
+   "movie palace",
+   "staten island"
+  ],
+  "links": []
+ },
+ {
+  "name": "Snug Harbor Cultural Center & Botanical Garden",
+  "kind": "garden",
+  "neighborhood": "Livingston",
+  "address": "1000 Richmond Ter, Staten Island, NY",
+  "rank": 2,
+  "blurb": "A retirement home for sailors became a campus of Greek Revival halls, museums and gardens on the Kill Van Kull. Seek out the Chinese Scholar's Garden, all moon gates and rockery, or the winter lanterns.",
+  "tags": [
+   "botanical garden",
+   "scholars garden",
+   "greek revival",
+   "lanterns"
+  ],
+  "links": []
+ },
+ {
+  "name": "Loew's Jersey Theatre",
+  "kind": "theater",
+  "neighborhood": "Journal Square",
+  "address": "54 Journal Square, Jersey City, NJ",
+  "rank": 2,
+  "blurb": "One of five Wonder Theatres built in 1929, its gilded lobby outlived a closing and a demolition plan. A vast restoration has turned it back into a live house, directly across from the PATH station.",
+  "tags": [
+   "movie palace",
+   "concerts",
+   "wonder theatre",
+   "jersey city"
+  ],
+  "links": []
+ },
+ {
+  "name": "Little City Books",
+  "kind": "books",
+  "neighborhood": "Hoboken",
+  "address": "100 Bloomfield St, Hoboken, NJ",
+  "rank": 3,
+  "blurb": "Hoboken's independent bookstore, a short walk from the PATH, with strong children's shelves and regular author visits. Its newsletter goes out weekly-ish, which tells you plenty about the tone of the place.",
+  "tags": [
+   "bookstore",
+   "childrens books",
+   "hoboken",
+   "readings"
+  ],
+  "links": []
+ }
+]

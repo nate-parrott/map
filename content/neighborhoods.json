@@ -1,0 +1,1076 @@
+[
+ {
+  "name": "Park Slope",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.98,
+  "lat": 40.6715,
+  "blurb": "Long blocks of brownstone and limestone running downhill from Prospect Park, with stoops that double as front porches. Strollers, book carts, the Food Coop and Saturday greenmarket set the pace; Fifth Avenue eats, Seventh Avenue errands.",
+  "facts": [
+   "The 1973 historic district covers one of the largest runs of intact Victorian rowhouses in the country.",
+   "The slope is real: it is the hill the Continental Army retreated down in August 1776."
+  ]
+ },
+ {
+  "name": "Gowanus",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.9905,
+  "lat": 40.6755,
+  "blurb": "A canal, its ghosts, and a fast-growing wall of new towers. Metal shops, climbing gyms, shuffleboard and artists' studios share blocks with Superfund dredging barges.",
+  "facts": [
+   "The canal was dug from a tidal creek in the 1850s and 60s.",
+   "Dredging of its famous 'black mayonnaise' began in 2020."
+  ]
+ },
+ {
+  "name": "Prospect Heights",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.969,
+  "lat": 40.6775,
+  "blurb": "A compact triangle between the museum, the arena and the park. Vanderbilt Avenue closes to cars on summer weekends and becomes one long dinner table.",
+  "facts": [
+   "The Brooklyn Museum, the Central Library and the Botanic Garden all sit on its edge."
+  ]
+ },
+ {
+  "name": "Windsor Terrace",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.9785,
+  "lat": 40.6545,
+  "blurb": "Nine blocks wide and wedged between Prospect Park and Green-Wood, this is a village that forgot to become a neighborhood. Frame houses, old bars, kids on bikes.",
+  "facts": [
+   "Farrell's Bar has been pouring since 1933."
+  ]
+ },
+ {
+  "name": "South Slope",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.989,
+  "lat": 40.664,
+  "blurb": "The Slope's scruffier lower half: vinyl siding, narrow frame houses, music bars and some of the best cheap lunches on Fifth Avenue.",
+  "facts": [
+   "The 16th Street armory next door once housed cavalry horses."
+  ]
+ },
+ {
+  "name": "Carroll Gardens",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.999,
+  "lat": 40.6795,
+  "blurb": "Deep front gardens with shrines and fig trees, pork stores that have outlasted three waves of newcomers, and a French contingent who bring petanque to Smith Street every July.",
+  "facts": [
+   "An 1846 law set the houses back so far from the street that each one got a garden."
+  ]
+ },
+ {
+  "name": "Cobble Hill",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.9965,
+  "lat": 40.6865,
+  "blurb": "Small, leafy and impeccably kept. Court Street supplies the bakeries and the movie house; the mews and back lanes supply the jealousy.",
+  "facts": [
+   "Warren Place's 1870s workers' cottages are eleven feet wide."
+  ]
+ },
+ {
+  "name": "Boerum Hill",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.9845,
+  "lat": 40.6858,
+  "blurb": "Greek Revival rows tucked behind downtown, with Atlantic Avenue's Middle Eastern grocers on one edge and Smith Street on the other.",
+  "facts": [
+   "Jonathan Lethem's 'The Fortress of Solitude' is set on Dean Street."
+  ]
+ },
+ {
+  "name": "Red Hook",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -74.009,
+  "lat": 40.6755,
+  "blurb": "Cobblestones, Civil War warehouses and the only full-face view of the Statue of Liberty on land. Cut off by the expressway and the missing subway, it runs on ferries, key lime pie and stubbornness.",
+  "facts": [
+   "Dutch settlers named it Roode Hoek for its red clay point.",
+   "Soccer-field food vendors have cooked here on summer weekends since the 1970s."
+  ]
+ },
+ {
+  "name": "Columbia Street Waterfront District",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -74.0035,
+  "lat": 40.6865,
+  "blurb": "A sliver of houses between the BQE trench and the container cranes, sleepy and salty.",
+  "facts": [
+   "The waterfront here is still a working container port."
+  ]
+ },
+ {
+  "name": "Brooklyn Heights",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.9955,
+  "lat": 40.696,
+  "blurb": "America's first suburb and the city's first historic district. Carriage lanes, church spires and a promenade hung over the highway with the whole harbor in front of it.",
+  "facts": [
+   "Whitman, Auden, Capote and Arthur Miller all lived here.",
+   "It became New York's first landmarked district in 1965."
+  ]
+ },
+ {
+  "name": "Dumbo",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.9885,
+  "lat": 40.703,
+  "blurb": "Belgian block, loft windows and two bridges overhead. Once cardboard boxes and coffee, now galleries, tech offices and a nonstop line of people photographing Washington Street.",
+  "facts": [
+   "The name was coined by residents in 1978, partly to scare off developers."
+  ]
+ },
+ {
+  "name": "Downtown Brooklyn",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.986,
+  "lat": 40.6925,
+  "blurb": "Courthouses, colleges, discount sneakers on Fulton Street, and a skyline that doubled in fifteen years. The Brooklyn Tower now tops them all.",
+  "facts": [
+   "Fulton Mall was the borough's department-store row; Abraham & Straus opened here in 1865."
+  ]
+ },
+ {
+  "name": "Brooklyn Navy Yard",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.971,
+  "lat": 40.7005,
+  "blurb": "Three hundred acres of dry docks and foundries, reborn as a city-owned hive of distillers, set builders, rooftop farmers and robot makers.",
+  "facts": [
+   "The USS Arizona and USS Missouri were both built here.",
+   "Dry Dock 1, opened in 1851, is still in use."
+  ]
+ },
+ {
+  "name": "Fort Greene",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.9745,
+  "lat": 40.6895,
+  "blurb": "BAM, brownstones and a hilltop park by Olmsted and Vaux. It nurtured a generation of Black artists in the 80s and 90s, Spike Lee's 40 Acres among them.",
+  "facts": [
+   "The park's column honors more than 11,000 people who died on British prison ships."
+  ]
+ },
+ {
+  "name": "Clinton Hill",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.9655,
+  "lat": 40.6895,
+  "blurb": "Oil money mansions on Clinton Avenue, Pratt's sculpture-strewn campus, and Biggie's old corner a few blocks east.",
+  "facts": [
+   "Charles Pratt of Standard Oil built four mansions here as wedding presents for his sons."
+  ]
+ },
+ {
+  "name": "Crown Heights",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.945,
+  "lat": 40.6705,
+  "blurb": "Eastern Parkway splits it: Caribbean roti shops and dollar vans on one side, Lubavitch headquarters on the other, and everyone on the parkway for Labor Day's mas.",
+  "facts": [
+   "Eastern Parkway, 1874, was billed as the world's first parkway.",
+   "The Children's Museum, 1899, was the first of its kind."
+  ]
+ },
+ {
+  "name": "Bedford-Stuyvesant",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.9415,
+  "lat": 40.687,
+  "blurb": "Some of the grandest brownstone blocks in the city and one of its great Black capitals. Block parties, church hats, murals, gardens, and a soundtrack from Lena Horne to Biggie.",
+  "facts": [
+   "Weeksville, on its edge, was founded by free Black New Yorkers in 1838."
+  ]
+ },
+ {
+  "name": "Bushwick",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.9225,
+  "lat": 40.6945,
+  "blurb": "Warehouse walls that change every season, taquerias under the M, dance floors behind roll-down gates. German breweries built it; the murals rebuilt it.",
+  "facts": [
+   "In the 1890s a fourteen-block stretch held eleven breweries."
+  ]
+ },
+ {
+  "name": "Williamsburg",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.957,
+  "lat": 40.7135,
+  "blurb": "Hasidic shtetl, Puerto Rican and Dominican Southside, Italian old guard, glass waterfront. Few places have been declared over so many times and remain so crowded.",
+  "facts": [
+   "The bridge, opened 1903, was the world's longest suspension span for two decades."
+  ]
+ },
+ {
+  "name": "Greenpoint",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.9515,
+  "lat": 40.7295,
+  "blurb": "Poland's outpost on Newtown Creek: pierogi, pillowy donuts and church bells, plus film studios and natural wine. The G is its lifeline and its alibi.",
+  "facts": [
+   "The ironclad USS Monitor was launched here in 1862."
+  ]
+ },
+ {
+  "name": "Ridgewood",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.902,
+  "lat": 40.7045,
+  "blurb": "Mile upon mile of golden Kreischer brick on the Queens line. German clubs, Romanian grills, Ecuadorian bakeries, and the bars Bushwick spilled over.",
+  "facts": [
+   "Nearly three thousand of its buildings are on the National Register."
+  ]
+ },
+ {
+  "name": "Sunset Park",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -74.0055,
+  "lat": 40.6465,
+  "blurb": "Two main streets and two worlds: tacos on Fifth Avenue, hand-pulled noodles on Eighth. From the park on the hill you see the harbor, the Statue and the whole skyline at once.",
+  "facts": [
+   "Industry City and the Army Terminal once handled much of the nation's war freight."
+  ]
+ },
+ {
+  "name": "Bay Ridge",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -74.0285,
+  "lat": 40.6305,
+  "blurb": "Shore Road mansions, Norwegian ghosts, and now one of the largest Arab communities in America along Fifth Avenue. The Verrazzano fills the end of every street.",
+  "facts": [
+   "The May Norwegian parade has marched here for generations."
+  ]
+ },
+ {
+  "name": "Dyker Heights",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -74.011,
+  "lat": 40.6215,
+  "blurb": "Broad lawns, stone lions, and in December a blaze of Christmas lights visible from the next borough.",
+  "facts": [
+   "The light displays took off in the 1980s and now draw busloads."
+  ]
+ },
+ {
+  "name": "Bensonhurst",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.994,
+  "lat": 40.611,
+  "blurb": "Fig trees and Madonna statues, hot bread on 18th Avenue, bubble tea on 86th Street under the D train that Popeye Doyle chased.",
+  "facts": [
+   "The elevated on 86th Street starred in 'The French Connection'."
+  ]
+ },
+ {
+  "name": "Bath Beach",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -74.004,
+  "lat": 40.6015,
+  "blurb": "A resort turned rowhouse quarter, looking out over Gravesend Bay toward the bridge.",
+  "facts": [
+   "It was named for the English spa town."
+  ]
+ },
+ {
+  "name": "Borough Park",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.996,
+  "lat": 40.633,
+  "blurb": "One of the world's largest Hasidic communities. Thirteenth Avenue hums until the siren announces Shabbat, then goes perfectly quiet.",
+  "facts": [
+   "Its birth rate is among the highest in the city."
+  ]
+ },
+ {
+  "name": "Kensington",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.9735,
+  "lat": 40.642,
+  "blurb": "Bangladeshi sweets on McDonald Avenue, Uzbek plov, Polish delis and Victorian porches, all inside about ten blocks.",
+  "facts": [
+   "One of the most linguistically mixed zip codes in the city."
+  ]
+ },
+ {
+  "name": "Ditmas Park",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.9625,
+  "lat": 40.6385,
+  "blurb": "Freestanding Victorians with turrets and porch swings, a short walk from a subway that says you are still in the city. Cortelyou Road supplies dinner.",
+  "facts": [
+   "The streets got grand English names to lure buyers: Marlborough, Rugby, Argyle."
+  ]
+ },
+ {
+  "name": "Flatbush",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.959,
+  "lat": 40.649,
+  "blurb": "Jerk smoke, dollar vans, church marquees and Kings Theatre's gold ceiling. Little Haiti and Little Caribbean overlap along the avenue.",
+  "facts": [
+   "The Reformed church at Church Avenue dates its congregation to 1654."
+  ]
+ },
+ {
+  "name": "East Flatbush",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.93,
+  "lat": 40.65,
+  "blurb": "Brooklyn's Caribbean heartland, deep into the grid: bakeries with beef patties and coco bread on nearly every corner.",
+  "facts": [
+   "Shirley Chisholm came up through its politics."
+  ]
+ },
+ {
+  "name": "Midwood",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.96,
+  "lat": 40.622,
+  "blurb": "Tudor houses, kosher delis, Brooklyn College's Georgian quad, and the pizza counter at Avenue J that made people take the Q on purpose.",
+  "facts": [
+   "Vitagraph made silent movies here from 1906."
+  ]
+ },
+ {
+  "name": "Sheepshead Bay",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.9445,
+  "lat": 40.589,
+  "blurb": "Fishing boats on one side of Emmons Avenue, clam bars and Turkish and Russian restaurants on the other, swans in between.",
+  "facts": [
+   "Named for a fish with sheep-like teeth."
+  ]
+ },
+ {
+  "name": "Brighton Beach",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.96,
+  "lat": 40.578,
+  "blurb": "Little Odessa by the sea: smoked fish, fur hats, chess, and sunbathers against a wall in March. The Q rattles over the whole show.",
+  "facts": [
+   "Soviet Jewish emigres transformed it from the 1970s on."
+  ]
+ },
+ {
+  "name": "Coney Island",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.9835,
+  "lat": 40.5765,
+  "blurb": "The people's playground: Cyclone, Wonder Wheel, Nathan's, mermaids. Half faded, fully alive, and free once you reach the boardwalk.",
+  "facts": [
+   "The Cyclone has been rattling since 1927.",
+   "The hot dog contest is held every Fourth of July."
+  ]
+ },
+ {
+  "name": "Sea Gate",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -74.0085,
+  "lat": 40.5775,
+  "blurb": "A gated enclave at Coney Island's western tip with its own police and its own beach.",
+  "facts": [
+   "Its lighthouse had one of the last civilian keepers in the country."
+  ]
+ },
+ {
+  "name": "Gravesend",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.974,
+  "lat": 40.597,
+  "blurb": "Laid out in 1645 by Lady Deborah Moody, the only colonial town here founded by a woman. The little square of her plan survives.",
+  "facts": [
+   "It was one of Brooklyn's six original towns."
+  ]
+ },
+ {
+  "name": "Canarsie",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.902,
+  "lat": 40.64,
+  "blurb": "The L's last stop: rowhouses, a fishing pier on Jamaica Bay and, once, a trolley-park resort called Golden City.",
+  "facts": [
+   "Named for the Lenape people who lived around the bay."
+  ]
+ },
+ {
+  "name": "East New York",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.8825,
+  "lat": 40.6665,
+  "blurb": "A big working-class neighborhood with more community gardens than almost anywhere in the city and a farmers' market that sells what they grow.",
+  "facts": [
+   "Developer John Pitkin named it in 1835 hoping to rival New York itself."
+  ]
+ },
+ {
+  "name": "Brownsville",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.91,
+  "lat": 40.663,
+  "blurb": "Boxers, murals and fierce local loyalty. Once the Jewish Lower East Side's overflow, it bred Mike Tyson, Riddick Bowe and a lot of music.",
+  "facts": [
+   "Margaret Sanger opened the country's first birth-control clinic here in 1916."
+  ]
+ },
+ {
+  "name": "Marine Park",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.927,
+  "lat": 40.609,
+  "blurb": "Detached houses beside Brooklyn's biggest park, where salt marsh, bocce and cricket coexist.",
+  "facts": [
+   "The salt marsh trail follows a creek the Dutch used as a mill pond."
+  ]
+ },
+ {
+  "name": "Financial District",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -74.009,
+  "lat": 40.7065,
+  "blurb": "Crooked Dutch lanes at the bottom of canyons of money. Suits by day, stroller traffic by night, tourists at the Bull always.",
+  "facts": [
+   "Wall Street follows the line of a 1653 Dutch palisade."
+  ]
+ },
+ {
+  "name": "Battery Park City",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -74.016,
+  "lat": 40.7115,
+  "blurb": "A planned quarter built on landfill, much of it dug from the World Trade Center's foundations. Esplanade, ferries, sunsets.",
+  "facts": [
+   "No part of it existed before the 1970s."
+  ]
+ },
+ {
+  "name": "Tribeca",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -74.0085,
+  "lat": 40.7175,
+  "blurb": "Butter-and-egg warehouses turned into the quietest expensive blocks in town. Cobbles, loading docks, film festival.",
+  "facts": [
+   "The name began as a planners' label for one triangular block."
+  ]
+ },
+ {
+  "name": "Chinatown",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.9975,
+  "lat": 40.7155,
+  "blurb": "Fish on ice, mahjong in Columbus Park, dollar dumplings and banquet halls. Cantonese at the core, Fujianese along East Broadway.",
+  "facts": [
+   "Doyers Street's bend earned the name Bloody Angle."
+  ]
+ },
+ {
+  "name": "Little Italy",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.9973,
+  "lat": 40.7195,
+  "blurb": "A few red-sauce blocks of Mulberry and a September feast, hanging on with style.",
+  "facts": [
+   "In 1910 nearly ten thousand Italians lived in two square miles here."
+  ]
+ },
+ {
+  "name": "Lower East Side",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.985,
+  "lat": 40.716,
+  "blurb": "Pushcarts, pickles and tenements, then punk, then cocktails. The bialys survived all of it.",
+  "facts": [
+   "In 1900 it was among the most crowded places on earth."
+  ]
+ },
+ {
+  "name": "East Village",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.984,
+  "lat": 40.7275,
+  "blurb": "St. Marks, Tompkins Square, Ukrainian diners, and a defiance that outlives every rent increase. Punk was born a few doors off the Bowery.",
+  "facts": [
+   "Community gardens here began as seed bombs thrown over fences in 1973."
+  ]
+ },
+ {
+  "name": "SoHo",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -74.001,
+  "lat": 40.7235,
+  "blurb": "The greatest concentration of cast-iron facades in the world. Artists saved it, galleries made it, shops inherited it.",
+  "facts": [
+   "Residents of the 60s hid their beds to dodge factory zoning."
+  ]
+ },
+ {
+  "name": "NoHo",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -73.993,
+  "lat": 40.7275,
+  "blurb": "Four blocks of Astor-era grandeur and loft parties between the Villages.",
+  "facts": [
+   "Colonnade Row's columns date to 1833."
+  ]
+ },
+ {
+  "name": "Greenwich Village",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.9985,
+  "lat": 40.7335,
+  "blurb": "Where the grid gives up. Folk basements, comedy cellars, chess hustlers, and the arch that every march ends at.",
+  "facts": [
+   "Its crooked streets predate the 1811 grid."
+  ]
+ },
+ {
+  "name": "West Village",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -74.004,
+  "lat": 40.735,
+  "blurb": "Ivy, gas lamps, hidden gardens and the Stonewall Inn. Streets that make West 4th cross West 10th.",
+  "facts": [
+   "75½ Bedford Street is nine and a half feet wide."
+  ]
+ },
+ {
+  "name": "Chelsea",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -74.001,
+  "lat": 40.7455,
+  "blurb": "Hundreds of galleries in old taxi garages, a park on an elevated railway, and rows of townhouses around a seminary close.",
+  "facts": [
+   "The Oreo was invented in what is now Chelsea Market."
+  ]
+ },
+ {
+  "name": "Meatpacking District",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -74.0075,
+  "lat": 40.7405,
+  "blurb": "Metal awnings and slick cobbles, from sides of beef to nightclubs to the Whitney.",
+  "facts": [
+   "About 250 slaughterhouses worked here in 1900."
+  ]
+ },
+ {
+  "name": "Flatiron District",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.9895,
+  "lat": 40.7405,
+  "blurb": "Ladies' Mile's department stores, Madison Square's trees, and one thin famous building.",
+  "facts": [
+   "'23 skidoo' supposedly referred to the wind at its corner."
+  ]
+ },
+ {
+  "name": "Gramercy",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.984,
+  "lat": 40.737,
+  "blurb": "A locked park with four hundred keys and some of the handsomest blocks in the city.",
+  "facts": [
+   "Gramercy Park has been private since 1831."
+  ]
+ },
+ {
+  "name": "Koreatown",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -73.9865,
+  "lat": 40.7478,
+  "blurb": "One block of 32nd Street stacked ten stories high with barbecue, karaoke and spas, open all night.",
+  "facts": [
+   "Signs climb the buildings because the restaurants do too."
+  ]
+ },
+ {
+  "name": "Hell's Kitchen",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.992,
+  "lat": 40.7635,
+  "blurb": "Gang lore, stagehands and Ninth Avenue's miles of cheap dinners. Actors live here because they can walk to work.",
+  "facts": [
+   "Alicia Keys grew up in Manhattan Plaza."
+  ]
+ },
+ {
+  "name": "Theater District",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.9865,
+  "lat": 40.759,
+  "blurb": "Forty-one Broadway houses within a few blocks, and Times Square buzzing in the middle like a transformer.",
+  "facts": [
+   "Broadway was nicknamed the Great White Way for its early electric signs."
+  ]
+ },
+ {
+  "name": "Midtown",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.979,
+  "lat": 40.7555,
+  "blurb": "Grand Central, Rockefeller, Chrysler: the skyline's greatest hits and half a million commuters humming along.",
+  "facts": [
+   "The Chrysler spire was assembled in secret and raised in ninety minutes."
+  ]
+ },
+ {
+  "name": "Murray Hill",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -73.9775,
+  "lat": 40.748,
+  "blurb": "Curry Hill at its southern end, brownstones in the middle, first apartments everywhere else.",
+  "facts": [
+   "Mrs. Murray is said to have delayed the British here with cake and madeira."
+  ]
+ },
+ {
+  "name": "Upper East Side",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.9595,
+  "lat": 40.7735,
+  "blurb": "Museum Mile, limestone, doormen, and east of Lex a livelier village of beer halls and schnitzel left by old Yorkville.",
+  "facts": [
+   "The Second Avenue subway opened in 2017, about a century after it was proposed."
+  ]
+ },
+ {
+  "name": "Upper West Side",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.9755,
+  "lat": 40.787,
+  "blurb": "Bagels, opera, dinosaurs and opinions. Grand apartment blocks between two parks, with Zabar's holding the middle.",
+  "facts": [
+   "The Dakota was mocked as being as far away as the Dakotas."
+  ]
+ },
+ {
+  "name": "Central Park",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -73.966,
+  "lat": 40.7825,
+  "blurb": "An entirely made landscape: 843 acres of dug lakes, piled hills and planted wilderness, finished in 1876.",
+  "facts": [
+   "Olmsted and Vaux sank the crosstown roads so you would not see traffic."
+  ]
+ },
+ {
+  "name": "Morningside Heights",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.9615,
+  "lat": 40.8095,
+  "blurb": "Columbia, the largest Gothic cathedral in the Americas, and Grant's Tomb, up on a rocky shelf.",
+  "facts": [
+   "St. John the Divine, begun in 1892, is still unfinished."
+  ]
+ },
+ {
+  "name": "Harlem",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.945,
+  "lat": 40.8115,
+  "blurb": "The Apollo, the Schomburg, Sylvia's, strivers' rows and stoop preachers: a capital of Black culture for more than a century.",
+  "facts": [
+   "The renaissance of the 1920s was centered on 135th Street."
+  ]
+ },
+ {
+  "name": "East Harlem",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.939,
+  "lat": 40.7955,
+  "blurb": "El Barrio: botanicas, murals, cuchifritos, and one last coal oven from Italian Harlem.",
+  "facts": [
+   "Tito Puente grew up on 110th Street."
+  ]
+ },
+ {
+  "name": "Washington Heights",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.9395,
+  "lat": 40.8415,
+  "blurb": "Dominican New York on the island's highest ground, with chimichurri trucks, bachata and a medieval museum on the cliff.",
+  "facts": [
+   "Fort Washington fell to the British here in 1776."
+  ]
+ },
+ {
+  "name": "Roosevelt Island",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -73.9505,
+  "lat": 40.761,
+  "blurb": "A skinny planned town reached by red tram, with lighthouse, ruins and Louis Kahn's last monument.",
+  "facts": [
+   "It was once called Welfare Island."
+  ]
+ },
+ {
+  "name": "Long Island City",
+  "borough": "Queens",
+  "rank": 1,
+  "lon": -73.9485,
+  "lat": 40.7465,
+  "blurb": "The Pepsi sign, MoMA PS1, film stages, and a forest of towers that grew in a decade.",
+  "facts": [
+   "Five Pointz, the graffiti mecca, stood here until 2013."
+  ]
+ },
+ {
+  "name": "Astoria",
+  "borough": "Queens",
+  "rank": 1,
+  "lon": -73.9235,
+  "lat": 40.7665,
+  "blurb": "Grilled octopus and frappes, Egyptian seafood on Steinway, Bohemian Hall's shady beer garden, and a pool under the Hell Gate Bridge.",
+  "facts": [
+   "Named for John Jacob Astor, who never set foot in it."
+  ]
+ },
+ {
+  "name": "Sunnyside",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.921,
+  "lat": 40.7435,
+  "blurb": "Under a neon arch on the 7: Romanian, Turkish, Paraguayan and Irish, and Lewis Mumford's beloved garden courts.",
+  "facts": [
+   "Sunnyside Gardens, 1924, pioneered shared courtyards."
+  ]
+ },
+ {
+  "name": "Woodside",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.9035,
+  "lat": 40.7455,
+  "blurb": "Irish pubs meet Little Manila. Breakfast can be rashers or sinigang, and probably both.",
+  "facts": [
+   "Once named for a newspaper column, 'Letters from Woodside'."
+  ]
+ },
+ {
+  "name": "Jackson Heights",
+  "borough": "Queens",
+  "rank": 1,
+  "lon": -73.883,
+  "lat": 40.7555,
+  "blurb": "Garden co-ops, then Roosevelt Avenue: momos, arepas, jalebi and tacos, with perhaps 160 languages in earshot.",
+  "facts": [
+   "Scrabble was devised at its Methodist church."
+  ]
+ },
+ {
+  "name": "Elmhurst",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.88,
+  "lat": 40.7365,
+  "blurb": "Thai, Indonesian, Taiwanese and Tibetan kitchens elbow to elbow, with temples tucked down the side streets.",
+  "facts": [
+   "Founded in 1652 as Middelburg, later Newtown."
+  ]
+ },
+ {
+  "name": "Corona",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.86,
+  "lat": 40.747,
+  "blurb": "Louis Armstrong's brick house, lemon ice by the bocce court, and some of the best Mexican and Ecuadorian food in the city.",
+  "facts": [
+   "Armstrong lived on 107th Street from 1943 until he died."
+  ]
+ },
+ {
+  "name": "Flushing",
+  "borough": "Queens",
+  "rank": 1,
+  "lon": -73.8305,
+  "lat": 40.7595,
+  "blurb": "Main Street is a world city of its own: food-court dumplings, herbalists, megamalls, and planes sliding in overhead.",
+  "facts": [
+   "The Flushing Remonstrance of 1657 argued for religious freedom."
+  ]
+ },
+ {
+  "name": "Forest Hills",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.845,
+  "lat": 40.7195,
+  "blurb": "A Tudor railway village with a tennis stadium that once hosted the US Open and now hosts rock bands.",
+  "facts": [
+   "The Ramones met at Forest Hills High."
+  ]
+ },
+ {
+  "name": "Jamaica",
+  "borough": "Queens",
+  "rank": 1,
+  "lon": -73.7985,
+  "lat": 40.7025,
+  "blurb": "A colonial market town turned transit capital: the AirTrain, the LIRR and Jamaica Avenue's bustle.",
+  "facts": [
+   "Rufus King, a signer of the Constitution, lived in the park's mansion."
+  ]
+ },
+ {
+  "name": "Ozone Park",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.844,
+  "lat": 40.677,
+  "blurb": "Rowhouses by the racino, old Italian clubs and a growing Little Bangladesh at City Line.",
+  "facts": [
+   "The name promised fresh ocean breezes to 1880s buyers."
+  ]
+ },
+ {
+  "name": "Howard Beach",
+  "borough": "Queens",
+  "rank": 3,
+  "lon": -73.837,
+  "lat": 40.6575,
+  "blurb": "Canals, boats behind ranch houses, and Cross Bay's clam joints.",
+  "facts": [
+   "It began as a resort hotel on a pier in the 1890s."
+  ]
+ },
+ {
+  "name": "Rockaway Beach",
+  "borough": "Queens",
+  "rank": 1,
+  "lon": -73.8165,
+  "lat": 40.5865,
+  "blurb": "The subway to the surf. Tacos, boards, bungalows, and a boardwalk rebuilt stronger after Sandy.",
+  "facts": [
+   "It has the city's only legal surfing beaches."
+  ]
+ },
+ {
+  "name": "Bayside",
+  "borough": "Queens",
+  "rank": 3,
+  "lon": -73.771,
+  "lat": 40.7685,
+  "blurb": "Little Neck Bay, Bell Boulevard's bars and a commuter calm.",
+  "facts": [
+   "Silent-film stars kept summer houses here."
+  ]
+ },
+ {
+  "name": "Mott Haven",
+  "borough": "The Bronx",
+  "rank": 1,
+  "lon": -73.923,
+  "lat": 40.809,
+  "blurb": "Piano factories and rowhouse rows at the Bronx's doorstep, with salsa and hip-hop in its bones.",
+  "facts": [
+   "Jordan Mott's ironworks gave it its name."
+  ]
+ },
+ {
+  "name": "Belmont",
+  "borough": "The Bronx",
+  "rank": 1,
+  "lon": -73.8885,
+  "lat": 40.855,
+  "blurb": "The real Little Italy: Arthur Avenue's bread, mozzarella, and a market hall where cigars are still rolled.",
+  "facts": [
+   "Dion named the Belmonts after Belmont Avenue."
+  ]
+ },
+ {
+  "name": "Fordham",
+  "borough": "The Bronx",
+  "rank": 2,
+  "lon": -73.8985,
+  "lat": 40.862,
+  "blurb": "Gothic campus, Grand Concourse crowds, and the cottage where Poe wrote 'Annabel Lee'.",
+  "facts": [
+   "Fordham Road is the Bronx's busiest shopping street."
+  ]
+ },
+ {
+  "name": "High Bridge",
+  "borough": "The Bronx",
+  "rank": 3,
+  "lon": -73.9265,
+  "lat": 40.838,
+  "blurb": "Named for the city's oldest bridge, an 1848 aqueduct you can walk across again.",
+  "facts": [
+   "Hip-hop's founding party, in 1973, was just up the hill on Sedgwick Avenue."
+  ]
+ },
+ {
+  "name": "Hunts Point",
+  "borough": "The Bronx",
+  "rank": 2,
+  "lon": -73.883,
+  "lat": 40.8125,
+  "blurb": "The city's larder: the produce, fish and meat markets here feed millions before dawn.",
+  "facts": [
+   "The Fulton Fish Market moved here in 2005."
+  ]
+ },
+ {
+  "name": "Melrose",
+  "borough": "The Bronx",
+  "rank": 3,
+  "lon": -73.915,
+  "lat": 40.823,
+  "blurb": "The Hub's shops, casitas and community gardens, at the old heart of the South Bronx.",
+  "facts": [
+   "Latin jazz filled its dance halls in the 1940s."
+  ]
+ },
+ {
+  "name": "Saint George",
+  "borough": "Staten Island",
+  "rank": 1,
+  "lon": -74.077,
+  "lat": 40.6435,
+  "blurb": "The free ferry's other end: a hill town of courthouses, Victorian blocks and Sri Lankan curries nearby.",
+  "facts": [
+   "The ferry has been free since 1997."
+  ]
+ },
+ {
+  "name": "Stapleton",
+  "borough": "Staten Island",
+  "rank": 2,
+  "lon": -74.078,
+  "lat": 40.6265,
+  "blurb": "A village green, old brewery hills and a waterfront that was nearly a naval base.",
+  "facts": [
+   "The Navy homeport closed in 1994."
+  ]
+ },
+ {
+  "name": "Fort Wadsworth",
+  "borough": "Staten Island",
+  "rank": 3,
+  "lon": -74.0585,
+  "lat": 40.6035,
+  "blurb": "Gun batteries guarding the Narrows since the 1600s, now a marathon's starting line.",
+  "facts": [
+   "It was one of the longest continuously manned forts in the country."
+  ]
+ },
+ {
+  "name": "Todt Hill",
+  "borough": "Staten Island",
+  "rank": 3,
+  "lon": -74.1095,
+  "lat": 40.6,
+  "blurb": "The highest natural point in the five boroughs, 400 feet up among mansions and woods.",
+  "facts": [
+   "It is among the highest points on the Atlantic coast south of Maine."
+  ]
+ },
+ {
+  "name": "New Dorp",
+  "borough": "Staten Island",
+  "rank": 3,
+  "lon": -74.1165,
+  "lat": 40.5735,
+  "blurb": "A 'new village' from 1671 that grew into a lively shopping lane.",
+  "facts": [
+   "The Vanderbilts' mausoleum is in its Moravian cemetery."
+  ]
+ },
+ {
+  "name": "Downtown Jersey City",
+  "borough": "New Jersey",
+  "rank": 1,
+  "lon": -74.0425,
+  "lat": 40.7195,
+  "blurb": "Brownstones, towers, and PATH trains into Manhattan in six minutes.",
+  "facts": [
+   "The Colgate Clock on the waterfront is fifty feet across."
+  ]
+ },
+ {
+  "name": "Hoboken",
+  "borough": "New Jersey",
+  "rank": 1,
+  "lon": -74.0325,
+  "lat": 40.744,
+  "blurb": "A mile square of stoops and bars with Sinatra's ghost and the city's best skyline view.",
+  "facts": [
+   "It claims the first organized baseball game, in 1846."
+  ]
+ }
+]

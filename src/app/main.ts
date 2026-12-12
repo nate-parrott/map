@@ -1,0 +1,122 @@
+import '@fontsource-variable/fredoka';
+import './style.css';
+import { Camera } from '../engine/camera.ts';
+import { nightness } from '../engine/env.ts';
+import { FULL_QUALITY, Renderer } from '../engine/renderer.ts';
+import { WebGL2Device } from '../gfx/webgl2.ts';
+import { latToY, lonToX, xToLon, yToLat } from '../shared/geo.ts';
+import { CENTER } from '../shared/region.ts';
+import { Input } from './input.ts';
+import { Perf } from './perf.ts';
+import { LiveFeeds } from './live.ts';
+import { Settings } from './settings.ts';
+import { Skies, type TimeMode, type WeatherMode } from './sky.ts';
+import { configureText, rasterizeText } from './text.ts';
+import { Ui } from './ui.ts';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#map')!;
+const compass = document.querySelector<HTMLButtonElement>('#compass')!;
+const pill = document.querySelector<HTMLButtonElement>('#debug')!;
+const params = new URLSearchParams(location.search);
+const mobile = matchMedia('(pointer: coarse)').matches;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || params.has('still');
+
+await document.fonts.load('600 16px "Fredoka Variable"');
+const native = devicePixelRatio || 1;
+const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply());
+let dpr = perf.ratio;
+const device = new WebGL2Device(canvas, perf.s.msaa);
+const renderer = await Renderer.create(device, '/tiles', rasterizeText, Math.min(2, native), perf.s);
+
+const cam = new Camera();
+cam.towers = renderer.towers;
+const roots = renderer.tiles.roots;
+const n0 = 2 ** renderer.manifest.minLevel, inset = 1.7;
+cam.bounds = {
+  x0: (Math.min(...roots.map((t) => t.x)) + inset) / n0, x1: (Math.max(...roots.map((t) => t.x)) + 1 - inset) / n0,
+  y0: (Math.min(...roots.map((t) => t.y)) + inset) / n0, y1: (Math.max(...roots.map((t) => t.y)) + 1 - inset) / n0,
+};
+function readHash() {
+  const h = location.hash.slice(1).split('/').map(Number);
+  if (h.length >= 3 && h.every(Number.isFinite)) { cam.zoom = h[0]; cam.y = latToY(h[1]); cam.x = lonToX(h[2]); cam.bearing = h[3] ?? 0; cam.tilt = h[4] ?? 0; }
+  else { cam.x = lonToX(CENTER.lon); cam.y = latToY(CENTER.lat); cam.zoom = mobile ? 14.6 : 15; }
+  cam.clampCenter();
+}
+readHash();
+
+let scheduled = false, last = 0, hashTimer = 0, urgent = true, ambient = 0;
+/** Draw as soon as possible; used for anything the viewer is doing. */
+function invalidate() { urgent = true; schedule(); }
+function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(frame); } }
+const input = new Input(canvas, cam, invalidate);
+renderer.tiles.onLoad = invalidate;
+configureText(renderer.net.routes);
+const live = new LiveFeeds(invalidate);
+renderer.life.live = live.data;
+const skies = new Skies(invalidate);
+if (params.has('time')) skies.time = params.get('time') as TimeMode;
+if (params.has('weather')) skies.weather = params.get('weather') as WeatherMode;
+const settings = new Settings(() => { renderer.relabel(); invalidate(); });
+await settings.apply();
+const ui = new Ui(renderer, cam, input, live, skies, invalidate);
+Object.assign(renderer.env, skies.target());
+if (!params.has('nolive')) live.start();
+
+function apply() {
+  renderer.setQuality(perf.s);
+  dpr = perf.ratio; slow = 0;
+  resize();
+}
+let slow = 0, wasBusy = false;
+function frame(t: number) {
+  scheduled = false;
+  const gap = last ? t - last : 16;
+  // the idle city runs at the chosen rate; gestures run at full rate
+  if (!urgent && gap < 1000 / (perf.s.idle || 1) - 4) { schedule(); return; }
+  const dt = Math.min(gap, 50);
+  last = t;
+  const acting = urgent;
+  urgent = false;
+  const env = renderer.env;
+  if (!calm) env.time += dt / 1000;
+  let busy = input.step(dt);
+  busy = skies.step(env, dt) || busy;
+  const df = ui.focus - env.focus;
+  if (Math.abs(df) > 0.004) { env.focus += df * (1 - Math.exp(-dt / 90)); busy = true; } else env.focus = ui.focus;
+  // Sticky adaptive resolution: if sustained interactive frames run long, drop a notch.
+  if (acting && wasBusy && gap > 24 && gap < 100) slow++; else slow = Math.max(0, slow - 0.5);
+  if (perf.s.auto && slow > 30 && dpr > 1) { dpr = Math.max(1, dpr - 0.5); slow = 0; resize(); }
+  wasBusy = busy;
+  const t0 = performance.now();
+  busy = renderer.render(cam, dpr, dt) || busy;
+  const cpu = performance.now() - t0;
+  document.documentElement.dataset.theme = nightness(env) > 0.5 ? 'night' : 'day';
+  compass.style.display = Math.abs(cam.bearing) > 0.5 || Math.abs(cam.tilt) > 0.5 ? 'grid' : 'none';
+  compass.style.setProperty('--b', `${-cam.bearing}deg`);
+  pill.textContent = `z ${cam.zoom.toFixed(2)}`;
+  ui.invite();
+  device.timing = perf.open;
+  perf.frame({ t, gap, cpu, gpu: device.gpuMs, acting, text: () => `${device.stats.draws} draws · ${(device.stats.triangles / 1e3).toFixed(0)}k triangles · ${canvas.width}×${canvas.height} (${dpr}×)\n${renderer.tiles.visible.length} tiles at level ${[...new Set(renderer.tiles.visible.map((v) => v.z))].sort().join(', ')} · ${live.data.trips.length} trains · ${live.data.vehicles.size} buses and boats · ${skies.realName.toLowerCase()}` });
+  clearTimeout(hashTimer);
+  hashTimer = window.setTimeout(() => history.replaceState(null, '', `${location.search}#${cam.zoom.toFixed(2)}/${yToLat(cam.y).toFixed(5)}/${xToLon(cam.x).toFixed(5)}/${cam.bearing.toFixed(0)}/${cam.tilt.toFixed(0)}`), 250);
+  if (busy) invalidate();
+  else if (!document.hidden) {
+    clearTimeout(ambient);
+    if (calm || !perf.s.idle) ambient = window.setTimeout(invalidate, 1000); // vehicles still keep up, once a second
+    else schedule();
+  }
+}
+function resize() {
+  cam.width = innerWidth; cam.height = innerHeight;
+  device.resize(Math.round(innerWidth * dpr), Math.round(innerHeight * dpr));
+  invalidate();
+}
+compass.onclick = () => { cam.bearing = 0; cam.tilt = 0; invalidate(); };
+pill.onclick = () => { perf.toggle(); invalidate(); };
+addEventListener('keydown', (e) => { if (e.key === 'd' && !(e.target as HTMLElement).closest?.('input')) { pill.hidden = !pill.hidden; perf.toggle(false); } });
+addEventListener('resize', resize);
+addEventListener('hashchange', () => { readHash(); invalidate(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; invalidate(); } });
+apply();
+if (params.has('debug')) perf.toggle(true);
+Object.assign(window, { map: { cam, renderer, invalidate, ui, live, skies, input, perf } });

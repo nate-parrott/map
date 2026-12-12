@@ -1,0 +1,2079 @@
+[
+ {
+  "name": "Lucali",
+  "kind": "pizza",
+  "neighborhood": "Carroll Gardens",
+  "address": "575 Henry Street, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "About thirty seats, no reservations, and a line that can form by mid-afternoon. Mark Iacono rolls the dough by hand and sends pies out of the brick oven until the dough is gone. Bring your own wine, bring cash, and order the calzone too.",
+  "tags": [
+   "pizza",
+   "brick oven",
+   "byob",
+   "cash only",
+   "long line"
+  ],
+  "links": [
+   {
+    "title": "Lucali is a pain to get into, but the pizza and BYOB are worth it",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/lucali"
+   },
+   {
+    "title": "Slice of the Week: Lucali's Brooklyn pie",
+    "source": "amNewYork",
+    "url": "https://amny.com/eat-and-drink/slice-of-the-week-lucali-s-brooklyn-pie-1.10508047"
+   },
+   {
+    "title": "Iconic pizzeria Lucali launches sweepstakes offering reservations for first time in its history",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/lucali-sweepstakes-first-ever-reservations/"
+   }
+  ]
+ },
+ {
+  "name": "Hometown Bar-B-Que",
+  "kind": "grill",
+  "neighborhood": "Red Hook",
+  "address": "454 Van Brunt Street, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "Billy Durney left the private security business and opened this oak-smoked hall in 2013, soon after Sandy flooded the block. Queue at the counter, get brisket by weight, then claim a long table. Popular cuts run out before closing.",
+  "tags": [
+   "barbecue",
+   "brisket",
+   "smoked meat",
+   "counter service",
+   "groups"
+  ],
+  "links": [
+   {
+    "title": "Restaurants in Red Hook: Where to eat in the Brooklyn neighborhood",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/restaurants/restaurants-in-red-hook-where-to-eat-in-the-brooklyn-neighborhood"
+   },
+   {
+    "title": "The 25 best restaurants in Brooklyn",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/restaurants/best-restaurants-in-brooklyn"
+   },
+   {
+    "title": "Red Hook Tavern: Where Billy Durney Wants to Know Your Name",
+    "source": "Boardroom",
+    "url": "https://boardroom.tv/red-hook-tavern-billy-durney-magazine/"
+   }
+  ]
+ },
+ {
+  "name": "Red Hook Tavern",
+  "kind": "burger",
+  "neighborhood": "Red Hook",
+  "address": "329 Van Brunt Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "The burger is a thick dry-aged patty, American cheese and raw onion, with no lettuce to distract you. Durney opened this snug saloon in 2019 a few blocks from his barbecue hall, and the bar seats are the ones to fight for.",
+  "tags": [
+   "burger",
+   "dry-aged beef",
+   "tavern",
+   "wine",
+   "date night"
+  ],
+  "links": [
+   {
+    "title": "Brooklyn Bites: The borough's 9 best burgers",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/09/10/brooklyn-bites-the-boroughs-9-best-burgers/"
+   },
+   {
+    "title": "The Best Restaurants In Red Hook",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-restaurants-red-hook"
+   },
+   {
+    "title": "Red Hook Tavern: Where Billy Durney Wants to Know Your Name",
+    "source": "Boardroom",
+    "url": "https://boardroom.tv/red-hook-tavern-billy-durney-magazine/"
+   }
+  ]
+ },
+ {
+  "name": "Sunny's Bar",
+  "kind": "bar",
+  "neighborhood": "Red Hook",
+  "address": "253 Conover Street, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "There has been a bar here since 1890. Sunny Balzano turned his family's longshoremen's saloon into a clubhouse for musicians, and his widow Tone Johansen kept it alive after Sandy and his death in 2016. Her Saturday bluegrass jam is open to pickers.",
+  "tags": [
+   "dive bar",
+   "live music",
+   "bluegrass",
+   "historic",
+   "waterfront"
+  ],
+  "links": [
+   {
+    "title": "Red Hook 'drinking church' where Guthrie's America sings",
+    "source": "amNewYork",
+    "url": "https://www.amny.com/opinion/columnists/mark-chiusano/sunnys-bar-red-hook-guthrie-1.24711615"
+   },
+   {
+    "title": "New York City's Bluegrass Revival, and Where to Find It",
+    "source": "AFAR",
+    "url": "https://www.afar.com/magazine/where-to-hear-bluegrass-in-new-york-city"
+   },
+   {
+    "title": "Sunny's rises from the Sandy sludge",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/sunnys-rises-from-the-sandy-sludge/"
+   }
+  ]
+ },
+ {
+  "name": "Gage & Tollner",
+  "kind": "restaurant",
+  "neighborhood": "Downtown Brooklyn",
+  "address": "372 Fulton Street, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "A Gilded Age chophouse founded in 1879, brought back to life in 2021 by three Red Hook restaurateurs after decades of indignities that included an Arby's. Oysters, steaks, fried chicken and a serious martini list come under the arched mirrors and gas-style lamps.",
+  "tags": [
+   "steakhouse",
+   "oysters",
+   "historic",
+   "martinis",
+   "special occasion"
+  ],
+  "links": [
+   {
+    "title": "125 years later, Brooklyn's oldest restaurant Gage & Tollner is still building community",
+    "source": "ABC7 New York",
+    "url": "https://abc7ny.com/videoClip/19389724/"
+   },
+   {
+    "title": "LISTEN: The Resurrection of a Brooklyn Icon",
+    "source": "The City Reporter",
+    "url": "https://www.thecityreporter.nyc/2026/01/10/gage-tollner-cocktails-st-john-frizell-litnyc-podcast/"
+   },
+   {
+    "title": "The 25 best restaurants in Brooklyn",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/restaurants/best-restaurants-in-brooklyn"
+   }
+  ]
+ },
+ {
+  "name": "Juliana's",
+  "kind": "pizza",
+  "neighborhood": "Dumbo",
+  "address": "19 Old Fulton Street, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "Patsy Grimaldi sold his name with his pizzeria, then came out of retirement in 2012 and reopened in the original room beside the people who bought it. Coal-fired pies, properly charred, no slices. Weekend lines spill toward the bridge.",
+  "tags": [
+   "pizza",
+   "coal oven",
+   "classic",
+   "tourists",
+   "long line"
+  ],
+  "links": [
+   {
+    "title": "For coal-fired pizza in Dumbo, Juliana's is the top choice",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/julianas-pizza"
+   },
+   {
+    "title": "Pie are squared! Patsy Grimaldi to regain DUMBO throne and coal oven!",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/pie-are-squared-patsy-grimaldi-to-regain-dumbo-throne-and-coal-oven/"
+   },
+   {
+    "title": "The Best Restaurants In Dumbo & Brooklyn Heights",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-dumbo-brooklyn-heights-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Junior's",
+  "kind": "restaurant",
+  "neighborhood": "Downtown Brooklyn",
+  "address": "386 Flatbush Avenue Extension, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "The orange-lit diner at Flatbush and DeKalb has been feeding Brooklyn since 1950. Harry Rosen's cheesecake, dense and baked on a thin layer of sponge, made it famous, though plenty of regulars come for brisket and matzo ball soup.",
+  "tags": [
+   "cheesecake",
+   "diner",
+   "deli",
+   "late night",
+   "landmark"
+  ],
+  "links": [
+   {
+    "title": "NYC's most iconic restaurants worth visiting at least once",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/restaurants/famous-restaurants-in-nyc"
+   },
+   {
+    "title": "Junior's Restaurant is a slice of heaven on Earth",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2021/12/14/juniors-restaurant-is-a-slice-of-heaven-on-earth/"
+   }
+  ]
+ },
+ {
+  "name": "The River Café",
+  "kind": "restaurant",
+  "neighborhood": "Dumbo",
+  "address": "1 Water Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Open on a barge under the Brooklyn Bridge since 1977, back when dining on this waterfront sounded absurd. Dinner is a fixed-price three courses, the room looks straight at lower Manhattan, and afterwards you can wander the private garden.",
+  "tags": [
+   "fine dining",
+   "waterfront",
+   "view",
+   "anniversary",
+   "prix fixe"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants In Dumbo & Brooklyn Heights",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-dumbo-brooklyn-heights-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "al di là Trattoria",
+  "kind": "restaurant",
+  "neighborhood": "Park Slope",
+  "address": "248 5th Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Anna Klinger cooks and her husband Emiliano Coppa runs the room, as they have since 1998. The food is northern Italian: tagliatelle with ragù, beet-stuffed casunziei, tripe. Pull back the curtain, squeeze in, and wait next door with a glass if it is full.",
+  "tags": [
+   "italian",
+   "pasta",
+   "trattoria",
+   "date night",
+   "neighborhood classic"
+  ],
+  "links": [
+   {
+    "title": "Al Di La review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/al-di-la"
+   },
+   {
+    "title": "Al Di Là's Anna Klinger on the Magic of Brooklyn, and Staying Power",
+    "source": "Resy",
+    "url": "https://blog.resy.com/2021/11/al-di-las-anna-klinger-on-the-magic-of-brooklyn-and-staying-power/"
+   },
+   {
+    "title": "The Best Restaurants In Park Slope",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-park-slope-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Sailor",
+  "kind": "restaurant",
+  "neighborhood": "Fort Greene",
+  "address": "228 DeKalb Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "April Bloomfield's return to New York cooking came here in 2023 with Gabriel Stulman: a bistro with ship paintings, white cloths and a striped awning. Roast chicken is the cult order, profiteroles the closer. Bar seats are held for walk-ins.",
+  "tags": [
+   "bistro",
+   "roast chicken",
+   "seafood",
+   "wine",
+   "date night"
+  ],
+  "links": [
+   {
+    "title": "Restaurateur Gabriel Stulman and chef April Bloomfield open Sailor in Fort Greene",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2023/09/17/restaurateur-gabriel-stulman-and-chef-april-bloomfield-open-sailor-in-fort-greene/"
+   },
+   {
+    "title": "The Best Restaurants In Fort Greene",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-restaurants-fort-greene"
+   },
+   {
+    "title": "The 25 best restaurants in Brooklyn",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/restaurants/best-restaurants-in-brooklyn"
+   }
+  ]
+ },
+ {
+  "name": "Theodora",
+  "kind": "seafood",
+  "neighborhood": "Fort Greene",
+  "address": "7 Greene Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Fish hangs in a dry-aging case by the open kitchen before it meets the charcoal. Tomer Blechman of Miss Ada opened this in 2024, mixing Israeli, Mediterranean and Mexican ideas. Order a lot of small plates and never skip the bread.",
+  "tags": [
+   "seafood",
+   "live fire",
+   "dry-aged fish",
+   "mediterranean",
+   "cocktails"
+  ],
+  "links": [
+   {
+    "title": "Chef Tomer Blechman is making magic with fish and fire at Theodora",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/02/18/chef-tomer-blechman-is-making-magic-with-fish-and-fire-at-theodora/"
+   },
+   {
+    "title": "Dry-aged fish and live fire join the menu at Theodora in Brooklyn",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/news/have-a-whole-different-experience-of-how-to-eat-a-fish-at-this-new-brooklyn-restaurant-022624"
+   },
+   {
+    "title": "The Best Restaurants In Fort Greene",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-restaurants-fort-greene"
+   }
+  ]
+ },
+ {
+  "name": "Miss Ada",
+  "kind": "restaurant",
+  "neighborhood": "Fort Greene",
+  "address": "184 DeKalb Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "The hummus has a fan club and the backyard feels like a treehouse. Tomer Blechman's Israeli-leaning kitchen is loud, quick and rarely has a free table, so book early. Grilled octopus and shakshuka hold up after all these years.",
+  "tags": [
+   "israeli",
+   "mediterranean",
+   "hummus",
+   "backyard",
+   "brunch"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants In Fort Greene",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-restaurants-fort-greene"
+   },
+   {
+    "title": "Dry-aged fish and live fire join the menu at Theodora in Brooklyn",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/news/have-a-whole-different-experience-of-how-to-eat-a-fish-at-this-new-brooklyn-restaurant-022624"
+   }
+  ]
+ },
+ {
+  "name": "Strange Delight",
+  "kind": "seafood",
+  "neighborhood": "Fort Greene",
+  "address": "63 Lafayette Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "New Orleans by way of Lafayette Avenue, with red cocktails and a raw bar. The thing to get is the shrimp loaf, a fried shrimp sandwich borrowed from Casamento's. Front high-tops are for walk-ins, the back is calmer, and bread pudding arrives free.",
+  "tags": [
+   "oysters",
+   "new orleans",
+   "shrimp sandwich",
+   "cocktails",
+   "raw bar"
+  ],
+  "links": [
+   {
+    "title": "Strange Delight review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/strange-delight"
+   },
+   {
+    "title": "Strange Delight brings the 'oyster disco' party to Fort Greene",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/06/01/strange-delight-brings-the-oyster-disco-party-to-fort-greene/"
+   },
+   {
+    "title": "The Best Restaurants In Fort Greene",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-restaurants-fort-greene"
+   }
+  ]
+ },
+ {
+  "name": "Place des Fêtes",
+  "kind": "restaurant",
+  "neighborhood": "Clinton Hill",
+  "address": "212 Greene Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "The Oxalis team's natural wine bar, with an open kitchen at the center and a Spanish tilt to the seafood. Sardine toast, mussels in ink, fried maitake with black garlic fudge. Portions are small, so plan on one more plate.",
+  "tags": [
+   "wine bar",
+   "natural wine",
+   "seafood",
+   "small plates",
+   "date night"
+  ],
+  "links": [
+   {
+    "title": "Place des Fêtes review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/place-des-fetes"
+   },
+   {
+    "title": "Place des Fêtes",
+    "source": "Michelin Guide",
+    "url": "https://guide.michelin.com/gb/en/new-york-state/brooklyn/restaurant/place-des-fetes"
+   },
+   {
+    "title": "The 17 Best Restaurants In Clinton Hill",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-clinton-hill"
+   }
+  ]
+ },
+ {
+  "name": "Radio Kwara",
+  "kind": "restaurant",
+  "neighborhood": "Clinton Hill",
+  "address": "291 Greene Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A tiny, loose Nigerian spot from the people behind the tasting-menu room Dept. of Culture. Hot pepper broth gets poured over goat at your table, octopus is charred and dusted as suya, and you bring your own bottle.",
+  "tags": [
+   "nigerian",
+   "west african",
+   "byob",
+   "goat",
+   "suya"
+  ],
+  "links": [
+   {
+    "title": "The 17 Best Restaurants In Clinton Hill",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-clinton-hill"
+   }
+  ]
+ },
+ {
+  "name": "Sofreh",
+  "kind": "restaurant",
+  "neighborhood": "Prospect Heights",
+  "address": "75 St Marks Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Nasim Alikhani opened her first restaurant in 2018, in her late fifties, and it made Persian food a hard reservation. Smoky eggplant, saffron rice and a lamb shank in dill and dried lime broth are the spine of the menu. She still visits tables.",
+  "tags": [
+   "persian",
+   "iranian",
+   "lamb shank",
+   "date night",
+   "saffron"
+  ],
+  "links": [
+   {
+    "title": "Sofreh review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/sofreh"
+   },
+   {
+    "title": "The Best Restaurants In Prospect Heights",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/prospect-heights-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Tom's Restaurant",
+  "kind": "restaurant",
+  "neighborhood": "Prospect Heights",
+  "address": "782 Washington Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Serving breakfast and lunch since 1936, with a counter, a soda fountain and walls crowded with decades of clutter. People line up on weekends for pancakes with flavored butters, egg creams and cherry lime rickeys.",
+  "tags": [
+   "diner",
+   "pancakes",
+   "breakfast",
+   "egg cream",
+   "historic"
+  ],
+  "links": [
+   {
+    "title": "Prospect Heights",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/neighborhoods/prospect-heights?view=grid"
+   }
+  ]
+ },
+ {
+  "name": "Radio Bakery",
+  "kind": "bakery",
+  "neighborhood": "Prospect Heights",
+  "address": "186 Underhill Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "The second home of the Greenpoint bakery that made New Yorkers queue for laminated dough. Open from 7:30 until the trays are empty, which can be well before closing. The sensible move is to grab pastries and walk to Prospect Park.",
+  "tags": [
+   "bakery",
+   "croissants",
+   "focaccia",
+   "pastries",
+   "queue"
+  ],
+  "links": [
+   {
+    "title": "Prospect Heights",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/neighborhoods/prospect-heights?view=grid"
+   }
+  ]
+ },
+ {
+  "name": "Bong",
+  "kind": "restaurant",
+  "neighborhood": "Crown Heights",
+  "address": "724 Sterling Place, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Cambodian cooking in a room so small it feels like somebody's dinner party, with herbs from the chef's aunt's backyard. Squid is fried with salted egg yolk, pork chops come with blistered tomatoes and fish sauce. Bookings open twenty days out.",
+  "tags": [
+   "cambodian",
+   "khmer",
+   "tiny",
+   "reservations",
+   "seafood"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants In Crown Heights",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-restaurants-crown-heights"
+   }
+  ]
+ },
+ {
+  "name": "Trinidad Golden Place",
+  "kind": "curry",
+  "neighborhood": "Crown Heights",
+  "address": "788 Nostrand Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A cash-only Trinidadian counter where the line is long and fast, so know your order. Doubles, a goat roti the size of a pillow, coconut rolls and raisin buns. No seats. Eat on the hood of something.",
+  "tags": [
+   "trinidadian",
+   "roti",
+   "doubles",
+   "cash only",
+   "takeout"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants In Crown Heights",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-restaurants-crown-heights"
+   }
+  ]
+ },
+ {
+  "name": "Frankies 457 Spuntino",
+  "kind": "restaurant",
+  "neighborhood": "Carroll Gardens",
+  "address": "457 Court Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "The two Franks have been serving the same cavatelli with hot sausage and sage since 2004, and nobody has asked them to stop. Meatballs, crostini, a garden out back for warm nights. It is the neighborhood's default birthday.",
+  "tags": [
+   "italian",
+   "meatballs",
+   "cavatelli",
+   "garden",
+   "birthday"
+  ],
+  "links": [
+   {
+    "title": "Where To Eat In Carroll Gardens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-carroll-gardens-restaurants"
+   },
+   {
+    "title": "Carroll Gardens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/neighborhoods/carroll-gardens"
+   }
+  ]
+ },
+ {
+  "name": "Cafe Spaghetti",
+  "kind": "restaurant",
+  "neighborhood": "Columbia Street Waterfront",
+  "address": "126 Union Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Sal Lamboglia's namesake dish is handmade spaghetti in plain tomato sauce, and it carries the place. The backyard, all umbrellas and spritzes, is why you cannot get a table in June. His team also runs Swoony's and Bar Ferdinando nearby.",
+  "tags": [
+   "italian",
+   "spaghetti",
+   "backyard",
+   "spritz",
+   "date night"
+  ],
+  "links": [
+   {
+    "title": "Where To Eat In Carroll Gardens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-carroll-gardens-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Bar Ferdinando",
+  "kind": "restaurant",
+  "neighborhood": "Columbia Street Waterfront",
+  "address": "151 Union Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Ferdinando's Focacceria sold panelle and spleen sandwiches on this block for 121 years before closing in 2025. The Cafe Spaghetti crew moved in and opened this Sicilian restaurant and bar in 2026, reworking the old dishes.",
+  "tags": [
+   "sicilian",
+   "italian",
+   "panelle",
+   "historic",
+   "bar"
+  ],
+  "links": [
+   {
+    "title": "Restaurants, bars, bakeries, supermarkets and cafés that opened & closed in Brooklyn in April '26",
+    "source": "Brooklyn Bridge Parents",
+    "url": "https://brooklynbridgeparents.com/new-restaurants-bars-bakeries-supermarkets-and-cafes-that-opened-in-our-neighborhoods-in-april-26/"
+   },
+   {
+    "title": "Carroll Gardens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/neighborhoods/carroll-gardens"
+   }
+  ]
+ },
+ {
+  "name": "Hungry Thirsty",
+  "kind": "curry",
+  "neighborhood": "Carroll Gardens",
+  "address": "407 Smith Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "The people behind the late, scorching Ugly Baby have not turned down the heat. Panang with braised beef shank, yellow shrimp curry, and a Thai iced tea slushy that functions as fire safety equipment. Walk-ins do fine.",
+  "tags": [
+   "thai",
+   "spicy",
+   "curry",
+   "casual",
+   "slushy"
+  ],
+  "links": [
+   {
+    "title": "Where To Eat In Carroll Gardens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-carroll-gardens-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Court Street Grocers",
+  "kind": "deli",
+  "neighborhood": "Carroll Gardens",
+  "address": "485 Court Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Half grocery, half sandwich laboratory. The Tunaberry puts cranberry sauce on tuna salad and somehow wins the argument. Shelves hold sodas and snacks from all over the country. There are no seats, so carry lunch to Carroll Park.",
+  "tags": [
+   "sandwiches",
+   "deli",
+   "grocery",
+   "breakfast sandwich"
+  ],
+  "links": [
+   {
+    "title": "Where To Eat In Carroll Gardens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-carroll-gardens-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "La Vara",
+  "kind": "restaurant",
+  "neighborhood": "Cobble Hill",
+  "address": "268 Clinton Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Spanish tapas traced back through the country's Jewish and Moorish kitchens. Suckling pig, crisp artichokes, deviled eggs with green tahini. The brick room has deep booths, and in summer the sidewalk tables turn into a block party.",
+  "tags": [
+   "spanish",
+   "tapas",
+   "wine",
+   "suckling pig",
+   "date night"
+  ],
+  "links": [
+   {
+    "title": "The 18 Best Restaurants In Cobble Hill",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-cobble-hill"
+   },
+   {
+    "title": "The Resy Guide to Brooklyn's Carroll Gardens & Cobble Hill Neighborhoods",
+    "source": "Resy",
+    "url": "https://blog.resy.com/2022/02/the-resy-guide-to-brooklyns-carroll-gardens-cobble-hill-neighborhoods/"
+   }
+  ]
+ },
+ {
+  "name": "Yemen Cafe",
+  "kind": "restaurant",
+  "neighborhood": "Cobble Hill",
+  "address": "176 Atlantic Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Open since 1986 and still run by the founding families. Every meal starts with free lamb broth and a sheet of bread as wide as the table, then comes haneeth, lamb roasted until it slides off the bone.",
+  "tags": [
+   "yemeni",
+   "lamb",
+   "halal",
+   "flatbread",
+   "family"
+  ],
+  "links": [
+   {
+    "title": "The 18 Best Restaurants In Cobble Hill",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-cobble-hill"
+   },
+   {
+    "title": "Cobble Hill",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/neighborhoods/cobble-hill"
+   }
+  ]
+ },
+ {
+  "name": "Sahadi's",
+  "kind": "shop",
+  "neighborhood": "Brooklyn Heights",
+  "address": "187 Atlantic Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "The family opened in Manhattan's Little Syria in 1895 and crossed to Atlantic Avenue in 1948, when tunnel construction broke up the old neighborhood. Take a number, then point at barrels of olives, nuts and dried apricots while the line argues about feta.",
+  "tags": [
+   "middle eastern",
+   "grocery",
+   "nuts",
+   "olives",
+   "spices"
+  ],
+  "links": [
+   {
+    "title": "A Brooklyn Tradition: Sahadi's added to state Historic Business Preservation Registry after 74 years on Atlantic Avenue",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/sahadis-atlantic-ave-historic-business-reg/"
+   },
+   {
+    "title": "The doyenne of Sahadi's: Christine Whelan opens up about growth and change",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2023/05/01/sahadis/"
+   },
+   {
+    "title": "Hotlantic's old guard: the Arabic shops",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/hotlantics-old-guard-the-arabic-shops/"
+   }
+  ]
+ },
+ {
+  "name": "Damascus Bread & Pastry Shop",
+  "kind": "bakery",
+  "neighborhood": "Brooklyn Heights",
+  "address": "195 Atlantic Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A family-run Syrian bakery a few doors from Sahadi's. Stacks of pita, spinach and meat pies, trays of baklava glossy with syrup. Between the two shops you can cater a party in twenty minutes.",
+  "tags": [
+   "syrian",
+   "baklava",
+   "pita",
+   "bakery",
+   "pies"
+  ],
+  "links": [
+   {
+    "title": "Favorite bakeries in our neighborhoods in Brooklyn",
+    "source": "Brooklyn Bridge Parents",
+    "url": "https://brooklynbridgeparents.com/favorite-bakeries-in-our-neighborhoods-in-brooklyn/"
+   },
+   {
+    "title": "Hotlantic's old guard: the Arabic shops",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/hotlantics-old-guard-the-arabic-shops/"
+   }
+  ]
+ },
+ {
+  "name": "Shelsky's of Brooklyn",
+  "kind": "bagel",
+  "neighborhood": "Cobble Hill",
+  "address": "141 Court Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Peter Shelsky left restaurant kitchens to open an appetizing shop: smoked fish, pastrami, rye. His bagels have chew. The Member of the Tribe is nova and cream cheese with no apologies, and a bagel bakery under the same name sits on Fourth Avenue.",
+  "tags": [
+   "bagels",
+   "smoked fish",
+   "appetizing",
+   "pastrami",
+   "jewish deli"
+  ],
+  "links": [
+   {
+    "title": "The 18 Best Restaurants In Cobble Hill",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-cobble-hill"
+   },
+   {
+    "title": "Cobble Hill",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/neighborhoods/cobble-hill"
+   }
+  ]
+ },
+ {
+  "name": "The Long Island Bar",
+  "kind": "bar",
+  "neighborhood": "Cobble Hill",
+  "address": "110 Atlantic Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "The neon and Formica date from 1951. Reopened as a cocktail bar in 2013 with the old luncheonette interior intact, it serves very cold drinks, fried cheese curds and a double cheeseburger that has outlived several burger trends.",
+  "tags": [
+   "cocktails",
+   "burger",
+   "neon",
+   "retro",
+   "martini"
+  ],
+  "links": [
+   {
+    "title": "The 18 Best Restaurants In Cobble Hill",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-cobble-hill"
+   },
+   {
+    "title": "Brooklyn Bites: The borough's 9 best burgers",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/09/10/brooklyn-bites-the-boroughs-9-best-burgers/"
+   },
+   {
+    "title": "14 Best Bars in Brooklyn",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/bars/best-bars-in-brooklyn"
+   }
+  ]
+ },
+ {
+  "name": "Clover Club",
+  "kind": "bar",
+  "neighborhood": "Carroll Gardens",
+  "address": "210 Smith Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Julie Reiner's parlor has poured pre-Prohibition drinks since 2008 at a carved mahogany bar from the nineteenth century. There are egg white sours, deviled eggs and a brunch that starts with a cocktail menu of its own.",
+  "tags": [
+   "cocktails",
+   "victorian",
+   "brunch",
+   "pre-prohibition",
+   "date night"
+  ],
+  "links": [
+   {
+    "title": "14 Best Bars in Brooklyn",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/bars/best-bars-in-brooklyn"
+   },
+   {
+    "title": "Cobble Hill",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/neighborhoods/cobble-hill"
+   }
+  ]
+ },
+ {
+  "name": "Brooklyn Inn",
+  "kind": "bar",
+  "neighborhood": "Boerum Hill",
+  "address": "148 Hoyt Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Nearly 140 years old, with a towering dark wood back bar and tall windows on a quiet brownstone corner. No kitchen to speak of, just a pool table in back, a Manhattan that stays affordable, and regulars who like it exactly this way.",
+  "tags": [
+   "historic bar",
+   "pool table",
+   "whiskey",
+   "quiet",
+   "dive"
+  ],
+  "links": [
+   {
+    "title": "10 cozy Brooklyn bars to warm up in this winter",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2023/12/21/10-cozy-brooklyn-bars-to-warm-up-in-this-winter/"
+   }
+  ]
+ },
+ {
+  "name": "Court Pastry Shop",
+  "kind": "bakery",
+  "neighborhood": "Cobble Hill",
+  "address": "298 Court Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "The Zerilli family has run this cash-only pasticceria since 1948. Winter is for sfogliatelle and cookies by the pound. Summer is for Italian ice scooped from a window to a line of kids, commuters and grandfathers.",
+  "tags": [
+   "italian bakery",
+   "sfogliatelle",
+   "italian ice",
+   "cookies",
+   "cash only"
+  ],
+  "links": [
+   {
+    "title": "Court Pastry Shop: Dishing Up Classic Italian Ice For Over 64 Years",
+    "source": "Patch",
+    "url": "https://patch.com/new-york/carrollgardens/court-pastry-shop-dishing-up-classic-italian-ice-for-5995a3c459"
+   },
+   {
+    "title": "21 of NYC's Old World Bakeries",
+    "source": "Untapped New York",
+    "url": "https://www.untappedcities.com/23-of-nycs-old-world-bakeries/"
+   },
+   {
+    "title": "Favorite bakeries in our neighborhoods in Brooklyn",
+    "source": "Brooklyn Bridge Parents",
+    "url": "https://brooklynbridgeparents.com/favorite-bakeries-in-our-neighborhoods-in-brooklyn/"
+   }
+  ]
+ },
+ {
+  "name": "Mazzola Bakery",
+  "kind": "bakery",
+  "neighborhood": "Carroll Gardens",
+  "address": "192 Union Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "The reason to come is lard bread, a burnished loaf packed with cured pork and provolone that needs no further sandwich. It is cash only and there is nowhere to sit. Take coffee and a warm loaf to the stoop of your choice.",
+  "tags": [
+   "italian bakery",
+   "lard bread",
+   "biscotti",
+   "cash only"
+  ],
+  "links": [
+   {
+    "title": "The 9 Best Old-School Italian Bakeries in Brooklyn",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2016/01/22/the-9-best-old-school-italian-bakeries-in-brooklyn/"
+   },
+   {
+    "title": "21 of NYC's Old World Bakeries",
+    "source": "Untapped New York",
+    "url": "https://www.untappedcities.com/23-of-nycs-old-world-bakeries/"
+   },
+   {
+    "title": "Favorite bakeries in our neighborhoods in Brooklyn",
+    "source": "Brooklyn Bridge Parents",
+    "url": "https://brooklynbridgeparents.com/favorite-bakeries-in-our-neighborhoods-in-brooklyn/"
+   }
+  ]
+ },
+ {
+  "name": "Brooklyn Farmacy & Soda Fountain",
+  "kind": "icecream",
+  "neighborhood": "Carroll Gardens",
+  "address": "513 Henry Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Siblings Gia Giasullo and Peter Freeman turned a shuttered 1920s apothecary into a soda fountain in 2010, keeping the drawers and tile. The egg cream is textbook. Sundaes are engineered to be shared and usually are not.",
+  "tags": [
+   "ice cream",
+   "egg cream",
+   "sundaes",
+   "soda fountain",
+   "kids"
+  ],
+  "links": [
+   {
+    "title": "Small Business Saturday: 10 best places to shop in Brooklyn",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/small-business-saturday-brooklyn/"
+   },
+   {
+    "title": "Carroll Gardens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/neighborhoods/carroll-gardens"
+   }
+  ]
+ },
+ {
+  "name": "Defonte's Sandwich Shop",
+  "kind": "deli",
+  "neighborhood": "Red Hook",
+  "address": "379 Columbia Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Feeding dockworkers, and now firefighters, since 1922. Heroes come huge: hot roast pork with gravy, fried eggplant on nearly everything, potato and egg at breakfast. Cash only, closed by late afternoon, worth the walk under the expressway.",
+  "tags": [
+   "sandwiches",
+   "italian",
+   "hero",
+   "roast pork",
+   "cash only"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants In Red Hook",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-restaurants-red-hook"
+   },
+   {
+    "title": "Restaurants in Red Hook: Where to eat in the Brooklyn neighborhood",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/restaurants/restaurants-in-red-hook-where-to-eat-in-the-brooklyn-neighborhood"
+   }
+  ]
+ },
+ {
+  "name": "Steve's Authentic Key Lime Pies",
+  "kind": "bakery",
+  "neighborhood": "Red Hook",
+  "address": "185 Van Dyke Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "A Florida transplant named Steve started squeezing real key limes on the waterfront more than thirty years ago. The Swingle is a small frozen pie on a stick, dipped in dark chocolate, best eaten at the picnic tables out front.",
+  "tags": [
+   "key lime pie",
+   "dessert",
+   "swingle",
+   "waterfront",
+   "family-run"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants In Red Hook",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-restaurants-red-hook"
+   },
+   {
+    "title": "Restaurants in Red Hook: Where to eat in the Brooklyn neighborhood",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/restaurants/restaurants-in-red-hook-where-to-eat-in-the-brooklyn-neighborhood"
+   },
+   {
+    "title": "Everywhere You'll Want to Eat in Red Hook, Brooklyn",
+    "source": "Resy",
+    "url": "https://blog.resy.com/2025/03/best-restaurants-red-hook-brooklyn/"
+   }
+  ]
+ },
+ {
+  "name": "Threes Brewing",
+  "kind": "beer",
+  "neighborhood": "Gowanus",
+  "address": "333 Douglass Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Gowanus learned to drink outdoors here. Lagers and hoppy ales are brewed on site, the yard is long and full of strollers by day, and it pours until midnight most nights of the week.",
+  "tags": [
+   "brewery",
+   "beer garden",
+   "lager",
+   "backyard",
+   "groups"
+  ],
+  "links": []
+ },
+ {
+  "name": "Baba's Pierogies",
+  "kind": "dumpling",
+  "neighborhood": "Gowanus",
+  "address": "295 3rd Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Build your own plate: boiled or fried, potato and cheese or sauerkraut or something sillier like mac and cheese, then onions, bacon, sour cream. The sure bet is potato and cheese, fried, with caramelized onions.",
+  "tags": [
+   "pierogi",
+   "polish",
+   "comfort food",
+   "quick lunch"
+  ],
+  "links": [
+   {
+    "title": "Where To Eat In Gowanus",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/gowanus-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Four & Twenty Blackbirds",
+  "kind": "bakery",
+  "neighborhood": "Gowanus",
+  "address": "439 3rd Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Two sisters from South Dakota opened a pie shop on a truck route and made it a pilgrimage. Salty honey is the one to know, a custard under a drift of flaky salt. Whole pies sell out at Thanksgiving.",
+  "tags": [
+   "pie",
+   "salty honey",
+   "coffee",
+   "bakery",
+   "thanksgiving"
+  ],
+  "links": [
+   {
+    "title": "Where To Eat In Gowanus",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/gowanus-restaurants"
+   },
+   {
+    "title": "Favorite bakeries in our neighborhoods in Brooklyn",
+    "source": "Brooklyn Bridge Parents",
+    "url": "https://brooklynbridgeparents.com/favorite-bakeries-in-our-neighborhoods-in-brooklyn/"
+   }
+  ]
+ },
+ {
+  "name": "Luigi's Pizza",
+  "kind": "pizza",
+  "neighborhood": "South Slope",
+  "address": "686 5th Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "In the same family since 1973, now run by the founder's grandson and great-grandson. The pies are cheerfully lopsided, the crust thin, the cheese slightly singed. Slices stay cheap and a soda is a dollar.",
+  "tags": [
+   "pizza",
+   "slices",
+   "family-run",
+   "cheap eats",
+   "old school"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants In Park Slope",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-park-slope-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Mariscos El Submarino",
+  "kind": "taco",
+  "neighborhood": "Park Slope",
+  "address": "226 7th Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Aguachile bright enough to wake the avenue, shrimp and cheese gobernador tacos, tuna tostadas, strong margaritas. This is a later outpost of the Queens original. Walk-ins only, so expect a wait on warm Saturdays.",
+  "tags": [
+   "mexican",
+   "aguachile",
+   "seafood",
+   "tostadas",
+   "margaritas"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants In Park Slope",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-park-slope-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Muteki Udon",
+  "kind": "noodles",
+  "neighborhood": "Park Slope",
+  "address": "234 Flatbush Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Thick, springy udon a short walk from the arena, and a far better deal than anything sold inside it. Try cold matcha noodles with salmon and ikura, or the mentaiko cream version with sukiyaki beef.",
+  "tags": [
+   "udon",
+   "japanese",
+   "noodles",
+   "pre-game",
+   "casual"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants In Park Slope",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-park-slope-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "L'Appartement 4F",
+  "kind": "bakery",
+  "neighborhood": "Brooklyn Heights",
+  "address": "115 Montague Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "It began as a pandemic side hustle out of a couple's apartment and became, in 2022, the croissant line of Montague Street. The boxes of miniature croissant cereal went viral. The full-size ones justify the fuss.",
+  "tags": [
+   "french bakery",
+   "croissants",
+   "croissant cereal",
+   "pastry"
+  ],
+  "links": [
+   {
+    "title": "Favorite bakeries in our neighborhoods in Brooklyn",
+    "source": "Brooklyn Bridge Parents",
+    "url": "https://brooklynbridgeparents.com/favorite-bakeries-in-our-neighborhoods-in-brooklyn/"
+   }
+  ]
+ },
+ {
+  "name": "Brooklyn Museum",
+  "kind": "museum",
+  "neighborhood": "Prospect Heights",
+  "address": "200 Eastern Parkway, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "A Beaux-Arts palace from 1897 with 560,000 square feet of ambition. Egyptian and African galleries, period rooms, and Judy Chicago's Dinner Party set permanently in a feminist art wing. It spent 2025 celebrating two hundred years as an institution.",
+  "tags": [
+   "art",
+   "egyptian",
+   "feminist art",
+   "beaux-arts",
+   "exhibitions"
+  ],
+  "links": [
+   {
+    "title": "40 Best Museums in New York City 2026",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/attractions/museums-in-nyc"
+   },
+   {
+    "title": "The 17 best museums in Brooklyn",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/09/17/best-museums-in-brooklyn/"
+   }
+  ]
+ },
+ {
+  "name": "Brooklyn Botanic Garden",
+  "kind": "garden",
+  "neighborhood": "Prospect Heights",
+  "address": "150 Eastern Parkway, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "Fifty-two acres of cherries, roses and a Japanese hill-and-pond garden, wedged between a museum and a parkway. Late April is blossom madness. In winter the paths are rewired for Lightscape, an evening walk through illuminated trees.",
+  "tags": [
+   "gardens",
+   "cherry blossoms",
+   "japanese garden",
+   "lightscape",
+   "family"
+  ],
+  "links": [
+   {
+    "title": "Brooklyn Botanic Garden shakes off the winter blues with blooms and blossoms this spring",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/brooklyn-botanic-garden-blooms-spring-2026/"
+   },
+   {
+    "title": "Lightscape, Brooklyn Botanic Garden's dazzling holiday display, returns Nov. 20",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/lightscape-brooklyn-botanic-garden-returns-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Brooklyn Academy of Music",
+  "kind": "theater",
+  "neighborhood": "Fort Greene",
+  "address": "30 Lafayette Avenue, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "Everyone calls it BAM. An opera house, a deliberately ruined-looking theater around the corner and a four-screen cinema, home to the Next Wave festival each fall. The films run daily, the avant-garde arrives in seasons.",
+  "tags": [
+   "theater",
+   "dance",
+   "opera",
+   "next wave",
+   "cinema"
+  ],
+  "links": [
+   {
+    "title": "Spike Lee and BAM are launching a brand-new Brooklyn festival",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/news/spike-lee-and-bam-are-debuting-a-brand-new-festival-celebrating-all-things-brooklyn-073026"
+   },
+   {
+    "title": "Back with a BAM: Next Wave Festival line up announced for fall series",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/bam-next-wave-festival-line-up/"
+   }
+  ]
+ },
+ {
+  "name": "St. Ann's Warehouse",
+  "kind": "theater",
+  "neighborhood": "Dumbo",
+  "address": "45 Water Street, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "A roofless Civil War-era tobacco warehouse, filled in with a theater in 2015. The company spent its first decades in a Brooklyn Heights church. Daniel Fish's unsettling Oklahoma! played here before Broadway, and the Wooster Group treats it as home ground.",
+  "tags": [
+   "theater",
+   "avant-garde",
+   "waterfront",
+   "warehouse",
+   "performance"
+  ],
+  "links": [
+   {
+    "title": "How St. Ann's Warehouse Creates Radical and Responsive Theatre",
+    "source": "Playbill",
+    "url": "https://playbill.com/article/how-st-anns-warehouse-creates-radical-and-responsive-theatre"
+   },
+   {
+    "title": "St. Ann's Warehouse",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/theater/st-anns-warehouse"
+   },
+   {
+    "title": "The ultimate guide to Dumbo, a neighborhood that led the way to Brooklyn's 21st century",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/the-ultimate-guide-to-dumbo-a-neighborhood-that-led-the-way-to-brooklyns-21st-century/"
+   }
+  ]
+ },
+ {
+  "name": "New York Transit Museum",
+  "kind": "museum",
+  "neighborhood": "Downtown Brooklyn",
+  "address": "99 Schermerhorn Street, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "You go down the stairs of a decommissioned 1936 subway station and find about twenty vintage cars parked at the platform, rattan seats and old ads intact. Sit anywhere you like. It turned fifty in 2026.",
+  "tags": [
+   "subway",
+   "vintage trains",
+   "kids",
+   "history",
+   "underground"
+  ],
+  "links": [
+   {
+    "title": "40 Best Museums in New York City 2026",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/attractions/museums-in-nyc"
+   },
+   {
+    "title": "The 17 best museums in Brooklyn",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/09/17/best-museums-in-brooklyn/"
+   },
+   {
+    "title": "NYC's 10 best offbeat and hidden museums",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nycs-10-best-offbeat-and-hidden-museums/"
+   }
+  ]
+ },
+ {
+  "name": "Brooklyn Public Library, Central Library",
+  "kind": "books",
+  "neighborhood": "Prospect Heights",
+  "address": "10 Grand Army Plaza, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "A front door shaped like an open book, with gilded characters from American literature climbing the bronze screen. Opened in 1941 and landmarked in 1997, it is in the middle of a long renovation and still full every afternoon.",
+  "tags": [
+   "library",
+   "art deco",
+   "landmark",
+   "reading room",
+   "free"
+  ],
+  "links": []
+ },
+ {
+  "name": "Weeksville Heritage Center",
+  "kind": "museum",
+  "neighborhood": "Crown Heights",
+  "address": "158 Buffalo Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "In the 1830s free Black Brooklynites bought land and built a town here. A row of their wooden houses survives along the old Hunterfly Road, spotted from a low-flying plane in 1968, with a modern museum, a meadow and free film nights beside them.",
+  "tags": [
+   "black history",
+   "historic houses",
+   "tours",
+   "meadow",
+   "community"
+  ],
+  "links": [
+   {
+    "title": "The 17 best museums in Brooklyn",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/09/17/best-museums-in-brooklyn/"
+   }
+  ]
+ },
+ {
+  "name": "Brooklyn Children's Museum",
+  "kind": "museum",
+  "neighborhood": "Crown Heights",
+  "address": "145 Brooklyn Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Founded in 1899, it was the first museum anywhere made for children. Inside the big yellow building, kids shop a miniature Brooklyn of pizza counters and groceries. Thursday afternoons are free for the community.",
+  "tags": [
+   "kids",
+   "hands-on",
+   "family",
+   "world brooklyn",
+   "rainy day"
+  ],
+  "links": [
+   {
+    "title": "The 17 best museums in Brooklyn",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/09/17/best-museums-in-brooklyn/"
+   },
+   {
+    "title": "10 Kids Museums in NYC for Fun and Learning",
+    "source": "Time Out New York Kids",
+    "url": "https://www.timeout.com/new-york-kids/museums/nyc-museums-best-exhibits-for-kids"
+   }
+  ]
+ },
+ {
+  "name": "Center for Brooklyn History",
+  "kind": "museum",
+  "neighborhood": "Brooklyn Heights",
+  "address": "128 Pierrepont Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "The old Brooklyn Historical Society, founded in 1863 and folded into the public library in 2020. The terracotta building is a landmark, the Othmer Library upstairs is all carved wood, and everything is free, talks included.",
+  "tags": [
+   "history",
+   "archives",
+   "library",
+   "exhibitions",
+   "free"
+  ],
+  "links": [
+   {
+    "title": "The 17 best museums in Brooklyn",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/09/17/best-museums-in-brooklyn/"
+   }
+  ]
+ },
+ {
+  "name": "Waterfront Museum",
+  "kind": "museum",
+  "neighborhood": "Red Hook",
+  "address": "290 Conover Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A floating museum on Lehigh Valley No. 79, a wooden railroad barge from 1914. David Sharps, a clown and juggler, dug it out of the mud in the 1980s. Come Thursdays or Saturdays for tours, tilting floors and the occasional circus.",
+  "tags": [
+   "barge",
+   "maritime",
+   "harbor",
+   "history",
+   "free"
+  ],
+  "links": [
+   {
+    "title": "NYC's 10 best offbeat and hidden museums",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nycs-10-best-offbeat-and-hidden-museums/"
+   },
+   {
+    "title": "The 17 best museums in Brooklyn",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/09/17/best-museums-in-brooklyn/"
+   }
+  ]
+ },
+ {
+  "name": "Lesbian Herstory Archives",
+  "kind": "museum",
+  "neighborhood": "Park Slope",
+  "address": "484 14th Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Started in a Manhattan apartment in the 1970s and now filling a limestone rowhouse near the park. Letters, buttons, pulp novels, T-shirts: the largest collection of its kind, shelved like a home. Browse by appointment.",
+  "tags": [
+   "lgbtq",
+   "archive",
+   "history",
+   "library",
+   "by appointment"
+  ],
+  "links": [
+   {
+    "title": "The 17 best museums in Brooklyn",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/09/17/best-museums-in-brooklyn/"
+   }
+  ]
+ },
+ {
+  "name": "Old Stone House",
+  "kind": "museum",
+  "neighborhood": "Park Slope",
+  "address": "336 3rd Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A rebuilt Dutch farmhouse in a playground, on the ground where Maryland soldiers charged repeatedly to cover Washington's retreat in August 1776. It opens Friday to Sunday afternoons for exhibits on the Battle of Brooklyn, whose 250th anniversary fell this year.",
+  "tags": [
+   "revolutionary war",
+   "history",
+   "farmhouse",
+   "park",
+   "kids"
+  ],
+  "links": []
+ },
+ {
+  "name": "Pioneer Works",
+  "kind": "gallery",
+  "neighborhood": "Red Hook",
+  "address": "159 Pioneer Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Dustin Yellin bought a derelict ironworks and filled its three floors with artists, physicists and musicians. Second Sundays are free open houses, with studios unlocked and bands in the garden. A $12.7 million renovation made the whole place accessible.",
+  "tags": [
+   "art",
+   "science",
+   "music",
+   "open studios",
+   "residency"
+  ],
+  "links": [
+   {
+    "title": "Pioneer Works Announces 2026 Visual Art & Music Residents",
+    "source": "Pioneer Works",
+    "url": "https://pioneerworks.org/news/pioneer-works-announces-2026-visual-art-and-music-residents"
+   },
+   {
+    "title": "ESD Announces Completion of $12.7 Million Renovation of Pioneer Works",
+    "source": "Empire State Development",
+    "url": "https://www.esd.ny.gov/esd-media-center/press-releases/esd-announces-completion-12-7-million-renovation-enhancing-accessibility-pioneer-works-brooklyn"
+   }
+  ]
+ },
+ {
+  "name": "Powerhouse Arts",
+  "kind": "gallery",
+  "neighborhood": "Gowanus",
+  "address": "322 3rd Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "The graffitied hulk squatters called the Batcave was once a transit power station on the canal. Herzog & de Meuron turned it into workshops for ceramics, printmaking and fabrication, with public shows and fairs inside the restored turbine hall.",
+  "tags": [
+   "art",
+   "ceramics",
+   "printmaking",
+   "batcave",
+   "architecture"
+  ],
+  "links": [
+   {
+    "title": "Storied Gowanus squatter haven the Batcave reborn as community arts facility",
+    "source": "Gothamist",
+    "url": "https://gothamist.com/arts-entertainment/storied-gowanus-squatter-haven-the-batcave-reborn-as-community-arts-facility"
+   },
+   {
+    "title": "A Look Inside the Batcave, Now Powerhouse Arts (Photos)",
+    "source": "Brownstoner",
+    "url": "https://www.brownstoner.com/interiors-renovation/batcave-powerhouse-arts-gowanus-herzog-de-meuron-pbdw-photos/"
+   }
+  ]
+ },
+ {
+  "name": "Smack Mellon",
+  "kind": "gallery",
+  "neighborhood": "Dumbo",
+  "address": "92 Plymouth Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A huge raw exhibition hall in a former boiler building, giving over its columns and coal chutes to emerging artists. The nonprofit marked thirty years in 2026. It is free, open Wednesday to Sunday, and steps from the water.",
+  "tags": [
+   "contemporary art",
+   "installation",
+   "free",
+   "nonprofit",
+   "studios"
+  ],
+  "links": [
+   {
+    "title": "The ultimate guide to Dumbo, a neighborhood that led the way to Brooklyn's 21st century",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/the-ultimate-guide-to-dumbo-a-neighborhood-that-led-the-way-to-brooklyns-21st-century/"
+   }
+  ]
+ },
+ {
+  "name": "Theatre for a New Audience",
+  "kind": "theater",
+  "neighborhood": "Fort Greene",
+  "address": "262 Ashland Place, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "The Polonsky Shakespeare Center, a glass-fronted jewel box in the BAM district with a stage that can be rebuilt for every production. Shakespeare anchors it, though the season ranges: an Elektra was selling out in late 2026.",
+  "tags": [
+   "theater",
+   "shakespeare",
+   "classics",
+   "polonsky"
+  ],
+  "links": []
+ },
+ {
+  "name": "Roulette",
+  "kind": "music",
+  "neighborhood": "Boerum Hill",
+  "address": "509 Atlantic Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Experimental music's living room since 1978, in an Art Deco theater it moved into in 2011. A typical week might hold free jazz, a string quartet scraping the varnish off, dance and video. Guitarist Bill Frisell is among the loyalists.",
+  "tags": [
+   "experimental music",
+   "jazz",
+   "new music",
+   "art deco"
+  ],
+  "links": [
+   {
+    "title": "11 Best Places to See Live Music in Brooklyn",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/music/best-places-to-see-live-music-in-brooklyn"
+   }
+  ]
+ },
+ {
+  "name": "Barbès",
+  "kind": "music",
+  "neighborhood": "Park Slope",
+  "address": "376 9th Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "A tiny back room behind a red bar, with music from the Balkans, West Africa or Peru, nightly for twenty-four years. Slavic Soul Party! owns Tuesdays. The tip bucket comes round and you should be generous.",
+  "tags": [
+   "live music",
+   "world music",
+   "brass band",
+   "jazz",
+   "bar"
+  ],
+  "links": [
+   {
+    "title": "The Bars and Venues Keeping Live Music Affordable",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2025/02/10/affordable-live-music-venues-brooklyn/"
+   },
+   {
+    "title": "The 11 Best Small Music Venues In NYC",
+    "source": "Gothamist",
+    "url": "https://gothamist.com/arts-entertainment/the-11-best-small-music-venues-in-nyc"
+   }
+  ]
+ },
+ {
+  "name": "The Bell House",
+  "kind": "music",
+  "neighborhood": "Gowanus",
+  "address": "149 7th Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "A converted warehouse on an industrial Gowanus block, with a barrel-vaulted main room and a lounge up front. Indie bands, live podcast tapings and stand-up by people you have seen on television, testing things they may regret.",
+  "tags": [
+   "concerts",
+   "comedy",
+   "podcasts",
+   "warehouse",
+   "bar"
+  ],
+  "links": [
+   {
+    "title": "11 Best Places to See Live Music in Brooklyn",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/music/best-places-to-see-live-music-in-brooklyn"
+   }
+  ]
+ },
+ {
+  "name": "Jalopy Theatre",
+  "kind": "music",
+  "neighborhood": "Columbia Street Waterfront",
+  "address": "315 Columbia Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Church pews facing a small stage, banjos on the wall, and a music school that takes newborns and seniors alike. Old-time, blues and folk most weeks, plus the annual Brooklyn Folk Festival. The tavern next door catches the overflow.",
+  "tags": [
+   "folk music",
+   "banjo",
+   "bluegrass",
+   "music school",
+   "old-time"
+  ],
+  "links": [
+   {
+    "title": "The 11 Best Small Music Venues In NYC",
+    "source": "Gothamist",
+    "url": "https://gothamist.com/arts-entertainment/the-11-best-small-music-venues-in-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Public Records",
+  "kind": "music",
+  "neighborhood": "Gowanus",
+  "address": "233 Butler Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "In the old ASPCA headquarters, five connected rooms share a worship of good speakers: a vegan cafe, an atrium, an upstairs listening bar, a plant nursery and the Sound Room, where the DJs play until four on weekends.",
+  "tags": [
+   "hi-fi",
+   "club",
+   "vegan",
+   "dj",
+   "listening bar"
+  ],
+  "links": [
+   {
+    "title": "The Best Hi-Fi Listening Bars in Brooklyn Right Now",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2025/09/09/best-hi-fi-listening-bars-brooklyn/"
+   },
+   {
+    "title": "Brooklyn's New Public Records Restaurant Has Music and Vegan Food",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/bars/public-records"
+   },
+   {
+    "title": "Where To Eat In Gowanus",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/gowanus-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Kissa Kissa",
+  "kind": "music",
+  "neighborhood": "Crown Heights",
+  "address": "667 Franklin Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Modeled on Japan's jazz cafes and opened in 2024. The bar plays only vinyl, drawn from some 5,000 LPs, most of them Japanese pressings, on speakers that deserve your silence. Come early and alone, or late and quietly.",
+  "tags": [
+   "jazz kissa",
+   "vinyl",
+   "listening bar",
+   "cocktails",
+   "japanese"
+  ],
+  "links": [
+   {
+    "title": "The Best Hi-Fi Listening Bars in Brooklyn Right Now",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2025/09/09/best-hi-fi-listening-bars-brooklyn/"
+   }
+  ]
+ },
+ {
+  "name": "Nitehawk Cinema Prospect Park",
+  "kind": "cinema",
+  "neighborhood": "Windsor Terrace",
+  "address": "188 Prospect Park West, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "The 1928 Sanders, later the much-loved, rather shabby Pavilion, gutted and reopened in 2018 with seven screens and waiters. Some 35mm projectors came from Martin Scorsese. Movies every day of the year, with dinner brought to your armrest.",
+  "tags": [
+   "cinema",
+   "dine-in",
+   "35mm",
+   "repertory",
+   "date night"
+  ],
+  "links": [
+   {
+    "title": "Movie revival: Nitehawk Cinema opens in former Pavilion theater",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/movie-revival-nitehawk-cinema-opens-in-former-pavilion-theater/"
+   },
+   {
+    "title": "Nitehawk Cinema Prospect Park",
+    "source": "NYC Tourism",
+    "url": "https://www.nyctourism.com/places/nitehawk-cinema-prospect-park/"
+   }
+  ]
+ },
+ {
+  "name": "Greenlight Bookstore",
+  "kind": "books",
+  "neighborhood": "Fort Greene",
+  "address": "686 Fulton Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Neighbors lent money to get it open in 2009 and it has been the bookish center of Fort Greene since. Strong graphic novels and poetry, discounted staff picks, steady author events. It also leads the annual Brooklyn Bookstore Crawl.",
+  "tags": [
+   "bookstore",
+   "author events",
+   "poetry",
+   "graphic novels"
+  ],
+  "links": [
+   {
+    "title": "Small Business Saturday: 10 best places to shop in Brooklyn",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/small-business-saturday-brooklyn/"
+   },
+   {
+    "title": "Best bookstores in NYC from independent to specialty bookshops",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/books/best-bookstores-in-new-york-city"
+   },
+   {
+    "title": "Best of Brooklyn: 6 Bookstores Every Bookworm Should Visit",
+    "source": "BK Reader",
+    "url": "https://www.bkreader.com/best-of-brooklyn/best-of-brooklyn-6-funky-bookstores-every-bookworm-should-visit-in-brooklyn-10597738"
+   }
+  ]
+ },
+ {
+  "name": "Books Are Magic",
+  "kind": "books",
+  "neighborhood": "Cobble Hill",
+  "address": "225 Smith Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "When BookCourt closed, novelist Emma Straub and Michael Fusco-Straub opened their own shop in 2017 so the neighborhood would not go without. The mural outside is heavily photographed. Inside: handwritten recommendations and weekly kids' storytime.",
+  "tags": [
+   "bookstore",
+   "kids books",
+   "emma straub",
+   "readings",
+   "mural"
+  ],
+  "links": [
+   {
+    "title": "A guide to Brooklyn's independent bookstores, from literary hideaways to creative hangouts",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/independent-bookstores-brooklyn-guide/"
+   },
+   {
+    "title": "Best bookstores in NYC from independent to specialty bookshops",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/books/best-bookstores-in-new-york-city"
+   },
+   {
+    "title": "Best of Brooklyn: 6 Bookstores Every Bookworm Should Visit",
+    "source": "BK Reader",
+    "url": "https://www.bkreader.com/best-of-brooklyn/best-of-brooklyn-6-funky-bookstores-every-bookworm-should-visit-in-brooklyn-10597738"
+   }
+  ]
+ },
+ {
+  "name": "Community Bookstore",
+  "kind": "books",
+  "neighborhood": "Park Slope",
+  "address": "143 7th Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Brooklyn's oldest operating bookstore, open since 1971, with serious fiction, literary journals and a back garden. A turtle lives on the premises and is consulted on nothing. The readings draw names much bigger than the room.",
+  "tags": [
+   "bookstore",
+   "literary fiction",
+   "turtle",
+   "garden",
+   "independent"
+  ],
+  "links": [
+   {
+    "title": "Best bookstores in NYC from independent to specialty bookshops",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/books/best-bookstores-in-new-york-city"
+   },
+   {
+    "title": "Best of Brooklyn: 6 Bookstores Every Bookworm Should Visit",
+    "source": "BK Reader",
+    "url": "https://www.bkreader.com/best-of-brooklyn/best-of-brooklyn-6-funky-bookstores-every-bookworm-should-visit-in-brooklyn-10597738"
+   },
+   {
+    "title": "Bookworms inch across the borough as the Brooklyn Bookstore Crawl returns, April 18-25",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/bookworms-brooklyn-bookstore-crawl-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Unnameable Books",
+  "kind": "books",
+  "neighborhood": "Prospect Heights",
+  "address": "615 Vanderbilt Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Floor-to-ceiling new and used, strongest in poetry and philosophy, with some finds for about a dollar. It buys books too, so the shelves churn. Plan on ten minutes, leave after an hour with something out of print.",
+  "tags": [
+   "used books",
+   "poetry",
+   "philosophy",
+   "rare",
+   "independent"
+  ],
+  "links": [
+   {
+    "title": "Best bookstores in NYC from independent to specialty bookshops",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/books/best-bookstores-in-new-york-city"
+   },
+   {
+    "title": "Bookworms inch across the borough as the Brooklyn Bookstore Crawl returns, April 18-25",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/bookworms-brooklyn-bookstore-crawl-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Liz's Book Bar",
+  "kind": "books",
+  "neighborhood": "Carroll Gardens",
+  "address": "315 Smith Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Novelist Maura Cheeks named it for her grandmother Elizabeth. Coffee and pastries in the morning, wine and beer by evening, around 4,000 titles throughout. Book speed dating is on the calendar, and you are allowed to simply read.",
+  "tags": [
+   "bookstore",
+   "wine bar",
+   "coffee",
+   "events",
+   "cafe"
+  ],
+  "links": [
+   {
+    "title": "A guide to Brooklyn's independent bookstores, from literary hideaways to creative hangouts",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/independent-bookstores-brooklyn-guide/"
+   },
+   {
+    "title": "Best bookstores in NYC from independent to specialty bookshops",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/books/best-bookstores-in-new-york-city"
+   },
+   {
+    "title": "Bookworms inch across the borough as the Brooklyn Bookstore Crawl returns, April 18-25",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/bookworms-brooklyn-bookstore-crawl-2026/"
+   }
+  ]
+ },
+ {
+  "name": "powerHouse Arena",
+  "kind": "books",
+  "neighborhood": "Dumbo",
+  "address": "28 Adams Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "An art book publisher's shop under the Manhattan Bridge, with floor-to-ceiling glass, a gallery and stadium steps where readings happen. Photo books are the strength. The trains rumbling overhead punctuate everybody's sentences.",
+  "tags": [
+   "bookstore",
+   "photography",
+   "art books",
+   "gallery",
+   "readings"
+  ],
+  "links": [
+   {
+    "title": "Best bookstores in NYC from independent to specialty bookshops",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/books/best-bookstores-in-new-york-city"
+   },
+   {
+    "title": "Bookworms inch across the borough as the Brooklyn Bookstore Crawl returns, April 18-25",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/bookworms-brooklyn-bookstore-crawl-2026/"
+   },
+   {
+    "title": "The ultimate guide to Dumbo, a neighborhood that led the way to Brooklyn's 21st century",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/the-ultimate-guide-to-dumbo-a-neighborhood-that-led-the-way-to-brooklyns-21st-century/"
+   }
+  ]
+ },
+ {
+  "name": "The Center for Fiction",
+  "kind": "books",
+  "neighborhood": "Fort Greene",
+  "address": "15 Lafayette Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Descended from a library for merchants' clerks founded in 1820, now a sleek building across from BAM. The ground floor is an all-fiction bookshop with a cafe and bar. Upstairs are members' stacks and a room just for writing.",
+  "tags": [
+   "fiction",
+   "library",
+   "author talks",
+   "writers",
+   "cafe"
+  ],
+  "links": [
+   {
+    "title": "Bookworms inch across the borough as the Brooklyn Bookstore Crawl returns, April 18-25",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/bookworms-brooklyn-bookstore-crawl-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Brooklyn Superhero Supply Co.",
+  "kind": "shop",
+  "neighborhood": "Park Slope",
+  "address": "372 5th Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Capes tested in a wind machine, cans of antimatter, secret identity kits, and a vow of heroism at the register. It is the front for 826NYC, the writing nonprofit for kids, whose classroom hides behind the shelves.",
+  "tags": [
+   "superhero",
+   "capes",
+   "kids",
+   "826nyc",
+   "gifts"
+  ],
+  "links": [
+   {
+    "title": "Bookworms inch across the borough as the Brooklyn Bookstore Crawl returns, April 18-25",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/bookworms-brooklyn-bookstore-crawl-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Grand Army Plaza Greenmarket",
+  "kind": "market",
+  "neighborhood": "Prospect Heights",
+  "address": "Grand Army Plaza, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Brooklyn's largest Greenmarket, held at the mouth of Prospect Park every Saturday of the year. Apples, fish, flowers, bread, and stroller gridlock by ten. Come at eight if you care about the good tomatoes, or at two for whatever is left.",
+  "tags": [
+   "farmers market",
+   "produce",
+   "saturday",
+   "greenmarket",
+   "prospect park"
+  ],
+  "links": [
+   {
+    "title": "Explore NYC's Best Farmers Markets",
+    "source": "NYC Tourism",
+    "url": "https://www.nyctourism.com/articles/best-farmers-markets-new-york-city/"
+   },
+   {
+    "title": "13 amazing NYC farmers' markets with fresh produce and more",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/shopping/the-best-farmers-markets-in-new-york-city"
+   }
+  ]
+ },
+ {
+  "name": "Smorgasburg Prospect Park",
+  "kind": "market",
+  "neighborhood": "Prospect Park",
+  "address": "Breeze Hill, Prospect Park, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "On warm-season Sundays, scores of food stalls cover Breeze Hill near the park's eastern edge. It is where future restaurants rehearse. Pick a lawn, send scouts in different directions, and share. Closed for winter, back with the leaves.",
+  "tags": [
+   "food market",
+   "street food",
+   "sunday",
+   "outdoors",
+   "seasonal"
+  ],
+  "links": [
+   {
+    "title": "Eight things you must do in Prospect Park, Brooklyn",
+    "source": "Time Out New York",
+    "url": "https://www.timeout.com/newyork/things-to-do/eight-things-you-must-do-in-prospect-park-brooklyn"
+   }
+  ]
+ },
+ {
+  "name": "Jane's Carousel",
+  "kind": "garden",
+  "neighborhood": "Dumbo",
+  "address": "Brooklyn Bridge Park, Old Dock Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A 1922 merry-go-round from an Ohio amusement park, restored horse by horse by artist Jane Walentas over two decades, then set on the East River in a clear box by Jean Nouvel. Sandy lapped at it. It still turns.",
+  "tags": [
+   "carousel",
+   "waterfront",
+   "kids",
+   "jean nouvel",
+   "historic"
+  ],
+  "links": [
+   {
+    "title": "Artists remember restoring Dumbo carousel ahead of first ever 'Jane's Carousel Day'",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/artists-dumbo-carousel-janes-carousel-day/"
+   },
+   {
+    "title": "Dumbo Street Co-Named in Honor of Artist Jane Walentas",
+    "source": "Brownstoner",
+    "url": "https://www.brownstoner.com/brooklyn-life/dumbo-street-co-named-jane-walentas-2025/"
+   },
+   {
+    "title": "The ultimate guide to Dumbo, a neighborhood that led the way to Brooklyn's 21st century",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/the-ultimate-guide-to-dumbo-a-neighborhood-that-led-the-way-to-brooklyns-21st-century/"
+   }
+  ]
+ }
+]

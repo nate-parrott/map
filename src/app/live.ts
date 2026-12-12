@@ -1,0 +1,138 @@
+// Realtime feeds → plain data for the engine. Subway comes straight from the MTA (it allows
+// cross-origin reads); buses and NYC Ferry don't, so those go through /feed (see vite.config.ts).
+import { PbfReader } from 'pbf';
+import type { Live, Vehicle } from '../engine/life.ts';
+import type { FerryTrips } from '../shared/format.ts';
+import type { Trip, TripStop } from '../engine/transit.ts';
+import { latToY, lonToX } from '../shared/geo.ts';
+
+const SUBWAY = ['', '-ace', '-bdfm', '-g', '-jz', '-nqrw', '-l', '-si'].map((s) => `https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs${s}`);
+type Fields = Record<number, (v: PbfReader, wire: number) => void>;
+function read(p: PbfReader, end: number, f: Fields) {
+  while (p.pos < end) { const tag = p.readVarint(), n = tag >> 3, wire = tag & 7, at = p.pos; f[n]?.(p, wire); if (p.pos === at) p.skip(tag); }
+}
+const sub = (p: PbfReader, f: Fields) => { const end = p.readVarint() + p.pos; read(p, end, f); };
+
+/**
+ * The feed forgets stops once they are passed; a trip keeps them, so it knows what it is coming from.
+ * Passed is passed, whatever time was last predicted for them.
+ */
+function carry(t: Trip, old: Trip | undefined): Trip {
+  const i = old ? old.stops.findIndex((s) => s.id === t.stops[0].id) : -1;
+  if (i > 0) t.stops = [...old!.stops.slice(0, i).map((s) => (s.dep > t.seen ? { ...s, arr: Math.min(s.arr, t.seen), dep: t.seen } : s)), ...t.stops];
+  return t;
+}
+/** One call a vehicle still has to make. */
+export type Call = { name: string; /** unix seconds */ t: number; stop?: string };
+export class LiveFeeds {
+  readonly data: Live = { trips: [], vehicles: new Map(), now: () => Date.now() / 1000 };
+  /** newest successful update per feed, for the status line */
+  updated: Record<'subway' | 'bus' | 'ferry', number> = { subway: 0, bus: 0, ferry: 0 };
+  private perFeed = new Map<string, Map<string, Trip>>();
+  private timers: number[] = [];
+  constructor(private onUpdate: () => void) {}
+  start() {
+    const every = (ms: number, fn: () => Promise<void>) => { const go = () => { if (!document.hidden) fn().then(this.onUpdate).catch((e) => console.info('feed', e.message)); }; go(); this.timers.push(window.setInterval(go, ms)); };
+    every(20000, async () => { await Promise.allSettled(SUBWAY.map((u) => this.subway(u))); this.data.trips = [...this.perFeed.values()].flatMap((m) => [...m.values()]); });
+    every(30000, () => this.vehicles('bus', '/feed/bus'));
+    every(15000, () => this.vehicles('ferry', '/feed/ferry'));
+  }
+  private async get(url: string) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${url}: ${r.status}`);
+    return new PbfReader(new Uint8Array(await r.arrayBuffer()));
+  }
+  private async subway(url: string) {
+    const p = await this.get(url), trips: Trip[] = [], now = this.data.now();
+    read(p, p.length, { 2: (q) => sub(q, { 3: (u) => {
+      let id = '', route = '', assigned = false;
+      const stops: TripStop[] = [];
+      sub(u, {
+        1: (t) => sub(t, { 1: (x) => { id = x.readString(); }, 5: (x) => { route = x.readString(); }, 1001: (x) => sub(x, { 2: (y) => { assigned = !!y.readVarint(); } }) }),
+        2: (t) => {
+          const s: TripStop = { id: '', arr: 0, dep: 0 };
+          sub(t, { 2: (x) => sub(x, { 2: (y) => { s.arr = y.readVarint(true); } }), 3: (x) => sub(x, { 2: (y) => { s.dep = y.readVarint(true); } }), 4: (x) => { s.id = x.readString(); } });
+          s.arr ||= s.dep; s.dep ||= s.arr;
+          if (s.id) stops.push(s);
+        },
+      });
+      // trips a dispatcher has not assigned a train to yet are only predictions
+      if (assigned && stops.length && stops[0].arr < now + 600) trips.push(carry({ id, route: route === 'SS' ? 'SI' : route, stops, seen: now }, this.perFeed.get(url)?.get(id)));
+    } }) });
+    // a train that drops out of one update is usually back in the next
+    const listed = new Map(trips.map((t) => [t.id, t]));
+    for (const [id, t] of this.perFeed.get(url) ?? []) if (!listed.has(id) && now - t.seen < 75 && t.stops[t.stops.length - 1].arr > now) listed.set(id, t);
+    this.perFeed.set(url, listed);
+    this.updated.subway = now;
+  }
+  private async vehicles(kind: Vehicle['kind'], url: string) {
+    const p = await this.get(url), now = this.data.now(), seen = new Set<string>(), span = kind === 'bus' ? 34 : 18;
+    read(p, p.length, { 2: (q) => {
+      let id = '', route = '', trip = '', stop = '', lat = 0, lon = 0, bearing = -1, label = '';
+      sub(q, { 1: (x) => { id = x.readString(); }, 4: (v) => sub(v, {
+        1: (t) => sub(t, { 1: (x) => { trip = x.readString(); }, 5: (x) => { route = x.readString(); } }),
+        7: (x) => { stop = x.readString(); },
+        2: (t) => sub(t, { 1: (x) => { lat = x.readFloat(); }, 2: (x) => { lon = x.readFloat(); }, 3: (x) => { bearing = x.readFloat(); } }),
+        8: (t) => sub(t, { 2: (x) => { label = x.readString(); } }),
+      }) });
+      if (!lat || !lon) return;
+      const key = `${kind}:${id}`, x = lonToX(lon), y = latToY(lat), o = this.data.vehicles.get(key);
+      seen.add(key);
+      const name = kind === 'bus' ? `${route} bus` : `NYC Ferry ${label}`.trim();
+      if (!o) { const a = ((bearing < 0 ? 90 : bearing) * Math.PI) / 180; this.data.vehicles.set(key, { id: key, kind, label: name, route: kind === 'ferry' ? `ferry-${route}` : route, trip, stop, x, y, fx: x, fy: y, t0: now - 1, t1: now, hx: Math.sin(a), hy: -Math.cos(a) }); return; }
+      const f = Math.max(0, Math.min(1.15, (now - o.t0) / (o.t1 - o.t0)));
+      o.fx += (o.x - o.fx) * f; o.fy += (o.y - o.fy) * f;
+      const dx = x - o.fx, dy = y - o.fy, d = Math.hypot(dx, dy);
+      if (d > 3e-7) { o.hx = dx / d; o.hy = dy / d; }
+      if (d > 4e-5) { o.fx = x; o.fy = y; }
+      o.x = x; o.y = y; o.t0 = now; o.t1 = now + span; o.label = name; o.trip = trip; o.stop = stop; o.route = kind === 'ferry' ? `ferry-${route}` : route;
+    } });
+    for (const [k, v] of this.data.vehicles) if (v.kind === kind && !seen.has(k)) this.data.vehicles.delete(k);
+    this.updated[kind] = now;
+  }
+
+  // ------------------------------------------------------------ upcoming stops, on demand
+  private once = new Map<string, Promise<unknown>>();
+  private json<T>(path: string): Promise<T> {
+    let p = this.once.get(path);
+    if (!p) { p = fetch(path).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); }); p.catch(() => this.once.delete(path)); this.once.set(path, p); }
+    return p as Promise<T>;
+  }
+  private predictions = new Map<string, { at: number; trips: Promise<Map<string, TripStop[]>> }>();
+  /** Every trip in a GTFS-realtime feed, kept for 25 s. */
+  private tripFeed(url: string) {
+    const have = this.predictions.get(url);
+    if (have && this.data.now() - have.at < 25) return have.trips;
+    const trips = this.get(url).then((p) => {
+      const out = new Map<string, TripStop[]>();
+      read(p, p.length, { 2: (q) => sub(q, { 3: (u) => {
+        let id = '';
+        const stops: TripStop[] = [];
+        sub(u, { 1: (t) => sub(t, { 1: (x) => { id = x.readString(); } }), 2: (t) => {
+          const s: TripStop = { id: '', arr: 0, dep: 0 };
+          sub(t, { 2: (x) => sub(x, { 2: (y) => { s.arr = y.readVarint(true); } }), 3: (x) => sub(x, { 2: (y) => { s.dep = y.readVarint(true); } }), 4: (x) => { s.id = x.readString(); } });
+          s.arr ||= s.dep;
+          if (s.id && s.arr) stops.push(s);
+        } });
+        if (id) out.set(id, stops);
+      } }) });
+      return out;
+    });
+    trips.catch(() => this.predictions.delete(url));
+    this.predictions.set(url, { at: this.data.now(), trips });
+    return trips;
+  }
+  async busCalls(v: Vehicle): Promise<Call[]> {
+    const [trips, names] = await Promise.all([this.tripFeed('/feed/bus-trips'), this.json<Record<string, string>>('/tiles/busstops.json')]);
+    return (trips.get(v.trip) ?? []).map((s) => ({ name: names[s.id] ?? `Stop ${s.id}`, t: s.arr }));
+  }
+  /** Predictions when NYC Ferry publishes them, otherwise the trip's timetable. */
+  async ferryCalls(v: Vehicle, nameOf: (stop: string) => string): Promise<{ calls: Call[]; scheduled: boolean }> {
+    const live = await this.tripFeed('/feed/ferry-trips').then((m) => m.get(v.trip)).catch(() => undefined);
+    if (live?.length) return { scheduled: false, calls: live.map((s) => ({ name: nameOf(`f${s.id}`), t: s.arr, stop: `f${s.id}` })) };
+    const plan = (await this.json<FerryTrips>('/tiles/ferry.json'))[v.trip] ?? [], now = new Date(this.data.now() * 1000);
+    const [h, m, sec] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now).split(':').map(Number);
+    const midnight = this.data.now() - (h * 3600 + m * 60 + sec);
+    return { scheduled: true, calls: plan.map(([stop, t]) => ({ name: nameOf(stop), t: midnight + t, stop })) };
+  }
+}

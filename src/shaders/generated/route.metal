@@ -1,0 +1,141 @@
+// language: metal2.4
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using metal::uint;
+
+struct type_3 {
+    metal::float4 inner[32];
+};
+struct Frame {
+    metal::float4x4 view_proj;
+    metal::float4x4 light_view_proj;
+    metal::float4x4 light_uv;
+    metal::float4x4 occl_view_proj;
+    metal::float4x4 occl_uv;
+    metal::float4 eye;
+    metal::float4 sun_dir;
+    metal::float4 sun_color;
+    metal::float4 sky_color;
+    metal::float4 bounce_color;
+    metal::float4 params;
+    metal::float4 grain_a;
+    metal::float4 grain_b;
+    metal::float4 ground_rect;
+    metal::float4 viewport;
+    metal::float4 env;
+    metal::float4 sky;
+    metal::float4 fall;
+    metal::float4 cloud_a;
+    metal::float4 cloud_b;
+    type_3 fill_color;
+    type_3 fill_style;
+    type_3 line_color;
+    type_3 line_casing;
+};
+struct Draw {
+    metal::float4 origin;
+    metal::float4 size;
+    metal::float4 misc;
+};
+struct VOut {
+    metal::float4 pos;
+    float cross;
+    float along;
+    float strength;
+    char _pad4[4];
+    metal::float3 color;
+};
+
+metal::float2 tile_to_world(
+    metal::float2 p,
+    constant Draw& draw
+) {
+    float _e4 = draw.origin.x;
+    float _e9 = draw.origin.z;
+    float _e15 = draw.origin.y;
+    float _e20 = draw.origin.z;
+    return metal::float2(_e4 + (p.x * _e9), _e15 - (p.y * _e20));
+}
+
+struct vs_mainInput {
+    metal::float2 pos [[attribute(0)]];
+    metal::float2 slot [[attribute(1)]];
+    metal::float2 ext [[attribute(2)]];
+    metal::float3 misc [[attribute(3)]];
+    metal::float4 color [[attribute(4)]];
+};
+struct vs_mainOutput {
+    metal::float4 pos [[position]];
+    float cross [[user(loc0), center_perspective]];
+    float along [[user(loc1), center_perspective]];
+    float strength [[user(loc2), center_perspective]];
+    metal::float3 color [[user(loc3), center_perspective]];
+};
+vertex vs_mainOutput vs_main(
+  vs_mainInput varyings [[stage_in]]
+, constant Frame& frame [[buffer(8)]]
+, constant Draw& draw [[buffer(9)]]
+) {
+    const auto pos = varyings.pos;
+    const auto slot = varyings.slot;
+    const auto ext = varyings.ext;
+    const auto misc = varyings.misc;
+    const auto color = varyings.color;
+    VOut o = {};
+    metal::float2 w = {};
+    float width = draw.size.x;
+    float glow = draw.misc.z;
+    float hw = (width * (0.5 + (misc.z * 0.35))) + ((glow * width) * (0.6 + (misc.z * 1.3)));
+    metal::float2 _e28 = tile_to_world(pos, draw);
+    w = _e28 + ((metal::float2(slot.x, -(slot.y)) * width) * 1.02);
+    metal::float2 _e38 = w;
+    w = _e38 + (metal::float2(ext.x, -(ext.y)) * hw);
+    metal::float4x4 _e48 = frame.view_proj;
+    metal::float2 _e49 = w;
+    o.pos = _e48 * metal::float4(_e49, 0.0, 1.0);
+    o.cross = misc.x;
+    float _e61 = draw.origin.z;
+    o.along = misc.y * _e61;
+    o.strength = misc.z;
+    o.color = color.xyz;
+    VOut _e67 = o;
+    const auto _tmp = _e67;
+    return vs_mainOutput { _tmp.pos, _tmp.cross, _tmp.along, _tmp.strength, _tmp.color };
+}
+
+
+struct fs_mainInput {
+    float cross [[user(loc0), center_perspective]];
+    float along [[user(loc1), center_perspective]];
+    float strength [[user(loc2), center_perspective]];
+    metal::float3 color_1 [[user(loc3), center_perspective]];
+};
+struct fs_mainOutput {
+    metal::float4 member_1 [[color(0)]];
+};
+fragment fs_mainOutput fs_main(
+  fs_mainInput varyings_1 [[stage_in]]
+, metal::float4 pos_1 [[position]]
+, constant Frame& frame [[buffer(8)]]
+, constant Draw& draw [[buffer(9)]]
+) {
+    const VOut i = { pos_1, varyings_1.cross, varyings_1.along, varyings_1.strength, {}, varyings_1.color_1 };
+    metal::float3 c = {};
+    float d = metal::abs(i.cross);
+    float _e6 = draw.misc.z;
+    if (_e6 > 0.5) {
+        float a = (((1.0 - d) * (1.0 - d)) * i.strength) * 0.55;
+        return fs_mainOutput { metal::float4(i.color * a, a * 0.75) * metal::smoothstep(0.3, 0.6, i.strength) };
+    }
+    float aa = metal::fwidth(d);
+    float alpha = (1.0 - metal::smoothstep(1.0 - aa, 1.0, d)) * metal::mix(0.34, 1.0, i.strength);
+    float nz = metal::sqrt(metal::max(0.0, 1.0 - (d * d)));
+    c = metal::mix((i.color * 0.7) + metal::float3(0.16), (i.color * 1.12) + metal::float3(0.06), i.strength) * (0.75 + (0.3 * nz));
+    float _e70 = frame.env.x;
+    float wave = metal::fract((i.along - (_e70 * 46.0)) / 92.0);
+    metal::float3 _e77 = c;
+    c = _e77 + ((((metal::float3(0.55) * metal::smoothstep(0.8, 0.97, wave)) * metal::smoothstep(1.0, 0.985, wave)) * metal::smoothstep(0.75, 0.3, d)) * i.strength);
+    metal::float3 _e95 = c;
+    return fs_mainOutput { metal::float4(_e95 * alpha, alpha) };
+}

@@ -1,0 +1,542 @@
+// OSM vector tiles → clay tiles. Writes public/tiles/{z}/{x}/{y}.clay, models.bin, map.json.
+import { mkdirSync, renameSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { latToY, lonToX, metersPerWorld as mpwAt } from '../src/shared/geo.ts';
+import { CENTER, DETAIL_BBOX, MAX_LEVEL, MAX_SOURCE_LEVEL, MIN_LEVEL, type TileId, tileKey } from '../src/shared/region.ts';
+import { fillKind, isStreet, landmarkUnit, lineClass, pinGap, poiGap } from '../src/shared/style.ts';
+import type { LabelData, MapManifest, MeshRange, Mooring, NodeData, Runway, StationData, TileHeader } from '../src/shared/format.ts';
+import { TILE_MAGIC } from '../src/shared/format.ts';
+import type { Clay } from './clay.ts';
+import { buildFills, buildLines, Bytes, quadrant, type Ribbon } from './geometry.ts';
+import { LANDMARKS } from './models/landmarks.ts';
+import { PROTOS, protoIndex } from './models/prototypes.ts';
+import { BASES, VENUE_STYLE } from './models/pins.ts';
+import { type Business, businessId, findShopping, interest, loadBusinesses, markShopping, type Piece } from './commerce.ts';
+import { loadContent, writePoiIndex } from './content.ts';
+import { detailTiles, inCity, levelTiles } from './coverage.ts';
+import { type Drive, findDrives } from './drives.ts';
+import { loadTile, type Pt, signedArea, type SourceTile } from './osm.ts';
+import { type Building, face, hash2, makeBuilding, type Instance, placeLevel, type PlacedLandmark, Places, type PlacedPin, RoadIndex, USE } from './placement.ts';
+import { arriving, crossings, streetNames } from './streets.ts';
+import { csv, loadTransit } from './transit.ts';
+
+// baked beside the live set and swapped in at the end, so the site never serves half a city
+const OUT = process.argv.includes('near') ? 'data/tiles.near' : 'data/tiles.next', LIVE = 'public/tiles';
+const MPW = mpwAt(latToY(CENTER.lat));
+const M = 1 / MPW;
+const t0 = Date.now();
+const log = (s: string) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s] ${s}`);
+
+// ------------------------------------------------------------------ detail pass
+const N15 = 2 ** 15;
+const D = { x0: lonToX(DETAIL_BBOX.west), x1: lonToX(DETAIL_BBOX.east), y0: latToY(DETAIL_BBOX.north), y1: latToY(DETAIL_BBOX.south) };
+const detail = { x0: Math.floor(D.x0 * N15) / N15, x1: (Math.floor(D.x1 * N15) + 1) / N15, y0: Math.floor(D.y0 * N15) / N15, y1: (Math.floor(D.y1 * N15) + 1) / N15 };
+const buildings: Building[] = [];
+const roads = new RoadIndex(90 * M);
+const entrances: [number, number, number][] = [], runways: Runway[] = [], allPois: { name: string; kind: string; detail: string; x: number; y: number }[] = [];
+type BridgePts = Map<string, Pt[]>;
+const pieces: Piece[] = [];
+const bridges: BridgePts = new Map(LANDMARKS.filter((l) => l.span).map((l) => [l.span!.road, []]));
+
+for (const { x: tx, y: ty } of detailTiles()) {
+  const t = loadTile({ z: 15, x: tx, y: ty }, true);
+  if (!t) continue;
+  const w = (p: Pt): Pt => [(tx + p[0]) / N15, (ty + p[1]) / N15];
+  for (const l of t.lines) {
+    if (!isStreet(l.cls) && !l.bridge) continue;
+    if (l.name && bridges.has(l.name) && l.bridge) bridges.get(l.name)!.push(...l.pts.map(w));
+    if (!isStreet(l.cls)) continue;
+    for (let i = 0; i + 1 < l.pts.length; i++) {
+      const a = w(l.pts[i]), b = w(l.pts[i + 1]), k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (60 * M)));
+      const at = (q: number): Pt => [a[0] + ((b[0] - a[0]) * q) / k, a[1] + ((b[1] - a[1]) * q) / k];
+      // the sliver of neighbouring tiles each tile carries would count twice
+      for (let q = 0; q < k; q++) { const A = at(q), B = at(q + 1); if (Math.floor(((A[0] + B[0]) / 2) * N15) === tx && Math.floor(((A[1] + B[1]) / 2) * N15) === ty) pieces.push({ a: A, b: B, cls: l.cls, name: l.bridge ? '' : l.name ?? '', oneway: l.oneway, shops: 0 }); }
+    }
+  }
+  for (const l of t.lines) if (l.cls === lineClass.runway && l.detail === 'runway') for (let i = 0; i + 1 < l.pts.length; i++) { const a = w(l.pts[i]), b = w(l.pts[i + 1]); runways.push({ x0: a[0], y0: a[1], x1: b[0], y1: b[1], airport: '' }); }
+  for (const p of t.pois) {
+    const q = w(p.p);
+    if (p.kind === 'subway_entrance') entrances.push([q[0], q[1], 0]);
+    if (p.name) allPois.push({ name: p.name, kind: p.kind, detail: p.detail, x: q[0], y: q[1] });
+  }
+  const uses = t.pois.filter((p) => p.kind === 'place_of_worship' || p.kind === 'school').map((p) => ({ p: w(p.p), use: p.kind === 'school' ? USE.school : p.detail === 'christian' ? USE.church : USE.temple }));
+  const industry = t.fills.filter((f) => f.kind === fillKind.industrial || f.kind === fillKind.railyard);
+  const here: Building[] = [];
+  for (const b of t.buildings) {
+    const o = orientedBox(b.ring.map((p) => { const q = w(p); return [q[0] * MPW, -q[1] * MPW] as Pt; }));
+    if (!o || o.area < 25) continue;
+    const x = o.cx * M, y = -o.cy * M;
+    // a building cut by the tile seam appears in both tiles; the one holding its centre keeps it
+    if (Math.floor(x * N15) !== tx || Math.floor(y * N15) !== ty) continue;
+    const local: Pt = [x * N15 - tx, y * N15 - ty];
+    const k = Math.sqrt(Math.min(1, o.area / (o.w * o.d)));
+    const height = b.height || (o.area > 900 ? 9 : 8);
+    if (height < 4.2 || o.area < 42) continue; // sheds and garages
+    const ind = industry.some((f) => f.rings.some((r) => inside(local, r)));
+    here.push({ x, y, ax: o.ax, ay: o.ay, w: o.w * k, d: o.d * k, h: height, area: o.area, pri: 0, use: ind ? USE.industrial : USE.none, done: false, rank: hash2(x * 3.3, y * 1.7), notable: false, weight: 1, tall: 0 });
+  }
+  for (const u of uses) {
+    let best: Building | null = null, bd = 30 * M;
+    for (const b of here) { const dd = Math.hypot(b.x - u.p[0], b.y - u.p[1]) - Math.sqrt(b.area) * 0.4 * M; if (dd < bd) { bd = dd; best = b; } }
+    if (best && best.h < 40) best.use = u.use;
+  }
+  for (const b of here) {
+    const vol = Math.log10(b.area * b.h);
+    b.pri = hash2(b.x * 2.1, b.y * 5.7) * 1.5 + (vol - 3) * 0.35 + (b.use === USE.church ? 0.75 : b.use === USE.school || b.use === USE.temple ? 0.45 : 0) + (b.h > 60 ? 0.5 : 0);
+    // churches, schools and towers carry the skyline, so they jump the queue
+    b.notable = b.use === USE.church || b.use === USE.temple || b.h > 90 || (b.use === USE.school && b.rank < 0.5);
+    buildings.push(b);
+  }
+}
+const businesses = loadBusinesses(allPois);
+const shops = findShopping(pieces, businesses, M);
+for (const p of pieces) roads.add(p.a, p.b, p.cls);
+log(`${buildings.length} buildings, ${pieces.length} street pieces, ${businesses.length} businesses; ${(([...shops.lengths.values()].reduce((a, b) => a + b, 0)) / 1000).toFixed(0)} km of shopping streets, longest: ${[...shops.lengths].sort((a, b) => b[1] - a[1]).slice(0, 24).map(([n, l]) => `${n} ${(l / 1000).toFixed(1)}`).join(', ')}`);
+for (const e of entrances) {
+  // stairs run along the pavement
+  const r = roads.nearest(e[0], e[1]);
+  e[2] = r ? Math.atan2(-r.uy, r.ux) + Math.PI / 2 : 0;
+}
+
+function inside(p: Pt, r: Pt[]) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < ((r[j][0] - r[i][0]) * (p[1] - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }
+/** Minimum-area rectangle over edge directions. */
+function orientedBox(r: Pt[]) {
+  const area = Math.abs(signedArea(r));
+  let best: { w: number; d: number; cx: number; cy: number; ax: number; ay: number; area: number } | null = null, ba = Infinity;
+  for (let i = 0; i < r.length; i++) {
+    const a = r[i], b = r[(i + 1) % r.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (l < 0.8) continue;
+    const ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
+    let u0 = 1e18, u1 = -1e18, v0 = 1e18, v1 = -1e18;
+    for (const [x, y] of r) { const u = x * ux + y * uy, v = -x * uy + y * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    const ar = (u1 - u0) * (v1 - v0);
+    if (ar < ba) { ba = ar; const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2; best = { w: u1 - u0, d: v1 - v0, cx: cu * ux - cv * uy, cy: cu * uy + cv * ux, ax: ux, ay: uy, area }; }
+  }
+  return best;
+}
+
+// -------------------------------------------------------------------- landmarks
+function isWater(p: Pt) {
+  for (const z of [14, 13]) {
+    const n = 2 ** z, tx = Math.floor(p[0] * n), ty = Math.floor(p[1] * n), t = loadTile({ z, x: tx, y: ty });
+    if (!t) continue;
+    const q: Pt = [p[0] * n - tx, p[1] * n - ty];
+    return t.fills.some((f) => f.kind === fillKind.water && f.rings.reduce((c, r) => c !== inside(q, r), false));
+  }
+  return false;
+}
+const placed: PlacedLandmark[] = [];
+LANDMARKS.forEach((l, landmarkIndex) => {
+  let x = lonToX(l.lon), y = latToY(l.lat), rot = ((180 - l.front) * Math.PI) / 180;
+  if (l.span) {
+    let pts = bridges.get(l.span.road)!;
+    if (l.span.ends) pts = l.span.ends.map(([lon, lat]) => [lonToX(lon), latToY(lat)] as Pt);
+    if (pts.length < 2) { console.warn(`no road geometry for ${l.name}`); return; }
+    const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length, my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    let xx = 0, xy = 0, yy = 0;
+    for (const p of pts) { const a = p[0] - mx, b = -(p[1] - my); xx += a * a; xy += a * b; yy += b * b; }
+    rot = 0.5 * Math.atan2(2 * xy, xx - yy);
+    let lo = 1e9, hi = -1e9;
+    for (const p of pts) { const u = (p[0] - mx) * Math.cos(rot) - (p[1] - my) * Math.sin(rot); lo = Math.min(lo, u); hi = Math.max(hi, u); }
+    // centre the main span on the water it crosses
+    let a = Infinity, b = -Infinity;
+    if (!l.span.ends) for (let i = 0; i <= 200; i++) { const u = lo + ((hi - lo) * i) / 200; if (isWater([mx + Math.cos(rot) * u, my - Math.sin(rot) * u])) { a = Math.min(a, u); b = Math.max(b, u); } }
+    const mid = a < b ? (a + b) / 2 : (lo + hi) / 2;
+    x = mx + Math.cos(rot) * mid; y = my - Math.sin(rot) * mid;
+    console.log(`  ${l.name}: OSM extent ${((hi - lo) * MPW).toFixed(0)} m, model ${l.span.total} m`);
+  }
+  if (!l.span && l.snap !== false) {
+    // Square up with the real building: its walls fix the angle, `front` picks which side.
+    let best: Building | null = null, bs = 0;
+    for (const b of buildings) {
+      const dx = (b.x - x) * MPW, dy = (b.y - y) * MPW;
+      if (Math.abs(dx) > 120 || Math.abs(dy) > 120) continue;
+      const inX = Math.abs(dx * b.ax - dy * b.ay) < b.w / 2 + 4, inY = Math.abs(dx * -b.ay - dy * b.ax) < b.d / 2 + 4;
+      const score = (b.area * (inX && inY ? 1 : 0.1)) / (20 + Math.hypot(dx, dy));
+      if (score > bs) { bs = score; best = b; }
+    }
+    if (best) {
+      const wall = Math.atan2(best.ay, best.ax);
+      const off = wall - rot, turn = off - Math.round(off / (Math.PI / 2)) * (Math.PI / 2);
+      if (Math.abs(turn) < 0.45) rot += turn;
+      if (Math.hypot(best.x - x, best.y - y) * MPW < 35) { x = best.x; y = best.y; }
+    }
+  }
+  const b = l.clay.bounds();
+  placed.push({ x, y, rot, hw: (b.hi[0] - b.lo[0]) / 2, hd: (b.hi[1] - b.lo[1]) / 2, cx: l.span ? 0 : (b.hi[0] + b.lo[0]) / 2, cy: (b.hi[1] + b.lo[1]) / 2, rank: l.rank, scale: l.scale, unitMeters: l.unitMeters, birth: 0, full: 0, span: l.span?.total, landmarkIndex });
+});
+// When landmarks appear, and how big. Importance sets when one is due; it also has to clear, at the
+// size its model really covers on screen, everything already standing. Two things bend that:
+// one with plenty of empty map around it comes early, and one that would fit if it were smaller
+// squeezes in. Both start small and reach full size at `full`.
+placed.sort((a, b) => a.rank - b.rank);
+const SMALL = 0.66, DUE = [0, 10, 11.4, 12.8, 14.2], EARLY = [0, 10, 10.8, 11.1, 11.3], ROOM = [0, 0, 84, 84, 88];
+/** px a model covers on screen around its own spot, seen at the usual tilt and facing north */
+const cover = (l: PlacedLandmark, z: number, k: number) => {
+  const u = landmarkUnit(z, l.unitMeters, l.scale, MPW) * k, d = LANDMARKS[l.landmarkIndex], tall = d.clay.bounds().hi[2], c = Math.abs(Math.cos(l.rot)), n = Math.abs(Math.sin(l.rot));
+  return { w: (l.hw * c + l.hd * n) * u, down: (l.hw * n + l.hd * c) * 0.88 * u, up: ((l.hw * n + l.hd * c) * 0.88 + tall * 0.48) * u };
+};
+const radius = (l: PlacedLandmark, z: number, k: number) => (l.span ? 3 : Math.min(l.hw, l.hd) * 0.55 + Math.max(l.hw, l.hd) * 0.35) * landmarkUnit(z, l.unitMeters, l.scale, MPW) * k;
+const sizeAt = (l: PlacedLandmark, z: number) => (l.full > l.birth && z < l.full ? SMALL + (1 - SMALL) * ((z - l.birth) / (l.full - l.birth)) ** 2 : 1);
+/** px between two spots; a bridge counts from its nearest point */
+const apart = (l: { x: number; y: number }, o: PlacedLandmark, z: number) => {
+  let dx = l.x - o.x, dy = l.y - o.y;
+  if (o.span) { const e = -dy, u = Math.max(-o.span * M * 0.5, Math.min(o.span * M * 0.5, dx * Math.cos(o.rot) + e * Math.sin(o.rot))); dx -= Math.cos(o.rot) * u; dy += Math.sin(o.rot) * u; }
+  return Math.hypot(dx, dy) * 512 * 2 ** z;
+};
+function clears(l: PlacedLandmark, z: number, k: number) {
+  const px = 512 * 2 ** z, a = cover(l, z, k);
+  return placed.every((o) => {
+    if (o === l || o.birth > z) return true;
+    const ko = sizeAt(o, z);
+    if (apart(o, l, z) < (radius(l, z, k) + radius(o, z, ko)) * 1.08 || apart(l, o, z) < (radius(l, z, k) + radius(o, z, ko)) * 1.08) return false;
+    if (l.span || o.span) return true;
+    const b = cover(o, z, ko), dx = (l.x - o.x) * px, dy = (l.y - o.y) * px;
+    const ox = Math.min(dx + a.w, b.w) - Math.max(dx - a.w, -b.w), oy = Math.min(dy + a.down, b.down) - Math.max(dy - a.up, -b.up);
+    return ox <= 0 || oy <= 0 || ox * oy < 0.3 * Math.min(a.w * 2 * (a.up + a.down), b.w * 2 * (b.up + b.down));
+  });
+}
+for (const l of placed) l.birth = l.full = 99;
+for (let step = 100; step <= 175; step++) {
+  const z = step / 10;
+  for (const l of placed) if (l.birth > z) {
+    const due = z >= DUE[l.rank], alone = !due && z >= EARLY[l.rank] && placed.every((o) => o.birth > z || apart(l, o, z) > ROOM[l.rank]);
+    if (!due && !alone) continue;
+    if (due && clears(l, z, 1)) { l.birth = l.full = z; continue; }
+    if (!clears(l, z, SMALL)) continue;
+    l.birth = z;
+    // full size once it is due and there is room for it
+    let f = Math.max(z + 0.6, DUE[l.rank]);
+    while (f < z + 3 && !clears(l, f, 1)) f += 0.1;
+    l.full = Math.round(f * 10) / 10;
+  }
+}
+for (const l of placed) if (l.birth > 18) l.birth = l.full = 17.5;
+log(`${placed.length} landmarks placed`);
+
+// ------------------------------------------------- transit, venues: what gets a pin, and when
+const transit = loadTransit(MPW);
+const content = await loadContent(allPois, LANDMARKS, businesses);
+log(`${content.venues.length} venues, ${Object.keys(content.cards).length} cards, ${content.hoods.length} neighbourhoods`);
+const nodes: NodeData[] = placed.map((l) => {
+  const d = LANDMARKS[l.landmarkIndex];
+  return { id: d.id, kind: 'landmark', name: d.name, model: PROTOS.length + l.landmarkIndex, x: l.x, y: l.y, rot: l.rot, birth: l.birth, rank: l.rank, height: d.clay.bounds().hi[2], radius: Math.max(l.hw, l.hd), scale: l.scale, unitMeters: l.unitMeters, span: l.span ?? 0, ...(l.full > l.birth ? { full: l.full } : {}) };
+});
+type Want = Omit<NodeData, 'birth'> & { floor: number };
+const want: Want[] = [];
+const bounds = PROTOS.map((p) => p.clay.bounds());
+const stationData: StationData[] = transit.stations.map((s) => ({ id: s.id, name: s.name, x: s.p[0], y: s.p[1], kind: s.kind, routes: s.routes, stops: s.stops, node: -1 }));
+transit.stations.forEach((s, station) => {
+  const own = nodes.find((n) => { const st = LANDMARKS.find((l) => l.id === n.id)?.station; return st && s.stops.includes(st); });
+  if (own) { own.station = station; stationData[station].node = nodes.indexOf(own); return; }
+  const model = protoIndex[`station-${s.kind}`];
+  let rot: number;
+  if (s.kind === 'ferry') {
+    // gangway to the land: the front looks out over the water
+    let wx = 0, wy = 0;
+    for (let a = 0; a < 24; a++) for (const d of [40, 80]) { const c = Math.cos((a * Math.PI) / 12), sn = Math.sin((a * Math.PI) / 12); if (isWater([s.p[0] + c * d * M, s.p[1] - sn * d * M])) { wx += c; wy += sn; } }
+    rot = Math.hypot(wx, wy) > 1 ? Math.atan2(wx, -wy) : 0;
+  } else {
+    // along its tracks; where a street runs the same way, along the street
+    const r = roads.nearest(s.p[0], s.p[1], (ux, uy) => Math.abs(ux * Math.cos(s.along) - uy * Math.sin(s.along)) > 0.94);
+    const axis = r && r.d < 60 * M ? Math.atan2(-r.uy, r.ux) : s.along;
+    // stairs run along the pavement (y); platforms and headhouses lie along the tracks (x)
+    rot = s.kind === 'under' ? axis + Math.PI / 2 : axis;
+    if (Math.cos(rot) < 0) rot += Math.PI; // of its two ends, show the one facing south
+  }
+  const rank = s.kind === 'ferry' ? 3 : s.routes.length >= 5 ? 1 : s.routes.length >= 3 ? 2 : 3;
+  want.push({ id: s.id, kind: 'station', name: s.name, model, x: s.p[0], y: s.p[1], rot, rank, height: bounds[model].hi[2], radius: 4, scale: s.kind === 'elevated' ? 0.85 : s.kind === 'under' ? 1 : 0.92, unitMeters: 0, span: 0, station, floor: [0, 12.4, 13.1, 13.8][rank] });
+});
+// A venue takes over the real building it is in, dressed in whatever that block is built of.
+const BASE_OF: Record<string, string> = { brownstone: 'venue-row', bay: 'venue-row', shop: 'venue-brick', shopRow1: 'venue-row', shopRow2: 'venue-row', shopRow3: 'venue-row', shopBrick1: 'venue-brick', shopBrick2: 'venue-brick', shopBrick3: 'venue-brick', shopMid1: 'venue-stone', shopMid2: 'venue-stone', lowrise: 'venue-brick', midrise: 'venue-stone', slabTower: 'venue-brick', stoneTower: 'venue-stone', glassTower: 'venue-tower', houseRed: 'venue-house', houseBlue: 'venue-house', houseBrown: 'venue-house', warehouse: 'venue-ware', factory: 'venue-ware', stripmall: 'venue-ware' };
+const CELL = 100 * M, byCell = new Map<string, Building[]>();
+for (const b of buildings) { const k = `${Math.floor(b.x / CELL)},${Math.floor(b.y / CELL)}`, a = byCell.get(k); if (a) a.push(b); else byCell.set(k, [b]); }
+const tally: Record<string, number> = {};
+/** Where a business goes: in place of a small building, on the front of a big one, or facing the street. */
+function settle(x: number, y: number, around: { b: Building; gap: number }[], reach: number) {
+  const own = around.find((q) => !q.b.done && q.gap < reach && q.b.area < 200)?.b, host = around[0] && around[0].gap < 3 && !around[0].b.done && around[0].b.area >= 200 ? around[0].b : undefined;
+  if (host && (!own || around[0].gap < 0)) {
+    face(host, roads, MPW);
+    const along = ((x - host.fx!) * host.ax - (y - host.fy!) * host.ay) * MPW, room = Math.max(0, host.w / 2 - 4), u = Math.max(-room, Math.min(room, along)) * M, out = 0.6 * M;
+    return { x: host.fx! + host.ax * u + host.ay * out, y: host.fy! - host.ay * u + host.ax * out, rot: Math.atan2(host.ay, host.ax) };
+  }
+  if (own) { face(own, roads, MPW); own.done = true; return { x: own.fx!, y: own.fy!, rot: Math.atan2(own.ay, own.ax) }; }
+  const r = roads.nearest(x, y);
+  let rot = r ? Math.atan2(-r.uy, r.ux) : 0;
+  if (r && Math.sin(rot) * (r.px - x) + Math.cos(rot) * (r.py - y) < 0) rot += Math.PI; // the front looks at the street
+  return { x, y, rot };
+}
+for (const v of content.venues) {
+  const around: { b: Building; d: number; gap: number }[] = [];
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const b of byCell.get(`${Math.floor(v.x / CELL) + i},${Math.floor(v.y / CELL) + j}`) ?? []) { const d = Math.hypot(b.x - v.x, b.y - v.y) * MPW; if (d < 90) around.push({ b, d, gap: d - Math.sqrt(b.area) / 2 }); }
+  around.sort((p, q) => p.gap - q.gap);
+  const votes: Record<string, number> = {}, looks: { base: string; tint: [number, number, number] }[] = [];
+  for (const { b, d } of around.slice(0, 24)) { face(b, roads, MPW); const k = makeBuilding(b, 16), base = BASE_OF[PROTOS[k.proto].name]; if (!base) continue; votes[base] = (votes[base] ?? 0) + 1 / (12 + d); looks.push({ base, tint: k.tint }); }
+  const base = Object.entries(votes).sort((p, q) => q[1] - p[1])[0]?.[0] ?? 'venue-row';
+  tally[base] = (tally[base] ?? 0) + 1;
+  const { x, y, rot } = settle(v.x, v.y, around, 12);
+  want.push({ id: v.id, kind: 'venue', name: v.name, model: protoIndex[`pin-${v.kind}`], x, y, rot, rank: v.rank, height: BASES.find((q) => q.name === base)!.top + 3.5, radius: 4, scale: 1, unitMeters: 0, span: 0, venue: v.kind, base: BASES.findIndex((q) => q.name === base), tint: looks.find((q) => q.base === base)?.tint ?? [200, 150, 110], floor: [0, 13.3, 14.3, 15.45][v.rank] });
+}
+log(`venue buildings: ${JSON.stringify(tally)}`);
+// Each pin appears at the first zoom where it clears everything more important.
+want.sort((a, b) => a.floor - b.floor || (a.kind === b.kind ? 0 : a.kind === 'station' ? -1 : 1));
+for (const w of want) {
+  let z = w.floor;
+  for (; z < 17.4; z += 0.1) {
+    const px = 1 / (512 * 2 ** z), gap = pinGap(z) * px;
+    const ok = nodes.every((o) => {
+      if (o.birth > z) return true;
+      const dx = Math.abs(o.x - w.x), dy = Math.abs(o.y - w.y);
+      if (dx > 0.004 || dy > 0.004) return true;
+      if (o.span) { const ux = Math.cos(o.rot), uy = -Math.sin(o.rot), u = Math.max(-o.span * M / 2, Math.min(o.span * M / 2, (w.x - o.x) * ux + (w.y - o.y) * uy)); return Math.hypot(w.x - o.x - ux * u, w.y - o.y - uy * u) > gap * 0.4; }
+      return Math.hypot(dx, dy) > (o.kind === 'landmark' ? Math.min(o.radius, 8) * 0.8 * landmarkUnit(z, o.unitMeters, o.scale, MPW) * px + gap * 0.4 : gap);
+    });
+    if (ok) break;
+  }
+  const { floor: _floor, ...node } = w;
+  nodes.push({ ...node, birth: Math.round(z * 10) / 10 });
+  if (w.station !== undefined) stationData[w.station].node = nodes.length - 1;
+}
+// Where the wide views have nothing else to show, a well-known spot stands in: from far out, small
+// at first. It steps aside for whatever nearby is due before it would have been itself.
+const byRank = [1, 2].flatMap((rank) => nodes.filter((n) => n.kind === 'venue' && n.rank === rank));
+for (const w of byRank) {
+  const px = (o: NodeData, z: number) => { let dx = o.x - w.x, dy = o.y - w.y; if (o.span) { const u = Math.max(-o.span * M / 2, Math.min(o.span * M / 2, -(dx * Math.cos(o.rot) - dy * Math.sin(o.rot)))); dx += Math.cos(o.rot) * u; dy -= Math.sin(o.rot) * u; } return Math.hypot(dx, dy) * 512 * 2 ** z; };
+  const there = (o: NodeData, z: number) => o !== w && o.birth <= z && !(o.away && z >= o.away[0] && z < o.away[1]);
+  let early = 0;
+  for (let z = w.rank === 1 ? 11 : 11.4; z < w.birth - 0.8 && !early; z += 0.1) if (nodes.every((o) => !there(o, z) || px(o, z) > (w.rank === 1 ? 88 : 108))) early = Math.round(z * 10) / 10;
+  if (!early) continue;
+  let leave = early;
+  while (leave < w.birth && nodes.every((o) => !there(o, leave) || px(o, leave) > (o.kind === 'landmark' ? Math.min(o.radius, 8) * 0.8 * landmarkUnit(leave, o.unitMeters, o.scale, MPW) + pinGap(leave) * 0.4 : pinGap(leave) * 0.8))) leave += 0.1;
+  if (leave - early < 0.8) continue;
+  if (leave < w.birth - 0.05) w.away = [Math.round(leave * 10) / 10, w.birth];
+  w.full = Math.max(early + 1, Math.min(13.3, w.birth));
+  w.birth = early;
+}
+// ---- small businesses: the most interesting first, each where there is room for it
+const standings = (x: number, y: number) => { const out: { b: Building; d: number; gap: number }[] = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const b of byCell.get(`${Math.floor(x / CELL) + i},${Math.floor(y / CELL) + j}`) ?? []) { const d = Math.hypot(b.x - x, b.y - y) * MPW; if (d < 45) out.push({ b, d, gap: d - Math.sqrt(b.area) / 2 }); } return out.sort((p, q) => p.gap - q.gap); };
+type SmallBusiness = Business & { id: string; rot: number; base: number; tint: [number, number, number]; birth: number };
+const small = new Places<SmallBusiness>(1 / 2 ** 15), claimed = new Places<{ x: number; y: number; birth: number }>(1 / 2 ** 15);
+for (const n of nodes) if (n.kind !== 'landmark') claimed.add({ x: n.x, y: n.y, birth: n.birth });
+const core = { x: lonToX(CENTER.lon), y: latToY(CENTER.lat) };
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const known = new Places<{ x: number; y: number; name: string }>(1 / 2 ** 15);
+for (const n of nodes) known.add({ x: n.x, y: n.y, name: plain(n.name) });
+for (const b of [...businesses].filter((q) => inCity(q.x, q.y) && !/^(garden|bicycle_rental|post_office|studio)$/.test(q.kind)).sort((p, q) => interest(q) - interest(p))) {
+  if (known.within(b.x - 5e-6, b.y - 5e-6, b.x + 5e-6, b.y + 5e-6).some((q) => q.name === plain(b.name))) continue; // already a venue or landmark
+  const loose = Math.hypot(b.x - core.x, b.y - core.y) * MPW < 2600 ? 1 : 1.6;
+  let birth = 0;
+  for (let z = 16.3; z <= 17.91 && !birth; z += 0.2) {
+    const gap = (poiGap(z) * loose) / (512 * 2 ** z);
+    if (!claimed.within(b.x - gap, b.y - gap, b.x + gap, b.y + gap).some((q) => Math.hypot(q.x - b.x, q.y - b.y) < gap)) birth = z;
+  }
+  if (!birth) continue;
+  const around = standings(b.x, b.y), votes: Record<string, number> = {};
+  let tint: [number, number, number] | null = null;
+  for (const { b: q, d } of around.slice(0, 10)) { face(q, roads, MPW); const k = makeBuilding(q, 16), base = BASE_OF[PROTOS[k.proto].name]; if (!base) continue; votes[base] = (votes[base] ?? 0) + 1 / (8 + d); tint ??= k.tint; }
+  const base = Object.entries(votes).sort((p, q) => q[1] - p[1])[0]?.[0] ?? 'venue-row';
+  if (!around.length) continue;
+  const { x, y, rot } = settle(b.x, b.y, around, 9);
+  birth = Math.round(birth * 10) / 10;
+  const at = { x, y, birth };
+  claimed.add(at);
+  small.add({ ...b, id: businessId(b), x, y, rot, base: BASES.findIndex((q) => q.name === base), tint: tint ?? [200, 150, 110], birth });
+}
+log(`${small.size} small businesses on the map`);
+const drives = new Places<Drive>(1 / 2 ** 15);
+for (const d of findDrives(pieces, M)) if (inCity(d.x, d.y)) drives.add(d);
+log(`${drives.size} drives`);
+// ---- how tall the city is around here, for the camera
+const tall = (() => {
+  const cell = 1 / 2 ** 17, i0 = Math.floor(detail.x0 / cell), j0 = Math.floor(detail.y0 / cell), cols = Math.ceil(detail.x1 / cell) - i0, rows = Math.ceil(detail.y1 / cell) - j0;
+  const all = new Float64Array(cols * rows), high = new Float64Array(cols * rows);
+  for (const b of buildings) { const k = (Math.floor(b.y / cell) - j0) * cols + Math.floor(b.x / cell) - i0; if (k < 0 || k >= all.length) continue; all[k] += b.area; high[k] += b.area * Math.max(0, Math.min(1, (b.h - 18) / 30)); }
+  const floor = (cell * MPW) ** 2 * 0.12;
+  let v = all.map((a, k) => Math.min(1, (high[k] / Math.max(a, floor)) * 1.7));
+  for (let pass = 0; pass < 2; pass++) v = v.map((_, k) => { let s = 0, n = 0; const x = k % cols, y = (k / cols) | 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (x + i >= 0 && x + i < cols && y + j >= 0 && y + j < rows) { s += v[(y + j) * cols + x + i]; n++; } return s / n; });
+  return { x: i0 * cell, y: j0 * cell, cell, cols, rows, digits: Array.from(v, (q) => Math.round(q * 9)).join('') };
+})();
+// ---- how many buildings share the ground here, against a brownstone neighbourhood
+{
+  const cell = 1 / 2 ** 16, count = new Map<number, number>(), key = (i: number, j: number) => j * 65536 + i, TYPICAL = 400;
+  for (const b of buildings) { const k = key(Math.floor(b.x / cell), Math.floor(b.y / cell)); count.set(k, (count.get(k) ?? 0) + 1); }
+  for (const b of buildings) {
+    const i = Math.floor(b.x / cell), j = Math.floor(b.y / cell);
+    let n = 0, cells = 0;
+    for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const c = count.get(key(i + x, j + y)); if (c) { const w = x || y ? 1 : 2; n += c * w; cells += w; } }
+    b.weight = Math.max(1, Math.min(7, (TYPICAL * cells) / n));
+    b.tall = +tall.digits[Math.max(0, Math.min(tall.rows - 1, Math.floor((b.y - tall.y) / tall.cell))) * tall.cols + Math.max(0, Math.min(tall.cols - 1, Math.floor((b.x - tall.x) / tall.cell)))] / 9;
+  }
+  const at = (name: string, lon: number, lat: number) => { const x = lonToX(lon), y = latToY(lat), near = buildings.filter((b) => Math.hypot(b.x - x, b.y - y) * MPW < 400); return `${name} ×${(near.reduce((s, b) => s + b.weight, 0) / near.length).toFixed(1)}`; };
+  log(`building weights: ${[at('Bed-Stuy', -73.94, 40.685), at('Park Slope', -73.978, 40.67), at('Midtown', -73.98, 40.755), at('Upper West Side', -73.975, 40.787), at('Navy Yard', -73.971, 40.701), at('East Village', -73.983, 40.727), at('Flushing', -73.82, 40.765)].join(', ')}`);
+}
+const pins = new Places<PlacedPin>(1 / 2 ** 14);
+for (const n of nodes) if (n.kind !== 'landmark') pins.add({ x: n.x, y: n.y, birth: n.birth, rot: n.rot, back: n.kind === 'venue', small: false });
+for (const q of small) pins.add({ x: q.x, y: q.y, birth: q.birth, rot: q.rot, back: true, small: true });
+log(`${nodes.length} nodes: ${[12, 13, 14, 15, 16, 17].map((z) => `${nodes.filter((n) => n.birth <= z).length} by z${z}`).join(', ')}`);
+
+const instances = new Places<Instance>(1 / 2 ** 16), standing = new Places<Building>(1 / 2 ** 14), moorings: Mooring[] = [];
+for (const b of buildings) standing.add(b);
+const levels = levelTiles();
+const marked = new WeakSet<SourceTile>();
+const sourceOf = (t: TileId): SourceTile | null => {
+  const s = loadTile(t.z <= MAX_SOURCE_LEVEL ? t : { z: t.z - 1, x: t.x >> 1, y: t.y >> 1 });
+  if (s && s.id.z >= 12 && !marked.has(s)) { marked.add(s); const k = 1 / 2 ** s.id.z; s.lines = markShopping(s.lines, (p) => [(s.id.x + p[0]) * k, (s.id.y + p[1]) * k], shops.index, M, s.id.z >= 14 ? 12 : 28); }
+  return s;
+};
+const parents = new Set([...levels.values()].flat().map((c) => tileKey({ z: c.z - 1, x: c.x >> 1, y: c.y >> 1 })));
+const refined = (t: TileId) => parents.has(tileKey(t));
+for (const [z, tiles] of levels) {
+  const leaves = new Set(tiles.filter((t) => z < MAX_LEVEL && !refined(t)).map((t) => `${t.x}/${t.y}`));
+  placeLevel({ level: z, tiles, leaves, source: sourceOf, instances, buildings: standing, landmarks: placed, pins, transit: transit.lines, moorings, roads, detail, metersPerWorld: MPW });
+  log(`level ${z}: ${instances.size} objects so far`);
+}
+
+// ------------------------------------------------------------------- write tiles
+if (existsSync(OUT)) rmSync(OUT, { recursive: true });
+const tileIds: string[] = [];
+let totalBytes = 0;
+for (const [z, tiles] of levels) {
+  let levelBytes = 0, levelInst = 0;
+  const named = new Map<string, Pt[]>();
+  const n = 2 ** z;
+  const leafTiles = new Set(tiles.filter((t) => z < MAX_LEVEL && !refined(t)).map(tileKey));
+  for (const t of tiles) {
+    const src = sourceOf(t);
+    if (!src) { console.warn(`missing source for ${tileKey(t)}`); continue; }
+    const geo = z <= MAX_SOURCE_LEVEL ? src : quadrant(src, t.x & 1, t.y & 1);
+    const fills = buildFills(geo.fills);
+    const low: Ribbon[] = [], high: Ribbon[] = [], tr: Ribbon[] = [];
+    for (const l of geo.lines) (l.cls === lineClass.motorway || l.cls === lineClass.link || l.cls === lineClass.rail ? high : low).push(l);
+    for (const l of transit.lines) {
+      const pts = l.pts.map((p) => [p[0] * n - t.x, p[1] * n - t.y] as Pt);
+      if (pts.some((p) => p[0] > -0.3 && p[0] < 1.3 && p[1] > -0.3 && p[1] < 1.3)) tr.push({ cls: l.cls, pts, slots: l.slots });
+    }
+    if (z < MAX_SOURCE_LEVEL) for (const r of arriving(geo.lines, [0, 1, 2, 3].flatMap((q) => { const s = sourceOf({ z: z + 1, x: t.x * 2 + (q & 1), y: t.y * 2 + (q >> 1) }); return s && s.id.z === z + 1 ? [{ lines: s.lines, qx: q & 1, qy: q >> 1 }] : []; }), z)) (r.cls === lineClass.motorway || r.cls === lineClass.link || r.cls === lineClass.rail ? high : low).push(r);
+    const closeUp = z === MAX_LEVEL || (z >= 14 && leafTiles.has(tileKey(t)));
+    if (closeUp) low.push(...crossings(geo.lines, MPW / n));
+    const lines = buildLines({ low, high, transit: tr }, z);
+    // instances grouped by prototype, sorted by birth so the engine can draw a prefix
+    const last = z === MAX_LEVEL || leafTiles.has(tileKey(t)) ? 30 : z + 1; // (moored boats, born at 99, are drawn live)
+    const mine = instances.within(t.x / n, t.y / n, (t.x + 1) / n, (t.y + 1) / n).filter((i) => i.birth <= last);
+    const ib = new Bytes(), runs: TileHeader['runs'] = [];
+    let start = 0;
+    const cells = z === MAX_LEVEL ? 3 : leafTiles.has(tileKey(t)) ? 5 : 2, groups = new Map<number, Instance[]>();
+    for (const i of mine) {
+      const cx = Math.min(cells - 1, Math.floor((i.x * n - t.x) * cells)), cy = Math.min(cells - 1, Math.floor((i.y * n - t.y) * cells)), k = i.proto * 64 + cy * cells + cx;
+      const a = groups.get(k);
+      if (a) a.push(i); else groups.set(k, [i]);
+    }
+    for (let p = 0; p < PROTOS.length; p++) {
+     for (let cell = 0; cell < cells * cells; cell++) {
+      const g = (groups.get(p * 64 + cell) ?? []).sort((a, b) => a.birth - b.birth);
+      if (!g.length) continue;
+      for (const i of g) {
+        ib.f32(i.x * n - t.x).f32(i.y * n - t.y).f32(i.rot).f32(i.birth).f32(i.w).f32(i.d).f32(i.h).f32(i.scale);
+        ib.u8(i.tint[0]).u8(i.tint[1]).u8(i.tint[2]).u8(255).u8(i.cols).u8(i.colsD).u8(i.rows).u8(i.seed).f32(0).f32(i.anim);
+      }
+      runs.push({ proto: p, cell, start, count: g.length });
+      start += g.length;
+     }
+    }
+    levelInst += mine.length;
+    const sections: Record<string, Uint8Array> = { fillV: fills.fillV, fillI: fills.fillI, edgeV: fills.edgeV, edgeI: fills.edgeI, lineV: lines.lineV, lineI: lines.lineI, inst: ib.done() };
+    const head: TileHeader = { sections: {} as TileHeader['sections'], fillCount: fills.fillCount, edgeCount: fills.edgeCount, lines: lines.ranges as TileHeader['lines'], cells, runs, pois: z === MAX_LEVEL || (z >= 14 && leafTiles.has(tileKey(t))) ? small.within(t.x / n, t.y / n, (t.x + 1) / n, (t.y + 1) / n).map((q) => [q.id, q.name, q.trade, +(q.x * n - t.x).toFixed(5), +(q.y * n - t.y).toFixed(5), +q.rot.toFixed(3), q.base, `#${q.tint.map((v) => v.toString(16).padStart(2, '0')).join('')}`, q.birth, q.website, q.address]) : [], drives: closeUp ? drives.within(t.x / n, t.y / n, (t.x + 1) / n, (t.y + 1) / n).map((q) => [q.cls, q.oneway ? 1 : 0, q.pts.flatMap((p) => [+(p[0] * n - t.x).toFixed(5), +(p[1] * n - t.y).toFixed(5)])]) : [], streets: closeUp ? streetNames(geo.lines, MPW / n, named, (t.x * MPW) / n, (t.y * MPW) / n) : [] };
+    let off = 0;
+    for (const [k, v] of Object.entries(sections)) { head.sections[k as keyof TileHeader['sections']] = [off, v.byteLength]; off += (v.byteLength + 3) & ~3; }
+    // (names aren't all ASCII: lengths are in bytes)
+    let json = new TextEncoder().encode(JSON.stringify(head));
+    if (json.length % 4) { const pad = new Uint8Array((json.length + 3) & ~3).fill(32); pad.set(json); json = pad; }
+    const out = new Uint8Array(12 + json.length + off), dv = new DataView(out.buffer);
+    dv.setUint32(0, TILE_MAGIC, true); dv.setUint32(4, 1, true); dv.setUint32(8, json.length, true);
+    out.set(json, 12);
+    for (const [k, v] of Object.entries(sections)) out.set(v, 12 + json.length + head.sections[k as keyof TileHeader['sections']][0]);
+    mkdirSync(`${OUT}/${z}/${t.x}`, { recursive: true });
+    const packed = gzipSync(out, { level: 9 });
+    writeFileSync(`${OUT}/${tileKey(t)}.clay`, packed);
+    tileIds.push(tileKey(t));
+    levelBytes += packed.byteLength;
+  }
+  totalBytes += levelBytes;
+  log(`z${z}: ${tiles.length} tiles, ${(levelBytes / 1e6).toFixed(2)} MB, ${levelInst} objects`);
+}
+
+// -------------------------------------------------------------- models + manifest
+const vb: Uint8Array[] = [], ibs: Uint16Array[] = [], models: MapManifest['models'] = [];
+let vOff = 0, iOff = 0;
+const addMesh = (name: string, clay: Clay): MeshRange => {
+  const k = clay.pack();
+  if (k.vertexCount > 65535) throw new Error(`${name} too big`);
+  const r = { vertexOffset: vOff, indexOffset: iOff, indexCount: k.indices.length };
+  vb.push(k.vertices); ibs.push(k.indices);
+  vOff += k.vertices.byteLength; iOff += k.indices.length;
+  return r;
+};
+for (const m of [...PROTOS, ...LANDMARKS.map((l) => ({ name: l.id, clay: l.clay, lo: l.lo }))])
+  { const b = m.clay.bounds(); models.push({ name: m.name, hi: addMesh(m.name, m.clay), lo: addMesh(m.name, m.lo), height: b.hi[2], radius: Math.max(-b.lo[0], b.hi[0], -b.lo[1], b.hi[1]) }); }
+const bin = new Uint8Array(vOff + iOff * 2);
+let o = 0;
+for (const v of vb) { bin.set(v, o); o += v.byteLength; }
+for (const i of ibs) { bin.set(new Uint8Array(i.buffer, i.byteOffset, i.byteLength), o); o += i.byteLength; }
+writeFileSync(`${OUT}/models.bin`, gzipSync(bin, { level: 9 }));
+
+const labels: LabelData[] = [];
+nodes.forEach((n, node) => {
+  const base = { text: n.name, x: n.x, y: n.y, rank: n.rank, node };
+  if (n.station !== undefined) {
+    const routes = stationData[n.station].routes;
+    if (n.kind === 'station') labels.push({ ...base, kind: 'bullets', routes, min: n.birth + 0.15, max: Math.max(n.birth + 0.5, 15.45) });
+    labels.push({ ...base, kind: 'sign', routes, min: Math.max(n.birth + 0.5, 15.45), max: 24 });
+    if (n.kind === 'station') return;
+  }
+  if (n.kind === 'landmark') labels.push({ ...base, kind: 'landmark', min: Math.max(n.birth + (n.rank === 1 ? 0.6 : 0.5), (n.full ?? 0) - 0.4), max: n.station !== undefined ? Math.max(n.birth + 0.5, 15.45) : 24 });
+  else labels.push({ ...base, kind: 'venue', min: Math.max(14.6, n.birth + 0.5), max: 24 });
+});
+const taken = new Set(LANDMARKS.map((l) => l.name.toLowerCase()));
+const seen = new Set<string>();
+const addLabel = (l: LabelData) => {
+  const k = `${l.kind}:${l.text.toLowerCase()}`;
+  if (seen.has(k) || (taken.has(l.text.toLowerCase()) && l.kind !== 'hood')) return;
+  seen.add(k); labels.push(l);
+};
+// Neighbourhoods we know show from borough zoom; the rest of OSM's
+// list joins in close up, and only inside the five boroughs and the Hudson waterfront.
+for (const h of content.hoods) addLabel({ text: h.name, x: h.x, y: h.y, kind: 'hood', min: [0, 10.8, 12.1, 13][h.rank], max: 16.8, rank: 0.4 + h.rank * 0.5 });
+for (const [text, lon, lat] of [['Manhattan', -73.9712, 40.7831], ['Brooklyn', -73.9495, 40.6465], ['Queens', -73.8148, 40.7235], ['The Bronx', -73.8648, 40.8448], ['Staten Island', -74.1502, 40.5795]] as const) addLabel({ text, x: lonToX(lon), y: latToY(lat), kind: 'city', min: 9, max: 12.6, rank: -1 });
+for (const [z, tiles] of levels) if (z <= MAX_SOURCE_LEVEL) for (const t of tiles) {
+  const s = loadTile(t);
+  if (!s) continue;
+  const w = (p: Pt): Pt => [(t.x + p[0]) / 2 ** z, (t.y + p[1]) / 2 ** z];
+  for (const p of s.places) {
+    const [x, y] = w(p.p);
+    if (p.kind === 'locality' && p.rank >= 9 && p.name !== 'New York') addLabel({ text: p.name, x, y, kind: 'city', min: 9, max: 12.5, rank: 1 });
+    else if (p.kind === 'neighbourhood' && !/^(Manhattan|Brooklyn|Queens|The Bronx|Staten Island)$/.test(p.name) && (inCity(x, y, 100 * M) || (x > lonToX(-74.085) && x < lonToX(-74.01) && y < latToY(40.69) && y > latToY(40.79)))) addLabel({ text: p.name, x, y, kind: 'hood', min: content.hoods.some((h) => Math.hypot(h.x - x, h.y - y) < 1500 * M) ? 14.2 : 13.2, max: 16.8, rank: 3.4 });
+  }
+  for (const p of s.pois) {
+    if (!p.name || (p.kind !== 'park' && p.kind !== 'cemetery' && p.kind !== 'beach' && p.kind !== 'zoo')) continue;
+    const [x, y] = w(p.p);
+    addLabel({ text: p.name, x, y, kind: 'park', min: Math.max(12, p.minZoom + 0.8, z), max: 18, rank: p.minZoom <= 12 ? 2 : 4 });
+  }
+}
+// airports' real runways, for take-offs
+const fields: [string, number, number][] = [['JFK', -73.78, 40.64], ['LGA', -73.873, 40.777]];
+const strips = runways.filter((r) => Math.hypot(r.x1 - r.x0, r.y1 - r.y0) * MPW > 250).flatMap((r) => { const f = fields.find(([, lon, lat]) => Math.hypot(lonToX(lon) - r.x0, latToY(lat) - r.y0) * MPW < 4500); return f ? [{ ...r, airport: f[0] }] : []; });
+writePoiIndex(`${OUT}/pois.json`, businesses, allPois, content.venues, businessId);
+writeFileSync(`${OUT}/ferry.json`, JSON.stringify(transit.ferryTrips));
+const busStops: Record<string, string> = {};
+for (const k of ['b', 'm', 'q', 'bx', 'si', 'busco']) if (existsSync(`data/bus-${k}/stops.txt`)) for (const r of csv(`data/bus-${k}/stops.txt`)) busStops[r.stop_id] = r.stop_name.toLowerCase().replace(/(^|[\s/(.-])([a-z])/g, (_, a, c) => a + c.toUpperCase()).replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_, a, c) => a + c.toLowerCase());
+writeFileSync(`${OUT}/busstops.json`, JSON.stringify(busStops));
+const manifest: MapManifest = {
+  version: t0, center: [lonToX(CENTER.lon), latToY(CENTER.lat)], minLevel: MIN_LEVEL, maxLevel: MAX_LEVEL, tiles: tileIds, models, vertexBytes: vOff, nodes, labels,
+  transit: { routes: transit.network.routes, stations: stationData, segments: transit.network.segments, before: transit.network.before },
+  bases: BASES.map((q) => ({ model: protoIndex[q.name], top: q.top })), trades: Object.fromEntries(Object.entries(VENUE_STYLE).map(([k, v]) => [k, { color: v.color, front: protoIndex[v.front] }])),
+  moorings, tall, runways: strips, cards: content.cards, hoods: content.hoods.map(({ name, x, y, blurb, facts, borough }) => ({ name, x, y, blurb, facts, borough })), entrances,
+};
+writeFileSync(`${OUT}/map.json`, JSON.stringify(manifest));
+// `hold` leaves the new set where it is, to look over or swap in by hand
+if (!process.argv.includes('hold')) {
+  if (existsSync(LIVE)) renameSync(LIVE, `${OUT}.old`);
+  renameSync(OUT, LIVE);
+  rmSync(`${OUT}.old`, { recursive: true, force: true });
+}
+log(`done: ${tileIds.length} tiles, ${(totalBytes / 1e6).toFixed(1)} MB; models ${(bin.byteLength / 1e6).toFixed(2)} MB; ${labels.length} labels, ${strips.length} runway pieces, ${entrances.length} subway entrances, ${moorings.length} moorings`);

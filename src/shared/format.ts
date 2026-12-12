@@ -1,0 +1,84 @@
+// On-disk formats shared by the baker and any renderer (WebGL today, Metal later).
+// All binary sections are little-endian, 4-byte aligned and uploaded to the GPU as-is.
+export const TILE_MAGIC = 0x59414c43; // "CLAY"
+
+/** .clay file, gzipped. Inside: u32 magic, u32 version, u32 jsonLength, json, sections. */
+export type TileHeader = {
+  sections: Record<'fillV' | 'fillI' | 'edgeV' | 'edgeI' | 'lineV' | 'lineI' | 'inst', [offset: number, bytes: number]>;
+  fillCount: number;
+  edgeCount: number;
+  /** index ranges: [first, count] */
+  lines: Record<'low' | 'high' | 'transit', [number, number]>;
+  /** instances are split into cells × cells sub-tiles for culling */
+  cells: number;
+  /** runs per prototype and cell, each sorted by birth zoom */
+  runs: { proto: number; cell: number; start: number; count: number }[];
+  /** places a street name fits: name, tile x/y, direction (radians ccw from east), length of clear block (m), line class */
+  /** small businesses: x, y tile-local; base indexes manifest.bases; tint is '#rrggbb'; '' when unknown */
+  pois: [id: string, name: string, kind: VenueKind, x: number, y: number, rot: number, base: number, tint: string, birth: number, website: string, address: string][];
+  streets: [name: string, x: number, y: number, angle: number, length: number, cls: number][];
+  /** stretches of road a car can be seen driving along: class, one way?, then x, y, x, y… in the direction of travel */
+  drives: [cls: number, oneway: 0 | 1, pts: number[]][];
+};
+export const INSTANCE_STRIDE = 48;
+export const MODEL_STRIDE = 24;
+
+export type LabelKind = 'city' | 'hood' | 'park' | 'landmark' | 'sign' | 'bullets' | 'venue' | 'pin' | 'street' | 'train';
+export type LabelData = {
+  text: string; x: number; y: number; kind: LabelKind; min: number; max: number; rank: number;
+  /** index into nodes: the label hangs off that object */
+  node?: number;
+  /** sign / bullets: route ids */
+  routes?: string[];
+};
+export type StationKind = 'under' | 'elevated' | 'cut' | 'ferry';
+export const VENUE_KINDS = ['restaurant', 'pizza', 'coffee', 'bakery', 'bagel', 'deli', 'taco', 'noodles', 'dumpling', 'burger', 'seafood', 'grill', 'curry', 'icecream', 'bar', 'beer', 'books', 'museum', 'gallery', 'theater', 'music', 'cinema', 'market', 'garden', 'shop'] as const;
+export type VenueKind = (typeof VENUE_KINDS)[number];
+/** Anything you can tap: landmarks, stations and venues share one list and one renderer. */
+export type NodeData = {
+  id: string; kind: 'landmark' | 'station' | 'venue'; name: string; model: number;
+  x: number; y: number; rot: number; birth: number; rank: number;
+  height: number; radius: number;
+  /** landmarks: size curve multiplier, true size of one unit, bridge length */
+  scale: number; unitMeters: number; span: number;
+  /** shown early (to fill a gap, or squeezed in): starts small and reaches full size at this zoom */
+  full?: number;
+  /** steps aside between these zooms for things more useful close up */
+  away?: [number, number];
+  /** venues: trade, which building (manifest.bases) and its wall colour; rot faces its street */
+  venue?: VenueKind; base?: number; tint?: [number, number, number];
+  /** small businesses, which have no card */
+  website?: string; address?: string;
+  /** index into transit.stations */
+  station?: number;
+};
+export type Link = { title: string; source: string; url: string; /** the page's own preview picture (https) */ image?: string };
+export type Card = { blurb: string; built?: string; hood?: string; address?: string; tags?: string[]; website?: string; links: Link[] };
+export type RouteData = { id: string; name: string; color: string; mode: 'subway' | 'ferry' };
+/** pts: flattened [x, y, offset x, offset y], running a → b. */
+export type SegmentData = { a: string; b: string; t: number; routes: string[]; pts: number[] };
+export type StationData = { id: string; name: string; x: number; y: number; kind: StationKind; routes: string[]; stops: string[]; node: number };
+export type TransitData = { routes: RouteData[]; stations: StationData[]; segments: SegmentData[]; before: Record<string, string> };
+export type HoodData = { name: string; x: number; y: number; blurb: string; facts: string[]; borough: string };
+/** Open water a small boat can wander in: centre, reach (world units), birth zoom. */
+export type Mooring = [x: number, y: number, reach: number, birth: number];
+export type Runway = { x0: number; y0: number; x1: number; y1: number; airport: string };
+
+export type MeshRange = { vertexOffset: number; indexOffset: number; indexCount: number };
+export type MapManifest = {
+  version: number; center: [number, number]; minLevel: number; maxLevel: number; tiles: string[];
+  models: { name: string; hi: MeshRange; lo: MeshRange; height: number; radius: number }[];
+  vertexBytes: number; nodes: NodeData[]; labels: LabelData[]; transit: TransitData;
+  moorings: Mooring[]; runways: Runway[]; cards: Record<string, Card>; hoods: HoodData[];
+  /** venue buildings (model, roof height) and each trade's colour and street front (model) */
+  bases: { model: number; top: number }[];
+  trades: Record<string, { color: string; front: number }>;
+  /** subway entrances, shown at street zoom: x, y, rotation */
+  entrances: [number, number, number][];
+  /** how built-up with towers each square of the city is: one digit, 0–9, per cell, row by row */
+  tall: { x: number; y: number; cell: number; cols: number; rows: number; digits: string };
+};
+/** pois.json: searchable businesses. kinds[k] is an OSM kind; d = cuisine or detail. */
+export type PoiIndex = { kinds: string[]; details: string[]; items: [name: string, kind: number, detail: number, x: number, y: number][]; /** parallel to items; the same ids tiles use */ ids: string[]; /** item index → website / street address */ sites: Record<string, string>; addresses: Record<string, string> };
+/** ferry.json: what each scheduled NYC Ferry trip calls at: [stop id, seconds after midnight][] */
+export type FerryTrips = Record<string, [stop: string, time: number][]>;

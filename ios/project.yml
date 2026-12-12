@@ -1,0 +1,51 @@
+name: ClayMap
+options:
+  deploymentTarget: { iOS: "26.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+  configs:
+    # the engine walks thousands of objects a frame: unoptimised it can't keep up
+    Debug: { SWIFT_OPTIMIZATION_LEVEL: "-O", SWIFT_COMPILATION_MODE: wholemodule }
+targets:
+  ClayMap:
+    type: application
+    platform: iOS
+    sources:
+      - path: ClayMap
+      - { path: Resources/tiles, type: folder, buildPhase: resources }
+    # your signing team lives in Local.xcconfig, which isn't checked in
+    configFiles: { Debug: Local.xcconfig, Release: Local.xcconfig }
+    info:
+      path: ClayMap/Info.plist
+      properties:
+        CFBundleDisplayName: Clay Map
+        UILaunchScreen: {}
+        UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSLocationWhenInUseUsageDescription: Shows where you are on the map and gives directions from there.
+        CADisableMinimumFrameDurationOnPhone: true
+        # tiles that aren't bundled come from here; point it at wherever public/tiles is hosted
+        TileServer: http://localhost:5199/tiles
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.claymap
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+  ClayMapUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: ClayMap }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: com.example.claymap.uitests } }
+schemes:
+  ClayMap:
+    build: { targets: { ClayMap: all } }
+    run: { config: Debug }
+    test: { targets: [ClayMapUITests] }

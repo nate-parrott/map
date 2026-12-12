@@ -1,0 +1,285 @@
+// Representative pieces. Buildings are nine-slice: bodies stretch to each real
+// footprint while cornices, stoops, spires and water towers keep their size.
+import { archShape, Clay, ngon, rect, roundRect, type V3 } from '../clay.ts';
+
+export type Proto = { name: string; clay: Clay; lo: Clay };
+const protos: Proto[] = [];
+function building(name: string, ref: V3, build: (c: Clay, w: number, d: number, h: number) => void) {
+  const make = (q: number) => { Clay.quality = q; const c = new Clay(ref); build(c, ...ref); Clay.quality = 1; return c.bakeAO(48, 9); };
+  protos.push({ name, clay: make(1), lo: make(0.5) });
+}
+export function prop(name: string, build: (c: Clay) => void, reach = 5) {
+  const make = (q: number) => { Clay.quality = q; const c = new Clay(); build(c); Clay.quality = 1; return c.bakeAO(48, reach); };
+  protos.push({ name, clay: make(1), lo: make(0.5) });
+}
+const TINT = '#ffffff';
+const body = (c: Clay, w: number, d: number, h: number, bevel = 0.4, glass = false) => {
+  c.color(TINT, 1).anchor('s', 's', 's');
+  c.slice = true;
+  c.box(w, d, 0, h, { bevel, glass });
+  c.slice = false;
+};
+const waterTower = (c: Clay, x: number, y: number, z: number, s = 1) => c.at(x, y, z, () => {
+  c.scale(s);
+  c.color('#6b4a38');
+  for (const [a, b] of [[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]]) c.at(a, b, 0, () => c.cyl(0.16, 0, 1.6, { seg: 5, bevel: 0 }));
+  c.color('#b07a4e').cyl(1.35, 1.4, 2.4, { seg: 14, bevel: 0.2 });
+  c.color('#7a5540').cone(1.5, 3.7, 1.2, 14);
+});
+const parapet = (c: Clay, w: number, d: number, h: number, color: string, tint = 0.0, z = 1) => {
+  // thin rim that reads as a flat roof with an edge
+  c.anchor('s', 's', z).color(color, tint);
+  const t = 0.55;
+  c.at(0, -d / 2 + t / 2, 0, () => c.box(w + 0.3, t + 0.2, h - 0.3, 0.95, { bevel: 0.2 }));
+  c.at(0, d / 2 - t / 2, 0, () => c.box(w + 0.3, t + 0.2, h - 0.3, 0.95, { bevel: 0.2 }));
+  c.at(-w / 2 + t / 2, 0, 0, () => c.box(t + 0.2, d + 0.3, h - 0.3, 0.95, { bevel: 0.2 }));
+  c.at(w / 2 - t / 2, 0, 0, () => c.box(t + 0.2, d + 0.3, h - 0.3, 0.95, { bevel: 0.2 }));
+};
+
+building('brownstone', [7, 12, 11], (c, w, d, h) => {
+  body(c, w, d, h);
+  c.color('#e9d5b4', 0.75).anchor('s', -1, 1).at(0, -d / 2, 0, () => c.box(w + 0.7, 1.5, h - 1.25, 1.35, { bevel: 0.35 }));
+  c.color('#d9c7a8', 0.9).anchor(0, -1, 0).at(-w * 0.22, -d / 2, 0, () => {
+    c.at(0, -0.6, 0, () => c.box(2.2, 1.4, 0, 2.2, { bevel: 0.15 }));
+    c.at(0, -1.5, 0, () => c.box(2.2, 1.2, 0, 1.4, { bevel: 0.15 }));
+    c.at(0, -2.3, 0, () => c.box(2.2, 1.0, 0, 0.7, { bevel: 0.15 }));
+  });
+  c.color('#4b2f2a').anchor(0, -1, 0).at(-w * 0.22, -d / 2 - 0.02, 2.2, () => c.slab(archShape(1.5, 2.9, 6), 0.5, { bevel: 0.1 }));
+  c.color('#b9a58c', 0.3).anchor('s', 1, 1).at(w * 0.34, d * 0.36, 0, () => c.box(1.1, 1.6, h - 0.2, 1.9, { bevel: 0.25 }));
+  c.color('#8d7a70').anchor(0, 0, 1).at(0.4, 0.5, 0, () => c.box(2, 2.4, h - 0.2, 1.2, { bevel: 0.25 }));
+});
+
+building('bay', [7.5, 13, 10.5], (c, w, d, h) => {
+  // Park Slope's round-bayed limestone row
+  body(c, w, d, h);
+  c.color(TINT, 0.95).anchor(0, -1, 's').at(w * 0.16, -d / 2 + 0.95, 0, () => c.prism(ngon(8, 2.2, Math.PI / 8), 0, h + 0.35, { bevel: 0.3, win: [1.5, 3.2] }));
+  c.color('#7d5a4e', 0.2).anchor(0, -1, 1).at(w * 0.16, -d / 2 + 0.95, 0, () => c.cone(2.35, h + 0.3, 1.5, 12, 0.1));
+  c.color('#ead9bd', 0.7).anchor('s', -1, 1).at(0, -d / 2, 0, () => c.box(w + 0.6, 1.2, h - 1.0, 1.1, { bevel: 0.3 }));
+  c.color('#d9c7a8', 0.9).anchor(0, -1, 0).at(-w * 0.28, -d / 2, 0, () => {
+    c.at(0, -0.6, 0, () => c.box(1.9, 1.4, 0, 1.9, { bevel: 0.15 }));
+    c.at(0, -1.6, 0, () => c.box(1.9, 1.2, 0, 1.0, { bevel: 0.15 }));
+  });
+  c.color('#5b3a2f').anchor(0, -1, 0).at(-w * 0.28, -d / 2 - 0.02, 1.9, () => c.slab(archShape(1.4, 2.7, 6), 0.5, { bevel: 0.1 }));
+  c.color('#b9a58c', 0.3).anchor('s', 1, 1).at(-w * 0.34, d * 0.36, 0, () => c.box(1.1, 1.5, h - 0.2, 1.8, { bevel: 0.25 }));
+});
+
+for (const [name, roof] of [['houseRed', '#c2543d'], ['houseBlue', '#5d7f96'], ['houseBrown', '#8c5f46']] as const)
+  building(name, [8, 10, 9], (c, w, d, h) => {
+    const eave = 5.4;
+    c.color(TINT, 1).anchor('s', 's', 's'); c.slice = true; c.box(w, d, 0, eave + 0.2, { bevel: 0.1 }); c.slice = false;
+    c.color(TINT, 1).anchor('s', 's', 1).slab([[-w / 2, eave], [w / 2, eave], [0, h - 0.5]], d, { bevel: 0.05 });
+    c.color(roof);
+    for (const s of [1, -1]) {
+      const L = Math.hypot(w / 2 + 0.7, h - eave), a = (Math.atan2(h - eave, w / 2 + 0.7) * 180) / Math.PI;
+      void L; void a;
+      c.slab([[0, h - 0.15], [s * (w / 2 + 0.8), eave - 0.55], [s * (w / 2 + 0.8), eave + 0.25], [0, h + 0.75]], d + 1.1, { bevel: 0.18 });
+    }
+    c.color('#9a5b48').anchor('s', 1, 1).at(w * 0.27, d * 0.25, 0, () => c.box(1.1, 1.1, h - 2.4, 3.2, { bevel: 0.2 }));
+    c.color('#fff4df', 0.2).anchor(0, -1, 0).at(0, -d / 2 - 0.7, 0, () => { c.box(3.6, 1.6, 0, 0.5, { bevel: 0.12 }); c.box(3.8, 1.8, 2.9, 0.5, { bevel: 0.2 }); for (const x of [-1.5, 1.5]) c.at(x, -0.5, 0, () => c.cyl(0.18, 0.4, 2.7, { seg: 6, bevel: 0 })); });
+    c.color('#6d3f31').anchor(0, -1, 0).at(0, -d / 2, 0.4, () => c.slab(rect(1.4, 2.4).map(([x, z]) => [x, z + 1.2]), 0.4, { bevel: 0.08 }));
+  });
+
+building('lowrise', [14, 13, 14], (c, w, d, h) => {
+  body(c, w, d, h);
+  parapet(c, w, d, h, '#efe0c2', 0.5);
+  c.color('#f0dfc2', 0.5).anchor('s', -1, 0).at(0, -d / 2, 0, () => c.box(w + 0.35, 0.8, 2.7, 0.6, { bevel: 0.15 }));
+  c.color('#a08d80').anchor('s', 1, 1).at(-w * 0.25, d * 0.2, 0, () => c.box(3, 3, h - 0.1, 2, { bevel: 0.3 }));
+  c.anchor('s', 0, 1); waterTower(c, w * 0.24, 0.5, h, 0.85);
+  c.color('#c9493b').anchor(0, -1, 0).at(0, -d / 2 - 0.7, 0, () => c.slab([[-1.7, 2.2], [1.7, 2.2], [1.5, 3.1], [-1.5, 3.1]], 1.6, { bevel: 0.15 }));
+  c.color('#553a30').anchor(0, -1, 0).at(0, -d / 2, 0, () => c.slab(archShape(1.8, 2.6, 6), 0.4, { bevel: 0.1 }));
+});
+
+building('shop', [9, 14, 11], (c, w, d, h) => {
+  body(c, w, d, h);
+  c.color('#e8d8ba', 0.5).anchor('s', -1, 1).at(0, -d / 2, 0, () => c.box(w + 0.6, 1.1, h - 1.0, 1.2, { bevel: 0.3 }));
+  c.color('#fff7e6', 0.1).anchor('s', -1, 0).at(0, -d / 2 - 0.05, 0, () => c.box(w - 0.4, 0.6, 0, 3.1, { bevel: 0.1 }));
+  c.color('#2f4a55').anchor('s', -1, 0).at(0, -d / 2 - 0.4, 0, () => c.box(w - 1.6, 0.2, 0.6, 1.9, { bevel: 0.05 }));
+  c.color('#2f9c8f', 0).anchor('s', -1, 0).at(0, -d / 2 - 1.1, 0, () => c.with(() => { c.at(0, 0, 3.0).rotX(18); c.box(w + 0.1, 2.0, 0, 0.5, { bevel: 0.2 }); }));
+  c.color('#a08d80').anchor(0, 1, 1).at(0, d * 0.2, 0, () => c.box(2.6, 2.6, h - 0.1, 1.5, { bevel: 0.3 }));
+});
+
+// ---- the same buildings on a shopping street: a lit shopfront, a sign and an awning at street level
+const storefront = (c: Clay, w: number, d: number, awning: string, sign: string, o: { h: number; tall?: boolean }) => {
+  const h = o.h;
+  c.color('#4a3f3c').anchor('s', -1, 0).at(0, -d / 2 - 0.05, 0, () => c.box(w + 0.1, 0.5, 0, h + 1.2, { bevel: 0.08 }));
+  c.glow(true).color('#ffe2a6').anchor('s', -1, 0).at(0, -d / 2 - 0.32, 0, () => c.box(w - 1.3, 0.2, 0.6, h - 1.2, { bevel: 0.05 })); c.glow(false);
+  c.color('#4a3f3c').anchor('f', -1, 0); for (const x of [-0.17, 0.17]) c.at(w * x, -d / 2 - 0.4, 0, () => c.box(0.28, 0.2, 0.5, h - 1.0, { bevel: 0.04 }));
+  c.color(sign).anchor('s', -1, 0).at(0, -d / 2 - 0.35, 0, () => c.box(w - 0.3, 0.5, h, 1.15, { bevel: 0.12 }));
+  c.glow(true).color('#fff6dc').anchor('f', -1, 0).at(0, -d / 2 - 0.62, 0, () => c.box(w * 0.5, 0.12, h + 0.38, 0.4, { bevel: 0.03 })); c.glow(false);
+  c.color(awning).anchor('s', -1, 0).at(0, -d / 2 - 1.2, 0, () => { c.with(() => { c.at(0, 0, h - 0.35).rotX(22); c.box(w - 0.2, 2.0, 0, 0.4, { bevel: 0.14 }); }); c.at(0, -0.92, 0, () => c.box(w - 0.2, 0.22, h - 1.25, 0.6, { bevel: 0.07 })); });
+};
+const TRADES = [['#c9443a', '#f2e6cf'], ['#2f7f6b', '#f3c25a'], ['#3a5f9a', '#f7efe0'], ['#e0913a', '#3f4a55']] as const;
+TRADES.slice(0, 3).forEach(([awning, sign], i) => {
+  building(`shopRow${i + 1}`, [7, 12, 11], (c, w, d, h) => {
+    body(c, w, d, h); storefront(c, w, d, awning, sign, { h: 2.9 });
+    c.color('#e9d5b4', 0.75).anchor('s', -1, 1).at(0, -d / 2, 0, () => c.box(w + 0.6, 1.3, h - 1.2, 1.3, { bevel: 0.33 }));
+    c.color('#8d7a70').anchor(0, 0, 1).at(0.4, 0.5, 0, () => c.box(2, 2.4, h - 0.2, 1.2, { bevel: 0.25 }));
+  });
+  const [awning2, sign2] = TRADES[(i + 1) % 4];
+  building(`shopBrick${i + 1}`, [14, 13, 14], (c, w, d, h) => {
+    body(c, w, d, h); parapet(c, w, d, h, '#efe0c2', 0.5); storefront(c, w, d, awning2, sign2, { h: 3.2 });
+    c.color('#a08d80').anchor('s', 1, 1).at(-w * 0.25, d * 0.2, 0, () => c.box(3, 3, h - 0.1, 2, { bevel: 0.3 }));
+    if (i === 1) { c.anchor('s', 0, 1); waterTower(c, w * 0.24, 0.5, h, 0.85); }
+  });
+});
+TRADES.slice(2).forEach(([awning, sign], i) => building(`shopMid${i + 1}`, [17, 16, 24], (c, w, d, h) => {
+  body(c, w, d, h, 0.45); storefront(c, w, d, awning, sign, { h: 3.6 });
+  c.color('#efe0c4', 0.6).anchor('s', 's', 1).box(w + 0.6, d + 0.6, h - 1.1, 1.35, { bevel: 0.35 });
+  c.color(TINT, 0.9).anchor('s', 's', 1).box(w - 4.5, d - 4.5, h - 0.2, 3.4, { bevel: 0.35 });
+  c.anchor('s', 0, 1); waterTower(c, w * 0.2, 0, h + 3.1, 0.95);
+}));
+
+building('midrise', [17, 16, 24], (c, w, d, h) => {
+  body(c, w, d, h, 0.45);
+  c.color('#efe0c4', 0.6).anchor('s', 's', 1).box(w + 0.6, d + 0.6, h - 1.1, 1.35, { bevel: 0.35 });
+  c.color(TINT, 0.9).anchor('s', 's', 1).box(w - 4.5, d - 4.5, h - 0.2, 3.4, { bevel: 0.35 });
+  c.color('#d8c3a3', 0.5).anchor('s', 's', 0).box(w + 0.6, d + 0.6, 0, 3.2, { bevel: 0.3 });
+  c.anchor('s', 0, 1); waterTower(c, w * 0.2, 0, h + 3.1, 0.95);
+  c.color('#8e7f76').anchor('s', 0, 1).at(-w * 0.2, 0, 0, () => c.box(3, 3, h + 3, 1.6, { bevel: 0.3 }));
+});
+
+building('stoneTower', [16, 16, 34], (c, w, d, h) => {
+  body(c, w, d, h - 8, 0.4);
+  c.color(TINT, 0.95).anchor('s', 's', 1);
+  c.box(w - 3, d - 3, h - 9, 4.8, { bevel: 0.4, win: [2.0, 2.2] });
+  c.box(w - 6, d - 6, h - 5, 4.2, { bevel: 0.4, win: [2.0, 2.2] });
+  c.color('#cf9f57', 0.1).anchor('s', 's', 1).hip(w - 6.6, d - 6.6, h - 0.9, 4.2);
+  c.color('#f0c56a').anchor(0, 0, 1).cyl(0.28, h + 2.6, 4, { seg: 6, bevel: 0.1 });
+  c.color('#e2cfae', 0.5).anchor('s', 's', 1).box(w + 0.5, d + 0.5, h - 9, 0.9, { bevel: 0.3 });
+});
+
+building('glassTower', [16, 16, 36], (c, w, d, h) => {
+  body(c, w, d, h, 0.8, true);
+  c.color('#e6f1f0', 0.3).anchor('s', 's', 1).box(w - 4, d - 4, h - 0.2, 1.8, { bevel: 0.4 });
+  c.color('#d9d3c8', 0.2).anchor('s', 's', 0).box(w + 0.8, d + 0.8, 0, 2.2, { bevel: 0.3 });
+  c.color('#e8e4dc').anchor(0, 0, 1).at(w * 0.16, 0, 0, () => c.cyl(0.22, h + 1.2, 5, { seg: 6, bevel: 0.1 }));
+});
+
+building('slabTower', [22, 13, 28], (c, w, d, h) => {
+  // NYCHA-ish / postwar slab
+  body(c, w, d, h, 0.4);
+  parapet(c, w, d, h, '#e8d6b8', 0.6);
+  c.color('#9a877a').anchor(0, 0, 1).box(5, 4.5, h - 0.1, 2.6, { bevel: 0.35 });
+  c.anchor('s', 0, 1); waterTower(c, -w * 0.28, 0, h, 0.9);
+});
+
+building('warehouse', [22, 17, 9], (c, w, d, h) => {
+  c.color(TINT, 1).anchor('s', 's', 's'); c.slice = true; c.box(w, d, 0, h - 1.6, { bevel: 0.35 }); c.slice = false;
+  parapet(c, w, d, h - 1.6, '#d9c8b4', 0.4);
+  c.color('#8fa6a8').anchor('s', 's', 1).with(() => { c.at(0, 0, 0).rotZ(90); c.slab([[-2.4, h - 1.8], [2.4, h - 1.8], [0, h + 0.6]], 13, { bevel: 0.2 }); });
+  c.color('#4f5d66').anchor('s', -1, 0);
+  for (const x of [-0.28, 0.28]) c.at(w * x, -d / 2, 0, () => c.box(3.6, 0.4, 0, 3.2, { bevel: 0.1 }));
+  c.color('#c9b8a4').anchor('s', 's', 1);
+  for (const [x, y] of [[-0.36, 0.32], [0.36, -0.32]]) c.at(w * x, d * y, 0, () => c.cyl(0.8, h - 1.8, 1.4, { seg: 10 }));
+});
+
+building('factory', [22, 17, 9], (c, w, d, h) => {
+  c.color(TINT, 1).anchor('s', 's', 's'); c.slice = true; c.box(w, d, 0, h - 2, { bevel: 0.3 }); c.slice = false;
+  c.color('#a8b4b0').anchor('s', 's', 1);
+  for (const x of [-7.2, 0, 7.2]) c.at(x, 0, 0, () => c.slab([[-3.5, h - 2.1], [3.5, h - 2.1], [3.1, h + 1.6]], d - 0.8, { bevel: 0.15 }));
+  c.color('#b0533e').anchor(1, 1, 0).at(w / 2 - 2.2, d / 2 - 2.2, 0, () => { c.cyl(1.5, 0, 18, { top: 1.0, seg: 14, bevel: 0.25 }); });
+  c.color('#f3e6d0').anchor(1, 1, 0).at(w / 2 - 2.2, d / 2 - 2.2, 0, () => c.cyl(1.2, 14.6, 1.8, { seg: 14, bevel: 0.1 }));
+});
+
+building('church', [10, 18, 12], (c, w, d, h) => {
+  const eave = 6.8;
+  c.color(TINT, 1).anchor('s', 's', 0).box(w, d, 0, eave + 0.1, { bevel: 0.1, win: [2.6, 5.5] });
+  c.color(TINT, 1).anchor('s', 's', 0).slab([[-w / 2, eave], [w / 2, eave], [0, h - 0.4]], d, { bevel: 0.05 });
+  c.color('#59748a');
+  for (const s of [1, -1]) c.slab([[0, h - 0.2], [s * (w / 2 + 0.6), eave - 0.4], [s * (w / 2 + 0.6), eave + 0.3], [0, h + 0.6]], d + 0.8, { bevel: 0.15 });
+  c.color(TINT, 0.92).anchor(0, -1, 0).at(0, -d / 2 + 0.6, 0, () => {
+    c.box(4.6, 4.6, 0, 14, { bevel: 0.25 });
+    c.color('#f5ead3', 0.4).box(5.2, 5.2, 13.2, 0.9, { bevel: 0.25 });
+    c.color('#4e6f86').hip(5.0, 5.0, 14, 9.5);
+    c.color('#f2c65a').cyl(0.16, 23.2, 1.9, { seg: 5, bevel: 0 }).box(1.1, 0.25, 24.0, 0.28, { bevel: 0.05 });
+    c.color('#3b4a5a').at(0, -2.3, 8.4, () => c.slab(archShape(1.5, 3.2, 6), 0.4, { bevel: 0.08 }));
+    c.color('#5e3a2e').at(0, -2.3, 0, () => c.slab(archShape(2.0, 3.6, 8), 0.5, { bevel: 0.1 }));
+  });
+});
+
+building('temple', [13, 13, 9], (c, w, d, h) => {
+  c.color(TINT, 1).anchor('s', 's', 0).box(w, d, 0, h - 1, { bevel: 0.35, win: [2.8, 6] });
+  parapet(c, w, d, h - 1, '#f4e6c8', 0.4, 0);
+  c.color('#e9dcc2', 0.6).anchor(0, 0, 0).cyl(4.4, h - 1.2, 1.8, { seg: 24 });
+  c.color('#3f9d95').dome(4.1, h + 0.4, 4.0, 24, 7);
+  c.color('#f2c65a').ball(0.55, h + 4.8, 10, 6);
+  c.color('#7a4c3c').anchor(0, -1, 0).at(0, -d / 2, 0, () => c.slab(archShape(2.6, 4.6, 8), 0.5, { bevel: 0.1 }));
+});
+
+building('school', [24, 15, 11], (c, w, d, h) => {
+  body(c, w, d, h);
+  c.color('#f0e2c4', 0.4).anchor('s', 's', 1).box(w + 0.6, d + 0.6, h - 0.9, 1.15, { bevel: 0.3 });
+  c.color('#a2543f').anchor('s', 's', 1).hip(w - 0.4, d - 0.4, h - 0.05, 3.2, w - 8);
+  c.color('#f7ecd6').anchor(0, 0, 1).box(2.6, 2.6, h + 1.8, 2.6, { bevel: 0.2 });
+  c.color('#3f8f87').anchor(0, 0, 1).dome(1.5, h + 4.3, 1.8, 12, 5);
+  c.color('#f0e2c4', 0.4).anchor(0, -1, 0).at(0, -d / 2 - 0.2, 0, () => c.box(5.5, 1.2, 0, 4.4, { bevel: 0.25 }));
+  c.color('#5e3a2e').anchor(0, -1, 0).at(0, -d / 2 - 0.8, 0, () => c.slab(archShape(2.2, 3.2, 8), 0.4, { bevel: 0.1 }));
+  c.color('#fdf7ec').anchor(1, -1, 0).at(w / 2 - 2, -d / 2 - 1.6, 0, () => { c.cyl(0.14, 0, 9, { seg: 5, bevel: 0 }); c.color('#d8423c').at(1.1, 0, 7.9, () => c.box(2.0, 0.22, -0.65, 1.3, { bevel: 0.08 })); });
+});
+
+building('stripmall', [20, 13, 6], (c, w, d, h) => {
+  c.color(TINT, 1).anchor('s', 's', 's').box(w, d, 0, h, { bevel: 0.35 });
+  c.color('#e05f4a').anchor('s', -1, 1).at(0, -d / 2 - 0.2, 0, () => c.box(w - 1, 1.2, h - 1.7, 1.1, { bevel: 0.25 }));
+  c.color('#33505c').anchor('s', -1, 0).at(0, -d / 2, 0, () => c.box(w - 2.4, 0.3, 0.3, 2.6, { bevel: 0.08 }));
+  c.color('#b4a79b').anchor('s', 0, 1).at(w * 0.25, 1, 0, () => c.box(2.6, 2.2, h - 0.1, 1.2, { bevel: 0.25 }));
+});
+
+// ---- nature & whimsy. Instance scale applies to the whole piece.
+prop('treeRound', (c) => {
+  c.color('#7a5138').cyl(0.7, 0, 3.6, { top: 0.5, seg: 6, bevel: 0.05 });
+  c.color('#ffffff', 1).blob(0, 0, 6.2, 3.5, { seed: 1.3, lump: 0.11, seg: 9 });
+  c.blob(1.7, -0.9, 4.9, 2.1, { seed: 4, seg: 7 }); c.blob(-1.7, 0.6, 5.0, 2.2, { seed: 7, seg: 7 });
+});
+prop('treeBig', (c) => {
+  c.color('#7a5138').cyl(0.9, 0, 3.6, { top: 0.6, seg: 6, bevel: 0.05 });
+  c.color('#ffffff', 1).blob(0.2, 0.2, 7.0, 3.7, { seed: 2.2, seg: 9 });
+  c.blob(2.4, -0.4, 5.2, 2.6, { seed: 5.1, seg: 8 }); c.blob(-2.2, -0.9, 5.0, 2.7, { seed: 8.2, seg: 8 }); c.blob(0.1, 2.0, 5.2, 2.5, { seed: 3.3, seg: 7 });
+});
+prop('treeOval', (c) => {
+  c.color('#7a5138').cyl(0.55, 0, 2.6, { top: 0.45, seg: 6, bevel: 0.05 });
+  c.color('#ffffff', 1).blob(0, 0, 6.4, 2.5, { seed: 6, squash: 1.75, lump: 0.08, seg: 9 });
+});
+prop('conifer', (c) => {
+  c.color('#6d4732').cyl(0.5, 0, 1.6, { seg: 6, bevel: 0.05 });
+  c.color('#ffffff', 1);
+  c.lathe([[2.4, 1.2], [2.75, 1.4], [2.6, 1.8], [1.5, 4.3]], 10); c.lathe([[1.9, 3.8], [2.2, 4.0], [2.05, 4.4], [1.1, 6.6]], 10); c.lathe([[1.4, 6.1], [1.6, 6.3], [1.45, 6.7], [0.25, 9.4], [0, 9.6]], 10);
+});
+prop('bush', (c) => { c.color('#ffffff', 1).blob(0, 0, 1.0, 1.6, { seed: 2, seg: 8, squash: 0.85 }); c.blob(1.2, 0.4, 0.8, 1.1, { seed: 4, seg: 7 }); });
+const STONE = '#e9e3d6';
+prop('graves', (c) => {
+  c.color(STONE);
+  for (const [x, y, w, h] of [[-2.2, -1, 1.4, 2.0], [0.2, -1.2, 1.2, 1.6], [2.3, -0.9, 1.5, 2.3], [-1.2, 1.6, 1.3, 1.8], [1.4, 1.5, 1.4, 2.1]]) c.at(x, y, 0, () => c.slab(archShape(w, h, 6), 0.6, { bevel: 0.14 }));
+});
+// larger than life: what a cemetery looks like from a few streets up
+prop('headstone', (c) => {
+  c.color('#cfc7b8').box(5.4, 2.4, 0, 0.7, { bevel: 0.25 });
+  c.color(STONE).at(0, 0, 0.5, () => c.slab(archShape(4.2, 6.0, 12), 1.3, { bevel: 0.32 }));
+  c.color('#a79f92').at(0, -0.62, 0.5, () => { c.box(0.5, 0.2, 2.2, 2.3, { bevel: 0.06 }); c.box(1.7, 0.2, 3.4, 0.5, { bevel: 0.06 }); });
+  c.color('#f2799a').blob(-1.5, -1.2, 0.8, 0.55, { seed: 3 }).color('#f2c65a').blob(-0.6, -1.4, 0.75, 0.45, { seed: 5 }).color('#6fae4e').blob(1.5, -1.2, 0.8, 0.6, { seed: 7 });
+});
+prop('obelisk', (c) => {
+  c.color('#cfc7b8').box(4.4, 4.4, 0, 0.8, { bevel: 0.25 }).color(STONE).box(3.2, 3.2, 0.7, 2.0, { bevel: 0.25 });
+  c.prism(rect(2.2, 2.2), 2.5, 6.2, { taper: 0.62, bevel: 0.1 }).hip(1.4, 1.4, 8.6, 1.3);
+});
+prop('mausoleum', (c) => {
+  c.color('#cfc7b8').box(7.2, 6.2, 0, 0.6, { bevel: 0.2 }); c.color(STONE).box(6, 5, 0.5, 3.8, { bevel: 0.2 });
+  c.color('#f4efe4'); for (const x of [-2.4, -0.9, 0.9, 2.4]) c.at(x, -2.75, 0.5, () => c.cyl(0.36, 0, 3.5, { seg: 10, bevel: 0.08 }));
+  c.slab([[-3.5, 4.2], [3.5, 4.2], [3.5, 4.6], [0, 6.3], [-3.5, 4.6]], 6.2, { bevel: 0.15 }); c.color('#4f5a52').at(0, -2.5, 0.5, () => c.slab(archShape(1.5, 2.8, 8), 0.4, { bevel: 0.08 }));
+});
+prop('umbrella', (c) => {
+  c.color('#f7efe0').cyl(0.14, 0, 3.2, { seg: 5, bevel: 0 });
+  c.color('#ffffff', 1).lathe([[2.5, 2.5], [2.6, 2.65], [1.7, 3.3], [0.6, 3.75], [0, 3.85]], 12);
+  c.color('#fff1d8').at(2.2, -1.4, 0, () => c.box(1.1, 2.2, 0, 0.25, { bevel: 0.1 }));
+});
+const hull = (L: number, B: number) => Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2, x = Math.cos(a), y = Math.sin(a); return [x * L * 0.5 * (x > 0 ? 1 : 0.86), y * B * 0.5 * (x > 0 ? 1 - 0.35 * x * x : 1)] as [number, number]; });
+prop('sailboat', (c) => {
+  c.color('#ffffff', 1).prism(hull(9, 3.2).map(([x, y]) => [x * 0.86, y * 0.8]), 0, 1.3, { taper: 1.16, bevel: 0.2 });
+  c.color('#c99a62').prism(hull(7, 2.2), 1.25, 0.3, { bevel: 0.1 });
+  c.color('#7a5138').cyl(0.16, 1, 9.6, { seg: 6, bevel: 0 });
+  c.color('#fffaf0').slab([[-0.3, 2.2], [-3.6, 2.4], [-0.3, 9.8]], 0.4, { bevel: 0.12 });
+  c.color('#f2a03d').slab([[0.35, 2.2], [3.6, 2.3], [0.35, 8.6]], 0.35, { bevel: 0.12 });
+});
+void roundRect;
+export const PROTOS = protos;
+export const protoIndex: Record<string, number> = {};
+export const indexProtos = () => protos.forEach((p, i) => { protoIndex[p.name] = i; });

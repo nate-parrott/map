@@ -1,0 +1,68 @@
+struct VIn {
+  @location(0) anchor: vec4<f32>,   // xyz in units of the footprint, w = material
+  @location(1) offset: vec4<i32>,   // xyz detail metres ×256, w unused
+  @location(2) normal: vec4<f32>,   // w = baked ambient occlusion
+  @location(3) color: vec4<f32>,    // a = how strongly the instance tint applies
+  @location(4) uv: vec2<i32>,       // ×256
+  @location(5) ipos: vec4<f32>,     // tile-space xy, rotation, birth zoom
+  @location(6) idims: vec4<f32>,    // footprint w, d, height (m), detail scale
+  @location(7) itint: vec4<f32>,    // a < 1: pulled toward the tint and lit up (marked, selected)
+  @location(8) iparams: vec4<u32>,  // window cols (x faces; 253 and up: see model.wgsl), cols (y faces), rows, seed
+  @location(9) iextra: vec2<f32>,   // px lifted off the ground; animation kind + phase (5, 6: no animation, phase = see `snug`)
+};
+const BUILDING_BASE: f32 = 10.0;
+fn grow_factor(birth: f32) -> f32 {
+  let t = clamp((draw.misc.x - birth) / draw.misc.y, 0.0, 1.0);
+  // out fast, so nothing lingers as a doll's house; a touch of overshoot as it lands
+  let u = 1.0 - t;
+  return 1.0 - u * u * u + 0.22 * t * u * u;
+}
+fn model_whole(v: VIn) -> vec3<f32> {
+  let safe = max(v.idims.xyz, vec3<f32>(0.001));
+  // snug: big buildings without room for their whole size yet
+  let late = floor(v.iextra.y) == 5.0;
+  let fit = select(1.0, mix(fract(v.iextra.y), 1.0, smoothstep(select(14.0, 17.0, late), select(15.6, 18.0, late), frame.params.x)), late || floor(v.iextra.y) == 6.0);
+  let dims = fit * BUILDING_BASE * pow(safe / BUILDING_BASE, vec3<f32>(draw.size.z)) * draw.size.y
+           * vec3<f32>(0.5, 0.5, draw.size.w) * step(vec3<f32>(0.002), v.idims.xyz);
+  let detail = vec3<f32>(v.offset.xyz) / 256.0 * draw.size.x * v.idims.w;
+  let g = grow_factor(v.ipos.w);
+  // Buildings hang off the middle of their street front, so it never moves however they are scaled.
+  var p = (v.anchor.xyz * dims + detail + vec3<f32>(0.0, dims.y, 0.0)) * g;
+  let kind = floor(v.iextra.y);
+  let t = frame.env.x;
+  let ph = fract(v.iextra.y) * 6.2832;
+  if (kind == 2.0) { // boat: roll, pitch, bob
+    let r = sin(t * 1.3 + ph) * 0.09; let q = sin(t * 0.9 + ph * 1.7) * 0.05;
+    p = vec3<f32>(p.x, p.y - p.z * r, p.z + p.y * r + p.x * q + sin(t * 1.1 + ph) * 0.35 * v.idims.w);
+  } else if (kind == 3.0) { // bird: wings
+    p.z += abs(p.y) * (sin(t * 9.0 + ph) * 0.55 + 0.15);
+  } else if (kind == 4.0) { // breathing halo
+    let k = 1.0 + 0.05 * sin(t * 3.0);
+    p = vec3<f32>(p.xy * k, p.z);
+  }
+  p.z += v.iextra.x;
+  let c = cos(v.ipos.z); let s = sin(v.ipos.z);
+  var xy = tile_to_world(v.ipos.xy) + vec2<f32>(p.x * c - p.y * s, p.x * s + p.y * c);
+  if (kind == 1.0) { // tree: sway
+    xy += vec2<f32>(sin(t * 1.4 + ph), cos(t * 1.1 + ph * 1.3)) * p.z * 0.035 * frame.sky.z;
+  }
+  return vec3<f32>(xy, p.z);
+}
+// Close in, tall buildings end at a cut so they don't stand between you and the street. Each ends
+// at its own height, to keep the skyline uneven.
+fn cut_height(v: VIn) -> f32 {
+  if (frame.viewport.z <= 0.0 || v.idims.z <= 0.0) { return 1.0e6; }
+  return frame.viewport.z * (0.82 + 0.36 * fract(f32(v.iparams.w) * 0.381966));
+}
+fn model_world(v: VIn) -> vec3<f32> {
+  let p = model_whole(v);
+  return vec3<f32>(p.xy, min(p.z, cut_height(v)));
+}
+fn model_normal(v: VIn) -> vec3<f32> {
+  let c = cos(v.ipos.z); let s = sin(v.ipos.z);
+  return vec3<f32>(v.normal.x * c - v.normal.y * s, v.normal.x * s + v.normal.y * c, v.normal.z);
+}
+fn model_color(v: VIn) -> vec3<f32> {
+  let c = v.color.rgb * mix(vec3<f32>(1.0), v.itint.rgb, v.color.a);
+  return c * c * (c * 0.305306 + 0.682171) + c * 0.012523; // sRGB → linear
+}

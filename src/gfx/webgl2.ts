@@ -1,0 +1,316 @@
+import type {
+  Buffer, BufferUsage, Device, FrameStats, Pipeline, PipelineDesc, RenderPass, RenderPassDesc,
+  SamplerMode, Texture, TextureFormat, VertexFormat, VertexLayout,
+} from './device.ts';
+import { SHADERS } from '../shaders/generated/library.ts';
+
+const FORMATS: Record<VertexFormat, { size: number; type: number; norm: boolean; int: boolean }> = {
+  float32: { size: 1, type: 0x1406, norm: false, int: false },
+  float32x2: { size: 2, type: 0x1406, norm: false, int: false },
+  float32x3: { size: 3, type: 0x1406, norm: false, int: false },
+  float32x4: { size: 4, type: 0x1406, norm: false, int: false },
+  sint16x2: { size: 2, type: 0x1402, norm: false, int: true },
+  sint16x4: { size: 4, type: 0x1402, norm: false, int: true },
+  uint16x2: { size: 2, type: 0x1403, norm: false, int: true },
+  snorm8x4: { size: 4, type: 0x1400, norm: true, int: false },
+  unorm8x4: { size: 4, type: 0x1401, norm: true, int: false },
+  uint8x4: { size: 4, type: 0x1401, norm: false, int: true },
+};
+
+let nextId = 1;
+
+class GLBuffer implements Buffer {
+  readonly id = nextId++;
+  readonly handle: WebGLBuffer;
+  constructor(readonly gl: WebGL2RenderingContext, readonly target: number, readonly size: number, readonly onDestroy: (b: GLBuffer) => void) {
+    this.handle = gl.createBuffer()!;
+  }
+  destroy() { this.onDestroy(this); this.gl.deleteBuffer(this.handle); }
+}
+
+class GLTexture implements Texture {
+  readonly id = nextId++;
+  readonly handle: WebGLTexture;
+  constructor(readonly gl: WebGL2RenderingContext, readonly width: number, readonly height: number, readonly format: TextureFormat) {
+    this.handle = gl.createTexture()!;
+  }
+  destroy() { this.gl.deleteTexture(this.handle); }
+}
+
+class GLPipeline implements Pipeline {
+  readonly label: string;
+  constructor(readonly desc: PipelineDesc, readonly program: WebGLProgram) { this.label = desc.label; }
+}
+
+export class WebGL2Device implements Device {
+  readonly backend = 'webgl2';
+  readonly clipZ = 'neg-one-to-one';
+  readonly uniformAlignment: number;
+  stats: FrameStats = { draws: 0, triangles: 0 };
+  readonly gl: WebGL2RenderingContext;
+  private fbos = new Map<string, WebGLFramebuffer>();
+  /** Keyed by pipeline layout + buffers + offsets: WebGL has no base-instance, so offsets live in VAOs. */
+  private vaos = new Map<string, WebGLVertexArrayObject>();
+  private vaosByBuffer = new Map<number, Set<string>>();
+
+  timing = false;
+  gpuMs: number | null = null;
+  private timer: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null;
+  private queries: WebGLQuery[] = [];
+  private measuring = false;
+
+  constructor(readonly canvas: HTMLCanvasElement, antialias = true) {
+    const gl = canvas.getContext('webgl2', { antialias, alpha: false, depth: true, powerPreference: 'high-performance', desynchronized: false });
+    if (!gl) throw new Error('WebGL2 is not available');
+    this.gl = gl;
+    this.timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    this.uniformAlignment = Math.max(256, gl.getParameter(gl.UNIFORM_BUFFER_OFFSET_ALIGNMENT));
+  }
+
+  createBuffer(usage: BufferUsage, data: ArrayBufferView | number): Buffer {
+    const gl = this.gl;
+    const target = usage === 'vertex' ? gl.ARRAY_BUFFER : usage === 'index' ? gl.ELEMENT_ARRAY_BUFFER : gl.UNIFORM_BUFFER;
+    const b = new GLBuffer(gl, target, typeof data === 'number' ? data : data.byteLength, (buf) => this.dropVaos(buf.id));
+    gl.bindVertexArray(null);
+    gl.bindBuffer(target, b.handle);
+    if (typeof data === 'number') gl.bufferData(target, data, gl.DYNAMIC_DRAW);
+    else gl.bufferData(target, data, usage === 'uniform' ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+    return b;
+  }
+
+  writeBuffer(buffer: Buffer, offset: number, data: ArrayBufferView) {
+    const b = buffer as GLBuffer;
+    this.gl.bindVertexArray(null);
+    this.gl.bindBuffer(b.target, b.handle);
+    this.gl.bufferSubData(b.target, offset, data);
+  }
+
+  createTexture(width: number, height: number, format: TextureFormat, sampler: SamplerMode, opts?: { mipmaps?: boolean }): Texture {
+    const gl = this.gl;
+    const t = new GLTexture(gl, width, height, format);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, t.handle);
+    const internal = format === 'rgba8' ? gl.RGBA8 : format === 'depth24' ? gl.DEPTH_COMPONENT24 : gl.DEPTH_COMPONENT32F;
+    const levels = opts?.mipmaps ? Math.floor(Math.log2(Math.max(width, height))) + 1 : 1;
+    gl.texStorage2D(gl.TEXTURE_2D, levels, internal, width, height);
+    const wrap = sampler === 'linear-repeat' ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+    const linear = format === 'rgba8' || sampler === 'compare';
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, linear ? gl.LINEAR : gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, levels > 1 ? gl.LINEAR_MIPMAP_LINEAR : linear ? gl.LINEAR : gl.NEAREST);
+    if (sampler === 'compare') {
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+    }
+    return t;
+  }
+
+  writeTexture(texture: Texture, x: number, y: number, w: number, h: number, rgba: Uint8Array | Uint8ClampedArray) {
+    const gl = this.gl;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, (texture as GLTexture).handle);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+  }
+
+  generateMipmaps(texture: Texture) {
+    this.gl.activeTexture(this.gl.TEXTURE0);
+    this.gl.bindTexture(this.gl.TEXTURE_2D, (texture as GLTexture).handle);
+    this.gl.generateMipmap(this.gl.TEXTURE_2D);
+  }
+
+  createPipeline(desc: PipelineDesc): Pipeline {
+    const gl = this.gl;
+    const src = SHADERS[desc.shader];
+    if (!src) throw new Error(`Unknown shader ${desc.shader}`);
+    const program = gl.createProgram()!;
+    const compile = (type: number, code: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, code);
+      gl.compileShader(s);
+      gl.attachShader(program, s);
+      return s;
+    };
+    const vs = compile(gl.VERTEX_SHADER, src.glsl.vs), fs = compile(gl.FRAGMENT_SHADER, src.glsl.fs);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(`${desc.label}: ${gl.getProgramInfoLog(program)}\n${gl.getShaderInfoLog(vs)}\n${gl.getShaderInfoLog(fs)}`);
+    }
+    gl.useProgram(program);
+    for (const u of src.uniforms) {
+      const i = gl.getUniformBlockIndex(program, u.name);
+      if (i !== gl.INVALID_INDEX) gl.uniformBlockBinding(program, i, u.slot);
+    }
+    for (const t of src.textures) {
+      const loc = gl.getUniformLocation(program, t.name);
+      if (loc) gl.uniform1i(loc, t.slot);
+    }
+    return new GLPipeline(desc, program);
+  }
+
+  resize(width: number, height: number) {
+    if (this.canvas.width !== width || this.canvas.height !== height) {
+      this.canvas.width = width;
+      this.canvas.height = height;
+    }
+  }
+
+  beginFrame() {
+    const gl = this.gl;
+    this.stats = { draws: 0, triangles: 0 };
+    if (!this.timer) return;
+    // results arrive a few frames late
+    while (this.queries.length && gl.getQueryParameter(this.queries[0], gl.QUERY_RESULT_AVAILABLE)) {
+      const q = this.queries.shift()!, ns: number = gl.getQueryParameter(q, gl.QUERY_RESULT);
+      if (!gl.getParameter(this.timer.GPU_DISJOINT_EXT)) this.gpuMs = this.gpuMs === null ? ns / 1e6 : this.gpuMs * 0.8 + (ns / 1e6) * 0.2;
+      gl.deleteQuery(q);
+    }
+    if (!this.timing) { this.gpuMs = null; return; }
+    if (this.queries.length > 4) return;
+    const q = gl.createQuery()!;
+    gl.beginQuery(this.timer.TIME_ELAPSED_EXT, q);
+    this.queries.push(q);
+    this.measuring = true;
+  }
+  endFrame() {
+    this.gl.bindVertexArray(null);
+    if (this.measuring) { this.gl.endQuery(this.timer!.TIME_ELAPSED_EXT); this.measuring = false; }
+  }
+
+  pass(desc: RenderPassDesc, encode: (p: RenderPass) => void) {
+    const gl = this.gl;
+    let w = this.canvas.width, h = this.canvas.height;
+    if (desc.target) {
+      const t = (desc.target.color ?? desc.target.depth) as GLTexture;
+      w = t.width; h = t.height;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer(desc.target.color as GLTexture, desc.target.depth as GLTexture));
+    } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    let mask = 0;
+    if (desc.clearColor) { gl.clearColor(...desc.clearColor); mask |= gl.COLOR_BUFFER_BIT; }
+    if (desc.clearDepth) { gl.depthMask(true); gl.clearDepth(1); mask |= gl.DEPTH_BUFFER_BIT; }
+    if (mask) gl.clear(mask);
+    const p = new GLRenderPass(this);
+    encode(p);
+    if (desc.target && !desc.target.color) return;
+    if (desc.target?.depth && desc.target.color) gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]);
+  }
+
+  private framebuffer(color?: GLTexture, depth?: GLTexture) {
+    const gl = this.gl, key = `${color?.id ?? 0}/${depth?.id ?? 0}`;
+    let f = this.fbos.get(key);
+    if (f) return f;
+    f = gl.createFramebuffer()!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    if (color) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, color.handle, 0);
+    else { gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); }
+    if (depth) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth.handle, 0);
+    this.fbos.set(key, f);
+    return f;
+  }
+
+  vao(layouts: VertexLayout[], buffers: (GLBuffer | undefined)[], offsets: number[], index: GLBuffer | undefined) {
+    const gl = this.gl;
+    let key = `${index?.id ?? 0}`;
+    for (let i = 0; i < layouts.length; i++) key += `|${buffers[i]!.id}@${offsets[i]}:${layouts[i].stride}:${layouts[i].attributes.length}`;
+    let v = this.vaos.get(key);
+    if (v) return v;
+    v = gl.createVertexArray()!;
+    gl.bindVertexArray(v);
+    layouts.forEach((layout, slot) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffers[slot]!.handle);
+      for (const a of layout.attributes) {
+        const f = FORMATS[a.format];
+        gl.enableVertexAttribArray(a.location);
+        if (f.int) gl.vertexAttribIPointer(a.location, f.size, f.type, layout.stride, offsets[slot] + a.offset);
+        else gl.vertexAttribPointer(a.location, f.size, f.type, f.norm, layout.stride, offsets[slot] + a.offset);
+        gl.vertexAttribDivisor(a.location, layout.step === 'instance' ? 1 : 0);
+      }
+    });
+    if (index) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index.handle);
+    this.vaos.set(key, v);
+    for (const b of [...buffers, index]) if (b) {
+      let s = this.vaosByBuffer.get(b.id);
+      if (!s) this.vaosByBuffer.set(b.id, (s = new Set()));
+      s.add(key);
+    }
+    return v;
+  }
+
+  private dropVaos(bufferId: number) {
+    for (const key of this.vaosByBuffer.get(bufferId) ?? []) {
+      const v = this.vaos.get(key);
+      if (v) { this.gl.deleteVertexArray(v); this.vaos.delete(key); }
+    }
+    this.vaosByBuffer.delete(bufferId);
+  }
+}
+
+class GLRenderPass implements RenderPass {
+  private pipeline: GLPipeline | null = null;
+  private buffers: (GLBuffer | undefined)[] = [];
+  private offsets: number[] = [];
+  private index: GLBuffer | undefined;
+  private indexType = 0;
+  private indexSize = 2;
+  private dirty = true;
+  constructor(private dev: WebGL2Device) {}
+
+  setPipeline(p: Pipeline) {
+    if (p === this.pipeline) return;
+    const gl = this.dev.gl, d = (p as GLPipeline).desc;
+    this.pipeline = p as GLPipeline;
+    this.dirty = true;
+    gl.useProgram(this.pipeline.program);
+    if (d.blend === 'none') gl.disable(gl.BLEND);
+    else {
+      gl.enable(gl.BLEND);
+      if (d.blend === 'alpha') gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); // premultiplied
+      else gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
+    }
+    if (d.depth === 'off') gl.disable(gl.DEPTH_TEST);
+    else { gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); }
+    gl.depthMask(d.depth === 'test-write');
+    if (d.cull === 'none') gl.disable(gl.CULL_FACE);
+    else { gl.enable(gl.CULL_FACE); gl.cullFace(d.cull === 'back' ? gl.BACK : gl.FRONT); }
+    if (d.depthBias) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(d.depthBias.slope, d.depthBias.constant); }
+    else gl.disable(gl.POLYGON_OFFSET_FILL);
+  }
+  setUniforms(slot: number, buffer: Buffer, offset: number, size: number) {
+    this.dev.gl.bindBufferRange(this.dev.gl.UNIFORM_BUFFER, slot, (buffer as GLBuffer).handle, offset, size);
+  }
+  setTexture(slot: number, texture: Texture) {
+    const gl = this.dev.gl;
+    gl.activeTexture(gl.TEXTURE0 + slot);
+    gl.bindTexture(gl.TEXTURE_2D, (texture as GLTexture).handle);
+  }
+  setVertexBuffer(slot: number, buffer: Buffer, offset = 0) {
+    this.buffers[slot] = buffer as GLBuffer;
+    this.offsets[slot] = offset;
+    this.dirty = true;
+  }
+  setIndexBuffer(buffer: Buffer, format: 'uint16' | 'uint32') {
+    this.index = buffer as GLBuffer;
+    this.indexType = format === 'uint16' ? 0x1403 : 0x1405;
+    this.indexSize = format === 'uint16' ? 2 : 4;
+    this.dirty = true;
+  }
+  private bind() {
+    if (!this.dirty) return;
+    this.dev.gl.bindVertexArray(this.dev.vao(this.pipeline!.desc.buffers, this.buffers, this.offsets, this.index));
+    this.dirty = false;
+  }
+  drawIndexed(count: number, first = 0, instances = 1) {
+    if (!count || !instances) return;
+    this.bind();
+    this.dev.gl.drawElementsInstanced(4, count, this.indexType, first * this.indexSize, instances);
+    this.dev.stats.draws++;
+    this.dev.stats.triangles += (count / 3) * instances;
+  }
+  draw(count: number) {
+    this.bind();
+    this.dev.gl.drawArrays(4, 0, count);
+    this.dev.stats.draws++;
+    this.dev.stats.triangles += count / 3;
+  }
+}
