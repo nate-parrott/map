@@ -24,6 +24,8 @@ function carry(t: Trip, old: Trip | undefined): Trip {
 }
 const AIRLINES: Record<string, string> = { AAL: 'American', DAL: 'Delta', UAL: 'United', JBU: 'JetBlue', SWA: 'Southwest', ASA: 'Alaska', NKS: 'Spirit', FFT: 'Frontier', RPA: 'Republic', EDV: 'Endeavor', ENY: 'Envoy', JIA: 'PSA', GJS: 'GoJet', FDX: 'FedEx', UPS: 'UPS', BAW: 'British Airways', VIR: 'Virgin Atlantic', AFR: 'Air France', DLH: 'Lufthansa', KLM: 'KLM', EIN: 'Aer Lingus', IBE: 'Iberia', TAP: 'TAP', SWR: 'Swiss', ACA: 'Air Canada', UAE: 'Emirates', QTR: 'Qatar Airways', THY: 'Turkish', ELY: 'El Al', SIA: 'Singapore Airlines', JAL: 'Japan Airlines', ANA: 'ANA', KAL: 'Korean Air', AVA: 'Avianca', CMP: 'Copa', EJA: 'NetJets' };
 const flightName = (c: string) => { const m = /^([A-Z]{3})(\d.*)$/.exec(c); return m && AIRLINES[m[1]] ? `${AIRLINES[m[1]]} ${m[2]}` : c; };
+/** relay/worker.ts: the bus and ferry feeds don't allow cross-origin reads */
+const RELAY = 'https://map-feeds.nateparrott.com';
 /** One call a vehicle still has to make. */
 export type Call = { name: string; /** unix seconds */ t: number; stop?: string };
 export class LiveFeeds {
@@ -36,9 +38,9 @@ export class LiveFeeds {
   start() {
     const every = (ms: number, fn: () => Promise<void>) => { const go = () => { if (!document.hidden) fn().then(this.onUpdate).catch((e) => console.info('feed', e.message)); }; go(); this.timers.push(window.setInterval(go, ms)); };
     every(20000, async () => { await Promise.allSettled(SUBWAY.map((u) => this.subway(u))); this.data.trips = [...this.perFeed.values()].flatMap((m) => [...m.values()]); });
-    every(30000, () => this.vehicles('bus', '/feed/bus'));
-    every(15000, () => this.vehicles('ferry', '/feed/ferry'));
-    every(10000, () => this.planes());
+    every(30000, () => this.vehicles('bus', `${RELAY}/bus`));
+    every(15000, () => this.vehicles('ferry', `${RELAY}/ferry`));
+    if (import.meta.env.DEV) every(10000, () => this.planes());
   }
   private async get(url: string) {
     const r = await fetch(url);
@@ -149,12 +151,12 @@ export class LiveFeeds {
     return trips;
   }
   async busCalls(v: Vehicle): Promise<Call[]> {
-    const [trips, names] = await Promise.all([this.tripFeed('/feed/bus-trips'), this.json<Record<string, string>>(`${import.meta.env.BASE_URL}tiles/busstops.json`)]);
+    const [trips, names] = await Promise.all([this.tripFeed(`${RELAY}/bus-trips`), this.json<Record<string, string>>(`${import.meta.env.BASE_URL}tiles/busstops.json`)]);
     return (trips.get(v.trip) ?? []).map((s) => ({ name: names[s.id] ?? `Stop ${s.id}`, t: s.arr }));
   }
   /** Predictions when NYC Ferry publishes them, otherwise the trip's timetable. */
   async ferryCalls(v: Vehicle, nameOf: (stop: string) => string): Promise<{ calls: Call[]; scheduled: boolean }> {
-    const live = await this.tripFeed('/feed/ferry-trips').then((m) => m.get(v.trip)).catch(() => undefined);
+    const live = await this.tripFeed(`${RELAY}/ferry-trips`).then((m) => m.get(v.trip)).catch(() => undefined);
     if (live?.length) return { scheduled: false, calls: live.map((s) => ({ name: nameOf(`f${s.id}`), t: s.arr, stop: `f${s.id}` })) };
     const plan = (await this.json<FerryTrips>(`${import.meta.env.BASE_URL}tiles/ferry.json`))[v.trip] ?? [], now = new Date(this.data.now() * 1000);
     const [h, m, sec] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now).split(':').map(Number);

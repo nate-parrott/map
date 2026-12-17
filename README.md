@@ -46,9 +46,10 @@ The bake writes to `data/tiles.next` and swaps it into `public/tiles` when it ha
 ## Live data
 
 Subway trips come straight from the MTA and are placed along the baked line geometry from their arrival times. Buses and
-NYC Ferry report positions, but their feeds lack CORS headers, so the page reads `/feed/*`, which
-`vite.config.ts` proxies; production hosting needs the same four routes. The Staten Island Ferry has no feed and runs on a
-half-hourly timetable. Weather is Open-Meteo. Planes, sailboats and birds are simulated. Useful URL params:
+NYC Ferry report positions, but their feeds lack CORS headers, so the page reads them through `relay/`, a
+Cloudflare Worker at map-feeds.nateparrott.com (`npm run deploy:relay`). The Staten Island Ferry has no feed and runs on a
+half-hourly timetable. Weather is Open-Meteo. Planes are real in development
+(adsb.fi, proxied by Vite; it blocks Workers) and simulated on the public site. Sailboats and birds are simulated. Useful URL params:
 `time=day|golden|night`, `weather=clear|cloudy|rain|snow|fog`, `nolive`, `still`.
 
 `npx tsx tools/coplanar.ts` finds z-fighting in the models.

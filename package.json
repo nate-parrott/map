@@ -6,6 +6,7 @@
     "dev": "vite --host",
     "build": "vite build",
     "deploy": "tools/deploy.sh",
+    "deploy:relay": "npx wrangler@4 deploy -c relay/wrangler.jsonc",
     "typecheck": "tsc --noEmit",
     "shaders": "tsx tools/shaders.ts",
     "fetch": "tsx pipeline/fetch.ts",

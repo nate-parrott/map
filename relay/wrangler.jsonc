@@ -1,0 +1,9 @@
+{
+  "name": "map-feeds",
+  "account_id": "20796fa0c81cbf49dbdaf9b330cd0a3e",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-17",
+  "routes": [{ "pattern": "map-feeds.nateparrott.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

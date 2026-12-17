@@ -4,5 +4,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": ["node", "vite/client"],
     "skipLibCheck": true, "noEmit": true, "allowImportingTsExtensions": true
   },
-  "include": ["src", "pipeline", "tools"]
+  "include": ["src", "pipeline", "tools", "relay"]
 }

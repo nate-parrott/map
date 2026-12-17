@@ -1,6 +1,5 @@
 #!/bin/sh
-# Build and publish to GitHub Pages (https://nate-parrott.github.io/map/). Paths are relative, so it also
-# works at the root of a custom domain: put the domain in public/CNAME once its DNS resolves.
+# Build and publish to GitHub Pages, served at https://map.nateparrott.com (public/CNAME).
 # Tiles aren't in git, so this has to run on a machine that has baked them. gh-pages is replaced
 # with a single commit each time: keeping history would add ~400 MB to the repo per bake.
 set -e
