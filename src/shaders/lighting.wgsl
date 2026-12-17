@@ -15,7 +15,7 @@ fn shadow_wide(world: vec3<f32>) -> f32 {
   var s = 0.0;
   for (var y = -1.0; y <= 1.1; y += 1.0) {
     for (var x = -1.0; x <= 1.1; x += 1.0) {
-      s += shadow_tap(p, vec2<f32>(x + y * 0.35, y - x * 0.35) * 2.5);
+      s += shadow_tap(p, vec2<f32>(x + y * 0.35, y - x * 0.35) * 3.6);
     }
   }
   return s / 9.0;

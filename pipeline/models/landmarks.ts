@@ -17,26 +17,28 @@ export type Landmark = {
   /** bridges: real length in metres, stretched along x */
   span?: { road: string; main: number; total: number; /** lon/lat ends when OSM has no named deck */ ends?: [V2, V2] };
   water?: boolean;
+  /** stands right by (or under) another landmark, so from this zoom on the two may overlap */
+  beside?: [id: string, from: number];
 };
 export const LANDMARKS: Landmark[] = [];
 
-const P = {
+export const P = {
   limestone: '#eadcc0', sand: '#e2c79b', cream: '#f6ead2', brick: '#c0593f', brown: '#8d5b45', terracotta: '#d98a5f',
   slate: '#5c7a8c', teal: '#4aa39a', verdigris: '#7fbfa8', gold: '#f0bd4f', dark: '#3d3a40', steel: '#8fa3ad',
   glass: '#8cc4d6', red: '#d5473c', green: '#7fb356', white: '#fbf5e8', grey: '#b9b1a7', orange: '#ee8a3c', blue: '#3f78b5', pink: '#eaa08c',
 };
-function add(l: Omit<Landmark, 'clay' | 'lo'>, build: (c: Clay) => void) {
+export function add(l: Omit<Landmark, 'clay' | 'lo'>, build: (c: Clay) => void) {
   const make = (q: number) => { Clay.quality = q; const c = new Clay(); build(c); Clay.quality = 1; return c.bakeAO(q < 1 ? 16 : 56); };
   LANDMARKS.push({ ...l, clay: make(1), lo: make(0.5) });
 }
-const ring = (n: number, r: number, f: (x: number, y: number, a: number) => void) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; f(Math.cos(a) * r, Math.sin(a) * r, a); } };
-const columns = (c: Clay, n: number, w: number, y: number, z: number, h: number, r: number) => {
+export const ring = (n: number, r: number, f: (x: number, y: number, a: number) => void) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; f(Math.cos(a) * r, Math.sin(a) * r, a); } };
+export const columns = (c: Clay, n: number, w: number, y: number, z: number, h: number, r: number) => {
   for (let i = 0; i < n; i++) c.at(-w / 2 + (w * i) / (n - 1), y, z, () => { c.lathe([[r * 1.25, 0], [r * 1.25, r * 0.5], [r, r * 0.6], [r * 0.88, h - r * 0.7], [r * 1.25, h - r * 0.4], [r * 1.25, h]], 9); });
 };
-const pediment = (c: Clay, w: number, y: number, z: number, h: number, d: number) => c.at(0, y, 0, () => c.slab([[-w / 2, z], [w / 2, z], [0, z + h]], d, { bevel: 0.1 }));
-const steps = (c: Clay, w: number, y: number, n: number, rise: number, run: number) => { for (let i = 0; i < n; i++) c.at(0, y - run * (n - i - 1), 0, () => c.box(w + (n - i) * 0.15, run * 1.6, 0, rise * (i + 1), { bevel: 0.06 })); };
-const tree = (c: Clay, x: number, y: number, s: number, z = 0) => c.at(x, y, z, () => { c.scale(s); c.color('#7a5138').cyl(0.22, 0, 0.9, { seg: 6, bevel: 0 }); c.color(P.green).blob(0, 0, 1.5, 0.95, { seed: x + y, seg: 8 }); });
-const flag = (c: Clay, x: number, y: number, z: number, h: number, col = P.red) => c.at(x, y, z, () => { c.color(P.white).cyl(0.06, 0, h, { seg: 5, bevel: 0 }); c.color(col).at(0.5, 0, h - 0.65, () => c.box(0.9, 0.1, 0, 0.55, { bevel: 0.04 })); });
+export const pediment = (c: Clay, w: number, y: number, z: number, h: number, d: number) => c.at(0, y, 0, () => c.slab([[-w / 2, z], [w / 2, z], [0, z + h]], d, { bevel: 0.1 }));
+export const steps = (c: Clay, w: number, y: number, n: number, rise: number, run: number) => { for (let i = 0; i < n; i++) c.at(0, y - run * (n - i - 1), 0, () => c.box(w + (n - i) * 0.15, run * 1.6, 0, rise * (i + 1), { bevel: 0.06 })); };
+export const tree = (c: Clay, x: number, y: number, s: number, z = 0) => c.at(x, y, z, () => { c.scale(s); c.color('#7a5138').cyl(0.22, 0, 0.9, { seg: 6, bevel: 0 }); c.color(P.green).blob(0, 0, 1.5, 0.95, { seed: x + y, seg: 8 }); });
+export const flag = (c: Clay, x: number, y: number, z: number, h: number, col = P.red) => c.at(x, y, z, () => { c.color(P.white).cyl(0.06, 0, h, { seg: 5, bevel: 0 }); c.color(col).at(0.5, 0, h - 0.65, () => c.box(0.9, 0.1, 0, 0.55, { bevel: 0.04 })); });
 
 // ------------------------------------------------------------- Park Slope & around
 add({ id: 'gap-arch', name: 'Soldiers’ & Sailors’ Arch', lon: -73.9699, lat: 40.67299, rank: 2, front: 172, snap: false, scale: 1.15, unitMeters: 2.6 }, (c) => {

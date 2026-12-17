@@ -1,6 +1,6 @@
 // Everything tappable: what is showing, how big, and in what state.
 import type { LabelData, MapManifest, NodeData, TileHeader } from '../shared/format.ts';
-import { GROW_ZOOMS, landmarkUnit, pinUnit, POI_SCALE, pxPerMeter } from '../shared/style.ts';
+import { GROW_ZOOMS, landmarkUnit, pinUnit, POI_SCALE, pxPerMeter, venueUnit } from '../shared/style.ts';
 
 export class SceneNode {
   labels: LabelData[] = [];
@@ -71,7 +71,7 @@ export class Scene {
 
   unit(n: SceneNode, zoom: number, mpw: number) {
     const d = n.data;
-    return this.ease(d, zoom) * (d.kind === 'landmark' ? landmarkUnit(zoom, d.unitMeters, d.scale, mpw) : Math.max(pinUnit(zoom) * d.scale, d.base === undefined ? 0 : pxPerMeter(zoom, mpw) * (d.scale < 1 ? 1.1 : 1.45))) * (1 + n.pop * 0.42);
+    return this.ease(d, zoom) * (d.kind === 'landmark' ? landmarkUnit(zoom, d.unitMeters, d.scale, mpw) : Math.max((d.base === undefined ? pinUnit : venueUnit)(zoom) * d.scale, d.base === undefined ? 0 : pxPerMeter(zoom, mpw) * (d.scale < 1 ? 1.1 : 1.45))) * (1 + n.pop * 0.42);
   }
   /** Things that came early are small until their own zoom. */
   private ease(d: NodeData, zoom: number) { return d.full === undefined || zoom >= d.full ? 1 : 0.66 + 0.34 * Math.max(0, (zoom - d.birth) / (d.full - d.birth)) ** 2; }

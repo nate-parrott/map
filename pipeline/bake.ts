@@ -3,12 +3,13 @@ import { mkdirSync, renameSync, rmSync, writeFileSync, existsSync } from 'node:f
 import { gzipSync } from 'node:zlib';
 import { latToY, lonToX, metersPerWorld as mpwAt } from '../src/shared/geo.ts';
 import { CENTER, DETAIL_BBOX, MAX_LEVEL, MAX_SOURCE_LEVEL, MIN_LEVEL, type TileId, tileKey } from '../src/shared/region.ts';
-import { fillKind, isStreet, landmarkUnit, lineClass, pinGap, poiGap } from '../src/shared/style.ts';
+import { fillKind, isStreet, landmarkUnit, lineClass, pinGap, pinUnit, poiGap, venueUnit } from '../src/shared/style.ts';
 import type { LabelData, MapManifest, MeshRange, Mooring, NodeData, Runway, StationData, TileHeader } from '../src/shared/format.ts';
 import { TILE_MAGIC } from '../src/shared/format.ts';
 import type { Clay } from './clay.ts';
 import { buildFills, buildLines, Bytes, quadrant, type Ribbon } from './geometry.ts';
 import { LANDMARKS } from './models/landmarks.ts';
+import './models/landmarks-more.ts';
 import { PROTOS, protoIndex } from './models/prototypes.ts';
 import { BASES, VENUE_STYLE } from './models/pins.ts';
 import { type Business, businessId, findShopping, interest, loadBusinesses, markShopping, type Piece } from './commerce.ts';
@@ -170,7 +171,7 @@ LANDMARKS.forEach((l, landmarkIndex) => {
 // one with plenty of empty map around it comes early, and one that would fit if it were smaller
 // squeezes in. Both start small and reach full size at `full`.
 placed.sort((a, b) => a.rank - b.rank);
-const SMALL = 0.66, DUE = [0, 10, 11.4, 12.8, 14.2], EARLY = [0, 10, 10.8, 11.1, 11.3], ROOM = [0, 0, 84, 84, 88];
+const SMALL = 0.6, DUE = [0, 10, 10.4, 11, 11.8], EARLY = [0, 10, 10, 10.3, 10.6], ROOM = [0, 0, 60, 60, 64];
 /** px a model covers on screen around its own spot, seen at the usual tilt and facing north */
 const cover = (l: PlacedLandmark, z: number, k: number) => {
   const u = landmarkUnit(z, l.unitMeters, l.scale, MPW) * k, d = LANDMARKS[l.landmarkIndex], tall = d.clay.bounds().hi[2], c = Math.abs(Math.cos(l.rot)), n = Math.abs(Math.sin(l.rot));
@@ -188,6 +189,7 @@ function clears(l: PlacedLandmark, z: number, k: number) {
   const px = 512 * 2 ** z, a = cover(l, z, k);
   return placed.every((o) => {
     if (o === l || o.birth > z) return true;
+    if (LANDMARKS[l.landmarkIndex].beside?.[0] === LANDMARKS[o.landmarkIndex].id) return true;
     const ko = sizeAt(o, z);
     if (apart(o, l, z) < (radius(l, z, k) + radius(o, z, ko)) * 1.08 || apart(l, o, z) < (radius(l, z, k) + radius(o, z, ko)) * 1.08) return false;
     if (l.span || o.span) return true;
@@ -200,7 +202,7 @@ for (const l of placed) l.birth = l.full = 99;
 for (let step = 100; step <= 175; step++) {
   const z = step / 10;
   for (const l of placed) if (l.birth > z) {
-    const due = z >= DUE[l.rank], alone = !due && z >= EARLY[l.rank] && placed.every((o) => o.birth > z || apart(l, o, z) > ROOM[l.rank]);
+    const due = z >= (LANDMARKS[l.landmarkIndex].beside?.[1] ?? DUE[l.rank]), alone = !due && z >= EARLY[l.rank] && placed.every((o) => o.birth > z || apart(l, o, z) > ROOM[l.rank]);
     if (!due && !alone) continue;
     if (due && clears(l, z, 1)) { l.birth = l.full = z; continue; }
     if (!clears(l, z, SMALL)) continue;
@@ -283,9 +285,10 @@ want.sort((a, b) => a.floor - b.floor || (a.kind === b.kind ? 0 : a.kind === 'st
 for (const w of want) {
   let z = w.floor;
   for (; z < 17.4; z += 0.1) {
-    const px = 1 / (512 * 2 ** z), gap = pinGap(z) * px;
+    const px = 1 / (512 * 2 ** z), roomy = w.kind === 'venue' ? Math.sqrt(venueUnit(z) / pinUnit(z)) : 1; // venues are larger than other pins
     const ok = nodes.every((o) => {
       if (o.birth > z) return true;
+      const gap = pinGap(z) * px * (o.kind === 'station' ? 1 : roomy);
       const dx = Math.abs(o.x - w.x), dy = Math.abs(o.y - w.y);
       if (dx > 0.004 || dy > 0.004) return true;
       if (o.span) { const ux = Math.cos(o.rot), uy = -Math.sin(o.rot), u = Math.max(-o.span * M / 2, Math.min(o.span * M / 2, (w.x - o.x) * ux + (w.y - o.y) * uy)); return Math.hypot(w.x - o.x - ux * u, w.y - o.y - uy * u) > gap * 0.4; }

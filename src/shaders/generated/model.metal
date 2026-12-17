@@ -166,7 +166,7 @@ float shadow_wide(
                     float _e36 = y;
                     float _e40 = y;
                     float _e41 = x;
-                    float _e48 = shadow_tap(p_5, metal::float2(_e35 + (_e36 * 0.35), _e40 - (_e41 * 0.35)) * 2.5, frame, shadow_tex, shadow_smp);
+                    float _e48 = shadow_tap(p_5, metal::float2(_e35 + (_e36 * 0.35), _e40 - (_e41 * 0.35)) * 3.6, frame, shadow_tex, shadow_smp);
                     s = _e34 + _e48;
                 }
             }
@@ -681,7 +681,7 @@ fragment fs_mainOutput fs_main(
     sh = _e538 * _e541;
     float wrap = metal::clamp((nl + 0.3) / 1.3, 0.0, 1.0);
     float _e551 = sh;
-    float key = (wrap * wrap) * metal::mix(0.0, 1.0, _e551);
+    float key = (wrap * wrap) * metal::mix(0.3, 1.0, _e551);
     float _e561 = sh;
     float term = (metal::exp((-(nl) * nl) * 14.0) * _e561) * 0.22;
     metal::float3 _e567 = n;

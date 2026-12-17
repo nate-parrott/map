@@ -1,0 +1,1078 @@
+[
+ {
+  "name": "Slight Pepper Roti Shop",
+  "kind": "curry",
+  "neighborhood": "South Richmond Hill",
+  "address": "125-01 Liberty Ave, Queens, NY",
+  "rank": 3,
+  "blurb": "New in late 2026 on the Little Guyana strip of Liberty Avenue, with a menu split between Trinidad and Guyana. Order doubles, bake with saltfish, and the homemade peanut punch.",
+  "tags": [
+   "roti",
+   "trinidadian",
+   "guyanese",
+   "doubles"
+  ],
+  "links": [
+   {
+    "title": "NYC's New Restaurant Openings",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/new-nyc-restaurants-openings"
+   },
+   {
+    "title": "Slight Pepper Roti Shop",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/slight-pepper-roti-shop"
+   }
+  ]
+ },
+ {
+  "name": "Sybil's Bakery & Restaurant",
+  "kind": "bakery",
+  "neighborhood": "South Richmond Hill",
+  "address": "132-17 Liberty Ave, Queens, NY",
+  "rank": 2,
+  "blurb": "A Guyanese bakery in a wedge-shaped building at the eastern end of Liberty Avenue, with a line that often reaches the door. Regulars come for fish roti, butter flaps, currant rolls and curry goat.",
+  "tags": [
+   "guyanese",
+   "bakery",
+   "roti",
+   "patties"
+  ],
+  "links": [
+   {
+    "title": "8 Mouthwatering Places To Eat In NYC's Little Guyana, Queens",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/?p=151299"
+   },
+   {
+    "title": "A Guide to Little Guyana in Richmond Hill and Ozone Park, Queens",
+    "source": "Untapped Cities",
+    "url": "https://untappedcities.com/2022/04/19/little-guyana-richmond-hill-ozone-park-queens/"
+   }
+  ]
+ },
+ {
+  "name": "Austin Book Shop",
+  "kind": "books",
+  "neighborhood": "Richmond Hill",
+  "address": "104-29 Jamaica Ave, Queens, NY",
+  "rank": 2,
+  "blurb": "Used and rare books since 1954, strongest on American history, New York, crime and baseball, with the fiction down in the basement. Ray Harley started as a volunteer in the 1970s and now runs it with his son. Open Thursday through Sunday.",
+  "tags": [
+   "used books",
+   "rare books",
+   "baseball",
+   "history"
+  ],
+  "links": [
+   {
+    "title": "Find a new old read at Austin Book Shop",
+    "source": "QNS",
+    "url": "https://qns.com/2026/12/new-old-read-at-austin-book-shop/"
+   }
+  ]
+ },
+ {
+  "name": "Trinciti Roti Shop",
+  "kind": "curry",
+  "neighborhood": "South Ozone Park",
+  "address": "111-03 Lefferts Blvd, Queens, NY",
+  "rank": 1,
+  "blurb": "A Trinidadian counter open from 6am every day. Get shrimp or oxtail doubles, a plain aloo pie and a goat roti. The fried shark in fry bake is sold only Friday through Sunday and has its own line.",
+  "tags": [
+   "trinidadian",
+   "roti",
+   "doubles",
+   "takeout"
+  ],
+  "links": [
+   {
+    "title": "The doubles and roti at Trinciti are exceptional",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/trinciti-roti-shop"
+   },
+   {
+    "title": "New York Times names 14 Queens spots among city's best restaurants of 2025",
+    "source": "QNS",
+    "url": "https://qns.com/2025/06/fourteen-queens-best-restaurants-new-york-times/"
+   }
+  ]
+ },
+ {
+  "name": "Don Peppe",
+  "kind": "restaurant",
+  "neighborhood": "South Ozone Park",
+  "address": "135-58 Lefferts Blvd, Queens, NY",
+  "rank": 1,
+  "blurb": "Cash-only family-style Italian, open since 1968 about a mile from Aqueduct. There is no paper menu, just a board on the back wall. Start with the baked clams and fried peppers, then the shrimp Luciano.",
+  "tags": [
+   "italian",
+   "baked clams",
+   "cash only",
+   "family style"
+  ],
+  "links": [
+   {
+    "title": "Don Peppe",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/don-peppe"
+   },
+   {
+    "title": "The Best Restaurants In Queens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-queens"
+   }
+  ]
+ },
+ {
+  "name": "New Park Pizza",
+  "kind": "pizza",
+  "neighborhood": "Howard Beach",
+  "address": "156-71 Cross Bay Blvd, Queens, NY",
+  "rank": 2,
+  "blurb": "A 1956 slice shop with its own parking lot and picnic tables out front. The plain cheese slice comes heavy on the cheese; ask for it well done so the bottom blackens.",
+  "tags": [
+   "slice",
+   "pizza",
+   "since 1956",
+   "picnic tables"
+  ],
+  "links": [
+   {
+    "title": "New Park Pizza",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/reviews/new-park-pizza"
+   },
+   {
+    "title": "New Park Pizza",
+    "source": "Time Out",
+    "url": "https://timeout.com/newyork/restaurants/new-park-pizza"
+   }
+  ]
+ },
+ {
+  "name": "Neir's Tavern",
+  "kind": "bar",
+  "neighborhood": "Woodhaven",
+  "address": "87-48 78th St, Queens, NY",
+  "rank": 2,
+  "blurb": "Pouring since 1829, with a tin ceiling, an old tap system and scenes from Goodfellas shot inside. In October 2026 the owner signed a new ten-year lease at the bar's 197th birthday block party.",
+  "tags": [
+   "historic bar",
+   "goodfellas",
+   "burger",
+   "since 1829"
+  ],
+  "links": [
+   {
+    "title": "Neir's Tavern in Woodhaven celebrates 197th anniversary during block party",
+    "source": "QNS",
+    "url": "https://qns.com/2026/10/neirs-tavern-woodhaven-197-anniversary-block-party/"
+   },
+   {
+    "title": "Neir's Tavern",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/neirs-tavern"
+   },
+   {
+    "title": "The 13 best restaurants in Queens right now",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/best-restaurants-in-queens"
+   }
+  ]
+ },
+ {
+  "name": "Zum Stammtisch",
+  "kind": "restaurant",
+  "neighborhood": "Glendale",
+  "address": "69-46 Myrtle Ave, Queens, NY",
+  "rank": 1,
+  "blurb": "A German pub that has barely changed since 1972, moose head included. Order the goulash, a giant pretzel with three sauces and the Jägerschnitzel, and leave space for the Black Forest sundae.",
+  "tags": [
+   "german",
+   "schnitzel",
+   "beer",
+   "since 1972"
+  ],
+  "links": [
+   {
+    "title": "At Zum Stammtisch, fun comes in the form of schnitzel",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/zum-stammtisch"
+   },
+   {
+    "title": "The Best Restaurants In Queens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-queens"
+   }
+  ]
+ },
+ {
+  "name": "Monti's",
+  "kind": "restaurant",
+  "neighborhood": "Ridgewood",
+  "address": "584 Seneca Ave, Queens, NY",
+  "rank": 3,
+  "blurb": "Sicilian-style Italian that opened in late 2026 in the old Velma space. The menu runs to stuffed shells, roasted clams, and a pork chop under onions and peppers.",
+  "tags": [
+   "italian",
+   "sicilian",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "NYC's New Restaurant Openings",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/new-nyc-restaurants-openings"
+   }
+  ]
+ },
+ {
+  "name": "Topos Bookstore Café",
+  "kind": "books",
+  "neighborhood": "Ridgewood",
+  "address": "788 Woodward Ave, Queens, NY",
+  "rank": 2,
+  "blurb": "A used bookshop with a good eye, a coffee counter and a few seats out on the sidewalk. Bring books you have finished with, since they buy from neighbours too.",
+  "tags": [
+   "used books",
+   "coffee",
+   "sidewalk seats"
+  ],
+  "links": [
+   {
+    "title": "Update: NYC Indie Booksellers",
+    "source": "American Illustration / American Photography",
+    "url": "https://www.ai-ap.com/publications/article/36693/update-nyc-indie-booksellers.html"
+   },
+   {
+    "title": "Kew & Willow Books to host Independent Bookstore Day this Saturday in Kew Gardens",
+    "source": "QNS",
+    "url": "https://qns.com/2026/04/independent-bookstore-day-kew-willow-books-kew-gardens/"
+   }
+  ]
+ },
+ {
+  "name": "Masani Pizza",
+  "kind": "pizza",
+  "neighborhood": "Forest Hills",
+  "address": "96-01 69th Ave, Queens, NY",
+  "rank": 3,
+  "blurb": "The Food Baby family took over this corner slice shop, which dates to 1971, and reopened it in summer 2026. Plain slices up front, vodka and cacio e pepe pies, and ices from the Lemon Ice King of Corona.",
+  "tags": [
+   "slice",
+   "pizza",
+   "ices",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Masani takes the classic slice shop up several notches",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/masani"
+   }
+  ]
+ },
+ {
+  "name": "Tourmaline",
+  "kind": "restaurant",
+  "neighborhood": "Forest Hills",
+  "address": "106-17 Metropolitan Ave, Queens, NY",
+  "rank": 3,
+  "blurb": "Chef Yvan Lemoine and Rebecca Sussman opened this French-leaning dining room in their event space in June 2025. The first menu had celery root latkes with smoked salmon mousse and duck à la presse. Dinner Wednesday to Sunday.",
+  "tags": [
+   "french",
+   "dinner",
+   "dessert",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "A taste of France arrives in Forest Hills with the opening of Tourmaline",
+    "source": "QNS",
+    "url": "https://qns.com/2025/07/a-taste-of-france-in-forest-hills-tourmaline/"
+   },
+   {
+    "title": "Tourmaline",
+    "source": "Tourmaline",
+    "url": "https://tourmalinenyc.com"
+   }
+  ]
+ },
+ {
+  "name": "Kew & Willow Books",
+  "kind": "books",
+  "neighborhood": "Kew Gardens",
+  "address": "81-63 Lefferts Blvd, Queens, NY",
+  "rank": 3,
+  "blurb": "Vina Castillo and Holly Nikodem opened this shop because Queens had so few bookstores. Look for the big children's section and the window shelf of Queens authors. It stamps passports for the spring Queens Bookstore Crawl.",
+  "tags": [
+   "bookshop",
+   "kids",
+   "queens authors",
+   "readings"
+  ],
+  "links": [
+   {
+    "title": "Kew & Willow Books to host Independent Bookstore Day this Saturday in Kew Gardens",
+    "source": "QNS",
+    "url": "https://qns.com/2026/04/independent-bookstore-day-kew-willow-books-kew-gardens/"
+   },
+   {
+    "title": "Kew and Willow Books: Independently Satisfying All Your Bookish Desires",
+    "source": "Book Riot",
+    "url": "https://bookriot.com/kew-and-willow-books/"
+   }
+  ]
+ },
+ {
+  "name": "Cheburechnaya",
+  "kind": "grill",
+  "neighborhood": "Rego Park",
+  "address": "92-09 63rd Dr, Queens, NY",
+  "rank": 2,
+  "blurb": "Two brothers from Tajikistan opened this kosher Bukharian spot in 2002. It is named for chebureki, fried half-moon turnovers filled with meat, pumpkin or cabbage. Add plov and a few skewers.",
+  "tags": [
+   "bukharian",
+   "kosher",
+   "kebabs",
+   "chebureki"
+  ],
+  "links": [
+   {
+    "title": "Uzbek Food in Rego Park, Queens: A Deep Dive Into Little Samarkand's Best Restaurants",
+    "source": "Help New York",
+    "url": "https://helpnewyork.com/uzbek-food-in-rego-park-queens-a-deep-dive-into-little-samarkands-best-restaurants/"
+   },
+   {
+    "title": "Cheburechnaya",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/cheburechnaya"
+   }
+  ]
+ },
+ {
+  "name": "CoSpire Café",
+  "kind": "coffee",
+  "neighborhood": "Bayside",
+  "address": "36-28 Bell Blvd, Queens, NY",
+  "rank": 3,
+  "blurb": "A nonprofit coffee shop opened in June 2026 to train adults with disabilities for restaurant work through six-month internships. Coffee, pastries and cookies, with work by artists from its sister program on the walls.",
+  "tags": [
+   "coffee",
+   "nonprofit",
+   "art",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "CoSpire Café opens in Bayside, championing workplace inclusivity for adults with disabilities",
+    "source": "QNS",
+    "url": "https://qns.com/2026/07/cospire-bayside-inclusivity-adults-disabilities/"
+   }
+  ]
+ },
+ {
+  "name": "Okdongsik",
+  "kind": "restaurant",
+  "neighborhood": "Bayside",
+  "address": "43-13 Bell Blvd, Queens, NY",
+  "rank": 2,
+  "blurb": "The Seoul pork soup counter opened this Queens branch in January 2025. There are four items and no tables, just seats facing the kitchen. Order the dweji gomtang, clear pork broth with rice, and the kimchi dumplings.",
+  "tags": [
+   "korean",
+   "pork soup",
+   "counter",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Michelin-rated Okdongsik restaurant opens in Bayside, emphasizing simplicity in Korean cuisine",
+    "source": "QNS",
+    "url": "https://qns.com/2025/02/okdongsik-brings-korean-flavor-to-bayside/"
+   },
+   {
+    "title": "New York Times names 14 Queens spots among city's best restaurants of 2025",
+    "source": "QNS",
+    "url": "https://qns.com/2025/06/fourteen-queens-best-restaurants-new-york-times/"
+   }
+  ]
+ },
+ {
+  "name": "The Castle at Fort Totten",
+  "kind": "museum",
+  "neighborhood": "Bayside",
+  "address": "208 Totten Ave, Queens, NY",
+  "rank": 2,
+  "blurb": "The old officers' club inside Fort Totten, now home to the Bayside Historical Society and its exhibits on northeast Queens. Re-enactors have staged Civil War history days on the grounds since 2019.",
+  "tags": [
+   "history",
+   "fort",
+   "exhibits",
+   "park"
+  ],
+  "links": [
+   {
+    "title": "Experience all that Queens has to offer for the holidays",
+    "source": "QNS",
+    "url": "https://qns.com/2026/12/experience-queens-has-offer-for-the-holidays/"
+   },
+   {
+    "title": "Bayside Historical Society hosts Civil War Living History event",
+    "source": "QNS",
+    "url": "https://qns.com/2026/11/bhs-hosts-civil-war-living-history/"
+   },
+   {
+    "title": "Bayside Historical Society",
+    "source": "Bayside Historical Society",
+    "url": "https://baysidehistorical.org"
+   }
+  ]
+ },
+ {
+  "name": "Alley Pond Environmental Center",
+  "kind": "garden",
+  "neighborhood": "Douglaston",
+  "address": "229-10 Northern Blvd, Queens, NY",
+  "rank": 3,
+  "blurb": "A nature center on the edge of Alley Pond Park with a free animal room and trails open from dawn to dusk all year. Weekend building hours are short, so come late morning.",
+  "tags": [
+   "nature",
+   "trails",
+   "animals",
+   "free"
+  ],
+  "links": [
+   {
+    "title": "Experience all that Queens has to offer for the holidays",
+    "source": "QNS",
+    "url": "https://qns.com/2026/12/experience-queens-has-offer-for-the-holidays/"
+   },
+   {
+    "title": "National Grid celebrates World Environment Day by sending BioBus to Alley Pond Environmental Center",
+    "source": "QNS",
+    "url": "https://qns.com/2026/06/national-grid-world-environment-day-biobus-apec/"
+   }
+  ]
+ },
+ {
+  "name": "Fern and Aurora",
+  "kind": "bakery",
+  "neighborhood": "Douglaston",
+  "address": "39-02 Little Neck Pkwy, Queens, NY",
+  "rank": 3,
+  "blurb": "A tiny Filipino-leaning dessert shop near the Nassau border. Try an ube donut or a slice of Basque cheesecake with the ube latte, and take home hand-painted bonbons. Open Wednesday to Sunday.",
+  "tags": [
+   "filipino",
+   "ube",
+   "donuts",
+   "coffee"
+  ],
+  "links": [
+   {
+    "title": "The ultimate Queens food tour for Filipino American History Month",
+    "source": "QNS",
+    "url": "https://qns.com/2025/10/queens-food-tour-filipino-american-history-month/"
+   },
+   {
+    "title": "The ultimate guide to celebrating National Coffee Day in Queens",
+    "source": "QNS",
+    "url": "https://qns.com/2025/09/the-ultimate-guide-national-coffee-day-in-queens/"
+   }
+  ]
+ },
+ {
+  "name": "Punjabi Dhaba",
+  "kind": "curry",
+  "neighborhood": "Glen Oaks",
+  "address": "259-11 Hillside Ave, Queens, NY",
+  "rank": 3,
+  "blurb": "Two taxi-driving brothers started this vegetarian kitchen in Richmond Hill in 2006. The Hillside Avenue branch opened in October 2026 with a block party for more than 1,000. Get the chole bhatura, then laddus.",
+  "tags": [
+   "punjabi",
+   "vegetarian",
+   "sweets",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Punjabi Dhaba, iconic Indian restaurant in Queens, opens new Hillside Avenue location",
+    "source": "QNS",
+    "url": "https://qns.com/2026/10/punjabi-dhaba-hillside-avenue-grand-opening/"
+   }
+  ]
+ },
+ {
+  "name": "Utopia Bagels",
+  "kind": "bagel",
+  "neighborhood": "Whitestone",
+  "address": "19-09 Utopia Pkwy, Queens, NY",
+  "rank": 2,
+  "blurb": "The original shop, rolling bagels by hand since 1981. It now has branches in Manhattan and Long Island City, and won a lifetime achievement award at the 2026 New York BagelFest.",
+  "tags": [
+   "bagels",
+   "hand rolled",
+   "breakfast",
+   "since 1981"
+  ],
+  "links": [
+   {
+    "title": "Utopia Bagels to receive Lifetime Achievement Award at New York BagelFest",
+    "source": "QNS",
+    "url": "https://qns.com/2026/10/utopia-bagels-lifetime-achievement-award/"
+   },
+   {
+    "title": "Queens' Utopia Bagels expands to Midtown for fourth NYC location",
+    "source": "QNS",
+    "url": "https://qns.com/2025/09/queens-utopia-bagels-expands-midtown/"
+   }
+  ]
+ },
+ {
+  "name": "Poppenhusen Institute",
+  "kind": "museum",
+  "neighborhood": "College Point",
+  "address": "114-04 14th Rd, Queens, NY",
+  "rank": 3,
+  "blurb": "Conrad Poppenhusen, a German immigrant, built this hall in 1868 to educate College Point. A restoration that replaced all 97 windows, including the 20-foot ones in the Grand Hall, won a 2026 Lucy G. Moses award.",
+  "tags": [
+   "landmark",
+   "1868",
+   "architecture",
+   "community"
+  ],
+  "links": [
+   {
+    "title": "College Point's Poppenhusen Institute to receive award from New York Landmarks Conservancy for preservation efforts",
+    "source": "QNS",
+    "url": "https://qns.com/2026/03/poppenhusen-institute-award-preservation-efforts/"
+   }
+  ]
+ },
+ {
+  "name": "Little Pepper",
+  "kind": "restaurant",
+  "neighborhood": "College Point",
+  "address": "18-24 College Point Blvd, Queens, NY",
+  "rank": 2,
+  "blurb": "It looks like any corner Chinese restaurant, but people cross Queens for the Sichuan cooking. Get the mapo tofu, which is light on oil, light on pork and very heavy on pepper.",
+  "tags": [
+   "sichuan",
+   "mapo tofu",
+   "chinese",
+   "spicy"
+  ],
+  "links": [
+   {
+    "title": "Little Pepper",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/little-pepper"
+   },
+   {
+    "title": "The Best Restaurants In Queens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-queens"
+   }
+  ]
+ },
+ {
+  "name": "Lewis Latimer House Museum",
+  "kind": "museum",
+  "neighborhood": "Flushing",
+  "address": "34-41 137th St, Queens, NY",
+  "rank": 2,
+  "blurb": "Home of the Black inventor who drafted for Alexander Graham Bell and improved the carbon filament in early light bulbs. Five galleries reopened in 2024 after a renovation. Free self-guided visits Friday to Sunday.",
+  "tags": [
+   "inventor",
+   "black history",
+   "science",
+   "free"
+  ],
+  "links": [
+   {
+    "title": "Home of Inventor Lewis H. Latimer Reopens for Juneteenth After Renovation",
+    "source": "Untapped Cities",
+    "url": "https://www.untappedcities.com/lewis-latimer-house-reopenss-queens/"
+   },
+   {
+    "title": "Lewis Latimer House in Flushing celebrates American inventor's 178th birthday",
+    "source": "QNS",
+    "url": "https://qns.com/2026/09/lewis-latimer-house-flushing-celebrates-178th-birthday/"
+   }
+  ]
+ },
+ {
+  "name": "Voelker Orth Museum",
+  "kind": "museum",
+  "neighborhood": "Murray Hill",
+  "address": "149-19 38th Ave, Queens, NY",
+  "rank": 3,
+  "blurb": "A German newspaper publisher moved his family here in 1899, and his granddaughter left the house to be a museum, bird sanctuary and Victorian garden. Hives in the garden make honey for sale.",
+  "tags": [
+   "victorian",
+   "garden",
+   "bees",
+   "house museum"
+  ],
+  "links": [
+   {
+    "title": "Voelker Orth Museum and Victorian Garden",
+    "source": "Brownstoner",
+    "url": "https://www.brownstoner.com/architecture/voelker-orth-museum-and-victorian-garden"
+   },
+   {
+    "title": "Experience all that Queens has to offer for the holidays",
+    "source": "QNS",
+    "url": "https://qns.com/2026/12/experience-queens-has-offer-for-the-holidays/"
+   }
+  ]
+ },
+ {
+  "name": "Mapo BBQ",
+  "kind": "grill",
+  "neighborhood": "Murray Hill",
+  "address": "149-24 41st Ave, Queens, NY",
+  "rank": 2,
+  "blurb": "Korean barbecue over charcoal in Murray Hill, the Queens one. The marinated kalbi is the order: staff grill it at your table, and it comes with around ten banchan.",
+  "tags": [
+   "korean",
+   "barbecue",
+   "kalbi",
+   "groups"
+  ],
+  "links": [
+   {
+    "title": "Mapo BBQ",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/mapo-bbq"
+   },
+   {
+    "title": "The Best Restaurants In Queens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-queens"
+   }
+  ]
+ },
+ {
+  "name": "Eat Up Food Court",
+  "kind": "market",
+  "neighborhood": "Flushing",
+  "address": "37-11 Main St, Queens, NY",
+  "rank": 3,
+  "blurb": "A 12,000-square-foot food hall that opened in December 2025 inside the 99 Ranch supermarket. Over 20 stalls sell hand-pulled noodles, Uyghur lamb skewers, braised beef noodle soup and pork knuckle over rice.",
+  "tags": [
+   "food court",
+   "noodles",
+   "uyghur",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Eat Up food court opens inside 99 Ranch Market with 20+ vendors",
+    "source": "QNS",
+    "url": "https://qns.com/2025/12/eat-up-food-court-opens-inside-99-ranch-market/"
+   },
+   {
+    "title": "A Huge Food Hall Is Opening Below NYC Pan-Asian Supermarket 99 Ranch",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/eat-up-food-court-99-ranch-market-food-hall/"
+   }
+  ]
+ },
+ {
+  "name": "Asian Jewels",
+  "kind": "dumpling",
+  "neighborhood": "Flushing",
+  "address": "133-30 39th Ave, Queens, NY",
+  "rank": 2,
+  "blurb": "A chandeliered banquet hall where dim sum still comes around on carts. Take a number in the lobby. Flag down the fried shrimp dumplings, steamed beef ribs and rice rolls wrapped around crullers.",
+  "tags": [
+   "dim sum",
+   "carts",
+   "cantonese",
+   "groups"
+  ],
+  "links": [
+   {
+    "title": "Asian Jewels Seafood Restaurant",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/asian-jewels-seafood-restaurant"
+   },
+   {
+    "title": "The Best Restaurants In Queens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-queens"
+   }
+  ]
+ },
+ {
+  "name": "Amore Pizzeria",
+  "kind": "pizza",
+  "neighborhood": "Flushing",
+  "address": "30-27 Stratton St, Queens, NY",
+  "rank": 3,
+  "blurb": "A cash-only strip mall pizzeria that has been here since the 1970s, with fluorescent lights and staff in Yankees caps. Get the plain slice: thin, crisp and loaded with bright orange cheese.",
+  "tags": [
+   "slice",
+   "pizza",
+   "cash only",
+   "old school"
+  ],
+  "links": [
+   {
+    "title": "Amore Pizzeria",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/amore-pizzeria"
+   },
+   {
+    "title": "The Best Restaurants In Queens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-queens"
+   }
+  ]
+ },
+ {
+  "name": "VP Records",
+  "kind": "shop",
+  "neighborhood": "Jamaica",
+  "address": "170-21 Jamaica Ave, Queens, NY",
+  "rank": 2,
+  "blurb": "Vincent and Patricia Chin ran a record store and studio in Kingston before opening this shop in 1979. It grew into a major reggae and dancehall label, and throws an all-vinyl party in the lot on Record Store Day.",
+  "tags": [
+   "reggae",
+   "vinyl",
+   "dancehall",
+   "records"
+  ],
+  "links": [
+   {
+    "title": "The Story of \"VP Records,\" One of the Largest Independent Reggae Labels in Jamaica, Queens",
+    "source": "Untapped Cities",
+    "url": "https://www.untappedcities.com/the-story-of-vp-records-one-of-the-largest-independent-reggae-labels-in-jamaica-queens/"
+   },
+   {
+    "title": "VP Records Marks Record Store Day with Strictly Vinyl Sessions in New York and Florida",
+    "source": "VP Records",
+    "url": "https://vprecords.com/vp-records-marks-record-store-day-with-strictly-vinyl-sessions-in-new-york-and-florida"
+   }
+  ]
+ },
+ {
+  "name": "Chickinbox",
+  "kind": "restaurant",
+  "neighborhood": "St. Albans",
+  "address": "201-03 Murdock Ave, Queens, NY",
+  "rank": 3,
+  "blurb": "Fried chicken and comfort food on Murdock Avenue in southeast Queens. The menu also has lobster mac and cheese and soul rolls. Closed Mondays.",
+  "tags": [
+   "fried chicken",
+   "soul food",
+   "black-owned",
+   "takeout"
+  ],
+  "links": [
+   {
+    "title": "10 Black-owned businesses in Queens that are elevating the borough's culture and economy",
+    "source": "QNS",
+    "url": "https://qns.com/2025/03/black-owned-businesses-queens/"
+   }
+  ]
+ },
+ {
+  "name": "Percy's Jerk Hut",
+  "kind": "grill",
+  "neighborhood": "Laurelton",
+  "address": "231-07 Merrick Blvd, Queens, NY",
+  "rank": 3,
+  "blurb": "Counter-service Jamaican cooking near the eastern edge of the city. The jerk covers chicken, pork and salmon, and there is escovitch fish, pepper shrimp and festival to go with it.",
+  "tags": [
+   "jamaican",
+   "jerk",
+   "takeout",
+   "black-owned"
+  ],
+  "links": [
+   {
+    "title": "90 Black-Owned Restaurants in Queens, NYC",
+    "source": "Eat Your World",
+    "url": "https://eatyourworld.com/?p=1072"
+   }
+  ]
+ },
+ {
+  "name": "Le Bon Pain",
+  "kind": "bakery",
+  "neighborhood": "Queens Village",
+  "address": "211-63 Jamaica Ave, Queens, NY",
+  "rank": 3,
+  "blurb": "A family-run Haitian bakery that opens at 6am. The thing to get is a flaky patty filled with beef, chicken, herring or salted cod, plus coco cake and a loaf of bread.",
+  "tags": [
+   "haitian",
+   "patties",
+   "bread",
+   "family run"
+  ],
+  "links": [
+   {
+    "title": "90 Black-Owned Restaurants in Queens, NYC",
+    "source": "Eat Your World",
+    "url": "https://eatyourworld.com/?p=1072"
+   },
+   {
+    "title": "Le Bon Pain Bakery",
+    "source": "Le Bon Pain",
+    "url": "https://lebonpainbakery.com"
+   }
+  ]
+ },
+ {
+  "name": "Jamaica Bay Wildlife Refuge",
+  "kind": "garden",
+  "neighborhood": "Broad Channel",
+  "address": "175-10 Cross Bay Blvd, Queens, NY",
+  "rank": 1,
+  "blurb": "Salt marsh, ponds and islands in the middle of the bay, with more than 325 bird species on record. Walk the loop around West Pond and use the blinds. Trails open daily; the visitor center only on weekends.",
+  "tags": [
+   "birding",
+   "trails",
+   "salt marsh",
+   "national park"
+  ],
+  "links": [
+   {
+    "title": "Jamaica Bay Wildlife Refuge",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/gate/learn/historyculture/jamaica-bay-wildlife-refuge.htm"
+   },
+   {
+    "title": "Jamaica Bay Wildlife Refuge",
+    "source": "NYC Tourism",
+    "url": "https://www.nyctourism.com/venues/jamaica-bay-wildlife-refuge"
+   }
+  ]
+ },
+ {
+  "name": "Adrienne's",
+  "kind": "restaurant",
+  "neighborhood": "Broad Channel",
+  "address": "25 Van Brunt Rd, Queens, NY",
+  "rank": 3,
+  "blurb": "An Italian restaurant with a back deck right over Jamaica Bay. Book a table outside for rigatoni bolognese, fried calamari and something from the spritz menu.",
+  "tags": [
+   "italian",
+   "waterfront",
+   "spritz",
+   "deck"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants & Bars In Rockaway Beach & Jacob Riis Park",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/rockaway-beach-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Uma's",
+  "kind": "dumpling",
+  "neighborhood": "Rockaway Beach",
+  "address": "92-07 Rockaway Beach Blvd, Queens, NY",
+  "rank": 2,
+  "blurb": "Uzbek cooking two blocks from the ocean, open all year. Order the manti, big beef or squash dumplings with stewed onions and herby yogurt, then sesame halva ice cream.",
+  "tags": [
+   "uzbek",
+   "manti",
+   "year-round",
+   "beach"
+  ],
+  "links": [
+   {
+    "title": "Uma's",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/reviews/umas-rockaway"
+   },
+   {
+    "title": "The Best Restaurants & Bars In Rockaway Beach & Jacob Riis Park",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/rockaway-beach-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Rockaway Beach Bakery",
+  "kind": "bakery",
+  "neighborhood": "Rockaway Park",
+  "address": "108-10 Rockaway Beach Dr, Queens, NY",
+  "rank": 2,
+  "blurb": "Pastry chef Tracy Obolsky moved her bakery to the ground floor of the Rockaway Hotel in April 2026. The ham and cheese croissant sells out, so go early. The backup is an egg and cheese on a buttermilk biscuit.",
+  "tags": [
+   "croissants",
+   "breakfast",
+   "surfers",
+   "new location"
+  ],
+  "links": [
+   {
+    "title": "Rockaway Beach Bakery",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/reviews/rockaway-beach-bakery-rockaway-hotel-108th-street"
+   },
+   {
+    "title": "Rockaway Beach Bakery finds new home at the Rockaway Hotel + Spa",
+    "source": "QNS",
+    "url": "https://qns.com/2026/03/rockaway-beach-bakery-new-home-rockaway-hotelspa/"
+   }
+  ]
+ },
+ {
+  "name": "Locals Collective",
+  "kind": "coffee",
+  "neighborhood": "Arverne",
+  "address": "190 Beach 69th St, Queens, NY",
+  "rank": 3,
+  "blurb": "A coffee shop run by the Locals Surf School, a block from the beach in Arverne. Get a breakfast burrito, a strawberry pineapple smoothie or a slice of orange olive oil cake.",
+  "tags": [
+   "coffee",
+   "surf",
+   "breakfast",
+   "beach"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants & Bars In Rockaway Beach & Jacob Riis Park",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/rockaway-beach-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Burmese Bites",
+  "kind": "noodles",
+  "neighborhood": "Astoria",
+  "address": "38-01 31st Ave, Queens, NY",
+  "rank": 1,
+  "blurb": "After 30 years of church fairs, catering and food halls, Myo Lin Thway opened his first proper restaurant in 2026. Start with the keema palata, a charred stuffed flatbread, then tea leaf salad and one of nine noodle dishes.",
+  "tags": [
+   "burmese",
+   "noodles",
+   "tea leaf salad",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Burmese Bites' permanent restaurant was worth the 30-year wait",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/burmese-bites"
+   },
+   {
+    "title": "NYC's Best New Restaurants Of 2026",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-new-restaurants-new-york-2026"
+   }
+  ]
+ },
+ {
+  "name": "Sunnyside Up Café",
+  "kind": "coffee",
+  "neighborhood": "Sunnyside",
+  "address": "45-16 Queens Blvd, Queens, NY",
+  "rank": 3,
+  "blurb": "Opened in May 2026 where the 24-hour Alpha Donuts fed cabbies for about 50 years. Breakfast and lunch only. Try the sandwich of lamb sausage, feta eggs and hummus, or the egg custard one with miso mayo and gruyère.",
+  "tags": [
+   "breakfast",
+   "sandwiches",
+   "coffee",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Sunnyside Up opens its doors at site of shuttered Alpha Donuts offering specialty breakfast sandwiches and lunches",
+    "source": "QNS",
+    "url": "https://qns.com/2026/05/sunnyside-up-alpha-donuts-specialty-sandwiches/"
+   },
+   {
+    "title": "Newly-opened Sunnyside restaurants to sample this summer",
+    "source": "QNS",
+    "url": "https://qns.com/2026/05/newly-opened-sunnyside-restaurants/"
+   }
+  ]
+ },
+ {
+  "name": "Renee's Kitchenette & Grille",
+  "kind": "restaurant",
+  "neighborhood": "Woodside",
+  "address": "69-14 Roosevelt Ave, Queens, NY",
+  "rank": 2,
+  "blurb": "Filipino home cooking under the 7 train in Little Manila since 1992. Order the sizzling sisig, the sour tamarind sinigang with pork, and kare-kare, an oxtail and peanut stew.",
+  "tags": [
+   "filipino",
+   "sisig",
+   "kare-kare",
+   "little manila"
+  ],
+  "links": [
+   {
+    "title": "Renee's Kitchenette & Grille",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/renees-kitchenette-grille"
+   },
+   {
+    "title": "The ultimate Queens food tour for Filipino American History Month",
+    "source": "QNS",
+    "url": "https://qns.com/2025/10/queens-food-tour-filipino-american-history-month/"
+   }
+  ]
+ },
+ {
+  "name": "Taste Good Malaysian Cuisine",
+  "kind": "noodles",
+  "neighborhood": "Elmhurst",
+  "address": "82-18 45th Ave, Queens, NY",
+  "rank": 2,
+  "blurb": "A cash-only, bring-your-own-bottle Malaysian spot from the 1990s with 198 dishes on the menu. Order the Singapore kari laksa, Hainanese chicken and sizzling bean curd. Go mid-afternoon if you need a table for four.",
+  "tags": [
+   "malaysian",
+   "laksa",
+   "byob",
+   "cash only"
+  ],
+  "links": [
+   {
+    "title": "At long-running Taste Good Malaysian, everything tastes amazing",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/taste-good-malaysian-cuisine"
+   },
+   {
+    "title": "The Best Restaurants In Queens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-queens"
+   }
+  ]
+ },
+ {
+  "name": "Chalupas Poblanas El Tlecuile",
+  "kind": "taco",
+  "neighborhood": "Corona",
+  "address": "96-20 37th Ave, Queens, NY",
+  "rank": 2,
+  "blurb": "A weekend-evening sidewalk stand that fries tortillas in lard over charcoal, then tops them with red and green salsa, shredded pork and onions. Cash only, and usually just Friday to Sunday from 6pm.",
+  "tags": [
+   "chalupas",
+   "street food",
+   "puebla",
+   "cash only"
+  ],
+  "links": [
+   {
+    "title": "Chalupas Poblanas El Tlecuile",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/chalupas-poblanas-el-tlecuile"
+   },
+   {
+    "title": "The Best Restaurants In Queens",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-queens"
+   }
+  ]
+ }
+]

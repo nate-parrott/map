@@ -1,0 +1,945 @@
+[
+ {
+  "name": "Maison Passerelle",
+  "kind": "restaurant",
+  "neighborhood": "Financial District",
+  "address": "80A Broadway, New York, NY",
+  "rank": 2,
+  "blurb": "Gregory Gourdet's dining room came with the Printemps store that opened at One Wall Street in March 2025. The French technique runs through Haiti: plantain buns with epis butter, duck glazed in cane syrup, and a martini spiked with pikliz.",
+  "tags": [
+   "haitian",
+   "french",
+   "prix fixe",
+   "department store"
+  ],
+  "links": [
+   {
+    "title": "Review: Gregory Gourdet's Maison Passerelle Channels a New Spin on French Cuisine",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/maison-passerelle"
+   },
+   {
+    "title": "Welcome to New York: Paris-based Printemps Arrives on Wall Street in Resplendent Fashion",
+    "source": "WWD / Yahoo",
+    "url": "https://au.lifestyle.yahoo.com/welcome-york-paris-based-printemps-063843311.html"
+   }
+  ]
+ },
+ {
+  "name": "Matryoshka at Spa 88",
+  "kind": "restaurant",
+  "neighborhood": "Financial District",
+  "address": "88 Fulton St, New York, NY",
+  "rank": 3,
+  "blurb": "A Russian restaurant inside the Wall Street Bath & Spa, where people eat at plastic tables after a round in the baths. Get the Moscow dumplings, which taste like beef stroganoff, and the chicken-stuffed cabbage rolls.",
+  "tags": [
+   "russian",
+   "bathhouse",
+   "dumplings",
+   "odd"
+  ],
+  "links": [
+   {
+    "title": "Matryoshka at Wall Street Bath & Spa 88",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/matryoshka-at-wall-street-baths"
+   },
+   {
+    "title": "The 20 Best FiDi Restaurants",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/the-best-restaurants-in-the-financial-district-and-seaport"
+   }
+  ]
+ },
+ {
+  "name": "Caravan Uyghur Cuisine",
+  "kind": "noodles",
+  "neighborhood": "Financial District",
+  "address": "60 Beaver St, New York, NY",
+  "rank": 3,
+  "blurb": "A family-run, split-level room where lamb turns up in the noodles, soups, naan and kebabs. Start with chuchure, a dumpling soup with cumin and dill, then goyru laghman, the thick handmade noodles.",
+  "tags": [
+   "uyghur",
+   "lamb",
+   "hand-pulled noodles",
+   "family-run"
+  ],
+  "links": [
+   {
+    "title": "Caravan",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/caravan-uyghur-cuisine-fidi"
+   },
+   {
+    "title": "The 20 Best FiDi Restaurants",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/the-best-restaurants-in-the-financial-district-and-seaport"
+   }
+  ]
+ },
+ {
+  "name": "Sadie's Bakery",
+  "kind": "bakery",
+  "neighborhood": "South Street Seaport",
+  "address": "203 Front St, New York, NY",
+  "rank": 3,
+  "blurb": "New to the Seaport in late 2026, from the all-day restaurant Sadie's around the corner. The case has baguettes, black and white cookies and laminated banana buns, plus sandwiches and whole cakes to take home.",
+  "tags": [
+   "bread",
+   "black and white cookies",
+   "pastry",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Sadie's Bakery",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/sadies-bakery"
+   },
+   {
+    "title": "NYC's New Restaurant Openings",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/new-nyc-restaurants-openings"
+   }
+  ]
+ },
+ {
+  "name": "National Museum of the American Indian",
+  "kind": "museum",
+  "neighborhood": "Financial District",
+  "address": "1 Bowling Green, New York, NY",
+  "rank": 2,
+  "blurb": "The Smithsonian's New York branch fills the 1907 Custom House at the foot of Broadway. It is free every day with no ticket, and shows rotate between historic objects like dance regalia and contemporary Native art.",
+  "tags": [
+   "smithsonian",
+   "free",
+   "indigenous art",
+   "custom house"
+  ],
+  "links": [
+   {
+    "title": "National Museum of the American Indian",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/museums/national-museum-of-the-american-indian"
+   },
+   {
+    "title": "40 Best Museums in New York City 2026",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/attractions/museums-in-nyc"
+   }
+  ]
+ },
+ {
+  "name": "The Skyscraper Museum",
+  "kind": "museum",
+  "neighborhood": "Battery Park City",
+  "address": "39 Battery Pl, New York, NY",
+  "rank": 3,
+  "blurb": "A small museum about how tall buildings get designed, financed and built, a short walk from plenty of them. Admission is free, it opens Wednesday through Saturday, and the current show is about the invention of Park Avenue.",
+  "tags": [
+   "architecture",
+   "free",
+   "skyscrapers",
+   "small museum"
+  ],
+  "links": [
+   {
+    "title": "The Skyscraper Museum",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/museums/the-skyscraper-museum"
+   },
+   {
+    "title": "The Skyscraper Museum",
+    "source": "Official site",
+    "url": "https://www.skyscraper.org"
+   }
+  ]
+ },
+ {
+  "name": "Six Coasts",
+  "kind": "seafood",
+  "neighborhood": "Governors Island",
+  "address": "146 Carder Rd, New York, NY",
+  "rank": 2,
+  "blurb": "Smorgasburg's restaurant opened in May 2026 beside the ferry landing, in the old Island Oyster space. Chef Scotley Innis fries whole snapper escovitch-style, and the 100-seat bar looks back at Manhattan. Check hours in winter.",
+  "tags": [
+   "waterfront",
+   "caribbean",
+   "outdoor",
+   "ferry",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "This new waterfront restaurant by Smorgasburg is opening on Governors Island next week",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/this-new-waterfront-restaurant-by-smorgasburg-is-opening-on-governors-island-next-week-042926"
+   },
+   {
+    "title": "Smorgasburg concept coming to Governors Island",
+    "source": "Tribeca Citizen",
+    "url": "https://tribecacitizen.com/2026/03/20/smorgasburg-concept-coming-to-governors-island/"
+   },
+   {
+    "title": "The team behind Smorgasburg has opened 'Six Coasts' on Governors Island",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/six-coasts-nyc/"
+   }
+  ]
+ },
+ {
+  "name": "Dream House",
+  "kind": "music",
+  "neighborhood": "Tribeca",
+  "address": "275 Church St, New York, NY",
+  "rank": 1,
+  "blurb": "A third-floor loft holding the long-running sound and light installation by La Monte Young and Marian Zazeela. Young died on December 4, 2026. The room is still open, Wednesday to Saturday, 2 to 10pm, for $10.",
+  "tags": [
+   "sound art",
+   "minimalism",
+   "installation",
+   "drone"
+  ],
+  "links": [
+   {
+    "title": "MELA Foundation",
+    "source": "MELA Foundation",
+    "url": "https://melafoundation.org"
+   },
+   {
+    "title": "MELA Foundation Launches Campaign to Save La Monte Young's New York Dream House",
+    "source": "Artforum",
+    "url": "https://www.artforum.com/news/mela-foundation-launches-campaign-to-save-la-monte-youngs-new-york-dream-house-248097/"
+   }
+  ]
+ },
+ {
+  "name": "Mmuseumm",
+  "kind": "museum",
+  "neighborhood": "Tribeca",
+  "address": "4 Cortlandt Alley, New York, NY",
+  "rank": 2,
+  "blurb": "A 60-square-foot museum in a former elevator shaft, open since 2012 and devoted to everyday objects. It had a 2026 season and is closed for winter, so check its site before walking over.",
+  "tags": [
+   "tiny museum",
+   "alley",
+   "objects",
+   "seasonal"
+  ],
+  "links": [
+   {
+    "title": "Mmuseumm",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/museums/mmuseumm"
+   },
+   {
+    "title": "NYC's 10 best offbeat and hidden museums",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nycs-10-best-offbeat-and-hidden-museums/"
+   }
+  ]
+ },
+ {
+  "name": "The Odeon",
+  "kind": "restaurant",
+  "neighborhood": "Tribeca",
+  "address": "145 W Broadway, New York, NY",
+  "rank": 2,
+  "blurb": "Open since 1980, when Warhol and the Saturday Night Live cast were regulars, in a room borrowed from a 1930s cafeteria. Order the French onion soup, the burger with cheddar and a mint hot fudge sundae.",
+  "tags": [
+   "brasserie",
+   "neon",
+   "burger",
+   "late night",
+   "classic"
+  ],
+  "links": [
+   {
+    "title": "After nearly half a century, The Odeon is aging gracefully",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/the-odeon"
+   },
+   {
+    "title": "The 24 Best Restaurants In Tribeca",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-tribeca-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "The Mysterious Bookshop",
+  "kind": "books",
+  "neighborhood": "Tribeca",
+  "address": "58 Warren St, New York, NY",
+  "rank": 2,
+  "blurb": "Otto Penzler opened this crime and mystery specialist in Midtown in 1979 and moved it here in 2005. Writers including Joyce Carol Oates have written novellas for its exclusive Bibliomystery series.",
+  "tags": [
+   "mystery",
+   "crime fiction",
+   "signed books",
+   "indie"
+  ],
+  "links": [
+   {
+    "title": "This NYC bookshop was just named the best indie bookstore in the country",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/this-nyc-bookshop-was-just-named-the-best-indie-bookstore-in-the-country-061725"
+   },
+   {
+    "title": "2026 Shop-Local Gift Guide: Unique among the unique",
+    "source": "Tribeca Citizen",
+    "url": "https://tribecacitizen.com/2026/11/24/2026-shop-local-gift-guide-unique-among-the-unique/"
+   }
+  ]
+ },
+ {
+  "name": "Fountain Pen Hospital",
+  "kind": "shop",
+  "neighborhood": "Tribeca",
+  "address": "10 Warren St, New York, NY",
+  "rank": 3,
+  "blurb": "A shop for pens and the people who love them, in the city since 1946. Staff look after beginners as well as serious collectors, and Tribeca Citizen recommends it for stocking stuffers.",
+  "tags": [
+   "pens",
+   "stationery",
+   "old new york",
+   "specialist"
+  ],
+  "links": [
+   {
+    "title": "2026 Shop-Local Gift Guide: Unique among the unique",
+    "source": "Tribeca Citizen",
+    "url": "https://tribecacitizen.com/2026/11/24/2026-shop-local-gift-guide-unique-among-the-unique/"
+   }
+  ]
+ },
+ {
+  "name": "Modern Bread & Bagel",
+  "kind": "bagel",
+  "neighborhood": "Tribeca",
+  "address": "130 Duane St, New York, NY",
+  "rank": 3,
+  "blurb": "Orly Gottesman's gluten-free bakery added this corner shop in 2026. The bagels are kettle-boiled and made with ancient grains, the salmon is smoked in-house, and the cinnamon bun is the pastry that sells most.",
+  "tags": [
+   "gluten-free",
+   "bagels",
+   "nut-free",
+   "vegan options",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Catching Up With New Kids: Modern Bread & Bagel",
+    "source": "Tribeca Citizen",
+    "url": "https://tribecacitizen.com/2026/11/25/catching-up-with-new-kids-modern-bread-bagel/"
+   }
+  ]
+ },
+ {
+  "name": "Interlude Cafe",
+  "kind": "coffee",
+  "neighborhood": "Tribeca",
+  "address": "145 Hudson St, New York, NY",
+  "rank": 3,
+  "blurb": "Josh Kim, a former classical pianist, named his cafe for the short passage that links two parts of a piece of music. His sister Melody bakes the honey butter scones. Take a matcha tonic and a malted chocolate chip cookie to the seats out front.",
+  "tags": [
+   "matcha",
+   "scones",
+   "family-run",
+   "cookies"
+  ],
+  "links": [
+   {
+    "title": "Interlude Cafe",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/interlude-cafe"
+   },
+   {
+    "title": "The 19 Best Coffee Shops In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-coffee-nyc"
+   }
+  ]
+ },
+ {
+  "name": "The New York Earth Room",
+  "kind": "gallery",
+  "neighborhood": "SoHo",
+  "address": "141 Wooster St, New York, NY",
+  "rank": 1,
+  "blurb": "Walter De Maria filled a second-floor loft with 280,000 pounds of earth in 1977 for a three-month show that never left. Ring the buzzer, climb up and smell it. It is free, photos are not allowed, and it closes for summer.",
+  "tags": [
+   "land art",
+   "free",
+   "dia",
+   "loft"
+  ],
+  "links": [
+   {
+    "title": "The New York Earth Room",
+    "source": "Niche Museums",
+    "url": "https://www.niche-museums.com/117"
+   },
+   {
+    "title": "The New York Earth Room",
+    "source": "Untapped Cities",
+    "url": "https://www.untappedcities.com/the-new-york-earth-room/"
+   },
+   {
+    "title": "The New York Earth Room",
+    "source": "Simon Willison's Weblog",
+    "url": "https://feeds.simonwillison.net/2026/Mar/4/the-new-york-earth-room/"
+   }
+  ]
+ },
+ {
+  "name": "Raoul's",
+  "kind": "restaurant",
+  "neighborhood": "SoHo",
+  "address": "180 Prince St, New York, NY",
+  "rank": 2,
+  "blurb": "A French bistro open since 1975, with a fish tank, oil paintings and a steep spiral staircase to the bathroom. The peppercorn-crusted burger is served at the walk-in bar in limited numbers, so come early.",
+  "tags": [
+   "bistro",
+   "burger au poivre",
+   "french",
+   "classic"
+  ],
+  "links": [
+   {
+    "title": "Raoul's",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/raouls"
+   },
+   {
+    "title": "The 20 Best Restaurants In Soho",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/soho-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Housing Works Bookstore",
+  "kind": "books",
+  "neighborhood": "SoHo",
+  "address": "126 Crosby St, New York, NY",
+  "rank": 2,
+  "blurb": "Secondhand books, records and clothes, plus a cafe pouring coffee, beer and wine. All of the profits fund Housing Works' services, and the stock comes from donations.",
+  "tags": [
+   "used books",
+   "records",
+   "cafe",
+   "nonprofit"
+  ],
+  "links": [
+   {
+    "title": "Bookstore Cafe",
+    "source": "Housing Works",
+    "url": "http://www.housingworks.org/locations/detail/bookstore-cafe/"
+   },
+   {
+    "title": "NYC's Indie Booksellers 2026",
+    "source": "DART / AI-AP",
+    "url": "https://www.ai-ap.com/publications/article/34386/nycs-indie-booksellers-2026.html"
+   }
+  ]
+ },
+ {
+  "name": "Dean's",
+  "kind": "restaurant",
+  "neighborhood": "Hudson Square",
+  "address": "213 6th Ave, New York, NY",
+  "rank": 2,
+  "blurb": "A 2026 British pub from the owners of King, right next door. Eat scotch eggs, fish and chips and minty mushy peas with a Guinness; 500 pints gets your name on a tankard. All eight bar seats are for walk-ins.",
+  "tags": [
+   "british",
+   "pub",
+   "guinness",
+   "fish and chips",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Dean's is a British pub for the downtown crowd",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/deans"
+   },
+   {
+    "title": "NYC's Best New Restaurants Of 2026",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-new-restaurants-new-york-2026"
+   }
+  ]
+ },
+ {
+  "name": "Merchant's House Museum",
+  "kind": "museum",
+  "neighborhood": "NoHo",
+  "address": "29 E 4th St, New York, NY",
+  "rank": 1,
+  "blurb": "One family lived in this 1832 house for almost a century, and their furniture is still in it. Three years of research identified an Underground Railroad passage inside, which the museum calls the only intact one in Manhattan.",
+  "tags": [
+   "historic house",
+   "underground railroad",
+   "19th century",
+   "landmark"
+  ],
+  "links": [
+   {
+    "title": "Merchant's House Museum",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/attractions/merchants-house-museum"
+   },
+   {
+    "title": "Merchant's House Museum",
+    "source": "Official site",
+    "url": "https://merchantshouse.org"
+   }
+  ]
+ },
+ {
+  "name": "Graciela",
+  "kind": "grill",
+  "neighborhood": "West Village",
+  "address": "2 Bank St, New York, NY",
+  "rank": 1,
+  "blurb": "Pablo Rivero of Don Julio in Buenos Aires opened his first US restaurant here in July 2026. Steaks cook over imported quebracho charcoal on a ten-foot grill. Order the ojo de bife, the $15 fries and dulce de leche ice cream.",
+  "tags": [
+   "argentine",
+   "steak",
+   "parrilla",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "At Graciela, the steaks—and hospitality—are Argentina's finest",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/graciela"
+   },
+   {
+    "title": "Don Julio Team Opens Graciela in NYC's West Village",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/one-of-the-worlds-most-acclaimed-steakhouse-teams-just-landed-in-nyc-071626"
+   }
+  ]
+ },
+ {
+  "name": "Via Carota",
+  "kind": "restaurant",
+  "neighborhood": "West Village",
+  "address": "51 Grove St, New York, NY",
+  "rank": 1,
+  "blurb": "Jody Williams and Rita Sodi's trattoria has kept tables for walk-ins since 2014, and the wait can run one to three hours. The cacio e pepe is the pasta to get. Split the svizzerina, a chopped steak served very rare.",
+  "tags": [
+   "italian",
+   "pasta",
+   "walk-ins",
+   "trattoria"
+  ],
+  "links": [
+   {
+    "title": "There's always a wait at Via Carota, and it's always worth it",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/via-carota"
+   },
+   {
+    "title": "Via Carota",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/via-carota"
+   }
+  ]
+ },
+ {
+  "name": "Three Lives & Company",
+  "kind": "books",
+  "neighborhood": "West Village",
+  "address": "154 W 10th St, New York, NY",
+  "rank": 2,
+  "blurb": "A corner bookshop founded by three women in 1978, strong on fiction, travel and New York. Staff still track stock and sales by hand with pen and paper, and will order whatever is not on the shelf.",
+  "tags": [
+   "indie",
+   "fiction",
+   "corner shop",
+   "new york books"
+  ],
+  "links": [
+   {
+    "title": "Three Lives & Company",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/shopping/three-lives-company"
+   },
+   {
+    "title": "NYC's Three Lives & Co. Moves Back to Longtime Space",
+    "source": "Shelf Awareness",
+    "url": "https://www.shelf-awareness.com/theshelf/2022-04-11/nyc_s_three_lives_co._moves_back_to_longtime_space.html"
+   }
+  ]
+ },
+ {
+  "name": "Cubbyhole",
+  "kind": "bar",
+  "neighborhood": "West Village",
+  "address": "281 W 12th St, New York, NY",
+  "rank": 3,
+  "blurb": "A small lesbian bar open since 1994, with seasonal decorations covering the ceiling. Bring cash, and expect it to be packed on weekends.",
+  "tags": [
+   "lesbian bar",
+   "lgbtq",
+   "cash only",
+   "dive"
+  ],
+  "links": [
+   {
+    "title": "Cubbyhole",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/the-cubbyhole-bar"
+   },
+   {
+    "title": "The 20 Best Bars In The West Village",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-west-village-bars"
+   }
+  ]
+ },
+ {
+  "name": "Jefferson Market Garden",
+  "kind": "garden",
+  "neighborhood": "Greenwich Village",
+  "address": "10 Greenwich Ave, New York, NY",
+  "rank": 3,
+  "blurb": "Volunteers have tended flowers and a koi pond here for more than 50 years, on ground where the Women's House of Detention once stood. It opens April through October, closed Mondays, and starts again with the tulips.",
+  "tags": [
+   "community garden",
+   "koi pond",
+   "free",
+   "seasonal",
+   "history"
+  ],
+  "links": [
+   {
+    "title": "Where female prisoners once called out, bird calls in a garden",
+    "source": "amNewYork",
+    "url": "https://www.amny.com/news/where-female-prisoners-once-called-out-bird-calls-in-a-garden/"
+   },
+   {
+    "title": "Jefferson Market Garden",
+    "source": "Official site",
+    "url": "https://jeffersonmarketgarden.org"
+   }
+  ]
+ },
+ {
+  "name": "National Museum of Mathematics",
+  "kind": "museum",
+  "neighborhood": "Chelsea",
+  "address": "635 6th Ave, New York, NY",
+  "rank": 2,
+  "blurb": "MoMath moved into this bigger home in February 2026, with more than 70 hands-on exhibits. Ride the tricycle with square wheels, which rolls smoothly on its curved track. A lower level is due to open in 2027.",
+  "tags": [
+   "math",
+   "hands-on",
+   "kids",
+   "new home"
+  ],
+  "links": [
+   {
+    "title": "MoMath new location sneak peek",
+    "source": "Mommy Poppins",
+    "url": "https://www.mommypoppins.com/new-york-city-kids/museums/momath-new-location-sneak-peek"
+   },
+   {
+    "title": "National Museum of Mathematics Moving to 34K SF at 635 Avenue of the Americas",
+    "source": "Commercial Observer",
+    "url": "https://commercialobserver.com/2024/11/national-museum-mathematics-lease-635-avenue-of-americas/"
+   }
+  ]
+ },
+ {
+  "name": "Printed Matter",
+  "kind": "books",
+  "neighborhood": "Chelsea",
+  "address": "231 11th Ave, New York, NY",
+  "rank": 1,
+  "blurb": "A nonprofit shop for books made by artists, founded in 1976 by a group including Sol LeWitt and Lucy Lippard. It turned 50 in 2026 and holds over 15,000 artists' books, zines and periodicals on two levels.",
+  "tags": [
+   "artists' books",
+   "zines",
+   "nonprofit",
+   "exhibitions"
+  ],
+  "links": [
+   {
+    "title": "Printed Matter Marks 50 Years",
+    "source": "FAD Magazine",
+    "url": "https://fadmagazine.com/2026/04/10/printed-matter-50th-anniversary-program/"
+   },
+   {
+    "title": "Printed Matter Toasts to 50 Years With Ed Ruscha, Joan Jonas, and Larry Gagosian",
+    "source": "Cultured",
+    "url": "https://culturedmag.com/article/2026/04/24/parties-printed-matter-50th-anniversary/"
+   }
+  ]
+ },
+ {
+  "name": "The Museum at FIT",
+  "kind": "museum",
+  "neighborhood": "Chelsea",
+  "address": "227 W 27th St, New York, NY",
+  "rank": 3,
+  "blurb": "The fashion school's museum is free and draws on about 50,000 garments, fabrics and accessories, some from the 5th century. Temporary shows focus on one designer or on fashion's place in society.",
+  "tags": [
+   "fashion",
+   "free",
+   "costume",
+   "design"
+  ],
+  "links": [
+   {
+    "title": "The Museum at FIT",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/museums/the-museum-at-fit"
+   },
+   {
+    "title": "40 Best Museums in New York City 2026",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/attractions/museums-in-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Sid Gold's Request Room",
+  "kind": "music",
+  "neighborhood": "Chelsea",
+  "address": "165 W 26th St, New York, NY",
+  "rank": 3,
+  "blurb": "Karaoke with a live pianist, six nights a week, in a small lounge behind the front bar. You sing to the whole room, so pick something you know. No cover, a two-drink minimum, and tip the piano player.",
+  "tags": [
+   "piano karaoke",
+   "singing",
+   "late night",
+   "bar"
+  ],
+  "links": [
+   {
+    "title": "Sid Gold's Request Room",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/sid-golds-request-room"
+   },
+   {
+    "title": "The 11 Best Bars In Chelsea",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/the-best-places-to-drink-in-chelsea"
+   }
+  ]
+ },
+ {
+  "name": "Peter McManus Cafe",
+  "kind": "beer",
+  "neighborhood": "Chelsea",
+  "address": "152 7th Ave, New York, NY",
+  "rank": 3,
+  "blurb": "A longtime Chelsea pub with a fluorescent light fixture, peeling vinyl stools and a bar nearly a century older than its TV. Order a beer and the tater tots, which come out properly crisp.",
+  "tags": [
+   "irish pub",
+   "tater tots",
+   "sports",
+   "old bar"
+  ],
+  "links": [
+   {
+    "title": "Peter McManus Cafe",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/peter-mcmanus-cafe"
+   },
+   {
+    "title": "The 11 Best Bars In Chelsea",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/the-best-places-to-drink-in-chelsea"
+   }
+  ]
+ },
+ {
+  "name": "Los Tacos No. 1",
+  "kind": "taco",
+  "neighborhood": "Chelsea",
+  "address": "75 9th Ave, New York, NY",
+  "rank": 2,
+  "blurb": "The original stand in Chelsea Market, opened by three friends in 2013 to sell Tijuana-style tacos. If the line is long, the hallway to the left leads to their seafood counter, Los Mariscos.",
+  "tags": [
+   "tacos",
+   "chelsea market",
+   "tijuana-style",
+   "counter"
+  ],
+  "links": [
+   {
+    "title": "Los Tacos No.1",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/los-tacos-no-1"
+   },
+   {
+    "title": "Los Tacos No. 1",
+    "source": "Chelsea Market",
+    "url": "https://www.chelseamarket.com/directory-all/los-tacos-no-1"
+   },
+   {
+    "title": "13 Best Restaurants in Chelsea, NYC, to Book Right Now",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/best-chelsea-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Charlotte Patisserie",
+  "kind": "bakery",
+  "neighborhood": "Chelsea",
+  "address": "78 7th Ave, New York, NY",
+  "rank": 3,
+  "blurb": "Siblings Michael Lechowicz and Magda Stefanske brought their Greenpoint bakery to Manhattan in January 2026. Get a paczki, the Polish doughnut, filled with rose hip or plum butter, or a slice of opera cake.",
+  "tags": [
+   "polish doughnuts",
+   "french pastry",
+   "cakes",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Greenpoint Bakery Charlotte Patisserie is Opening in Manhattan: What Desserts to Order",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/beloved-greenpoint-bakery-charlotte-patisserie-is-opening-in-manhattan-this-week-011326"
+   }
+  ]
+ },
+ {
+  "name": "S&P Lunch",
+  "kind": "deli",
+  "neighborhood": "Flatiron",
+  "address": "174 5th Ave, New York, NY",
+  "rank": 2,
+  "blurb": "The Court Street Grocers team took over the old Eisenberg's, a lunch counter since 1929, and kept its sign. Sit at the counter for matzo ball soup, latkes or a burger topped with pastrami.",
+  "tags": [
+   "lunch counter",
+   "jewish deli",
+   "pastrami",
+   "luncheonette"
+  ],
+  "links": [
+   {
+    "title": "S&P Lunch",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/sandplunch"
+   },
+   {
+    "title": "The Best Lunch In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-lunch-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Ditto",
+  "kind": "coffee",
+  "neighborhood": "Union Square",
+  "address": "13 E 16th St, New York, NY",
+  "rank": 3,
+  "blurb": "Chef and food writer Andy Baraghani opened this breakfast and lunch counter in late 2026. Try the orange blossom yogurt with tahini granola, or after noon the green tahini chicken salad on sourdough.",
+  "tags": [
+   "breakfast",
+   "lunch",
+   "iranian influence",
+   "counter service",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Ditto makes an exciting case for the breakfast meeting",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/ditto"
+   },
+   {
+    "title": "NYC's New Restaurant Openings",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/new-nyc-restaurants-openings"
+   }
+  ]
+ },
+ {
+  "name": "Old Town Bar",
+  "kind": "beer",
+  "neighborhood": "Gramercy",
+  "address": "45 E 18th St, New York, NY",
+  "rank": 2,
+  "blurb": "Open since 1892, with a marble bar, vintage urinals and a dumbwaiter said to be the oldest still working in the city. Get a pitcher and a cheeseburger upstairs or down.",
+  "tags": [
+   "historic bar",
+   "burger",
+   "1892",
+   "pitchers"
+  ],
+  "links": [
+   {
+    "title": "Old Town Bar",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/old-town-bar"
+   },
+   {
+    "title": "Where To Have A Sit-Down Dinner After 11pm",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/restaurants-open-late-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Caffè Panna",
+  "kind": "icecream",
+  "neighborhood": "Gramercy",
+  "address": "77 Irving Pl, New York, NY",
+  "rank": 3,
+  "blurb": "Hallie Meyer's Rome-inspired ice cream shop changes its flavors often. If Aud's Dream is on, get it: vanilla sweet cream with a salty peanut butter swirl.",
+  "tags": [
+   "ice cream",
+   "italian",
+   "coffee",
+   "rotating flavors"
+  ],
+  "links": [
+   {
+    "title": "Caffè Panna",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/caffe-panna"
+   },
+   {
+    "title": "Sweet City Guides: New York's Best Bakeries",
+    "source": "Sweet City",
+    "url": "https://sweetcity.substack.com/p/best-bakeries-hype-classic-nyc-2026"
+   }
+  ]
+ },
+ {
+  "name": "Ambassadors Clubhouse",
+  "kind": "curry",
+  "neighborhood": "NoMad",
+  "address": "1245 Broadway, New York, NY",
+  "rank": 2,
+  "blurb": "The first US outpost of a London Punjabi restaurant, new in 2026, over two floors. Order the beetroot raj kachori, butter chicken chops and the lamb seekh kebab made only for New York. Baked Alaska is lit at the table.",
+  "tags": [
+   "punjabi",
+   "indian",
+   "kebabs",
+   "london import",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Ambassadors Clubhouse is a capital R restaurant with undeniable charisma",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/ambassadors-clubhouse-nyc"
+   },
+   {
+    "title": "NYC's Best New Restaurants Of 2026",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-new-restaurants-new-york-2026"
+   }
+  ]
+ }
+]

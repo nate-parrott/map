@@ -124,7 +124,7 @@ fn hash(p: vec2<f32>) -> f32 {
   if (!pinned) { sh = shadow_narrow(i.world + n * 2.4); }
   sh *= cloud_shade(i.world.xy);
   let wrap = clamp((nl + 0.30) / 1.30, 0.0, 1.0);
-  let key = wrap * wrap * mix(0.0, 1.0, sh);
+  let key = wrap * wrap * mix(0.3, 1.0, sh);
   // Warm scatter right at the terminator - the "soft clay" cue.
   let term = exp(-nl * nl * 14.0) * sh * 0.22;
 

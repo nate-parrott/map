@@ -144,7 +144,7 @@ float shadow_wide(
                     float _e36 = y;
                     float _e40 = y;
                     float _e41 = x;
-                    float _e48 = shadow_tap(p_3, metal::float2(_e35 + (_e36 * 0.35), _e40 - (_e41 * 0.35)) * 2.5, frame, shadow_tex, shadow_smp);
+                    float _e48 = shadow_tap(p_3, metal::float2(_e35 + (_e36 * 0.35), _e40 - (_e41 * 0.35)) * 3.6, frame, shadow_tex, shadow_smp);
                     s = _e34 + _e48;
                 }
             }
@@ -263,7 +263,7 @@ fragment fs_mainOutput fs_main(
     float ao = 1.0 - (0.5 * metal::smoothstep(0.5, 26.0, _e9.w));
     float _e23 = frame.params.y;
     metal::float3 tint = _e9.xyz / metal::float3(metal::max(((_e9.w / _e23) * 3.0) + 0.12, 0.12));
-    m = metal::mix(metal::float3(0.6, 0.55, 0.68), metal::float3(1.0), s_2);
+    m = metal::mix(metal::float3(0.74, 0.7, 0.8), metal::float3(1.0), s_2);
     metal::float3 _e41 = m;
     m = _e41 * metal::mix(metal::float3(0.62, 0.5, 0.5), metal::float3(1.0), ao);
     metal::float3 _e50 = m;

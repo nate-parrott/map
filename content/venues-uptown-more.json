@@ -1,0 +1,988 @@
+[
+ {
+  "name": "Lina",
+  "kind": "restaurant",
+  "neighborhood": "Inwood",
+  "address": "3855 10th Ave, New York, NY",
+  "rank": 2,
+  "blurb": "A cash-only Dominican dining room near the top of the island, with portions to match. Order mofongo with garlicky shrimp or the roast chicken, add tostones, and drink a morir soñando, which is orange juice and milk over ice.",
+  "tags": [
+   "dominican",
+   "mofongo",
+   "cash only",
+   "big portions"
+  ],
+  "links": [
+   {
+    "title": "Lina",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/lina"
+   },
+   {
+    "title": "Where to get great Dominican food in Washington Heights and Inwood",
+    "source": "Gothamist",
+    "url": "https://tollbit.gothamist.com/arts-entertainment/where-to-get-great-dominican-food-in-washington-heights-and-inwood"
+   }
+  ]
+ },
+ {
+  "name": "Choc NYC",
+  "kind": "bakery",
+  "neighborhood": "Inwood",
+  "address": "4996 Broadway, New York, NY",
+  "rank": 3,
+  "blurb": "Croissants, tarts and layer cakes are all baked in the back. Come early, before they sell out, for a caramelized croissant or a pistachio eclair.",
+  "tags": [
+   "pastry",
+   "croissants",
+   "cakes",
+   "tarts"
+  ],
+  "links": [
+   {
+    "title": "Choc NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/choc-nyc"
+   },
+   {
+    "title": "The Sweet Life in Harlem and Beyond: 15 Bakeries and Dessert Spots",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/the-sweet-life-in-harlem-and-beyond-10-bakeries-and-dessert-shops-where-you-can-treat-yourself"
+   }
+  ]
+ },
+ {
+  "name": "Dyckman Farmhouse Museum",
+  "kind": "museum",
+  "neighborhood": "Inwood",
+  "address": "4881 Broadway, New York, NY",
+  "rank": 2,
+  "blurb": "Manhattan's last farmhouse, a Dutch Colonial house dating to 1784, has been a museum since 1916. A Hessian military hut stands on the grounds. Open Fridays and Saturdays only.",
+  "tags": [
+   "historic house",
+   "dutch colonial",
+   "farm",
+   "garden"
+  ],
+  "links": [
+   {
+    "title": "Dyckman Farmhouse Museum",
+    "source": "Open House New York",
+    "url": "https://ohny.org/place/dyckman-farmhouse-museum/"
+   },
+   {
+    "title": "Visit",
+    "source": "Dyckman Farmhouse Museum",
+    "url": "https://dyckmanfarmhouse.org/visit/"
+   }
+  ]
+ },
+ {
+  "name": "Lost Borough Ice Cream",
+  "kind": "icecream",
+  "neighborhood": "Inwood",
+  "address": "4791 Broadway, New York, NY",
+  "rank": 3,
+  "blurb": "The Yonkers ice cream shop opened this second location in summer 2026. Flavors nod to the neighborhood: bizcocho, coquito, Bustelo, and a rose, cherry and praline pecan scoop called the Fort Tryon.",
+  "tags": [
+   "ice cream",
+   "cookies",
+   "new",
+   "dominican flavors"
+  ],
+  "links": [
+   {
+    "title": "Lost Borough Ice Cream to open 2nd New York shop in Inwood",
+    "source": "Fast Casual",
+    "url": "https://www.fastcasual.com/news/lost-borough-ice-cream-to-open-2nd-new-york-shop-in-inwood/"
+   },
+   {
+    "title": "All the Notable New Restaurants and Bars That Have Opened in Harlem and Beyond",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/all-the-notable-new-restaurants-that-have-recently-opened-in-harlem-and-beyond"
+   }
+  ]
+ },
+ {
+  "name": "Fountain Bookshop",
+  "kind": "books",
+  "neighborhood": "Hudson Heights",
+  "address": "803 W 187th St, New York, NY",
+  "rank": 3,
+  "blurb": "A pastry chef opened this small bookshop in 2024 and gave it an ice cream counter and an old-fashioned soda fountain. Shelves lean to mystery, romance and fantasy, with Spanish-language fiction for adults and kids.",
+  "tags": [
+   "bookshop",
+   "ice cream",
+   "soda fountain",
+   "storytime"
+  ],
+  "links": [
+   {
+    "title": "This new bookstore in Washington Heights wants to double as a neighborhood hangout spot",
+    "source": "Time Out",
+    "url": "https://timeout.com/newyork/news/this-new-bookstore-in-washington-heights-wants-to-double-as-a-neighborhood-hangout-spot-112524"
+   },
+   {
+    "title": "Fountain Bookshop",
+    "source": "Fountain Bookshop",
+    "url": "https://fountainbookshop.com/"
+   }
+  ]
+ },
+ {
+  "name": "Le Chéile",
+  "kind": "beer",
+  "neighborhood": "Hudson Heights",
+  "address": "839 W 181st St, New York, NY",
+  "rank": 3,
+  "blurb": "An Irish pub on two floors with a view of the George Washington Bridge. The kitchen sends out shepherd’s pie, bangers and mash, and wings.",
+  "tags": [
+   "irish pub",
+   "bridge view",
+   "live music",
+   "guinness"
+  ],
+  "links": [
+   {
+    "title": "Le Chéile",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/le-cheile"
+   },
+   {
+    "title": "9 Great Spots to Celebrate St. Patrick's Day in Upper Manhattan",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/9-fun-spots-to-celebrate-st-patrick-s-day-in-upper-manhattan"
+   }
+  ]
+ },
+ {
+  "name": "United Palace",
+  "kind": "theater",
+  "neighborhood": "Washington Heights",
+  "address": "4140 Broadway, New York, NY",
+  "rank": 1,
+  "blurb": "Thomas Lamb designed this 1930 movie palace, the fifth of Loew's Wonder Theatres. A church bought it in 1969 and still shares it with concerts and classic films. The lobby elevator still needs an operator, and the 2023 Tony Awards were held here.",
+  "tags": [
+   "movie palace",
+   "concerts",
+   "landmark",
+   "classic films"
+  ],
+  "links": [
+   {
+    "title": "The Top 10 Secrets of the United Palace in Washington Heights",
+    "source": "Untapped New York",
+    "url": "https://www.untappedcities.com/united-palace-nyc/"
+   },
+   {
+    "title": "United Palace",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/United_Palace"
+   }
+  ]
+ },
+ {
+  "name": "Boogie Lab Bakery & Bistro",
+  "kind": "bakery",
+  "neighborhood": "Washington Heights",
+  "address": "4015 Broadway, New York, NY",
+  "rank": 2,
+  "blurb": "The first U.S. shop from a Zagreb sourdough bakery, opened with the owners of Delmonico's in September 2026. Get olive focaccia or a passion fruit croissant by day; the bistro side, added in October, serves sourdough pasta at night.",
+  "tags": [
+   "sourdough",
+   "focaccia",
+   "croatian",
+   "pasta",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Boogie Lab Bakery & Bistro",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/boogie"
+   },
+   {
+    "title": "Delmonico's Hospitality Group Opens Boogie Bakery & Bistro in Washington Heights",
+    "source": "FSR Magazine",
+    "url": "https://www.fsrmagazine.com/industry-news/delmonicos-hospitality-group-opens-boogie-bakery-bistro-in-new-york-citys-washington-heights-neighborhood/"
+   },
+   {
+    "title": "Croatian Boogie Lab opens first artisan bakery in New York",
+    "source": "Croatia Week",
+    "url": "https://www.croatiaweek.com/croatian-boogie-lab-opens-artisan-bakery-new-york/"
+   }
+  ]
+ },
+ {
+  "name": "Wepa Arepa",
+  "kind": "restaurant",
+  "neighborhood": "Washington Heights",
+  "address": "2 Fort Washington Ave, New York, NY",
+  "rank": 3,
+  "blurb": "A small Venezuelan spot that opened in July 2026 at the corner of Broadway. There are eight kinds of arepa, other Venezuelan bites, and wine.",
+  "tags": [
+   "venezuelan",
+   "arepas",
+   "wine",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "All the Notable New Restaurants and Bars That Have Opened in Harlem and Beyond",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/all-the-notable-new-restaurants-that-have-recently-opened-in-harlem-and-beyond"
+   }
+  ]
+ },
+ {
+  "name": "Hispanic Society Museum & Library",
+  "kind": "museum",
+  "neighborhood": "Washington Heights",
+  "address": "613 W 155th St, New York, NY",
+  "rank": 1,
+  "blurb": "Go for Sorolla’s Vision of Spain, 14 large oil paintings commissioned in 1911. The main building on Audubon Terrace reopened in 2023 after six years of renovation. Admission is free, Thursday to Sunday.",
+  "tags": [
+   "spanish art",
+   "sorolla",
+   "free",
+   "beaux arts"
+  ],
+  "links": [
+   {
+    "title": "The Hispanic Society of America",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/museums/the-hispanic-society-of-america"
+   },
+   {
+    "title": "Free museum days at NYC museums",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/museums/free-museum-days-in-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Parlor Entertainment",
+  "kind": "music",
+  "neighborhood": "Sugar Hill",
+  "address": "555 Edgecombe Ave, New York, NY",
+  "rank": 1,
+  "blurb": "Marjorie Eliot has hosted Sunday jazz in her third-floor apartment, 3F, for over 30 years. She began the concerts in memory of her son Philip, and another son, Rudel Drears, plays piano. Strangers are welcome.",
+  "tags": [
+   "jazz",
+   "living room",
+   "sunday",
+   "piano"
+  ],
+  "links": [
+   {
+    "title": "Harlem legend Marjorie Elliot keeps decades-long Sunday jazz tradition alive in her living room",
+    "source": "ABC7 New York",
+    "url": "https://abc7ny.com/post/harlem-legend-marjorie-elliot-keeps-decadeslong-sunday-jazz-tradition-alive-living-room/18649382/"
+   },
+   {
+    "title": "Parlor Entertainment Nears 30 Years of Jazz Therapy",
+    "source": "The Fordham Observer",
+    "url": "https://fordhamobserver.com/75655/recent/arts-and-culture/parlor-entertainment-nears-30-years-of-jazz-therapy"
+   },
+   {
+    "title": "Marjorie Eliot's Harlem apartment jazz concerts going strong in its 3rd decade",
+    "source": "Big Apple Jazz",
+    "url": "https://bigapplejazz.com/2025/01/24/marjorie-eliots-harlem-apartment-jazz-concerts-going-strong-in-its-3rd-decade/"
+   }
+  ]
+ },
+ {
+  "name": "The Chipped Cup",
+  "kind": "coffee",
+  "neighborhood": "Hamilton Heights",
+  "address": "3610 Broadway, New York, NY",
+  "rank": 3,
+  "blurb": "A long-running basement coffee shop done up with Victorian touches. In decent weather, take your cup through to the back patio.",
+  "tags": [
+   "coffee",
+   "basement",
+   "patio",
+   "victorian"
+  ],
+  "links": [
+   {
+    "title": "The Best Places to Enjoy Coffee in Harlem Right Now",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/7-harlem-coffee-shops-with-terrific-outdoor-seating"
+   },
+   {
+    "title": "The Chipped Cup",
+    "source": "The Chipped Cup",
+    "url": "https://chippedcupcoffee.com/"
+   }
+  ]
+ },
+ {
+  "name": "Famous Fish Market",
+  "kind": "seafood",
+  "neighborhood": "Sugar Hill",
+  "address": "684 St Nicholas Ave, New York, NY",
+  "rank": 3,
+  "blurb": "The same family has run this takeout fish fry since 1974. Get whiting, either loose in a paper basket or stacked on sliced bread, with hot and tartar sauce, and carry it to Jackie Robinson Park.",
+  "tags": [
+   "fried fish",
+   "whiting",
+   "takeout",
+   "family run"
+  ],
+  "links": [
+   {
+    "title": "Famous Fish Market",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/famous-fish-market"
+   },
+   {
+    "title": "The Best Restaurants In Harlem",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/where-to-eat-in-harlem"
+   }
+  ]
+ },
+ {
+  "name": "ia Georgian Kitchen",
+  "kind": "restaurant",
+  "neighborhood": "Hamilton Heights",
+  "address": "1618 Amsterdam Ave, New York, NY",
+  "rank": 3,
+  "blurb": "Opened in August 2026 by the team behind Lucille's, and open from breakfast onward. The menu is Georgian: several kinds of khachapuri, khinkali dumplings, lamb kebabs and roast Cornish hen.",
+  "tags": [
+   "georgian",
+   "khachapuri",
+   "khinkali",
+   "breakfast",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "ia Georgian Kitchen",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/ia-georgian-kitchen"
+   },
+   {
+    "title": "All the Notable New Restaurants and Bars That Have Opened in Harlem and Beyond",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/all-the-notable-new-restaurants-that-have-recently-opened-in-harlem-and-beyond"
+   }
+  ]
+ },
+ {
+  "name": "Schomburg Center for Research in Black Culture",
+  "kind": "museum",
+  "neighborhood": "Harlem",
+  "address": "515 Malcolm X Blvd, New York, NY",
+  "rank": 2,
+  "blurb": "The New York Public Library's center for Black history recently turned 100. Its fall 2026 exhibition looked at the personal library of Arturo Schomburg, the collector it is named for.",
+  "tags": [
+   "library",
+   "black history",
+   "exhibitions",
+   "archives"
+  ],
+  "links": [
+   {
+    "title": "The Ultimate Visitor's Guide to Harlem",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/the-ultimate-visitor-s-guide-to-harlem-the-best-things-to-see-and-do-plus-where-to-eat-nearby"
+   }
+  ]
+ },
+ {
+  "name": "Urban Civil Rights Museum",
+  "kind": "museum",
+  "neighborhood": "Harlem",
+  "address": "117 W 125th St, New York, NY",
+  "rank": 2,
+  "blurb": "This museum opened in fall 2026 on the fourth floor of the Urban League Empowerment Center. Its exhibits run from the transatlantic slave trade to present-day Harlem. Open Wednesday to Sunday.",
+  "tags": [
+   "civil rights",
+   "history",
+   "new",
+   "125th street"
+  ],
+  "links": [
+   {
+    "title": "16 Fun Things to Do This Weekend in Harlem and Beyond",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/10-fun-things-to-do-in-harlem-and-washington-heights-this-weekend"
+   },
+   {
+    "title": "Here's What's New, and Still on the Horizon, on Harlem's Rapidly-Transforming 125th Street",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/what-s-new-and-still-on-the-horizon-on-harlem-s-rapidly-transforming-125th-street"
+   }
+  ]
+ },
+ {
+  "name": "Lee Lee's Baked Goods",
+  "kind": "bakery",
+  "neighborhood": "Harlem",
+  "address": "283 W 118th St, New York, NY",
+  "rank": 2,
+  "blurb": "Alvin Lee Smalls is the man behind the rugelach here, rolled with apricot, raspberry or chocolate. The shop also sells cookies and pies.",
+  "tags": [
+   "rugelach",
+   "cookies",
+   "pies",
+   "bakery"
+  ],
+  "links": [
+   {
+    "title": "The Sweet Life in Harlem and Beyond: 15 Bakeries and Dessert Spots",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/the-sweet-life-in-harlem-and-beyond-10-bakeries-and-dessert-shops-where-you-can-treat-yourself"
+   }
+  ]
+ },
+ {
+  "name": "Bo's Bagels",
+  "kind": "bagel",
+  "neighborhood": "Harlem",
+  "address": "235 W 116th St, New York, NY",
+  "rank": 3,
+  "blurb": "Harlem’s go-to for bagels, baked in the back of the shop, with black sesame seeds in the everything mix. Try the Nacho Camacho: chili and jalapeño cream cheese on a three-cheese bagel.",
+  "tags": [
+   "bagels",
+   "breakfast",
+   "lox",
+   "sandwiches"
+  ],
+  "links": [
+   {
+    "title": "Bo's Bagels",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/bos-bagels"
+   },
+   {
+    "title": "The Best Bagels In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-bagels-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Safari",
+  "kind": "restaurant",
+  "neighborhood": "Harlem",
+  "address": "55 St Nicholas Ave, New York, NY",
+  "rank": 2,
+  "blurb": "The Infatuation calls this the city’s only dedicated Somali restaurant. It moved here after a fire closed the 116th Street original for about a year. Order hilib ari, roast goat over yellow rice, with sambusas and cardamom tea.",
+  "tags": [
+   "somali",
+   "goat",
+   "halal",
+   "tea"
+  ],
+  "links": [
+   {
+    "title": "Safari",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/safari"
+   },
+   {
+    "title": "The Best Restaurants In Harlem",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/where-to-eat-in-harlem"
+   }
+  ]
+ },
+ {
+  "name": "Taco Mix",
+  "kind": "taco",
+  "neighborhood": "East Harlem",
+  "address": "234 E 116th St, New York, NY",
+  "rank": 1,
+  "blurb": "This El Barrio taqueria, known for its al pastor, came in at No. 70 on the New York Times list of the city’s 100 best restaurants in 2026. A second counter opened in Inwood that March.",
+  "tags": [
+   "tacos",
+   "al pastor",
+   "mexican",
+   "counter service"
+  ],
+  "links": [
+   {
+    "title": "Harlem Named One of the 'Standout Neighborhoods for the Best Restaurants in NYC' by the New York Times",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/harlem-is-named-as-one-of-the-standout-neighborhoods-for-the-best-restaurants-by-the-new-york-time"
+   },
+   {
+    "title": "All the Notable New Restaurants and Bars That Have Opened in Harlem and Beyond",
+    "source": "The Curious Uptowner",
+    "url": "https://www.thecuriousuptowner.com/post/all-the-notable-new-restaurants-that-have-recently-opened-in-harlem-and-beyond"
+   }
+  ]
+ },
+ {
+  "name": "Cocotazo",
+  "kind": "restaurant",
+  "neighborhood": "East Harlem",
+  "address": "349 E 109th St, New York, NY",
+  "rank": 2,
+  "blurb": "Chef Frances Roman moved from market stalls to this sit-down Puerto Rican restaurant in December 2025. Start with bacalaito, a thin cod fritter, then the tripleta, a sandwich of pernil, steak and chicken.",
+  "tags": [
+   "puerto rican",
+   "tripleta",
+   "bacalaito",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Cocotazo",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/cocotazo"
+   },
+   {
+    "title": "The Best Restaurants In East Harlem",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/east-harlem-restaurants"
+   },
+   {
+    "title": "Small businesses, advocates urge New Yorkers to shop local",
+    "source": "NY1",
+    "url": "https://ny1.com/nyc/all-boroughs/news/2026/11/29/treat-every-day-like-small-business-saturday-cocotazo-owner-calls-for-people-to-support-local-businesses"
+   }
+  ]
+ },
+ {
+  "name": "Creola",
+  "kind": "restaurant",
+  "neighborhood": "East Harlem",
+  "address": "1261 Park Ave, New York, NY",
+  "rank": 2,
+  "blurb": "Top Chef alum Lana Lagomarsini opened this 14-seat room in September 2026 and named it for her grandmother. The $125 tasting menu has run from scallops in Alabama white sauce to an oxtail patty en croute.",
+  "tags": [
+   "tasting menu",
+   "southern",
+   "african diaspora",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Chef-owner Lana Lagomarsini launched her first restaurant in just six months, but she was conceptualizing it for years",
+    "source": "Restaurant Business",
+    "url": "https://www.restaurantbusinessonline.com/operations/chef-owner-lana-lagomarsini-launched-her-first-restaurant-just-six-months-she-was"
+   },
+   {
+    "title": "Top Chef Semifinalist Opens a New Restaurant on NYC's Upper East Side",
+    "source": "What Now",
+    "url": "https://whatnow.com/new-york/restaurants/top-chef-semifinalist-opens-a-new-restaurant-on-nycs-upper-east-side/"
+   }
+  ]
+ },
+ {
+  "name": "Papaya King",
+  "kind": "grill",
+  "neighborhood": "Yorkville",
+  "address": "206 E 86th St, New York, NY",
+  "rank": 3,
+  "blurb": "The hot dog counter that dates to 1932 closed its original corner shop in 2022 and reopened here. The menu is unchanged: hot dogs, a knish, and the papaya drink, eaten standing.",
+  "tags": [
+   "hot dogs",
+   "papaya",
+   "counter",
+   "classic"
+  ],
+  "links": [
+   {
+    "title": "Papaya King",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/papaya-king"
+   },
+   {
+    "title": "The Best Restaurants On The Upper East Side",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/upper-east-side-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Lexington Candy Shop",
+  "kind": "restaurant",
+  "neighborhood": "Upper East Side",
+  "address": "1226 Lexington Ave, New York, NY",
+  "rank": 2,
+  "blurb": "A luncheonette run by three generations of one family and their partners since 1925. Sit at the counter by the griddle for a tuna melt and a chocolate egg cream. Service takes its time.",
+  "tags": [
+   "luncheonette",
+   "egg cream",
+   "diner",
+   "counter"
+  ],
+  "links": [
+   {
+    "title": "Lexington Candy Shop",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/lexington-candy-shop"
+   },
+   {
+    "title": "Iconic New York Food",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/iconic-new-york-food"
+   }
+  ]
+ },
+ {
+  "name": "Bread Ahead",
+  "kind": "bakery",
+  "neighborhood": "Yorkville",
+  "address": "1571 2nd Ave, New York, NY",
+  "rank": 3,
+  "blurb": "The London bakery and baking school opened this counter in December 2026. It is known for filled donuts, and also makes croissants and sourdough pizza. There are no seats.",
+  "tags": [
+   "donuts",
+   "london",
+   "sourdough",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Bread Ahead",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/bread-ahead-upper-east-side"
+   },
+   {
+    "title": "NYC's New Restaurant Openings",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/new-nyc-restaurants-openings"
+   }
+  ]
+ },
+ {
+  "name": "Albertine",
+  "kind": "books",
+  "neighborhood": "Upper East Side",
+  "address": "972 5th Ave, New York, NY",
+  "rank": 2,
+  "blurb": "The French Embassy’s cultural office runs this bookshop on Fifth Avenue. It hosts author talks, book clubs and a Proust reading group. Closed Wednesdays, Sundays and Mondays.",
+  "tags": [
+   "french",
+   "bookshop",
+   "author talks",
+   "museum mile"
+  ],
+  "links": [
+   {
+    "title": "Albertine",
+    "source": "Albertine",
+    "url": "https://www.albertine.com/"
+   }
+  ]
+ },
+ {
+  "name": "Isle of Capri",
+  "kind": "restaurant",
+  "neighborhood": "Lenox Hill",
+  "address": "1028 3rd Ave, New York, NY",
+  "rank": 3,
+  "blurb": "A 1955 Italian restaurant that was close to shutting until the owners cleared out the basement in April 2026. It now holds a candlelit Thursday speakeasy with live music, and videos of it have kept the place booked for weeks.",
+  "tags": [
+   "italian",
+   "speakeasy",
+   "live music",
+   "old school"
+  ],
+  "links": [
+   {
+    "title": "A Forgotten Basement Has Saved One of the Upper East Side's Oldest Restaurants",
+    "source": "East Side Feed",
+    "url": "https://eastsidefeed.com/food-and-drink/a-forgotten-basement-has-saved-one-of-the-upper-east-sides-oldest-restaurants/"
+   }
+  ]
+ },
+ {
+  "name": "Nicholas Roerich Museum",
+  "kind": "museum",
+  "neighborhood": "Upper West Side",
+  "address": "319 W 107th St, New York, NY",
+  "rank": 2,
+  "blurb": "Three floors of a townhouse near Riverside Drive, hung with more than 150 paintings by the Russian artist Nicholas Roerich, including scenes of the Himalayas. Entry is free and needs no ticket. Closed Mondays.",
+  "tags": [
+   "free",
+   "paintings",
+   "himalayas",
+   "townhouse"
+  ],
+  "links": [
+   {
+    "title": "A Post-Grad's Guide to Art on the Upper West Side",
+    "source": "West Side Rag",
+    "url": "https://www.westsiderag.com/2026/11/11/arts-and-crafts-a-post-grads-guide-to-art-on-the-upper-west-side"
+   },
+   {
+    "title": "Nicholas Roerich Museum",
+    "source": "Nicholas Roerich Museum",
+    "url": "https://www.roerich.org/"
+   }
+  ]
+ },
+ {
+  "name": "Consuelo",
+  "kind": "restaurant",
+  "neighborhood": "Upper West Side",
+  "address": "224 W 104th St, New York, NY",
+  "rank": 2,
+  "blurb": "The owners of Cocina Consuelo in Hamilton Heights opened this larger second place in May 2026. Corn for the tortillas is ground in the basement. Order duck leg in black mole at dinner, or the thick masa pancake at brunch.",
+  "tags": [
+   "mexican",
+   "mole",
+   "brunch",
+   "masa",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Consuelo",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/cocina-consuelo-upper-west-side"
+   },
+   {
+    "title": "Consuelo, a Mexican Restaurant, Opens in the Former Malaysia Grill Space on West 104th Street",
+    "source": "I Love the Upper West Side",
+    "url": "https://www.ilovetheupperwestside.com/consuelo-a-mexican-restaurant-opens-in-the-former-malaysia-grill-space-on-west-104th-street/"
+   }
+  ]
+ },
+ {
+  "name": "Knitty City",
+  "kind": "shop",
+  "neighborhood": "Upper West Side",
+  "address": "208 W 79th St, New York, NY",
+  "rank": 3,
+  "blurb": "A yarn shop that doubles as a clubhouse, with knitting and crochet classes, work-in-progress nights on Wednesdays, and a free mending circle out front on Fridays.",
+  "tags": [
+   "yarn",
+   "knitting",
+   "classes",
+   "crafts"
+  ],
+  "links": [
+   {
+    "title": "A Post-Grad's Guide to Art on the Upper West Side",
+    "source": "West Side Rag",
+    "url": "https://www.westsiderag.com/2026/11/11/arts-and-crafts-a-post-grads-guide-to-art-on-the-upper-west-side"
+   },
+   {
+    "title": "Knitty City",
+    "source": "Knitty City",
+    "url": "https://knittycitynyc.com/"
+   }
+  ]
+ },
+ {
+  "name": "La Dinastia",
+  "kind": "restaurant",
+  "neighborhood": "Upper West Side",
+  "address": "145 W 72nd St, New York, NY",
+  "rank": 3,
+  "blurb": "Chino Latino cooking since 1986, served in big booths under photos of famous customers. Get the boneless chicharrones de pollo with lemon and green sauce, and a rum nutcracker.",
+  "tags": [
+   "chino latino",
+   "chicharrones",
+   "booths",
+   "fried rice"
+  ],
+  "links": [
+   {
+    "title": "La Dinastia",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/la-dinastia-72"
+   },
+   {
+    "title": "The Best Restaurants On The Upper West Side",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/upper-west-side-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Pinks Cantina",
+  "kind": "taco",
+  "neighborhood": "Roosevelt Island",
+  "address": "455 Main St, New York, NY",
+  "rank": 3,
+  "blurb": "A couple who live on the island opened this tiny counter in December 2025. The best-known order is a chopped cheese burrito, and there are Korean-style K Town tacos. Orders come with a ball-run game that can win a prize for next time.",
+  "tags": [
+   "tacos",
+   "burritos",
+   "kids",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Meet husband and wife owners Alex and Kat of recently opened Roosevelt Island Pinks Cantina",
+    "source": "Roosevelt Islander",
+    "url": "https://rooseveltislander.com/2026/01/16/meet-husband-wife-owners-alex-kat-of-recently-opened-roosevelt-island-pinks-cantina-restaurant-serving-mexican-fusion-with-a-nyc-twist-food/"
+   },
+   {
+    "title": "A New Mexican Eatery for Family Fun",
+    "source": "Roosevelt Island Historical Society",
+    "url": "https://rihs.us/?p=62957"
+   }
+  ]
+ },
+ {
+  "name": "Danji",
+  "kind": "restaurant",
+  "neighborhood": "Hell's Kitchen",
+  "address": "346 W 52nd St, New York, NY",
+  "rank": 2,
+  "blurb": "Hooni Kim's Korean restaurant reopened in December 2024 after a fire and a long fight with the landlord. The bossam pork belly with aged kimchi is the dish to get, with the crispy tofu to start.",
+  "tags": [
+   "korean",
+   "bossam",
+   "pre-theater",
+   "tofu"
+  ],
+  "links": [
+   {
+    "title": "Danji",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/danji"
+   },
+   {
+    "title": "Danji, New York's Groundbreaking Korean Restaurant, Finally Reopens",
+    "source": "Resy",
+    "url": "https://blog.resy.com/2024/12/danji-nyc/"
+   },
+   {
+    "title": "Where To Eat Before Or After A Broadway Show",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/broadway-restaurants-nyc-theater-district"
+   }
+  ]
+ },
+ {
+  "name": "Nothing Really Matters",
+  "kind": "bar",
+  "neighborhood": "Midtown",
+  "address": "210 W 50th St, New York, NY",
+  "rank": 3,
+  "blurb": "A cocktail bar inside the 50th Street subway station, all black surfaces, neon and a disco ball. Try the Margherita Martini, or the Nueva York, which drinks like eggnog. Two sister bars share the station.",
+  "tags": [
+   "cocktails",
+   "subway",
+   "hidden",
+   "late night"
+  ],
+  "links": [
+   {
+    "title": "Nothing Really Matters",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/bars/nothing-really-matters"
+   },
+   {
+    "title": "The best bars in NYC right now",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/bars/50-best-new-york-bars"
+   }
+  ]
+ },
+ {
+  "name": "Sakagura",
+  "kind": "restaurant",
+  "neighborhood": "Midtown East",
+  "address": "211 E 43rd St, New York, NY",
+  "rank": 2,
+  "blurb": "To find this sake bar, walk through an office lobby, pass the security desk and go down the stairs. Order sashimi, soba and Japanese fried chicken, and book ahead.",
+  "tags": [
+   "izakaya",
+   "sake",
+   "soba",
+   "basement"
+  ],
+  "links": [
+   {
+    "title": "Sakagura",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/sakagura"
+   },
+   {
+    "title": "The Best Restaurants In Midtown",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-midtown"
+   },
+   {
+    "title": "The Best Restaurants Near Grand Central",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/grand-central-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Drama Book Shop",
+  "kind": "books",
+  "neighborhood": "Midtown",
+  "address": "266 W 39th St, New York, NY",
+  "rank": 2,
+  "blurb": "A theater bookshop founded in 1917. Lin-Manuel Miranda and three partners bought it from the longtime owner, and the Hamilton set designer David Korins designed this 2020 home. There is a cafe inside.",
+  "tags": [
+   "theater",
+   "scripts",
+   "bookshop",
+   "cafe"
+  ],
+  "links": [
+   {
+    "title": "About",
+    "source": "Drama Book Shop",
+    "url": "https://dramabookshop.com/pages/about"
+   }
+  ]
+ },
+ {
+  "name": "The Morgan Library & Museum",
+  "kind": "museum",
+  "neighborhood": "Murray Hill",
+  "address": "225 Madison Ave, New York, NY",
+  "rank": 1,
+  "blurb": "J. Pierpont Morgan's private library, now open to everyone, holds three Gutenberg Bibles, Michelangelo drawings and Dickens manuscripts. Renzo Piano's 2006 addition doubled the gallery space. Friday evenings are free.",
+  "tags": [
+   "library",
+   "manuscripts",
+   "gutenberg",
+   "drawings"
+  ],
+  "links": [
+   {
+    "title": "The Morgan Library & Museum",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/museums/the-morgan-library-museum"
+   },
+   {
+    "title": "Free museum days at NYC museums",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/museums/free-museum-days-in-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Baekjeong Black",
+  "kind": "grill",
+  "neighborhood": "Koreatown",
+  "address": "49 W 32nd St, New York, NY",
+  "rank": 2,
+  "blurb": "The barbecue hall that closed in 2024 came back in fall 2026 with two floors in the Martinique building. A $165 set of five beef and pork cuts feeds three or four, and the corn cheese is free. The lounge is downstairs.",
+  "tags": [
+   "korean bbq",
+   "groups",
+   "corn cheese",
+   "new"
+  ],
+  "links": [
+   {
+    "title": "Baekjeong Black",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/baekjong-black"
+   },
+   {
+    "title": "One of New York's greatest KBBQ restaurants has just been resurrected in Koreatown",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/one-of-new-yorks-greatest-kbbq-restaurants-has-just-been-resurrected-in-koreatown-100526"
+   }
+  ]
+ }
+]

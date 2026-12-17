@@ -1161,6 +1161,7 @@
   "kind": "burger",
   "neighborhood": "Jersey City Heights",
   "address": "470 Tonnele Ave, Jersey City, NJ",
+  "at": [-74.06155, 40.74706],
   "rank": 2,
   "blurb": "Built as a diner for the 1939 World's Fair and parked on Tonnele Avenue since 1946, it remains a round counter with a griddle at its heart. Sliders are smashed into onions and cost very little.",
   "tags": [
@@ -1187,6 +1188,7 @@
   "kind": "pizza",
   "neighborhood": "Jersey City Heights",
   "address": "435 Palisade Ave, Jersey City, NJ",
+  "at": [-74.04472, 40.74351],
   "rank": 3,
   "blurb": "Rick Easton's Roman-style slabs are light, crisp and topped with whatever vegetable deserves attention that day. There is no fixed menu, hours are few, and beans or bread may turn out to be the best order.",
   "tags": [

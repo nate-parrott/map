@@ -16,7 +16,7 @@ struct VOut { @builtin(position) pos: vec4<f32>, @location(0) world: vec2<f32> }
   let oc = occlusion(i.world);
   let ao = 1.0 - 0.50 * smoothstep(0.5, 26.0, oc.a);
   let tint = oc.rgb / max(oc.a / frame.params.y * 3.0 + 0.12, 0.12);
-  var m = mix(vec3<f32>(0.60, 0.55, 0.68), vec3<f32>(1.0), s);
+  var m = mix(vec3<f32>(0.74, 0.70, 0.80), vec3<f32>(1.0), s);
   m *= mix(vec3<f32>(0.62, 0.50, 0.50), vec3<f32>(1.0), ao);
   // Colour bleeding from whatever stands nearby.
   m *= mix(vec3<f32>(1.0), vec3<f32>(0.82) + tint * 0.36, smoothstep(0.0, 14.0, oc.a) * 0.5);

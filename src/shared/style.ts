@@ -49,9 +49,9 @@ export function buildingSize(zoom: number, metersPerWorld: number): SizeParams {
 export const cutMeters = (zoom: number) => { const t = Math.max(0, Math.min(1, (zoom - 15.9) / 1.4)); return 24 * 2 ** (5 * (1 - t * t * (3 - 2 * t))); };
 /**
  * How many real buildings may stand, and how far apart (px). Several neighbourhoods in view:
- * a scattering for texture. One neighbourhood: enough to catch its character. Street: all of them.
+ * a scattering for texture (none before z12.5: the widest views belong to the landmarks). One neighbourhood: enough to catch its character. Street: all of them.
  */
-export const buildingShare = (zoom: number) => stops([[11.7, 0], [12, 0.0014], [12.4, 0.003], [13.2, 0.004], [14, 0.011], [14.5, 0.025], [14.8, 0.045], [15.2, 0.14], [15.7, 0.5], [16, 0.6], [16.5, 0.8], [17, 1]], zoom);
+export const buildingShare = (zoom: number) => stops([[12.5, 0], [12.75, 0.003], [13.2, 0.004], [14, 0.011], [14.5, 0.025], [14.8, 0.045], [15.2, 0.14], [15.7, 0.5], [16, 0.6], [16.5, 0.8], [17, 1]], zoom);
 export const buildingGap = (zoom: number) => stops([[11.7, 12], [12.4, 15], [13.2, 28], [13.6, 34], [14, 29], [14.5, 22], [14.8, 16], [15.2, 9], [15.7, 2], [16, 1.2], [16.5, 0.4], [17, 0]], zoom);
 /**
  * A building that has no room yet stands smaller than it is until there is (also in model_vertex.wgsl):
@@ -71,6 +71,9 @@ export const landmarkUnit = (zoom: number, unitMeters: number, scale: number, me
 // with a floor at `unitMeters` so they never shrink below real size.
 const PIN_PX: Stops = [[11, 2.8], [13, 3.5], [14.5, 4.4], [16, 5.2], [17, 5.9], [18, 7], [19, 9]];
 export const pinUnit = (zoom: number) => stops(PIN_PX, zoom);
+/** Venues stand larger than the buildings around them in the neighbourhood views, and join them by street zoom. */
+const VENUE_PX: Stops = [[11, 2.8], [12, 3.4], [12.8, 6], [13, 6.4], [14, 7.4], [14.5, 7], [15.5, 5.5], [16, 5.2], [17, 5.9], [18, 7], [19, 9]];
+export const venueUnit = (zoom: number) => stops(VENUE_PX, zoom);
 const VEHICLE_PX: Stops = [[11, 0.95], [13, 1.35], [14.5, 1.9], [16, 2.5], [17, 3.2], [18, 4.6], [19, 8]];
 /** Trains are toys: chunky enough to read as subway cars from the whole-neighbourhood view. */
 const TRAIN_PX: Stops = [[11, 1.5], [12, 2.1], [13, 3.1], [14, 3.7], [15, 4.1], [16, 4.6], [17, 5.4], [18, 6.6], [19, 9]];

@@ -1,0 +1,934 @@
+[
+ {
+  "name": "Nourish",
+  "kind": "restaurant",
+  "neighborhood": "Mott Haven",
+  "address": "141 Alexander Ave, Bronx, NY",
+  "rank": 2,
+  "blurb": "The nonprofit Oyate Group opened this restaurant and cafe in August 2025 and puts the profits into its scholarship and community programs. Korean fried chicken and duck fat biscuits come out until 1 a.m. on weeknights.",
+  "tags": [
+   "nonprofit",
+   "late night",
+   "cafe",
+   "opened 2025"
+  ],
+  "links": [
+   {
+    "title": "New nonprofit-owned restaurant Nourish opens in Mott Haven",
+    "source": "Bronx Times",
+    "url": "https://www.bxtimes.com/nourish-mott-haven/"
+   },
+   {
+    "title": "Nourish in Mott Haven: The Nonprofit Restaurant Worth Knowing",
+    "source": "Help New York",
+    "url": "https://helpnewyork.com/nourish-in-mott-haven-the-nonprofit-restaurant-worth-knowing/"
+   }
+  ]
+ },
+ {
+  "name": "Delicioso Coco Helado",
+  "kind": "icecream",
+  "neighborhood": "Melrose",
+  "address": "849 St Ann's Ave, Bronx, NY",
+  "rank": 2,
+  "blurb": "The factory behind the city's coco helado street carts, still run by the family of its Honduran founder. Vendors stock up here, but anyone can walk in for an $8 half-gallon in around 40 flavors. Try passion fruit, and bring cash.",
+  "tags": [
+   "ices",
+   "coco helado",
+   "factory",
+   "street carts"
+  ],
+  "links": [
+   {
+    "title": "Delicioso Coco Helado",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/delicioso-coco-helado-factory"
+   }
+  ]
+ },
+ {
+  "name": "Bronx Children's Museum",
+  "kind": "museum",
+  "neighborhood": "Concourse",
+  "address": "725 Exterior St, Bronx, NY",
+  "rank": 3,
+  "blurb": "Upstairs in a 1925 powerhouse that once served the Bronx Terminal Market, beside the Harlem River in Mill Pond Park. It opened in December 2022, and one corner is named for two Bronx Sonias, Sotomayor and Manzano.",
+  "tags": [
+   "kids",
+   "museum",
+   "powerhouse",
+   "waterfront"
+  ],
+  "links": [
+   {
+    "title": "O'Neill McVoy inserts mass-timber children's museum into 1920s Bronx powerhouse",
+    "source": "Dezeen",
+    "url": "https://www.dezeen.com/2023/04/26/oneill-mcvoy-bronx-childrens-museum-powerhouse-new-york-usa/"
+   },
+   {
+    "title": "Bronx Children's Museum",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bronx_Children%27s_Museum"
+   }
+  ]
+ },
+ {
+  "name": "Golden Taquitos 1",
+  "kind": "taco",
+  "neighborhood": "Highbridge",
+  "address": "1091 Ogden Ave, Bronx, NY",
+  "rank": 3,
+  "blurb": "A bare concrete room that used to be an abandoned grocery store, with metal tables, a deli counter and house-made salsas. The salsa verde is the point: get it on the chilaquiles torta, or go for the adobada tacos.",
+  "tags": [
+   "mexican",
+   "tortas",
+   "salsa verde",
+   "cheap eats"
+  ],
+  "links": [
+   {
+    "title": "Golden Taquitos 1",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/golden-taquitos-1"
+   }
+  ]
+ },
+ {
+  "name": "Deli Boyz",
+  "kind": "restaurant",
+  "neighborhood": "Mount Hope",
+  "address": "288 E Burnside Ave, Bronx, NY",
+  "rank": 3,
+  "blurb": "The Harlem deli known for West African food opened its first Bronx shop in January 2026 and gave away the first ten plates. It runs from noon to midnight every day of the week.",
+  "tags": [
+   "west african",
+   "late night",
+   "takeout",
+   "opened 2026"
+  ],
+  "links": [
+   {
+    "title": "Popular Harlem deli Deli Boyz opens Mount Hope location",
+    "source": "News 12 The Bronx",
+    "url": "https://bronx.news12.com/popular-harlem-deli-deli-boyz-opens-mount-hope-location"
+   }
+  ]
+ },
+ {
+  "name": "Accra",
+  "kind": "restaurant",
+  "neighborhood": "University Heights",
+  "address": "2041 Davidson Ave, Bronx, NY",
+  "rank": 3,
+  "blurb": "One family has run this Ghanaian kitchen since the 1980s, and later opened Accra Express in East Harlem. Read the chalkboard, order waakye or jollof with chicken stew, and ask for the house shito on the side.",
+  "tags": [
+   "ghanaian",
+   "west african",
+   "jollof",
+   "waakye"
+  ],
+  "links": [
+   {
+    "title": "Accra",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/accra"
+   }
+  ]
+ },
+ {
+  "name": "188 Bakery Cuchifritos",
+  "kind": "restaurant",
+  "neighborhood": "Fordham",
+  "address": "158 E 188th St, Bronx, NY",
+  "rank": 1,
+  "blurb": "A counter of fried pork in every form, feeding Fordham Heights since 1982. Point at the chicharron, morcilla and pastelillos, or sit down to mofongo with a pork chop. Anthony Bourdain filmed here in 2014.",
+  "tags": [
+   "puerto rican",
+   "dominican",
+   "cuchifritos",
+   "pork",
+   "mofongo"
+  ],
+  "links": [
+   {
+    "title": "A Love Letter to 188 Cuchifritos",
+    "source": "Hell Gate",
+    "url": "https://hellgatenyc.com/188-cuchifritos-bronx-review/"
+   },
+   {
+    "title": "Three Bronx restaurants named to New York Times' 100 Best list",
+    "source": "Bronx Times",
+    "url": "https://www.bxtimes.com/?p=128647"
+   },
+   {
+    "title": "The New York Times' Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Joe's Italian Deli",
+  "kind": "deli",
+  "neighborhood": "Belmont",
+  "address": "685 E 187th St, Bronx, NY",
+  "rank": 2,
+  "blurb": "A calmer corner of the neighborhood, making its own mozzarella since 1979. The Calabrian Sting is a chicken cutlet with vodka sauce, pesto and chiles, and the counter hands out meat and cheese samples while you wait.",
+  "tags": [
+   "italian",
+   "sandwiches",
+   "mozzarella",
+   "chicken cutlet"
+  ],
+  "links": [
+   {
+    "title": "Joe's Italian Deli",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/joes-italian-deli"
+   },
+   {
+    "title": "The 13 Best Restaurants on Arthur Avenue",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/arthur-avenue-restaurants-bronx"
+   }
+  ]
+ },
+ {
+  "name": "Metro Café",
+  "kind": "coffee",
+  "neighborhood": "Bedford Park",
+  "address": "8 Bedford Park Blvd, Bronx, NY",
+  "rank": 3,
+  "blurb": "For 43 years this corner by the 4 train was the National Restaurant. In July 2026 it reopened as a takeout cafe that never closes, selling acai bowls, smoothies and burgers to commuters and Lehman College students.",
+  "tags": [
+   "24 hours",
+   "takeout",
+   "acai bowls",
+   "opened 2026"
+  ],
+  "links": [
+   {
+    "title": "New Food Options at Metro Café Opens at Former Site of The National Restaurant & Coffee Shop",
+    "source": "Norwood News",
+    "url": "https://www.norwoodnews.org/new-food-options-at-metro-cafe-opens-at-former-site-of-the-national-restaurant-coffee-shop/"
+   }
+  ]
+ },
+ {
+  "name": "Museum of Bronx History",
+  "kind": "museum",
+  "neighborhood": "Norwood",
+  "address": "3266 Bainbridge Ave, Bronx, NY",
+  "rank": 3,
+  "blurb": "Blacksmith Isaac Valentine built this fieldstone farmhouse in 1758, and it was moved to its present lot in 1965. Inside, a permanent exhibit follows the area's radicals and runaways from 1600 to 1850. Open weekends.",
+  "tags": [
+   "historic house",
+   "local history",
+   "1758",
+   "weekends"
+  ],
+  "links": [
+   {
+    "title": "Museum of Bronx History",
+    "source": "Bronx County Historical Society",
+    "url": "https://bronxhistoricalsociety.org/"
+   },
+   {
+    "title": "Valentine-Varian House",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Valentine-Varian_House"
+   }
+  ]
+ },
+ {
+  "name": "Bagel Corner",
+  "kind": "bagel",
+  "neighborhood": "Kingsbridge",
+  "address": "581 W 235th St, Bronx, NY",
+  "rank": 3,
+  "blurb": "Large bagels with a smooth, lightly crackled shell and a soft middle. The everything is seeded and salted on both sides. It has its own small parking lot, so breakfast in the car is an accepted custom.",
+  "tags": [
+   "bagels",
+   "everything bagel",
+   "breakfast",
+   "parking"
+  ],
+  "links": [
+   {
+    "title": "Bagel Corner",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/bagel-corner-riverdale"
+   }
+  ]
+ },
+ {
+  "name": "Midnight Noodle Mart",
+  "kind": "noodles",
+  "neighborhood": "North Riverdale",
+  "address": "5923 Riverdale Ave, Bronx, NY",
+  "rank": 3,
+  "blurb": "Pick a packet from the wall of Buldak, Jin and Samyang, then add cheese, scallions or chili crisp. Jacqueline Rojas opened the family-run shop in April 2026, with onigiri, mochi and a matcha bar. Despite the name, it closes at 8 p.m.",
+  "tags": [
+   "ramen",
+   "korean snacks",
+   "matcha",
+   "opened 2026"
+  ],
+  "links": [
+   {
+    "title": "Midnight Noodle Mart brings Korean-inspired ramen and community focus to Riverdale Avenue",
+    "source": "The Riverdale Press",
+    "url": "https://www.riverdalepress.com/stories/midnight-noodle-mart-brings-korean-inspired-ramen-and-community-focus-to-riverdale-avenue,229137"
+   }
+  ]
+ },
+ {
+  "name": "Woodlawn Cemetery",
+  "kind": "garden",
+  "neighborhood": "Woodlawn",
+  "address": "4199 Webster Ave, Bronx, NY",
+  "rank": 1,
+  "blurb": "More than 400 acres, opened in 1863 and now a National Historic Landmark. Miles Davis, Duke Ellington, Celia Cruz, Herman Melville, Nellie Bly and Madam C.J. Walker are all buried here.",
+  "tags": [
+   "cemetery",
+   "jazz",
+   "architecture",
+   "landmark",
+   "walks"
+  ],
+  "links": [
+   {
+    "title": "Notable Residents",
+    "source": "Woodlawn Cemetery",
+    "url": "https://www.woodlawn.org/conservancy/notable-residents/"
+   },
+   {
+    "title": "Woodlawn Cemetery",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Woodlawn_Cemetery_(Bronx,_New_York)"
+   }
+  ]
+ },
+ {
+  "name": "Kingston Tropical Bakery",
+  "kind": "bakery",
+  "neighborhood": "Wakefield",
+  "address": "4000 White Plains Rd, Bronx, NY",
+  "rank": 1,
+  "blurb": "Jamaican patties under the 2 train since 1970, large and lightly browned with crisp edges. Order beef in coco bread and add a slice of carrot cake. The New York Times ranked it 72nd in the city in 2026.",
+  "tags": [
+   "jamaican",
+   "beef patties",
+   "coco bread",
+   "bakery"
+  ],
+  "links": [
+   {
+    "title": "Kingston Tropical Bakery",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/kingston-tropical-bakery"
+   },
+   {
+    "title": "50 Years of Flavor",
+    "source": "Cook's Country",
+    "url": "https://www.cookscountry.com/articles/2200-50-years-of-flavor"
+   },
+   {
+    "title": "The New York Times' Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Dukagjini Burek",
+  "kind": "bakery",
+  "neighborhood": "Pelham Parkway",
+  "address": "758 Lydig Ave, Bronx, NY",
+  "rank": 2,
+  "blurb": "A small Albanian storefront that does one thing: burek, with dough stretched and folded by hand around cheese, spinach or meat. Critics lean toward the cheese. The New York Times ranked it 55th in the city in 2026.",
+  "tags": [
+   "albanian",
+   "burek",
+   "cheese pie",
+   "takeout"
+  ],
+  "links": [
+   {
+    "title": "Head to Pelham Gardens for Rare and Authentic Albanian Burek",
+    "source": "The Village Voice",
+    "url": "https://www.villagevoice.com/?p=391431"
+   },
+   {
+    "title": "Burektorja Dukagjini",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/burektorja-dukagjini"
+   },
+   {
+    "title": "The New York Times' Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Arth Aljanatain",
+  "kind": "restaurant",
+  "neighborhood": "Van Nest",
+  "address": "700 Rhinelander Ave, Bronx, NY",
+  "rank": 3,
+  "blurb": "The oldest of the Yemeni restaurants in the Bronx's Little Yemen, with nine tables. Meals start with a cup of maraq broth and a salad on a cafeteria tray. Order fahsah, shredded lamb in a hot stone bowl.",
+  "tags": [
+   "yemeni",
+   "lamb",
+   "fahsah",
+   "little yemen"
+  ],
+  "links": [
+   {
+    "title": "Arth Aljanatain",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/arth-aljanatain"
+   }
+  ]
+ },
+ {
+  "name": "Ajo y Orégano",
+  "kind": "restaurant",
+  "neighborhood": "Parkchester",
+  "address": "1556 White Plains Rd, Bronx, NY",
+  "rank": 2,
+  "blurb": "Home-style Dominican cooking that started with 12 tables in 2018. The Platos La Doña change daily and bring dishes like braised oxtail, goat and sancocho. The New York Times put it 42nd in the city in 2026.",
+  "tags": [
+   "dominican",
+   "sancocho",
+   "oxtail",
+   "chicharron"
+  ],
+  "links": [
+   {
+    "title": "Descubre Ajo y Orégano, el mejor restaurante dominicano en NY",
+    "source": "Diario Libre",
+    "url": "https://diariolibre.com/usa/actualidad/2026/05/12/descubre-ajo-y-oregano-el-mejor-restaurante-dominicano-en-ny/3531483"
+   },
+   {
+    "title": "Neighborhood Eats: Bronx restaurant goes back to Dominican roots",
+    "source": "ABC7",
+    "url": "https://abc7ny.com/ajo-and-oregano-dominican-republic-food-restaurants/4800511"
+   },
+   {
+    "title": "The New York Times' Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "Casa T.K.",
+  "kind": "bakery",
+  "neighborhood": "Soundview",
+  "address": "1497 Westchester Ave, Bronx, NY",
+  "rank": 3,
+  "blurb": "After years of selling desserts from the street, then from a tiny stand outside a deli, the family opened this storefront in December 2025. Fresas con crema is the signature: strawberries, whipped crema and your pick of toppings.",
+  "tags": [
+   "mexican",
+   "fresas con crema",
+   "desserts",
+   "horchata",
+   "opened 2025"
+  ],
+  "links": [
+   {
+    "title": "From street vendors to storefront: Casa T.K. brings sweet treats and a taste of home to the Bronx",
+    "source": "News 12 The Bronx",
+    "url": "https://bronx.news12.com/from-street-vendors-to-storefront-casa-tk-brings-sweet-treats-and-a-taste-of-home-to-the-bronx"
+   }
+  ]
+ },
+ {
+  "name": "Cross Bronx Pizzeria",
+  "kind": "pizza",
+  "neighborhood": "Castle Hill",
+  "address": "1105 Castle Hill Ave, Bronx, NY",
+  "rank": 3,
+  "blurb": "Jumbo slices, $5 each and cut eight to a pie, from a shop that has been here since the 1990s. The pale crust is doughy at the rim and crisp enough underneath to carry plenty of cheese. Cash only, with an ATM inside.",
+  "tags": [
+   "slice",
+   "jumbo slice",
+   "cash only",
+   "pizza"
+  ],
+  "links": [
+   {
+    "title": "Cross Bronx Pizzeria",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/cross-bronx-pizzeria"
+   }
+  ]
+ },
+ {
+  "name": "McDermott's",
+  "kind": "bar",
+  "neighborhood": "Westchester Square",
+  "address": "2634 E Tremont Ave, Bronx, NY",
+  "rank": 3,
+  "blurb": "A dive with a barrel of Jack Daniel's parked on the bar and a cocktail menu that includes a section called X-Rated Drinks. The chicken wings have a loyal following.",
+  "tags": [
+   "dive bar",
+   "wings",
+   "cocktails",
+   "neighborhood bar"
+  ],
+  "links": [
+   {
+    "title": "McDermott's",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/mcdermotts"
+   }
+  ]
+ },
+ {
+  "name": "The Eleanor's Restaurant and Bar",
+  "kind": "restaurant",
+  "neighborhood": "Pelham Bay",
+  "address": "3289 Westchester Ave, Bronx, NY",
+  "rank": 2,
+  "blurb": "Eleanor Kwansa and her daughter Priscilla serve Ghanaian food in a room of green velvet chairs, an LED fireplace and a DJ booth. Get peanut soup with fufu and goat, and palm wine. Open until 2 a.m. on weekends.",
+  "tags": [
+   "ghanaian",
+   "fufu",
+   "late night",
+   "groups"
+  ],
+  "links": [
+   {
+    "title": "The Eleanor's Restaurant and Bar",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/the-eleanors-restaurant-and-bar"
+   }
+  ]
+ },
+ {
+  "name": "Sundays Off Cafe",
+  "kind": "coffee",
+  "neighborhood": "Pelham Bay",
+  "address": "1508 Crosby Ave, Bronx, NY",
+  "rank": 3,
+  "blurb": "A takeout counter in what looks like a house, with a few tables outside in good weather. Come for nutty cold brew, turmeric lattes, house-made bagels, big chocolate chip cookies and Basque cheesecake.",
+  "tags": [
+   "cold brew",
+   "bagels",
+   "cookies",
+   "takeout"
+  ],
+  "links": [
+   {
+    "title": "Sundays Off Cafe",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/sundays-off-cafe"
+   }
+  ]
+ },
+ {
+  "name": "Bartow-Pell Mansion Museum",
+  "kind": "museum",
+  "neighborhood": "Pelham Bay Park",
+  "address": "895 Shore Rd, Bronx, NY",
+  "rank": 2,
+  "blurb": "The last surviving manor house around Pelham Bay, a Greek Revival mansion begun in 1836 and set back in the woods. Tours run Wednesdays and weekends. The terraced garden is free and open every day until dusk.",
+  "tags": [
+   "historic house",
+   "gardens",
+   "greek revival",
+   "pelham bay park"
+  ],
+  "links": [
+   {
+    "title": "Plan Your Visit",
+    "source": "Bartow-Pell Mansion Museum",
+    "url": "https://www.bartowpellmansionmuseum.org/visit/plan-your-visit/"
+   },
+   {
+    "title": "Bartow-Pell Mansion",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bartow-Pell_Mansion"
+   }
+  ]
+ },
+ {
+  "name": "Johnny's Reef",
+  "kind": "seafood",
+  "neighborhood": "City Island",
+  "address": "2 City Island Ave, Bronx, NY",
+  "rank": 2,
+  "blurb": "Inexpensive seafood on Long Island Sound, at the very bottom of City Island Avenue. Come for the water view rather than candlelight. A scene from A Bronx Tale was filmed in the parking lot. Cash only.",
+  "tags": [
+   "seafood",
+   "waterfront",
+   "cash only",
+   "city island"
+  ],
+  "links": [
+   {
+    "title": "Johnny's Famous Reef Restaurant",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/johnnys-famous-reef-restaurant"
+   },
+   {
+    "title": "City Island, Bronx",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/City_Island,_Bronx"
+   }
+  ]
+ },
+ {
+  "name": "Lickety Split",
+  "kind": "icecream",
+  "neighborhood": "City Island",
+  "address": "295 City Island Ave, Bronx, NY",
+  "rank": 3,
+  "blurb": "A tiny wooden cottage scooping more than 20 flavors, pistachio and rum raisin among them. After sitting empty for over a year it came back in 2026 under Kimberly Woodruff, who hopes to keep it going another 20.",
+  "tags": [
+   "ice cream",
+   "soft serve",
+   "city island",
+   "reopened 2026"
+  ],
+  "links": [
+   {
+    "title": "City Island businesses look to build on restaurant week momentum amid storefront vacancies",
+    "source": "News 12",
+    "url": "https://longisland.news12.com/2026/04/18/city-island-businesses-look-to-build-on-restaurant-week-momentum-amid-storefront-vacancies/3X83Zi4bBB9cyBhBCv885u"
+   },
+   {
+    "title": "Lickety Split",
+    "source": "NYC Tourism",
+    "url": "https://nyctourism.com/restaurants/lickety-split-city-island"
+   }
+  ]
+ },
+ {
+  "name": "Shaw-naé's House",
+  "kind": "restaurant",
+  "neighborhood": "Stapleton Heights",
+  "address": "379 Van Duzer St, Staten Island, NY",
+  "rank": 1,
+  "blurb": "Shaw-naé Dixon hosts soul food in what feels like her living room, fake fireplace included. Bring a group for Sugar Daddy Wings, oxtails with star anise, and fries buried in catfish, mac and cheese and collards.",
+  "tags": [
+   "soul food",
+   "oxtails",
+   "wings",
+   "groups"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants On Staten Island",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-staten-island?rss_source=new-york"
+   },
+   {
+    "title": "The New York Times' Top 100 NYC Restaurants of 2026",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/new-york-times-top-100-nyc-restaurants-2026/"
+   }
+  ]
+ },
+ {
+  "name": "New Asha",
+  "kind": "curry",
+  "neighborhood": "Tompkinsville",
+  "address": "322 Victory Blvd, Staten Island, NY",
+  "rank": 3,
+  "blurb": "Sri Lankan lunch counter run by Viji, who may send you off for half an hour if the food is not ready yet. Worth the lap around the block for goat curry, dal and paper-thin roti.",
+  "tags": [
+   "sri lankan",
+   "goat curry",
+   "roti",
+   "counter service"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants On Staten Island",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-staten-island?rss_source=new-york"
+   }
+  ]
+ },
+ {
+  "name": "Every Thing Goes Book Cafe",
+  "kind": "books",
+  "neighborhood": "Tompkinsville",
+  "address": "208 Bay St, Staten Island, NY",
+  "rank": 2,
+  "blurb": "Used books, fair trade coffee and homemade hummus near the ferry, going since 2005. A small stage hosts open mics and poetry readings. Open Wednesday to Saturday, noon to 6, and later on event nights.",
+  "tags": [
+   "used books",
+   "coffee",
+   "open mic",
+   "poetry"
+  ],
+  "links": [
+   {
+    "title": "Every Thing Goes Book Cafe",
+    "source": "amNewYork",
+    "url": "https://www.amny.com/entertainment/things-to-do/every-thing-goes-book-cafe-1-34945733/"
+   },
+   {
+    "title": "Book Cafe",
+    "source": "Every Thing Goes",
+    "url": "https://www.etgstores.com/bookcafe/"
+   }
+  ]
+ },
+ {
+  "name": "Duffy's Tavern",
+  "kind": "bar",
+  "neighborhood": "West New Brighton",
+  "address": "650 Forest Ave, Staten Island, NY",
+  "rank": 3,
+  "blurb": "Irish pub since 1985, with regulars in from early in the day. The awning claims Staten Island's Best Burger: judge for yourself, it comes on an English muffin under three slices of American cheese. Get the waffle fries.",
+  "tags": [
+   "irish pub",
+   "burgers",
+   "chili",
+   "neighborhood bar"
+  ],
+  "links": [
+   {
+    "title": "Duffy's Tavern",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/duffys-tavern"
+   },
+   {
+    "title": "The Best Restaurants On Staten Island",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-staten-island?rss_source=new-york"
+   }
+  ]
+ },
+ {
+  "name": "Favorite Son",
+  "kind": "pizza",
+  "neighborhood": "Port Richmond",
+  "address": "1210 Forest Ave, Staten Island, NY",
+  "rank": 3,
+  "blurb": "Opened in September 2026 with sourdough pizzas, red or white, plus meatballs, calamari and $16 cocktails. Butternut squash turns up among the toppings. Outside there are tables under string lights.",
+  "tags": [
+   "sourdough pizza",
+   "cocktails",
+   "outdoor seating",
+   "opened 2026"
+  ],
+  "links": [
+   {
+    "title": "Favorite Son: A New Pizzeria in Port Richmond",
+    "source": "WhereYouEat",
+    "url": "https://whereyoueat.com/blog/favorite-son-a-new-pizzeria-in-port-richmond-964.html"
+   }
+  ]
+ },
+ {
+  "name": "La Taqueria",
+  "kind": "taco",
+  "neighborhood": "Sunnyside",
+  "address": "1172 Victory Blvd, Staten Island, NY",
+  "rank": 3,
+  "blurb": "New in October 2026, behind a stone and wood front. Breakfast, including huevos rancheros, runs until 4 p.m. After that, switch to tacos, churros and a mango or passion fruit mezcalita.",
+  "tags": [
+   "mexican",
+   "tacos",
+   "mezcal",
+   "all-day breakfast",
+   "opened 2026"
+  ],
+  "links": [
+   {
+    "title": "La Taqueria: Authentic Mexican Cuisine Comes to Staten Island",
+    "source": "WhereYouEat",
+    "url": "https://whereyoueat.com/blog/la-taqueria-authentic-mexican-cuisine-comes-to-staten-island-1033.html"
+   }
+  ]
+ },
+ {
+  "name": "Joe & Pat's",
+  "kind": "pizza",
+  "neighborhood": "Castleton Corners",
+  "address": "1758 Victory Blvd, Staten Island, NY",
+  "rank": 2,
+  "blurb": "The 1960 original of the pizzeria that later opened in the East Village. The crust is cracker-thin, with sauce and cheese running almost to the edge. Order the vodka pie and baked clams, or a slice at the counter.",
+  "tags": [
+   "thin crust",
+   "vodka pie",
+   "baked clams",
+   "since 1960"
+  ],
+  "links": [
+   {
+    "title": "Joe & Pat's (Staten Island)",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/joe-and-pats"
+   },
+   {
+    "title": "The Best Pizza Places On Staten Island",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-pizza-staten-island"
+   }
+  ]
+ },
+ {
+  "name": "Lee's Tavern",
+  "kind": "pizza",
+  "neighborhood": "Dongan Hills",
+  "address": "60 Hancock St, Staten Island, NY",
+  "rank": 2,
+  "blurb": "A neighborhood bar best seen on a weekend afternoon, with a game on and a pitcher on the table. Order the clam pie, crunchy and flecked with parsley, then the buffalo calamari with blue cheese.",
+  "tags": [
+   "bar pie",
+   "clam pie",
+   "tavern",
+   "sports"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants On Staten Island",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-staten-island?rss_source=new-york"
+   },
+   {
+    "title": "The Best Pizza Places On Staten Island",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-pizza-staten-island"
+   }
+  ]
+ },
+ {
+  "name": "Jacques Marchais Museum of Tibetan Art",
+  "kind": "museum",
+  "neighborhood": "Lighthouse Hill",
+  "address": "338 Lighthouse Ave, Staten Island, NY",
+  "rank": 1,
+  "blurb": "A hillside building made to look like a Himalayan monastery, opened in 1947 to hold one of the largest Himalayan collections in the country. The Dalai Lama visited in 1991. Open Thursday to Sunday afternoons.",
+  "tags": [
+   "tibetan art",
+   "himalayan",
+   "museum",
+   "monastery"
+  ],
+  "links": [
+   {
+    "title": "Jacques Marchais Museum of Tibetan Art",
+    "source": "Tibetan Museum",
+    "url": "http://www.tibetanmuseum.org/"
+   },
+   {
+    "title": "Jacques Marchais Museum of Tibetan Art",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Jacques_Marchais_Museum_of_Tibetan_Art"
+   }
+  ]
+ },
+ {
+  "name": "Jade Island",
+  "kind": "restaurant",
+  "neighborhood": "New Springville",
+  "address": "2845 Richmond Ave, Staten Island, NY",
+  "rank": 3,
+  "blurb": "A Chinese tiki restaurant hiding in a strip mall since 1971, with indoor water features and servers in Hawaiian shirts. Order the flaming pu pu platter and something in a coconut.",
+  "tags": [
+   "tiki",
+   "chinese american",
+   "pu pu platter",
+   "since 1971"
+  ],
+  "links": [
+   {
+    "title": "The Best Restaurants On Staten Island",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-staten-island?rss_source=new-york"
+   },
+   {
+    "title": "The best Staten Island restaurants",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/the-best-staten-island-restaurants"
+   }
+  ]
+ },
+ {
+  "name": "Anthony's Paninoteca",
+  "kind": "deli",
+  "neighborhood": "Great Kills",
+  "address": "3994 Amboy Rd, Staten Island, NY",
+  "rank": 2,
+  "blurb": "Anthony Valois closed his big barbecue restaurant after Covid and opened this small sandwich shop with four window stools and chandeliers. Plan by the day: KiKi on Tuesday, pastrami on Wednesday, porchetta on Thursday.",
+  "tags": [
+   "sandwiches",
+   "italian",
+   "porchetta",
+   "pastrami"
+  ],
+  "links": [
+   {
+    "title": "Anthony's Paninoteca",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/anthonys-paninoteca"
+   },
+   {
+    "title": "Staten Island's Best Sandwich Shop",
+    "source": "People & Food",
+    "url": "https://www.peopleandfood.com/p/staten-islands-best-sandwich-shop"
+   },
+   {
+    "title": "The Best Restaurants On Staten Island",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-staten-island?rss_source=new-york"
+   }
+  ]
+ },
+ {
+  "name": "Borough 5 Tavern",
+  "kind": "restaurant",
+  "neighborhood": "Eltingville",
+  "address": "4459 Amboy Rd, Staten Island, NY",
+  "rank": 3,
+  "blurb": "Brand new in December 2026: booths, white tablecloths and a menu that runs from tavern pie and a chicken vodka parm sandwich to flank steak. Open until 2 a.m. on Fridays and Saturdays.",
+  "tags": [
+   "tavern pizza",
+   "american",
+   "late night",
+   "opened 2026"
+  ],
+  "links": [
+   {
+    "title": "Borough 5 Tavern: A New Spot for American Cuisine in Eltingville",
+    "source": "WhereYouEat",
+    "url": "https://whereyoueat.com/blog/borough-5-tavern-a-new-spot-for-american-cuisine-in-eltingville-1134.html"
+   }
+  ]
+ },
+ {
+  "name": "Filippo's Italian Steakhouse",
+  "kind": "grill",
+  "neighborhood": "Pleasant Plains",
+  "address": "86 Page Ave, Staten Island, NY",
+  "rank": 3,
+  "blurb": "Opened in spring 2026 near the bottom of the island. The menu goes from a raw bar and pasta to steaks and chops, and finds room for sushi rolls on the way.",
+  "tags": [
+   "steakhouse",
+   "italian",
+   "raw bar",
+   "opened 2026"
+  ],
+  "links": [
+   {
+    "title": "Filippo's Italian Steakhouse Opens in Staten Island",
+    "source": "WhereYouEat",
+    "url": "https://whereyoueat.com/blog/filippos-italian-steakhouse-opens-in-staten-island-599.html"
+   },
+   {
+    "title": "Staten Island restaurants 2026: New openings, closures and what's next",
+    "source": "SILive",
+    "url": "https://www.silive.com/dining/2026/04/staten-island-restaurants-2026-new-openings-closures-and-whats-next.html"
+   }
+  ]
+ }
+]

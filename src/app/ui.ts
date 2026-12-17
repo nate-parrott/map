@@ -41,7 +41,7 @@ export class Ui {
   constructor(private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void) {
     const m = r.manifest;
     this.mpw = metersPerWorld(m.center[1]);
-    this.search = new Search(r.scene, r.net, m.cards, m.hoods, this.mpw, '/tiles', m.version);
+    this.search = new Search(r.scene, r.net, m.cards, m.hoods, this.mpw, `${import.meta.env.BASE_URL}tiles`, m.version);
     this.restoreMarks();
     input.onTap = (x, y) => this.tap(x, y);
     input.onDoubleTap = () => clearTimeout(this.pending);

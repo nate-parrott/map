@@ -1,0 +1,982 @@
+[
+ {
+  "name": "Ugly Baby",
+  "kind": "restaurant",
+  "neighborhood": "Williamsburg",
+  "address": "364 Grand Street, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "The very spicy Thai restaurant that closed in Carroll Gardens at the end of 2024 reopened here in late August 2026. Order the crispy catfish with dry red curry or the kang om with pork belly. It now seats about 70 and has a full bar.",
+  "tags": [
+   "thai",
+   "spicy",
+   "new 2026",
+   "cocktails"
+  ],
+  "links": [
+   {
+    "title": "Ugly Baby opens in Williamsburg",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2026/09/07/ugly-baby-williamsburg-opening/"
+   },
+   {
+    "title": "Thai restaurant Ugly Baby is reopening in former Emmy Squared space",
+    "source": "Greenpointers",
+    "url": "https://greenpointers.com/2025/12/04/thai-restaurant-ugly-baby-is-reopening-in-former-emmy-squared-space/"
+   }
+  ]
+ },
+ {
+  "name": "Kirbee's",
+  "kind": "grill",
+  "neighborhood": "Greenpoint",
+  "address": "55 McGuinness Boulevard South, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "Pitmasters from Goldee's and Barbs B Q in Texas opened this tiny barbecue room in 2026. It serves lunch Friday through Sunday only. Get the serrano-glazed Molotov pork ribs, the brisket and a side of green spaghetti.",
+  "tags": [
+   "barbecue",
+   "texas",
+   "brisket",
+   "new 2026",
+   "weekend lunch"
+  ],
+  "links": [
+   {
+    "title": "Kirbee's Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/kirbees?rss_source=new-york"
+   },
+   {
+    "title": "Kirbee's to bring award-winning Texan BBQ to Greenpoint this summer",
+    "source": "Greenpointers",
+    "url": "https://greenpointers.com/2026/03/05/kirbees-to-bring-award-winning-texan-bbq-to-greenpoint-this-summer/"
+   }
+  ]
+ },
+ {
+  "name": "Altbau",
+  "kind": "bakery",
+  "neighborhood": "Williamsburg",
+  "address": "184 North 8th Street, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "Tartine co-founder Chad Robertson opened this bakery in fall 2026. The $12 country loaf uses four types of flour. Look for the ginger pull-apart and the buckwheat financiers; an upstairs room hosts classes and community events.",
+  "tags": [
+   "bread",
+   "pastry",
+   "whole grain",
+   "new 2026"
+  ],
+  "links": [
+   {
+    "title": "Altbau, a New Bakery from James Beard Winner, Now Open in Williamsburg",
+    "source": "Greenpointers",
+    "url": "https://greenpointers.com/2026/10/30/altbau-a-new-bakery-from-james-beard-winner-now-open-in-williamsburg/"
+   },
+   {
+    "title": "Altbau Bakery Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/altbau-bakery"
+   }
+  ]
+ },
+ {
+  "name": "Bagel Joint",
+  "kind": "bagel",
+  "neighborhood": "Greenpoint",
+  "address": "230 Calyer Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A Jewish and Taiwanese couple work gochujang, miso, nori and duck eggs into their bagels. The St. Marks comes with wasabi cream cheese, smoked tuna and cucumber salad. They also bake bialis and babka.",
+  "tags": [
+   "bagels",
+   "taiwanese",
+   "jewish",
+   "breakfast"
+  ],
+  "links": [
+   {
+    "title": "Bagel Joint Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/bagel-joint"
+   },
+   {
+    "title": "The 22 Best Bagels In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-bagels-nyc"
+   }
+  ]
+ },
+ {
+  "name": "The Bone Museum",
+  "kind": "museum",
+  "neighborhood": "East Williamsburg",
+  "address": "255 McKibbin Street, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Run by JonsBones, which deals in medical bones, this McKibbin Street studio shows about 150 human skulls and more than 15 complete skeletons. The displays explain osteology and the history of the medical bone trade.",
+  "tags": [
+   "skeletons",
+   "anatomy",
+   "oddities",
+   "science"
+  ],
+  "links": [
+   {
+    "title": "No bones about it: real human skeletons on display at Bone Museum",
+    "source": "News 12",
+    "url": "https://brooklyn.news12.com/2026/03/19/no-bones-about-it-real-human-skeletons-on-display-at-bone-museum/2ulnURbWOFO5ZoETBOmxNH"
+   },
+   {
+    "title": "This museum in Brooklyn has one of the largest human bone collections in the country",
+    "source": "Secret NYC",
+    "url": "https://secretnyc.co/this-museum-in-brooklyn-has-one-of-the-largest-human-bone-collections-in-the-country/"
+   },
+   {
+    "title": "Fun, bizarre and unique museums in New York",
+    "source": "City & State",
+    "url": "https://www.cityandstateny.com/personality/2026/11/fun-bizarre-and-unique-museums-new-york/417297/"
+   }
+  ]
+ },
+ {
+  "name": "Miss Barb's",
+  "kind": "coffee",
+  "neighborhood": "Prospect Lefferts Gardens",
+  "address": "1038 Nostrand Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A cafe by day, with chive biscuits and couches you can work from. At night the lights go red, wine runs about $15 a glass and a projector shows Fresh Prince reruns. It is named for one owner's mother.",
+  "tags": [
+   "coffee",
+   "wine bar",
+   "black-owned",
+   "couches"
+  ],
+  "links": [
+   {
+    "title": "Miss Barb's Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/miss-barbs"
+   },
+   {
+    "title": "11 Great Black-Owned Bars In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/black-owned-bars-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Hive Mind Books",
+  "kind": "books",
+  "neighborhood": "Bushwick",
+  "address": "219 Irving Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A queer bookshop open since late 2024, with new and used titles by LGBTQIA+ authors. The coffee counter is laptop friendly, and the calendar runs to readings and co-writing workshops.",
+  "tags": [
+   "books",
+   "queer",
+   "coffee",
+   "events"
+  ],
+  "links": [
+   {
+    "title": "8 new niche bookstores to check out in NYC",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/8-new-niche-bookstores-to-check-out-in-nyc-103025"
+   },
+   {
+    "title": "Update: NYC Indie Booksellers",
+    "source": "AI-AP DART",
+    "url": "https://www.ai-ap.com/publications/article/36693/update-nyc-indie-booksellers.html"
+   }
+  ]
+ },
+ {
+  "name": "The Museum Bar + Gift Shop",
+  "kind": "bar",
+  "neighborhood": "Bushwick",
+  "address": "1329 Willoughby Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A natural history themed cocktail bar that opened in summer 2026, with fossils, crystals and live insects on show. The menu splits into permanent and special exhibits, starting with dinosaurs. Closed Tuesdays.",
+  "tags": [
+   "cocktails",
+   "fossils",
+   "themed bar",
+   "new 2026"
+  ],
+  "links": [
+   {
+    "title": "This new Bushwick cocktail spot looks like a natural history museum",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/this-new-bushwick-cocktail-spot-looks-like-a-natural-history-museum-071426"
+   },
+   {
+    "title": "New restaurants in Brooklyn, July 2026",
+    "source": "Brooklyn Bridge Parents / Gensa",
+    "url": "https://www.gensa.family/new-york-city/news/new-restaurants-in-brooklyn-july-2026"
+   }
+  ]
+ },
+ {
+  "name": "Peral",
+  "kind": "taco",
+  "neighborhood": "Bedford-Stuyvesant",
+  "address": "105 Saratoga Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Brooklyn's Olmo and Mexico City's Cicatriz opened this counter together in September 2026. Days are for breakfast burritos and Masa Madre pastries. At night, get the chicken milanesa taco with potato matchsticks and a frozen carajillo.",
+  "tags": [
+   "tacos",
+   "mexican",
+   "breakfast burrito",
+   "cocktails",
+   "new 2026"
+  ],
+  "links": [
+   {
+    "title": "Peral Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/peral"
+   },
+   {
+    "title": "Brooklyn openings and closings, September 2026",
+    "source": "Brooklyn Bridge Parents / Gensa",
+    "url": "https://www.gensa.family/new-york-city/news/new-restaurants-bars-bakeries-cafes-and-supermarkets-that-opened-closed-in-our-neighborhoods-in-september-26"
+   }
+  ]
+ },
+ {
+  "name": "Gladys Books & Wine",
+  "kind": "books",
+  "neighborhood": "Bedford-Stuyvesant",
+  "address": "306 Malcolm X Boulevard, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Tiffany Dockery named this bookstore and wine lounge for her grandmother and opened it in September 2025. The shelves center Black queer femme writing. There is coffee and tea by day, plus wine, poetry readings and game nights.",
+  "tags": [
+   "books",
+   "wine",
+   "black-owned",
+   "queer",
+   "new 2025"
+  ],
+  "links": [
+   {
+    "title": "Gladys Books & Wine opens in Brooklyn, N.Y.",
+    "source": "Shelf Awareness",
+    "url": "https://www.shelf-awareness.com/theshelf/2025-09-26/gladys_books_wine_opens_in_brooklyn_n.y..html"
+   },
+   {
+    "title": "8 new niche bookstores to check out in NYC",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/8-new-niche-bookstores-to-check-out-in-nyc-103025"
+   }
+  ]
+ },
+ {
+  "name": "Dolores",
+  "kind": "restaurant",
+  "neighborhood": "Bedford-Stuyvesant",
+  "address": "397 Tompkins Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "The owners of Winona's opened this Mexico City-style cantina in July 2025. Start with the $4 papadilla, a fried corn tortilla filled with mashed potato, then the cochinita pibil. Expect a wait for a table.",
+  "tags": [
+   "mexican",
+   "cantina",
+   "tacos",
+   "margaritas",
+   "new 2025"
+  ],
+  "links": [
+   {
+    "title": "Dolores may be the best party in Brooklyn right now",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2025/07/14/dolores-best-party-in-brooklyn-right-now-winonas-opening-review/"
+   },
+   {
+    "title": "The Very Best Meals We Ate in 2025",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2025/11/24/best-new-food-in-brooklyn-new-york-2025/"
+   }
+  ]
+ },
+ {
+  "name": "Saison Bakery",
+  "kind": "bakery",
+  "neighborhood": "Bedford-Stuyvesant",
+  "address": "434 Hancock Street, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Sammy Rees, a former Vogue editor, started by selling baked goods from her Crown Heights backyard during the pandemic. This corner shop opened in July 2026. Look for stone-fruit frangipane cake and rose banana bread.",
+  "tags": [
+   "cake",
+   "pastry",
+   "corner shop",
+   "new 2026"
+  ],
+  "links": [
+   {
+    "title": "Brooklyn Baker to Bring Sweet Treats to Bed Stuy Corner",
+    "source": "Brownstoner",
+    "url": "https://www.brownstoner.com/brooklyn-life/bed-stuy-brooklyn-bakery-saison-434-hancock-street/"
+   },
+   {
+    "title": "New restaurants in Brooklyn, July 2026",
+    "source": "Brooklyn Bridge Parents / Gensa",
+    "url": "https://www.gensa.family/new-york-city/news/new-restaurants-in-brooklyn-july-2026"
+   }
+  ]
+ },
+ {
+  "name": "Bon Pâtés",
+  "kind": "bakery",
+  "neighborhood": "Crown Heights",
+  "address": "637 Nostrand Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A Haitian patty shop that began as a pop-up. The dough is flaky, closer to a croissant than a Jamaican patty, with beef, cod, herring or spinach inside. Mondays bring a beef and cheese special, and the limeade is made in house.",
+  "tags": [
+   "haitian",
+   "patties",
+   "limeade",
+   "cheap eats"
+  ],
+  "links": [
+   {
+    "title": "Bon Pâtés Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/bon-pates"
+   },
+   {
+    "title": "The Brooklyn Hit List",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-new-brooklyn-restaurants-hit-list"
+   }
+  ]
+ },
+ {
+  "name": "Café con Libros",
+  "kind": "books",
+  "neighborhood": "Crown Heights",
+  "address": "724 Prospect Place, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "An intersectional feminist bookstore and coffee shop in a wood-clad room. The selection centers women and girls of color.",
+  "tags": [
+   "books",
+   "feminist",
+   "coffee",
+   "black-owned"
+  ],
+  "links": [
+   {
+    "title": "Update: NYC Indie Booksellers",
+    "source": "AI-AP DART",
+    "url": "https://www.ai-ap.com/publications/article/36693/update-nyc-indie-booksellers.html"
+   }
+  ]
+ },
+ {
+  "name": "Jewish Children's Museum",
+  "kind": "museum",
+  "neighborhood": "Crown Heights",
+  "address": "792 Eastern Parkway, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Exhibits on Jewish life and history come with a mini golf course, a climbing wall and a game show studio. It is closed Fridays and Saturdays.",
+  "tags": [
+   "kids",
+   "jewish",
+   "mini golf",
+   "hands-on"
+  ],
+  "links": [
+   {
+    "title": "The best museums in Brooklyn",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2024/09/17/best-museums-in-brooklyn/"
+   },
+   {
+    "title": "Jewish Children's Museum",
+    "source": "Jewish Children's Museum",
+    "url": "https://www.jcm.museum"
+   }
+  ]
+ },
+ {
+  "name": "Pearl Lee's Washtub",
+  "kind": "bar",
+  "neighborhood": "Crown Heights",
+  "address": "314 Rogers Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Washers and dryers in front, a bar in the back. Doing laundry gets you 10 percent off beer, wine and snacks such as soft pretzels.",
+  "tags": [
+   "laundromat",
+   "beer",
+   "wine",
+   "black-owned"
+  ],
+  "links": [
+   {
+    "title": "Pearl Lee's Washtub Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/pearl-lees-washtub"
+   },
+   {
+    "title": "11 Great Black-Owned Bars In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/black-owned-bars-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Peppa's Jerk Chicken",
+  "kind": "grill",
+  "neighborhood": "Flatbush",
+  "address": "738 Flatbush Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "The jerk chicken is tender and well seasoned and comes with festival; ask for sauce. If you want fish, get the escovitch snapper. It is a counter spot about a block from Prospect Park.",
+  "tags": [
+   "jerk chicken",
+   "jamaican",
+   "takeout",
+   "little caribbean"
+  ],
+  "links": [
+   {
+    "title": "Peppa's Jerk Chicken Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/peppas-jerk-chicken"
+   },
+   {
+    "title": "The Best Caribbean Food In Brooklyn's Little Caribbean",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/little-caribbean-flatbush-guide-shelley-worrell"
+   }
+  ]
+ },
+ {
+  "name": "Michelle's Cocktail Lounge",
+  "kind": "bar",
+  "neighborhood": "Flatbush",
+  "address": "2294 Bedford Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "This family-owned bar has served Panamanian Brooklyn since 1972. The cash-only fritura counter sells puerco frito, empanadas and beef-filled yuca carimañolas, starting at 9am on Saturdays. Nights bring karaoke and DJs.",
+  "tags": [
+   "panamanian",
+   "bar",
+   "karaoke",
+   "fritura",
+   "since 1972"
+  ],
+  "links": [
+   {
+    "title": "Michelle's Cocktail Lounge Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/michelles-cocktail-lounge"
+   }
+  ]
+ },
+ {
+  "name": "Mr. P's Homemade Ice Cream",
+  "kind": "icecream",
+  "neighborhood": "Flatbush",
+  "address": "1397 Nostrand Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A father and son opened this Caribbean ice cream shop in 2022. Everyone gets three free samples, so try soursop, beets and ginger, and the vegan avocado before you commit.",
+  "tags": [
+   "ice cream",
+   "caribbean",
+   "soursop",
+   "vegan options"
+  ],
+  "links": [
+   {
+    "title": "Mr. P's Homemade Ice Cream Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/mr-s-homemade-ice-cream"
+   }
+  ]
+ },
+ {
+  "name": "Best Bites Restaurant & Bakery",
+  "kind": "curry",
+  "neighborhood": "East Flatbush",
+  "address": "4601 Church Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A family-owned Trinidadian restaurant and bakery known for its roti and cow heel soup. Meals and baked goods are made on the premises every day.",
+  "tags": [
+   "trinidadian",
+   "roti",
+   "soup",
+   "bakery"
+  ],
+  "links": [
+   {
+    "title": "Visit Little Caribbean",
+    "source": "caribBEING",
+    "url": "https://littlecaribbean.nyc/visit-us"
+   }
+  ]
+ },
+ {
+  "name": "TriniJam BK",
+  "kind": "restaurant",
+  "neighborhood": "Canarsie",
+  "address": "9501 Flatlands Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Calvin Sennon, a Trinidadian union carpenter, and his Jamaican wife Latoya opened this in 2020. Get curry goat with buss up roti, jerk chicken from her family recipe, or oil down. There is a beehive on the roof.",
+  "tags": [
+   "caribbean",
+   "trinidadian",
+   "jamaican",
+   "roti",
+   "cocktails"
+  ],
+  "links": [
+   {
+    "title": "TriniJam BK Roti Bar and Grill in Canarsie",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2025/09/15/trinijam-bk-roti-bar-and-grill-canarsie-best-caribbean-comfort-food-nyc/"
+   },
+   {
+    "title": "The Very Best Meals We Ate in 2025",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2025/11/24/best-new-food-in-brooklyn-new-york-2025/"
+   }
+  ]
+ },
+ {
+  "name": "Brooklyn Seltzer Museum",
+  "kind": "museum",
+  "neighborhood": "Cypress Hills",
+  "address": "474 Hemlock Street, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "Founded in 2024 inside the working Gomberg seltzer factory, now in its fourth generation. The 80-minute tour covers 2,400 years of fizzy water and looks inside the factory. It runs most Fridays at 1pm, by ticket only.",
+  "tags": [
+   "seltzer",
+   "factory tour",
+   "industrial history",
+   "tickets"
+  ],
+  "links": [
+   {
+    "title": "Brooklyn Seltzer Museum",
+    "source": "NYC Tourism",
+    "url": "https://nyctourism.com/attractions-tours/brooklyn-seltzer-museum/"
+   },
+   {
+    "title": "Fun, bizarre and unique museums in New York",
+    "source": "City & State",
+    "url": "https://www.cityandstateny.com/personality/2026/11/fun-bizarre-and-unique-museums-new-york/417297/"
+   },
+   {
+    "title": "Brooklyn Seltzer Museum",
+    "source": "Brooklyn Seltzer Museum",
+    "url": "https://brooklynseltzermuseum.org"
+   }
+  ]
+ },
+ {
+  "name": "Wheated",
+  "kind": "pizza",
+  "neighborhood": "Kensington",
+  "address": "905 Church Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Sourdough pies named for Brooklyn neighborhoods: the Brighton Beach is white with bacon and garlic, the Bay Ridge is a vodka pie. On weekend mornings it turns into a bagel shop, with burnt scallion cream cheese.",
+  "tags": [
+   "pizza",
+   "sourdough",
+   "bagels",
+   "cocktails"
+  ],
+  "links": [
+   {
+    "title": "Wheated Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/wheated"
+   },
+   {
+    "title": "The 22 Best Bagels In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-bagels-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Ayat",
+  "kind": "restaurant",
+  "neighborhood": "Ditmas Park",
+  "address": "1616 Cortelyou Road, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Abdul Elenani and Ayat Masoud opened this branch of their Bay Ridge Palestinian restaurant at the end of 2023. Order the mansaf, or maklouba, a pot of rice, meat and vegetables flipped upside down at serving.",
+  "tags": [
+   "palestinian",
+   "halal",
+   "shawarma",
+   "mansaf"
+  ],
+  "links": [
+   {
+    "title": "Palestinian Restaurant Ayat to Open New Location in Ditmas Park",
+    "source": "Brownstoner",
+    "url": "https://www.brownstoner.com/brooklyn-life/palestinian-restaurant-ayat-ditmas-park-1616-cortelyou-road"
+   },
+   {
+    "title": "Ayat Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/ayat"
+   }
+  ]
+ },
+ {
+  "name": "Lahori Chilli",
+  "kind": "curry",
+  "neighborhood": "Flatbush",
+  "address": "1026 Coney Island Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "One of the busiest kitchens in Coney Island Avenue's Little Pakistan. The beef nihari comes with ginger and lemon and is big enough to share; karahi chicken is sold in half portions. The dining room is all red, with chandeliers.",
+  "tags": [
+   "pakistani",
+   "nihari",
+   "kebabs",
+   "halal"
+  ],
+  "links": [
+   {
+    "title": "Lahori Chilli Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/lahori-chilli"
+   },
+   {
+    "title": "The Best Pakistani Restaurants In NYC",
+    "source": "The Infatuation",
+    "url": "https://theinfatuation.com/new-york/guides/best-pakistani-restaurants-in-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Taci's Beyti",
+  "kind": "grill",
+  "neighborhood": "Midwood",
+  "address": "1955 Coney Island Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A busy Turkish dining room with white tablecloths under orange lights. Order the Adana kebab, the mixed grill or the Iskender with yogurt, and a tamarind drink. It is halal and BYOB, and fills up during Ramadan.",
+  "tags": [
+   "turkish",
+   "kebabs",
+   "halal",
+   "byob"
+  ],
+  "links": [
+   {
+    "title": "Taci's Beyti Restaurant Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/tacis-beyti-restaurant"
+   }
+  ]
+ },
+ {
+  "name": "Mansoura",
+  "kind": "bakery",
+  "neighborhood": "Gravesend",
+  "address": "515 Kings Highway, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "The Mansoura family has made pastry for over 200 years, with roots in Aleppo and Cairo, and has baked in Brooklyn since 1961. The trays came with them from Egypt. Get pistachio baklava, apricot roulade or date-filled mamoul.",
+  "tags": [
+   "syrian",
+   "egyptian",
+   "baklava",
+   "kosher",
+   "pistachio"
+  ],
+  "links": [
+   {
+    "title": "Syria meets Manhattan inside celebrated New York Jewish bakery",
+    "source": "The Jewish Independent",
+    "url": "https://thejewishindependent.com.au/syria-meets-manhattan-inside-celebrated-new-york-jewish-bakery"
+   },
+   {
+    "title": "Mansoura",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/mansoura"
+   }
+  ]
+ },
+ {
+  "name": "Brennan & Carr",
+  "kind": "deli",
+  "neighborhood": "Sheepshead Bay",
+  "address": "3432 Nostrand Avenue, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "George Brennan and Edward Carr opened this roast beef house in 1938. The whole sandwich, bun included, goes into beef broth, so use a fork. The Gargiulo adds a burger patty. Bring cash.",
+  "tags": [
+   "roast beef",
+   "sandwiches",
+   "since 1938",
+   "cash only"
+  ],
+  "links": [
+   {
+    "title": "Brennan & Carr Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/brennan-carr"
+   },
+   {
+    "title": "Brennan and Carr | The Dish",
+    "source": "Fox 5 New York",
+    "url": "https://www.fox5ny.com/news/brennan-and-carr-the-dish"
+   },
+   {
+    "title": "Brennan & Carr",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/restaurants/brennan-carr"
+   }
+  ]
+ },
+ {
+  "name": "Nargis Cafe",
+  "kind": "restaurant",
+  "neighborhood": "Sheepshead Bay",
+  "address": "1655 Sheepshead Bay Road, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "Uzbek cooking over charcoal. Start with pumpkin manti scented with cumin and a round of non bread, then share the mixed grill platter or a whole branzino. The fruit kompot is homemade.",
+  "tags": [
+   "uzbek",
+   "kebabs",
+   "manti",
+   "charcoal"
+  ],
+  "links": [
+   {
+    "title": "Nargis Cafe Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/nargis-cafe"
+   },
+   {
+    "title": "Nargis Cafe",
+    "source": "Nargis Cafe",
+    "url": "https://www.nargiscafe.com"
+   }
+  ]
+ },
+ {
+  "name": "Salt Marsh Nature Center",
+  "kind": "garden",
+  "neighborhood": "Marine Park",
+  "address": "3302 Avenue U, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "The trailhead for a walk through the tidal marsh on the edge of Marine Park. Urban Park Rangers run winter bird walks, stargazing through a telescope and nature workshops from the building at East 33rd Street.",
+  "tags": [
+   "birding",
+   "salt marsh",
+   "trail",
+   "free"
+  ],
+  "links": [
+   {
+    "title": "Marine Park Winter/Spring Calendar 2026",
+    "source": "Marine Park Alliance",
+    "url": "https://www.nyc.gov/assets/brooklyncb18/downloads/pdf/2026/Marine-Park-Winter-Spring-Calendar-2026.pdf"
+   }
+  ]
+ },
+ {
+  "name": "Liu's Shanghai",
+  "kind": "dumpling",
+  "neighborhood": "Bath Beach",
+  "address": "1869 Bath Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "A small Shanghainese and Cantonese dining room on a quiet stretch of Bath Avenue. Get the scallop soup dumplings, the fried wontons with peanuts, black vinegar and chili oil, and the mock duck. One big round table fits a family.",
+  "tags": [
+   "soup dumplings",
+   "shanghainese",
+   "wontons",
+   "family dinner"
+  ],
+  "links": [
+   {
+    "title": "Liu's Shanghai Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/lius-shanghai"
+   },
+   {
+    "title": "The Best Chinese Restaurants In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-chinese-food-restaurants-nyc"
+   },
+   {
+    "title": "Where To Eat In Bensonhurst's Chinatown",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-restaurants-bensonhurst-chinatown"
+   }
+  ]
+ },
+ {
+  "name": "Lioni Italian Heroes",
+  "kind": "deli",
+  "neighborhood": "Bensonhurst",
+  "address": "7803 15th Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "More than 150 numbered heroes, with names like the Alyssa Milano and the Joe DiMaggio. The storefront began as a mozzarella shop and the fresh mozzarella is still the point. Saturday hours stretch to 9pm for Dyker Lights visitors.",
+  "tags": [
+   "heroes",
+   "italian",
+   "mozzarella",
+   "sandwiches"
+  ],
+  "links": [
+   {
+    "title": "The 15 Absolute Best Italian Delis In NYC",
+    "source": "Tasting Table",
+    "url": "https://www.tastingtable.com/1996858/absolute-best-italian-delis-nyc/?zsource=yahoo"
+   },
+   {
+    "title": "Holding Out For a Hero? Bensonhurst's Lioni Italian Has One For You",
+    "source": "Bklyner",
+    "url": "https://bklyner.com/lioni-sandwich-bensonhurst"
+   }
+  ]
+ },
+ {
+  "name": "Xin Fa Bakery",
+  "kind": "bakery",
+  "neighborhood": "Sunset Park",
+  "address": "5617 8th Avenue, Brooklyn, NY",
+  "rank": 1,
+  "blurb": "Come for the egg tarts, which The Infatuation calls the best in the five boroughs. The line looks long but the staff move fast. Buy extra while they are warm and eat them on the street; the sponge cake is good too.",
+  "tags": [
+   "egg tarts",
+   "chinese",
+   "sponge cake",
+   "cheap eats"
+  ],
+  "links": [
+   {
+    "title": "Xin Fa Bakery Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/xin-fa-bakery"
+   },
+   {
+    "title": "The Best Bakeries In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-bakeries-nyc"
+   },
+   {
+    "title": "Sunset Park Chinatown food guide",
+    "source": "MTA Away",
+    "url": "https://away.mta.info/articles/sunset-park-chinatown-brooklyn-food-guide"
+   }
+  ]
+ },
+ {
+  "name": "Chuan Tian Xia",
+  "kind": "restaurant",
+  "neighborhood": "Sunset Park",
+  "address": "5502 7th Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "A Sichuan restaurant, open since 2018, where the whole fish arrives in chili broth on a tabletop grill. Bring a group and add the mapo tofu, cold pepper chicken and wontons in chili oil.",
+  "tags": [
+   "sichuan",
+   "grilled fish",
+   "spicy",
+   "groups"
+  ],
+  "links": [
+   {
+    "title": "Chuan Tian Xia Review",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/chuan-tian-xia"
+   },
+   {
+    "title": "The Best Chinese Restaurants In NYC",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/guides/best-chinese-food-restaurants-nyc"
+   }
+  ]
+ },
+ {
+  "name": "Sofra",
+  "kind": "restaurant",
+  "neighborhood": "Bay Ridge",
+  "address": "8915 5th Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "A modern Egyptian restaurant that opened in August 2026. The menu runs past koshari and baladi salad to a pharaoh pot pie and a stack of baklava pancakes. Open daily from noon.",
+  "tags": [
+   "egyptian",
+   "brunch",
+   "koshari",
+   "new 2026"
+  ],
+  "links": [
+   {
+    "title": "Sofra",
+    "source": "The Infatuation",
+    "url": "https://www.theinfatuation.com/new-york/reviews/sofra-bay-ridge"
+   },
+   {
+    "title": "Brooklyn openings, August 2026",
+    "source": "Brooklyn Bridge Parents / Gensa",
+    "url": "https://www.gensa.family/new-york-city/news/new-restaurants-bars-bakeries-cafes-and-supermarkets-that-opened-in-our-neighborhoods-in-august-26"
+   }
+  ]
+ },
+ {
+  "name": "Yemenat",
+  "kind": "restaurant",
+  "neighborhood": "Bay Ridge",
+  "address": "7721 5th Avenue, Brooklyn, NY",
+  "rank": 2,
+  "blurb": "A Yemeni dining room listed in the Michelin Guide. Get the lamb haneeth, braised shoulder over hadrami rice, and tear rashoosh bread to dip in sahaweq, the spiced tomato sauce. Portions are meant for sharing.",
+  "tags": [
+   "yemeni",
+   "lamb",
+   "family style",
+   "michelin"
+  ],
+  "links": [
+   {
+    "title": "Yemenat",
+    "source": "Michelin Guide",
+    "url": "https://guide.michelin.com/us/en/new-york-state/brooklyn/restaurant/yemenat"
+   }
+  ]
+ },
+ {
+  "name": "The BookMark Shoppe",
+  "kind": "books",
+  "neighborhood": "Bay Ridge",
+  "address": "8415 3rd Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "Christine Freglette's independent shop opened on 11th Avenue in 2000 and later moved to Third. It is small, with cookbooks, a children's section and a growing fantasy shelf, and the staff recommend from their own reading.",
+  "tags": [
+   "books",
+   "independent",
+   "kids",
+   "book club"
+  ],
+  "links": [
+   {
+    "title": "The Bookmark Shoppe remains a reliable staple for Bay Ridge readers",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/the-bookmark-shoppe-bay-ridge"
+   },
+   {
+    "title": "BookMark Shoppe",
+    "source": "Poets & Writers",
+    "url": "https://www.pw.org/literary_places/bookmark_shoppe"
+   }
+  ]
+ },
+ {
+  "name": "Schnitzel Haus",
+  "kind": "restaurant",
+  "neighborhood": "Bay Ridge",
+  "address": "114 Bay Ridge Avenue, Brooklyn, NY",
+  "rank": 3,
+  "blurb": "This German restaurant left Fifth Avenue and reopened here in May 2026, in the former Casa Pepe. The German cooking comes with bingo, trivia and live entertainment.",
+  "tags": [
+   "german",
+   "schnitzel",
+   "trivia",
+   "new 2026"
+  ],
+  "links": [
+   {
+    "title": "Brooklyn openings and closings, May 2026",
+    "source": "Brooklyn Bridge Parents / Gensa",
+    "url": "https://www.gensa.family/new-york-city/news/restaurants-bars-bakeries-supermarkets-and-cafes-that-opened-closed-in-brooklyn-in-may-26"
+   }
+  ]
+ }
+]

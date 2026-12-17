@@ -37,7 +37,8 @@ tile-level swaps don't pop. Buildings hang off the middle of their street front,
 On screen, sizes follow the zoom with a short lag (`EASE` in `renderer.ts`), which fades out as buildings reach true scale.
 
 How many buildings show is a share that rises with zoom (`buildingShare` in `style.ts`), raised where a neighbourhood has few,
-large buildings so Midtown doesn't look emptier than Bed-Stuy (`weight` in `placement`). Streets only the next level has fade in
+large buildings so Midtown doesn't look emptier than Bed-Stuy (`weight` in `placement`). Nothing stands before z12.5: the widest views belong to the landmarks. From there to z14 the gaps are filled
+with small cover: ordinary buildings at about half size, which reach full size by z15.6. Streets only the next level has fade in
 before the swap.
 
 The bake writes to `data/tiles.next` and swaps it into `public/tiles` when it has finished.

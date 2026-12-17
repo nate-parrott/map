@@ -2,6 +2,7 @@
 // overlap and look the same way. Run with `npx tsx tools/coplanar.ts`.
 import { type Clay } from '../pipeline/clay.ts';
 import { LANDMARKS } from '../pipeline/models/landmarks.ts';
+import '../pipeline/models/landmarks-more.ts';
 import { PROTOS } from '../pipeline/models/prototypes.ts';
 import '../pipeline/models/pins.ts';
 

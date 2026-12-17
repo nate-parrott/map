@@ -26,7 +26,7 @@ const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply());
 let dpr = perf.ratio;
 const device = new WebGL2Device(canvas, perf.s.msaa);
-const renderer = await Renderer.create(device, '/tiles', rasterizeText, Math.min(2, native), perf.s);
+const renderer = await Renderer.create(device, `${import.meta.env.BASE_URL}tiles`, rasterizeText, Math.min(2, native), perf.s);
 
 const cam = new Camera();
 cam.towers = renderer.towers;

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
+    "deploy": "tools/deploy.sh",
     "typecheck": "tsc --noEmit",
     "shaders": "tsx tools/shaders.ts",
     "fetch": "tsx pipeline/fetch.ts",

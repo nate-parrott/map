@@ -9,7 +9,7 @@ import { IMAGES } from './enrich.ts';
 import type { Landmark } from './models/landmarks.ts';
 
 type Poi = { name: string; kind: string; detail: string; x: number; y: number };
-type RawVenue = { name: string; kind: string; neighborhood: string; address: string; rank: number; blurb: string; tags: string[]; links: Link[] };
+type RawVenue = { name: string; kind: string; neighborhood: string; address: string; /** lon/lat, where the geocoder can't help (New Jersey) */ at?: [number, number]; rank: number; blurb: string; tags: string[]; links: Link[] };
 export type Venue = { id: string; name: string; kind: VenueKind; x: number; y: number; rank: number };
 type RawHood = { name: string; borough: string; rank: 1 | 2 | 3; lon: number; lat: number; blurb: string; facts: string[] };
 
@@ -34,9 +34,10 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
   const raw: RawVenue[] = existsSync('content') ? readdirSync('content').filter((f) => /^venues-.*\.json$/.test(f)).sort().flatMap((f) => json<RawVenue[]>(`content/${f}`, [])) : [];
   let matched = 0, coded = 0;
   for (const v of raw) {
-    const id = `v-${slug(v.name)}`;
+    let id = `v-${slug(v.name)}`;
+    if (cards[id]) id += `-${slug(v.neighborhood)}`; // a second branch
     if (cards[id] || !VENUE_KINDS.includes(v.kind as VenueKind)) continue;
-    const g = /NJ/.test(v.address) ? null : await geocode(v.address);
+    const g = v.at ?? (/NJ/.test(v.address) ? null : await geocode(v.address));
     const home = g ? { x: lonToX(g[0]), y: latToY(g[1]) } : null;
     const options = byName.get(plain(v.name)) ?? [];
     const near = home ? options.map((p) => ({ p, d: Math.hypot(p.x - home.x, p.y - home.y) })).sort((a, b) => a.d - b.d).find((o) => o.d < 1.2e-5)?.p : options.length === 1 ? options[0] : undefined;
@@ -48,7 +49,7 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
   }
   // A venue that *is* a landmark lends its reporting to the landmark's card.
   const words = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ').filter((w) => w.length > 2 && !/^(the|and|new|york|brooklyn)$/.test(w)));
-  const SEPARATE = new Set(['v-grand-central-oyster-bar', 'v-coney-island-usa']); // tenants, not twins
+  const SEPARATE = new Set(['v-grand-central-oyster-bar', 'v-coney-island-usa', 'v-jefferson-market-garden']); // tenants and neighbours, not twins
   const twin = new Map<string, string>();
   for (const v of venues) for (const l of landmarks) {
     const dx = Math.hypot(lonToX(l.lon) - v.x, latToY(l.lat) - v.y);

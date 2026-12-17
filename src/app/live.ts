@@ -123,14 +123,14 @@ export class LiveFeeds {
     return trips;
   }
   async busCalls(v: Vehicle): Promise<Call[]> {
-    const [trips, names] = await Promise.all([this.tripFeed('/feed/bus-trips'), this.json<Record<string, string>>('/tiles/busstops.json')]);
+    const [trips, names] = await Promise.all([this.tripFeed('/feed/bus-trips'), this.json<Record<string, string>>(`${import.meta.env.BASE_URL}tiles/busstops.json`)]);
     return (trips.get(v.trip) ?? []).map((s) => ({ name: names[s.id] ?? `Stop ${s.id}`, t: s.arr }));
   }
   /** Predictions when NYC Ferry publishes them, otherwise the trip's timetable. */
   async ferryCalls(v: Vehicle, nameOf: (stop: string) => string): Promise<{ calls: Call[]; scheduled: boolean }> {
     const live = await this.tripFeed('/feed/ferry-trips').then((m) => m.get(v.trip)).catch(() => undefined);
     if (live?.length) return { scheduled: false, calls: live.map((s) => ({ name: nameOf(`f${s.id}`), t: s.arr, stop: `f${s.id}` })) };
-    const plan = (await this.json<FerryTrips>('/tiles/ferry.json'))[v.trip] ?? [], now = new Date(this.data.now() * 1000);
+    const plan = (await this.json<FerryTrips>(`${import.meta.env.BASE_URL}tiles/ferry.json`))[v.trip] ?? [], now = new Date(this.data.now() * 1000);
     const [h, m, sec] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now).split(':').map(Number);
     const midnight = this.data.now() - (h * 3600 + m * 60 + sec);
     return { scheduled: true, calls: plan.map(([stop, t]) => ({ name: nameOf(stop), t: midnight + t, stop })) };

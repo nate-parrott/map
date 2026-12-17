@@ -1412,5 +1412,919 @@
   ],
   "front": 29,
   "frontNote": "One Times Square's famous ball-drop face looks north up the square"
+ },
+ "bronx-zoo": {
+  "built": "1899",
+  "blurb": "William Hornaday counted only 1,091 bison left in an 1889 census, so he kept a herd at the new zoo and helped found the American Bison Society in 1905. Two years later 15 Bronx bison rode the train to a refuge in Oklahoma, which the zoo's parent society calls North America's first animal reintroduction.",
+  "links": [
+   {
+    "title": "Bison at the Bronx Zoo",
+    "source": "Untapped New York",
+    "url": "https://www.untappedcities.com/bison-bronx-zoo-nyc/"
+   },
+   {
+    "title": "The WCS/Bronx Zoo Bison Story",
+    "source": "WCS",
+    "url": "https://wcs.org/films/bison-homecoming"
+   },
+   {
+    "title": "Bronx Zoo",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bronx_Zoo"
+   }
+  ]
+ },
+ "nybg": {
+  "built": "1899-1902",
+  "blurb": "Glasshouse builders Lord & Burnham finished this conservatory in 1902 with some 17,000 panes and a 90-foot dome. By 1970 it was close to collapse and managers weighed tearing it down. Enid Haupt paid about $5 million to rescue it, and it reopened under her name in 1978. The palm dome was restored again in 2020.",
+  "links": [
+   {
+    "title": "Enid A. Haupt Conservatory",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Enid_A._Haupt_Conservatory"
+   },
+   {
+    "title": "Palm Dome Restoration",
+    "source": "NYBG",
+    "url": "https://www.nybg.org/garden/conservatory/palm-dome-restoration/"
+   },
+   {
+    "title": "New York Botanical Garden's landmark glass conservatory to close for renovation",
+    "source": "The Art Newspaper",
+    "url": "https://www.theartnewspaper.com/news/new-york-botanical-garden-s-landmark-glass-conservatory-to-close-for-renovation"
+   }
+  ]
+ },
+ "poe-cottage": {
+  "built": "c. 1797-1812",
+  "blurb": "Poe rented this cottage in 1846, hoping country air would help his wife Virginia's tuberculosis. She died in the first-floor bedroom the next January. He wrote \"Annabel Lee\" here, and nearby college bells are said to have inspired \"The Bells.\" The house was moved a short way to Poe Park in 1913.",
+  "links": [
+   {
+    "title": "Edgar Allan Poe Cottage",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Edgar_Allan_Poe_Cottage"
+   },
+   {
+    "title": "Edgar Allan Poe Cottage",
+    "source": "Historic House Trust",
+    "url": "https://historichousetrust.org/house/edgar-allan-poe-cottage/"
+   },
+   {
+    "title": "When Edgar Allan Poe Needed to Get Away, He Went to the Bronx",
+    "source": "Smithsonian Magazine",
+    "url": "https://www.smithsonianmag.com/arts-culture/when-edgar-allan-poe-needed-to-get-away-he-went-to-the-bronx-180949454/"
+   }
+  ]
+ },
+ "orchard-beach": {
+  "built": "1934-1937",
+  "blurb": "Robert Moses planned the Bronx's only public beach, and New Deal crews built it with a pavilion of columns, blue tile and terrazzo. The pavilion then sat closed for 17 years. It reopened in May 2026 after a $114 million rebuild, though its restaurant is not due until 2027.",
+  "links": [
+   {
+    "title": "NYC reopens Orchard Beach Pavilion after 17 years and $114M restoration",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/nyc-reopens-orchard-beach-pavilion-after-17-years-and-114m-restoration/?p=239326"
+   },
+   {
+    "title": "Mayor Mamdani reopens Orchard Beach Pavilion",
+    "source": "City of New York",
+    "url": "https://www.nyc.gov/mayors-office/news/2026/05/mayor-mamdani-reopens-orchard-beach-pavilion-after--114-million-"
+   },
+   {
+    "title": "Orchard Beach Pavilion Reopens Just in Time for Summer",
+    "source": "Norwood News",
+    "url": "https://www.norwoodnews.org/orchard-beach-pavilion-reopens-just-in-time-for-summer-after-114-m-reconstruction-project/"
+   }
+  ]
+ },
+ "gould-library": {
+  "built": "1899-1901",
+  "blurb": "Stanford White designed the domed library for NYU's Bronx campus, now a community college. The colonnade behind it, partly meant to hide a retaining wall, became the country's first hall of fame. Voters chose 102 people before elections stopped in 1976. Busts of Lee and Jackson were removed in 2017.",
+  "links": [
+   {
+    "title": "Hall of Fame for Great Americans",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hall_of_Fame_for_Great_Americans"
+   },
+   {
+    "title": "Ribbon-Cutting for Completion of Two Projects on Gould Memorial Library's Renovation",
+    "source": "Bronx Community College",
+    "url": "https://www.bcc.cuny.edu/ribbon-cutting-gould-memorial-library/"
+   },
+   {
+    "title": "Gould Memorial Library",
+    "source": "New York Landmarks Conservancy",
+    "url": "https://nylandmarks.org/celebrate-50-at-50/gould-memorial-library"
+   }
+  ]
+ },
+ "high-bridge": {
+  "built": "1839-1848",
+  "blurb": "The city's oldest major bridge was built to carry water, not people: it brought the Croton Aqueduct over the Harlem River. It once had 15 stone arches, like a Roman aqueduct, until five were swapped for one steel span in the 1920s so ships could pass. After some 40 years shut, its walkway reopened in June 2015.",
+  "links": [
+   {
+    "title": "High Bridge",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/High_Bridge_(New_York_City)"
+   },
+   {
+    "title": "Secrets of the High Bridge",
+    "source": "Untapped New York",
+    "url": "https://untappedcities.com/2022/03/02/secrets-nyc-high-bridge/"
+   },
+   {
+    "title": "High Bridge",
+    "source": "Library of Congress",
+    "url": "https://www.loc.gov/item/ny1175"
+   }
+  ]
+ },
+ "cloisters": {
+  "built": "1938",
+  "blurb": "Sculptor George Grey Barnard bought pieces of four medieval cloisters in France and set them up near his Upper Manhattan home. When he put them up for sale, John D. Rockefeller Jr. paid for the Met to buy them. The two men did not get along, but a tip from Barnard led Rockefeller to the Unicorn Tapestries.",
+  "links": [
+   {
+    "title": "The Met Cloisters: An Unlikely Pair Makes a Home for Medieval Art",
+    "source": "Rockefeller Archive Center",
+    "url": "https://resource.rockarch.org/story/the-met-cloisters-an-unlikely-pair-makes-a-home-for-medieval-art-in-new-york-city/"
+   },
+   {
+    "title": "The Cloisters, Fort Tryon Park, and the Palisades",
+    "source": "The Met",
+    "url": "https://www.metmuseum.org/perspectives/the-cloisters-fort-tryon-park-and-the-palisades"
+   },
+   {
+    "title": "The Cloisters",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/The_Cloisters"
+   }
+  ]
+ },
+ "apollo": {
+  "built": "1914",
+  "blurb": "It opened as a whites-only burlesque house and became the Apollo, open to all, in 1934. That year Ella Fitzgerald, 17, planned to dance at Amateur Night, switched to singing at the last minute and won $25. The theater closed in July 2025 for a $65 million renovation, with a public reopening set for spring 2027.",
+  "links": [
+   {
+    "title": "Guide to the Apollo Theater",
+    "source": "NYC Tourism",
+    "url": "https://nyctourism.com/articles/guide-to-the-apollo-theater"
+   },
+   {
+    "title": "The Apollo Theater Marks a New Chapter with the Relighting of its Iconic Marquee",
+    "source": "Apollo Theater",
+    "url": "https://www.apollotheater.org/posts/the-apollo-theater-marks-a-new-chapter-with-the-relighting-of-its-iconic-marquee"
+   },
+   {
+    "title": "Harlem's historic Apollo Theater is closing for a year",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/harlems-historic-apollo-theater-is-closing-for-a-year-for-its-65-million-makeover-070225"
+   }
+  ]
+ },
+ "st-john": {
+  "built": "1892-present",
+  "blurb": "Work began in 1892 and is still not done, so locals call it St. John the Unfinished. The tile dome over the crossing went up in 1909 as a temporary roof and never came down; it got a new copper cover in 2023. A 2001 fire destroyed the north transept, and the last push on the south tower stopped in 1993.",
+  "links": [
+   {
+    "title": "About the Cathedral",
+    "source": "Cathedral of St. John the Divine",
+    "url": "https://stjohndivine.org/about/"
+   },
+   {
+    "title": "Ennead Architects places copper dome on New York cathedral",
+    "source": "Dezeen",
+    "url": "https://www.dezeen.com/2023/04/07/ennead-architects-st-johns-copper-dome-renovation/amp/"
+   },
+   {
+    "title": "The NYC That Never Was: St. John the Divine",
+    "source": "Untapped New York",
+    "url": "https://untappedcities.com/2013/08/29/the-nyc-that-never-was-st-john-the-divine/"
+   }
+  ]
+ },
+ "grants-tomb": {
+  "built": "1891-1897",
+  "blurb": "More than 90,000 people chipped in $600,000 to build it, and about a million turned out for the 1897 dedication. By the 1990s it was so neglected that a Columbia student, Frank Scaturro, blew the whistle and pushed until it was restored. As for who is buried here: nobody. The Grants lie above ground.",
+  "links": [
+   {
+    "title": "Grant's Tomb",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Grant%27s_Tomb"
+   },
+   {
+    "title": "Temporary Tomb and Construction",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/articles/000/temporary-tomb-and-construction.htm"
+   },
+   {
+    "title": "The Battle for Grant's Tomb",
+    "source": "Columbia Magazine",
+    "url": "https://magazine.columbia.edu/article/battle-grants-tomb"
+   }
+  ]
+ },
+ "lincoln-center": {
+  "built": "1959-1969",
+  "blurb": "President Eisenhower broke ground in 1959 on land cleared of San Juan Hill, a neighborhood of more than 7,000 residents and 800 businesses. Philharmonic Hall opened first, in 1962. Work began in March 2026 to take down part of the wall along Amsterdam Avenue; a redone Damrosch Park is due in 2028.",
+  "links": [
+   {
+    "title": "The Construction of Lincoln Center (1959-69)",
+    "source": "Google Arts & Culture",
+    "url": "https://artsandculture.google.com/story/fgUBTK2US70oKA"
+   },
+   {
+    "title": "Construction Begins for Lincoln Center's Campus Redesign",
+    "source": "West Side Rag",
+    "url": "https://www.westsiderag.com/2026/03/04/construction-begins-for-lincoln-centers-campus-redesign-what-to-know"
+   },
+   {
+    "title": "Lincoln Center",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Lincoln_Center"
+   }
+  ]
+ },
+ "amnh": {
+  "built": "1874-2023",
+  "blurb": "Calvert Vaux's plan would have filled the whole square with four buildings, each 700 feet long. Only part was built, and the museum grew into a tangle of some 26 buildings. The Gilder Center, opened in 2023, ties them together with a canyon of sprayed concrete and 33 connections to its neighbors.",
+  "links": [
+   {
+    "title": "The NYC That Never Was: The American Museum of Natural History",
+    "source": "Untapped New York",
+    "url": "https://untappedcities.com/2014/02/25/the-nyc-that-never-was-the-american-museum-of-natural-history/"
+   },
+   {
+    "title": "Studio Gang designs cave-like Gilder Center",
+    "source": "Dezeen",
+    "url": "https://www.dezeen.com/2023/04/28/studio-gang-gilder-center-new-york-city/"
+   },
+   {
+    "title": "Exposed Shotcrete Structure of Gilder's Curvy Canyon Challenges Team",
+    "source": "Engineering News-Record",
+    "url": "https://www.enr.com/articles/56378-exposed-shotcrete-structure-of-gilders-curvy-canyon-challenges-team"
+   }
+  ]
+ },
+ "washington-arch": {
+  "built": "1890-1892",
+  "blurb": "A temporary wood and plaster arch for the 1889 centennial of Washington's inauguration proved so popular that Stanford White was asked for one in marble. Diggers hit human remains 10 feet down. In 1917 Marcel Duchamp and friends climbed to the roof, picnicked all night and declared a free republic of New Bohemia.",
+  "links": [
+   {
+    "title": "Top 10 Secrets of the Washington Square Arch",
+    "source": "Untapped New York",
+    "url": "https://untappedcities.com/2016/03/25/the-top-10-secrets-of-the-washington-square-arch-in-nyc/"
+   },
+   {
+    "title": "Stanford White's Washington Square Arch",
+    "source": "Daytonian in Manhattan",
+    "url": "https://daytoninmanhattan.blogspot.com/2011/05/stanford-whites-washington-square-arch.html"
+   },
+   {
+    "title": "Washington Square Arch",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Washington_Square_Arch"
+   }
+  ]
+ },
+ "vessel": {
+  "built": "2019",
+  "blurb": "Thomas Heatherwick modeled this climbable sculpture on Indian stepwells: 154 flights of stairs and 80 landings, going nowhere but up. It closed in 2021 after a series of suicides. It reopened in October 2024 with floor-to-ceiling steel mesh on much of the structure, and the open-air top level stayed closed.",
+  "links": [
+   {
+    "title": "Vessel",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Vessel_(structure)"
+   },
+   {
+    "title": "Vessel to Reopen at Hudson Yards with Enhanced Safety Measures",
+    "source": "Architectural Record",
+    "url": "https://www.architecturalrecord.com/articles/16847-vessel-to-reopen-at-hudson-yards-with-enhanced-safety-measures-following-three-year-closure"
+   },
+   {
+    "title": "The Vessel reopens with new safety measures in place",
+    "source": "Time Out",
+    "url": "https://timeout.com/newyork/news/the-vessel-reopens-with-new-safety-measures-in-place-041524"
+   }
+  ]
+ },
+ "st-patricks": {
+  "built": "1858-1879",
+  "blurb": "When work began in 1858 this stretch of Fifth Avenue was rocks and unopened streets, but Archbishop Hughes bet the city would come to it. The money ran short, so it opened without spires. Those came in 1888 and were briefly the tallest thing in town. A large mural of arriving immigrants was added in 2025.",
+  "links": [
+   {
+    "title": "St. Patrick's Cathedral",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/St._Patrick%27s_Cathedral_(New_York_City)"
+   },
+   {
+    "title": "Guide to St. Patrick's Cathedral",
+    "source": "NYC Tourism",
+    "url": "https://www.nyctourism.com/articles/guide-to-st-patricks-cathedral/"
+   },
+   {
+    "title": "Saint Patrick's Cathedral",
+    "source": "Structurae",
+    "url": "https://structurae.net/en/structures/saint-patrick-s-cathedral-1879-new-york"
+   }
+  ]
+ },
+ "belvedere": {
+  "built": "1867-1869",
+  "blurb": "Olmsted and Vaux meant it as a folly, an open-air miniature castle for looking at the park and nothing more. In 1919 the Weather Bureau moved in, sealed the windows and took the cone off the tower for its instruments. It sat vandalized in the 1970s, reopened in 1983 and got clear new windows in 2019.",
+  "links": [
+   {
+    "title": "Belvedere history",
+    "source": "Central Park Conservancy",
+    "url": "https://centralparknyc.org/articles/belvedere-history"
+   },
+   {
+    "title": "10 Secrets of Central Park's Belvedere Castle",
+    "source": "Untapped New York",
+    "url": "https://untappedcities.com/2019/06/27/10-secrets-of-central-parks-belvedere-castle-in-nyc/"
+   },
+   {
+    "title": "Belvedere Castle",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Belvedere_Castle"
+   }
+  ]
+ },
+ "stonewall": {
+  "built": "1840s",
+  "blurb": "Built as stables and later a bakery, it was a Mafia-run gay club when police raided it on June 28, 1969. Patrons fought back, and the uprising ran for six nights. In February 2026 the federal government took down the Pride flag at the monument across the street; after a lawsuit, it agreed in April to keep one flying.",
+  "links": [
+   {
+    "title": "Stonewall Inn",
+    "source": "NYC LGBT Historic Sites Project",
+    "url": "https://www.nyclgbtsites.org/site/stonewall-inn/"
+   },
+   {
+    "title": "Stonewall National Monument",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Stonewall_National_Monument"
+   },
+   {
+    "title": "Stonewall Inn State Historic Site",
+    "source": "New York State Parks",
+    "url": "https://parks.ny.gov/visit/historic-sites/stonewall-inn-state-historic-site"
+   }
+  ]
+ },
+ "jefferson-market": {
+  "built": "1874-1877",
+  "blurb": "A panel of architects once ranked this courthouse the fifth most beautiful building in America. By 1958 it faced demolition. Neighbors led by Margot Gayle organized around getting its stopped clock going, then won it a new life as a library in 1967. It reopened in 2022 after renovations.",
+  "links": [
+   {
+    "title": "Jefferson Market Library",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Jefferson_Market_Library"
+   },
+   {
+    "title": "A History of the Jefferson Market Library",
+    "source": "New York Public Library",
+    "url": "https://www.nypl.org/press/history-jefferson-market-library"
+   },
+   {
+    "title": "Partners in Preservation: Jefferson Market Library",
+    "source": "Untapped New York",
+    "url": "https://www.untappedcities.com/partners-in-preservation-jefferson-market-library/"
+   }
+  ]
+ },
+ "red-lighthouse": {
+  "built": "1880, moved 1921",
+  "blurb": "It first stood at Sandy Hook, New Jersey, and was rebuilt here in 1921. Ten years later the George Washington Bridge made it obsolete. A 1942 children's book about the little lighthouse and the great gray bridge won it fans, and when the Coast Guard tried to scrap it in 1951, they wrote in and sent money to save it.",
+  "links": [
+   {
+    "title": "How a Vintage Children's Book Saved New York's Iconic Little Red Lighthouse",
+    "source": "The Marginalian",
+    "url": "https://www.themarginalian.org/2014/07/23/little-red-lighthouse/"
+   },
+   {
+    "title": "Little Red Lighthouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Little_Red_Lighthouse"
+   },
+   {
+    "title": "Jeffrey's Hook Lighthouse",
+    "source": "U.S. Coast Guard",
+    "url": "https://www.history.uscg.mil/Browse-by-Topic/Assets/Land/All/Article/1945130/jeffreys-hook-lighthouse"
+   }
+  ]
+ },
+ "nypl": {
+  "built": "1911",
+  "blurb": "It stands on the site of the Croton Reservoir. The first book delivered, a Russian study of Nietzsche and Tolstoy, took seven minutes to arrive. Letter writers hated the lions at first and called them mealy-mouthed. Mayor La Guardia named them Patience and Fortitude in the Depression, and it stuck.",
+  "links": [
+   {
+    "title": "New York Public Library Main Branch",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_York_Public_Library_Main_Branch"
+   },
+   {
+    "title": "Birthing the New York Public Library Lions",
+    "source": "Mental Floss",
+    "url": "https://www.mentalfloss.com/literature/libraries/birthing-new-york-public-library-lions"
+   },
+   {
+    "title": "About the Stephen A. Schwarzman Building",
+    "source": "New York Public Library",
+    "url": "https://www.nypl.org/about/locations/sasb"
+   }
+  ]
+ },
+ "tram": {
+  "built": "1976",
+  "blurb": "The tram was a stopgap, meant to run only until the subway reached Roosevelt Island. The subway took until 1989, and by then nobody wanted to give up the ride 250 feet over the East River. It was rebuilt in 2010 so each cabin runs on its own, and it turned 50 in May 2026 with more than 85 million riders carried.",
+  "links": [
+   {
+    "title": "Roosevelt Island Tramway Celebrates 50 Years",
+    "source": "Roosevelt Island Operating Corporation",
+    "url": "https://www.rioc.ny.gov/news-and-events/news/roosevelt-island-tramway-celebrates-50-years-with-50th-tramiversary-community-celebration"
+   },
+   {
+    "title": "The History of the Roosevelt Island Tramway",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/the-history-of-the-roosevelt-island-tramway/"
+   },
+   {
+    "title": "Roosevelt Island Tramway",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Roosevelt_Island_Tramway"
+   }
+  ]
+ },
+ "bull": {
+  "built": "1989",
+  "blurb": "Nobody ordered it. Arturo Di Modica spent about $360,000 on the bronze after the 1987 crash, then trucked it in one December night and left it under the Stock Exchange's Christmas tree. Police hauled it to an impound lot. After an outcry it got a temporary permit at Bowling Green, and it has stayed ever since.",
+  "links": [
+   {
+    "title": "Charging Bull",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Charging_Bull"
+   },
+   {
+    "title": "Charging Bull, by Arturo Di Modica",
+    "source": "Downtown Alliance",
+    "url": "https://downtownny.com/organization/charging-bull-by-arturo-di-modica/bowling-green-park/"
+   },
+   {
+    "title": "How an 'illegal' sculpture became a symbol of New York",
+    "source": "The Business Standard",
+    "url": "https://www.tbsnews.net/world/how-illegal-sculpture-became-symbol-new-york-205330"
+   }
+  ]
+ },
+ "ellis-island": {
+  "built": "1900",
+  "blurb": "The first station was wood and burned down in 1897. This fireproof replacement opened on December 17, 1900, and examined 2,251 people that day; in 1907 it saw about 1.2 million. Left vacant in 1954, it reopened to the public in 1990. The museum is open during a $100 million overhaul, with some exhibits closed.",
+  "links": [
+   {
+    "title": "Ellis Island Chronology",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/elis/learn/historyculture/ellis-island-chronology.htm"
+   },
+   {
+    "title": "Ellis Island Reimagined Project",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/elis/getinvolved/ellis-island-reimagined.htm"
+   },
+   {
+    "title": "Ellis Island architectural highlights",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/places/000/ellis-architectural-highlights.htm"
+   }
+  ]
+ },
+ "fire-watchtower": {
+  "built": "c. 1855-1857",
+  "blurb": "Watchmen up here scanned Harlem for smoke and signaled the fire companies by bell. Street-corner telegraph alarms made the job obsolete by the 1870s, but neighbors asked that the bell keep marking time, and it did until 1909. The last of the city's 11 cast-iron watchtowers, it came back in 2019 after a near $8 million repair.",
+  "links": [
+   {
+    "title": "New York's Last Fire Watchtower Has Been Restored",
+    "source": "Smithsonian Magazine",
+    "url": "https://www.smithsonianmag.com/smart-news/new-yorks-last-fire-watchtower-has-been-restored-180973419/"
+   },
+   {
+    "title": "Harlem Fire Watchtower",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Harlem_Fire_Watchtower"
+   },
+   {
+    "title": "All Along the Watchtower: Saving a Harlem Landmark",
+    "source": "National Trust for Historic Preservation",
+    "url": "https://savingplaces.org/stories/all-along-the-watchtower-saving-a-harlem-landmark"
+   }
+  ]
+ },
+ "morris-jumel": {
+  "built": "1765",
+  "blurb": "Washington ran the Battle of Harlem Heights from Manhattan's oldest surviving house. In 1833 the widow Eliza Jumel married Aaron Burr in the front parlor, then filed for divorce about four months later. The house is closed for exterior restoration begun in 2026.",
+  "links": [
+   {
+    "title": "History of the House",
+    "source": "Morris-Jumel Mansion",
+    "url": "https://morrisjumel.org/stories/history-of-the-house/"
+   },
+   {
+    "title": "Exterior restoration and accessibility improvements",
+    "source": "Morris-Jumel Mansion",
+    "url": "https://morrisjumel.org/about/restoration"
+   },
+   {
+    "title": "Restoration of Morris-Jumel Mansion Begins in Washington Heights",
+    "source": "New York YIMBY",
+    "url": "https://newyorkyimby.com/2026/03/restoration-of-morris-jumel-mansion-begins-in-washington-heights-manhattan.html"
+   }
+  ]
+ },
+ "gantry": {
+  "built": "1925; park 1998",
+  "blurb": "The gantries moved freight cars between the rails and barges that crossed to Manhattan. The Pepsi sign came off the bottling plant next door. It is a replica: a 1992 storm wrecked the original, and a new one copied its lettering. The city considered landmarking it in 1988 and finally did in 2016.",
+  "links": [
+   {
+    "title": "Gantry Plaza State Park",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Gantry_Plaza_State_Park"
+   },
+   {
+    "title": "Pepsi-Cola sign",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pepsi-Cola_sign"
+   },
+   {
+    "title": "LIC Pepsi sign becomes official NYC landmark",
+    "source": "amNewYork",
+    "url": "https://www.amny.com/news/lic-pepsi-sign-becomes-official-nyc-landmark-1-12045459/"
+   }
+  ]
+ },
+ "hell-gate": {
+  "built": "1912-1916",
+  "blurb": "When the two halves of the arch met over the strait in October 1915, they were 5/16 of an inch apart. It was the world's longest steel arch until 1931 and inspired the Sydney Harbour Bridge. Nazi saboteurs had it on their target list in 1942. Its 1990s coat of Hell Gate Red began fading before the job was done.",
+  "links": [
+   {
+    "title": "Hell Gate Bridge",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hell_Gate_Bridge"
+   },
+   {
+    "title": "Hell Gate Bridge",
+    "source": "Structure Magazine",
+    "url": "https://www.structuremag.org/article/hell-gate-bridge/"
+   },
+   {
+    "title": "The Inside Story of How a Nazi Plot to Sabotage the U.S. War Effort Was Foiled",
+    "source": "Smithsonian Magazine",
+    "url": "https://www.smithsonianmag.com/history/inside-story-how-nazi-plot-sabotage-us-war-effort-was-foiled-180959594/"
+   }
+  ]
+ },
+ "ny-pavilion": {
+  "built": "1964",
+  "blurb": "Philip Johnson's Tent of Tomorrow had a terrazzo road map of the whole state for a floor. In the 1970s it was a busy roller rink, until the roof was found unsafe and taken off. The towers, the tallest at 226 feet, played flying saucers in Men in Black. Repairs were due to finish in October 2026, with limited tours to follow.",
+  "links": [
+   {
+    "title": "The New York State Pavilion is undergoing a $50 million renovation",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/the-new-york-state-pavilionof-men-in-black-spaceship-fameis-undergoing-a-50-million-renovation-122925"
+   },
+   {
+    "title": "New York State Pavilion",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_York_State_Pavilion"
+   },
+   {
+    "title": "The New York State Pavilion",
+    "source": "National Trust for Historic Preservation",
+    "url": "https://savingplaces.org/places/the-new-york-state-pavilion"
+   }
+  ]
+ },
+ "ganesh-temple": {
+  "built": "1977",
+  "blurb": "The Hindu Temple Society began with meetings in a founder's living room, then bought the site of a Russian Orthodox church. Artisans from India built the temple, largely from imported materials, and it was consecrated on July 4, 1977. The vegetarian canteen downstairs, known for dosas, feeds about 4,000 people a week.",
+  "links": [
+   {
+    "title": "Ganesh Temple, Flushing",
+    "source": "Forgotten New York",
+    "url": "https://forgotten-ny.com/2023/06/ganesh-temple-flushing/"
+   },
+   {
+    "title": "Hindu Temple Society of North America",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hindu_Temple_Society_of_North_America"
+   },
+   {
+    "title": "The Ganesh Temple of Queens",
+    "source": "Atlas Obscura",
+    "url": "https://www.atlasobscura.com/places/the-ganesh-temple-of-queens"
+   }
+  ]
+ },
+ "rockaway": {
+  "built": "Surf beach since 2005",
+  "blurb": "Surfers here risked fines and confiscated boards until 2005, when the city made Beach 90th Street an official surf beach. A second followed at 67th Street, and they remain the city's only legal breaks. Hurricane Sandy tore up the wooden boardwalk in 2012; the concrete replacement was finished in 2017.",
+  "links": [
+   {
+    "title": "Rockaway Beach and Boardwalk",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Rockaway_Beach_and_Boardwalk"
+   },
+   {
+    "title": "New Wave",
+    "source": "NYU Street Level",
+    "url": "https://nyujournalismprojects.org/streetlevel/fall-2007/critz-new-wave/index.html"
+   },
+   {
+    "title": "The Rockaway Beach boardwalk has finally been rebuilt after Hurricane Sandy",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/blog/the-rockaway-beach-boardwalk-has-finally-been-rebuilt-after-hurricane-sandy-053017"
+   }
+  ]
+ },
+ "queens-farm": {
+  "built": "Farmed since 1697",
+  "blurb": "This land has been farmed since the Adriance family bought it in 1697, and their three-room farmhouse of 1772 still stands. In 1926 it went to Creedmoor State Hospital, which used it for occupational therapy and to stock the kitchen. A 1975 state law turned the 47 acres into a museum that still works as a farm.",
+  "links": [
+   {
+    "title": "Queens County Farm Museum",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Queens_County_Farm_Museum"
+   },
+   {
+    "title": "History of Queens Farm",
+    "source": "Queens County Farm Museum",
+    "url": "https://www.queensfarm.org/history-of-queens-farm/"
+   },
+   {
+    "title": "Queenswalk: The Queens County Farm Museum",
+    "source": "Brownstoner",
+    "url": "https://www.brownstoner.com/queens/featured/queenswalk-the-queens-county-farm-museum/"
+   }
+  ]
+ },
+ "digester-eggs": {
+  "built": "c. 2008",
+  "blurb": "Eight steel eggs, each about 140 feet tall and holding 3 million gallons, digest sewage sludge much as a stomach would. Lighting designer Herve Descottes turned them blue at night. Since 2023 some of the gas they give off has gone into the grid to supply homes and businesses.",
+  "links": [
+   {
+    "title": "Lighting of the digester eggs",
+    "source": "NYC Department of Environmental Protection",
+    "url": "https://www.nyc.gov/html/dep/html/press_releases/08-14pr.shtml"
+   },
+   {
+    "title": "Newtown Creek Wastewater Treatment Plant",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Newtown_Creek_Wastewater_Treatment_Plant"
+   },
+   {
+    "title": "The Digester Eggs of Newtown Creek",
+    "source": "Untapped New York",
+    "url": "https://untappedcities.com/2012/10/25/the-digester-eggs-of-newtown-creek/"
+   }
+  ]
+ },
+ "kosciuszko": {
+  "built": "2017-2019",
+  "blurb": "The first crossing nearby was called the Penny Bridge, after its toll. Its 1939 steel successor was renamed in 1940 for Tadeusz Kosciuszko, the Polish soldier who fought in the American Revolution. These cable-stayed twins replaced it. The old main span left by barge in 2017, and explosives dropped the rest that October.",
+  "links": [
+   {
+    "title": "Crossing the history of the Kosciuszko Bridge",
+    "source": "QNS",
+    "url": "https://qns.com/2025/06/crossing-the-history-of-the-kosciuszko-bridge-our-neighborhood-the-way-it-was"
+   },
+   {
+    "title": "Kosciuszko Bridge",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kosciuszko_Bridge"
+   },
+   {
+    "title": "New York City Opens Second Span of Kosciuszko Bridge",
+    "source": "Engineering News-Record",
+    "url": "https://www.enr.com/articles/47434-new-york-city-opens-second-span-of-kosciuszko-bridge"
+   }
+  ]
+ },
+ "floyd-bennett": {
+  "built": "1929-1931",
+  "blurb": "The city's first municipal airport was too far from Manhattan to pay, but record-setters loved it. Wiley Post finished the first solo flight around the world here in 1933. In 1938 Douglas Corrigan, refused permission to cross the Atlantic, landed in Dublin and blamed his compass. A migrant shelter here closed in January 2025.",
+  "links": [
+   {
+    "title": "Floyd Bennett Field",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Floyd_Bennett_Field"
+   },
+   {
+    "title": "Detailed History of Floyd Bennett Field",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/gate/learn/historyculture/fbf.htm"
+   }
+  ]
+ },
+ "army-terminal": {
+  "built": "1918-1919",
+  "blurb": "Trains once rolled straight into Cass Gilbert's concrete warehouse, where a crane lifted cargo to balconies staggered so each could be reached from above. Some 3 million troops passed through in World War II. Elvis Presley shipped out from here for Germany in 1958. The city bought it in 1981 and rents it to businesses.",
+  "links": [
+   {
+    "title": "Brooklyn Army Terminal",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Brooklyn_Army_Terminal"
+   },
+   {
+    "title": "Brooklyn Army Terminal",
+    "source": "newyorkitecture",
+    "url": "https://www.newyorkitecture.com/brooklyn-army-terminal/"
+   },
+   {
+    "title": "Cass Gilbert and the Brooklyn Army Terminal",
+    "source": "Brownstoner",
+    "url": "https://www.brownstoner.com/architecture/cass-gilbert-public-commercial-architecture-history-brooklyn-army-terminal-austin-nichols"
+   }
+  ]
+ },
+ "navy-yard": {
+  "built": "1801",
+  "blurb": "For 165 years the Navy built warships here, including the Arizona and the Missouri, where Japan surrendered. About 70,000 people worked in the yard in World War II. The Navy left in 1966. The city-owned industrial park that replaced it holds film stages, a rooftop farm and a whiskey distillery.",
+  "links": [
+   {
+    "title": "History of the Yard",
+    "source": "Brooklyn Navy Yard",
+    "url": "https://www.brooklynnavyyard.org/?p=117"
+   },
+   {
+    "title": "New York (Brooklyn) Navy Yard",
+    "source": "Naval History and Heritage Command",
+    "url": "https://history.navy.mil/browse-by-topic/organization-and-administration/historic-bases/ny-brooklyn-navy-yard.html"
+   },
+   {
+    "title": "The Brooklyn Navy Yard",
+    "source": "Atlas Obscura",
+    "url": "https://atlasobscura.com/places/the-brooklyn-navy-yard"
+   }
+  ]
+ },
+ "fort-wadsworth": {
+  "built": "1847-1862",
+  "blurb": "Battery Weed was built to aim 116 guns at ships entering the Narrows from four stacked tiers, a height few American forts reached. Civil War advances in artillery soon made such masonry forts obsolete. It is named for Stephen Weed, a general killed at Gettysburg. Rangers lead tours of the interior.",
+  "links": [
+   {
+    "title": "Fort Wadsworth",
+    "source": "National Park Service",
+    "url": "https://home.nps.gov/gate/learn/historyculture/ftwad.htm"
+   },
+   {
+    "title": "Battery Weed",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Battery_Weed"
+   },
+   {
+    "title": "The Civil War at Fort Wadsworth",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/gate/learn/historyculture/civilwarwadsworth.htm"
+   }
+  ]
+ },
+ "richmond-town": {
+  "built": "1690s-1800s",
+  "blurb": "This crossroads village became Staten Island's county seat in 1728, then lost the job after the island joined New York City in 1898. Historians saved what was left and moved in old houses from around the island. The Voorlezer's House was long billed as the 1690s schoolhouse; tree-ring dating now puts it around the 1760s.",
+  "links": [
+   {
+    "title": "Richmondtown Restoration",
+    "source": "American Heritage",
+    "url": "https://americanheritage.com/richmondtown-restoration"
+   },
+   {
+    "title": "New details come to light about the Voorlezer's House",
+    "source": "Historic Richmond Town",
+    "url": "https://historicrichmondtown.org/news/2018/12/27/new-details-come-to-light-about-the-voorlezers-house-at-historic-richmond-town"
+   },
+   {
+    "title": "Voorlezer's House",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Voorlezer%27s_House"
+   }
+  ]
+ },
+ "conference-house": {
+  "built": "c. 1680",
+  "blurb": "On September 11, 1776, Benjamin Franklin, John Adams and Edward Rutledge rowed over from New Jersey to hear Lord Howe's terms for ending the war. They talked for about three hours, said no, and the fighting went on for seven years. The house was later a hotel and a rat poison factory before the city took it on in 1926.",
+  "links": [
+   {
+    "title": "Conference House",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Conference_House"
+   },
+   {
+    "title": "Conference House",
+    "source": "Atlas Obscura",
+    "url": "https://atlasobscura.com/places/conference-house"
+   },
+   {
+    "title": "The 1776 Peace Conference Reenactment",
+    "source": "Historic House Trust",
+    "url": "https://historichousetrust.org/calendar-event/the-1776-peace-conference-reenactment/"
+   }
+  ]
+ },
+ "freshkills": {
+  "built": "2008-2036",
+  "blurb": "Once the largest landfill in the world, Fresh Kills closed in 2001 and is being turned into what will be one of the city's biggest parks. The first 21 acres inside the old dump opened in October 2023, with a bird tower and a waterless composting restroom. The rest is arriving in stages, with completion planned for 2036.",
+  "links": [
+   {
+    "title": "City opens first public space in Freshkills Park",
+    "source": "City of New York",
+    "url": "https://www.nyc.gov/mayors-office/news/2023/10/mayor-adams-nyc-parks-commissioner-donoghue-open-first-public-space-freshkills-park-formerly"
+   },
+   {
+    "title": "Field Operations converts restored Staten Island landfill into wetland park",
+    "source": "Dezeen",
+    "url": "https://www.dezeen.com/2023/10/23/field-operations-first-phase-wetland-park-restored-landfill/amp/"
+   },
+   {
+    "title": "Staten Island park opens on site of former landfill",
+    "source": "CBS News",
+    "url": "https://cbsnews.com/newyork/news/staten-island-freshkills-park"
+   }
+  ]
+ },
+ "alice-austen": {
+  "built": "1600s, enlarged after 1844",
+  "blurb": "Photographer Alice Austen made more than 7,000 negatives and prints, many from this house, which she shared with her partner Gertrude Tate from 1917. The Depression cost them the home in 1945, and by 1950 Austen was in the poorhouse. Historians found her negatives, and sales of the pictures paid for a nursing home.",
+  "links": [
+   {
+    "title": "Alice Austen House, Staten Island Landmark",
+    "source": "NYC Municipal Archives",
+    "url": "https://www.archives.nyc/blog/2026/1/23/alice-austen-house-staten-island-landmark"
+   },
+   {
+    "title": "Alice Austen",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/gate/learn/historyculture/alice-austen.htm"
+   },
+   {
+    "title": "Alice Austen House",
+    "source": "NYC LGBT Historic Sites Project",
+    "url": "https://www.nyclgbtsites.org/site/alice-austen-house/"
+   }
+  ]
+ },
+ "sailors-snug": {
+  "built": "1833",
+  "blurb": "Robert Richard Randall signed a will in 1801 leaving his fortune to house \"aged, decrepit, and worn-out sailors,\" and died days later. The home opened here in 1833 and grew to some 50 buildings and 900 residents, every one addressed as Captain. The sailors moved to North Carolina in 1976, and the site is now an arts center and garden.",
+  "links": [
+   {
+    "title": "Historic Site",
+    "source": "Snug Harbor Cultural Center",
+    "url": "https://snug-harbor.org/about-us/historic-site/"
+   },
+   {
+    "title": "Sailors' Snug Harbor",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Sailors%27_Snug_Harbor"
+   },
+   {
+    "title": "Robert Richard Randall and Sailor's Snug Harbor",
+    "source": "VCU Social Welfare History Project",
+    "url": "https://socialwelfare.library.vcu.edu/biography/randall-robert-richard-sailors-snug-harbor/"
+   }
+  ]
+ },
+ "hoboken-terminal": {
+  "built": "1907",
+  "blurb": "Built by the Lackawanna Railroad after a 1905 fire that began on a docked ferry, the terminal was wrapped in copper. Its clock tower was taken down in 1942 so the metal could go to the war. Thomas Edison drove the first electric train out in 1930. A copy of the tower went up in the 2000s, with LACKAWANNA in lights.",
+  "links": [
+   {
+    "title": "Hoboken Terminal",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hoboken_Terminal"
+   },
+   {
+    "title": "History Comes to \"Light\" in City of Hoboken",
+    "source": "NJ Transit",
+    "url": "https://www.njtransit.com/press-releases/history-comes-light-city-hoboken"
+   },
+   {
+    "title": "Breakfast at Tiffany's (Hoboken Terminal)",
+    "source": "The Beauty of Transport",
+    "url": "https://thebeautyoftransport.com/2018/05/30/breakfast-at-tiffanys-hoboken-terminal-hoboken-nj-usa/"
+   }
+  ]
+ },
+ "colgate-clock": {
+  "built": "1924",
+  "blurb": "The clock is an octagon because Colgate's Octagon Soap was. It is 50 feet across, with a minute hand nearly 26 feet long, and Mayor Frank Hague started it on December 1, 1924. It sat on the factory roof until the company left in 1985 and the plant came down. Now it stands at ground level, lit by LEDs since 2013.",
+  "links": [
+   {
+    "title": "Colgate Clock in Jersey City",
+    "source": "Hoboken Girl",
+    "url": "https://www.hobokengirl.com/colgate-clock-jersey-city/"
+   },
+   {
+    "title": "Colgate Clock (Jersey City)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Colgate_Clock_(Jersey_City)"
+   }
+  ]
  }
 }

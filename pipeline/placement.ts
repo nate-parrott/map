@@ -5,7 +5,7 @@
 // there is always room) and add candidates that now fit between roads, water,
 // landmarks and each other at their *exaggerated* size. Tiles then hold a strict
 // superset of their parent's objects: no popping and no overlaps at any zoom.
-import { buildingGap, buildingShare, isShopping, isStreet, buildingSize, effectiveMeters, fillKind, landmarkUnit, leafZoom, lineClass, lineWidth, pinUnit, POI_SCALE, snug } from '../src/shared/style.ts';
+import { buildingGap, buildingShare, isShopping, isStreet, buildingSize, effectiveMeters, fillKind, landmarkUnit, leafZoom, lineClass, lineWidth, pinUnit, POI_SCALE, snug, venueUnit } from '../src/shared/style.ts';
 import { TILE_PX } from '../src/shared/geo.ts';
 import { MAX_LEVEL, type TileId } from '../src/shared/region.ts';
 import { protoIndex } from './models/prototypes.ts';
@@ -193,7 +193,7 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
     }
     for (const t of pins) if (t.birth <= (t.small ? s + 0.2 : Math.max(s + 0.6, Math.min(14, s + 1.8)))) {
       // the wide views look further ahead, and keep clear what a pin will need when it appears
-      const z = Math.max(s, Math.min(t.birth, 14)), r = ((t.small ? 3.6 * POI_SCALE : 3.6) * pinUnit(z)) / (TILE_PX * 2 ** z);
+      const z = Math.max(s, Math.min(t.birth, 14)), r = ((t.small ? 3.6 * POI_SCALE : 3.6) * (t.back ? venueUnit : pinUnit)(z)) / (TILE_PX * 2 ** z);
       // taller than it is wide: leaves the ground in front clear so nothing hides it
       if (s < 17.5 && !t.small) g.obb(t.x, t.y + r * 0.9, 1, 0, r, r * 1.9, (i) => { if (i >= 0) g.data[i] |= PIN; });
       if (t.back) g.obb(t.x - Math.sin(t.rot) * r * 0.9, t.y - Math.cos(t.rot) * r * 0.9, Math.cos(t.rot), -Math.sin(t.rot), r * 0.9, r * 0.8, (i) => { if (i >= 0) g.data[i] |= PIN; });
@@ -254,8 +254,9 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
     }
 
     // Between avenues there is rarely room for a whole tower in the wide views: there they stand
-    // smaller and closer together. Before z14 anything may, as small cover around the bigger models.
-    const wide = Math.max(0, Math.min(1, (14.2 - s) / 0.8)), cover = s < 14, extra = wide * (5 + 4 * Math.max(0, Math.min(1, 13 - s)));
+    // smaller and closer together. Before z14 anything may, as small cover around the bigger models:
+    // sparse at z13, where the landmarks lead, and filling in towards z14.
+    const wide = Math.max(0, Math.min(1, (14.2 - s) / 0.8)), cover = s < 14, extra = wide * (5 - 3 * Math.max(0, Math.min(1, 14 - s)));
     if (s < 15.5 && share) for (const b of local) {
       if (b.done || (!cover && b.weight < 1.25 && b.tall < 0.2 && b.area < 1500) || b.rank > likely(b) * (1 + extra * b.weight) || !inLevel(b.x, b.y)) continue;
       const rot = Math.atan2(b.ay, b.ax), W = (effectiveMeters(b.w, bs.pow) * bs.unit * px) / 2, D = (effectiveMeters(b.d, bs.pow) * bs.unit * px) / 2;
