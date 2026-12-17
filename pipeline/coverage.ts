@@ -24,8 +24,9 @@ function city(): Grid {
   for (const f of g.features) for (const poly of f.geometry.coordinates) land.poly(poly.map((r) => r.map(([lon, lat]) => [lonToX(lon), latToY(lat)] as Pt)), 1);
   return land;
 }
-/** `npm run bake -- near`: only the streets around the centre, for quick looks at a change. */
-const NEAR = process.argv.includes('near') ? { x: lonToX(CENTER.lon), y: latToY(CENTER.lat), r: 2600 * M } : null;
+/** `npm run bake -- near hold [lat,lon]`: only the streets around the centre (or that place), for quick looks at a change. */
+const [nearLat, nearLon] = process.argv.find((a) => /^[\d.]+,-?[\d.]+$/.test(a))?.split(',').map(Number) ?? [CENTER.lat, CENTER.lon];
+const NEAR = process.argv.includes('near') ? { x: lonToX(nearLon), y: latToY(nearLat), r: 2600 * M } : null;
 /** Is any of the city within `margin` of this rectangle? */
 function touches(x0: number, y0: number, x1: number, y1: number, margin: number) {
   if (NEAR && (x0 > NEAR.x + NEAR.r || x1 < NEAR.x - NEAR.r || y0 > NEAR.y + NEAR.r || y1 < NEAR.y - NEAR.r)) return false;

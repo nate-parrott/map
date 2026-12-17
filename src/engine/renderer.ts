@@ -9,7 +9,7 @@ import { Life, type Put } from './life.ts';
 import { Scene, type SceneNode } from './scene.ts';
 import { TransitNet } from './transit.ts';
 import { clamp, lerp, mat4, type Mat4, mul, normalize, smoothstep, type Vec3 } from './math.ts';
-import { fetchGzip, type Tile, TileSet } from './tiles.ts';
+import { fetchGzip, type Tile, TileSet, within } from './tiles.ts';
 
 const OCCL_HEIGHT = 150;     // px of height the occlusion map can represent
 const FILL_AT = 140, LINE_AT = FILL_AT + 256;
@@ -190,7 +190,8 @@ export class Renderer {
     // the stretch of the ray that is near enough to the ground to hit something, seen from above
     const at = (z: number) => (z - from[2]) / Math.min(dir[2], -0.05), k0 = at(700), gx = from[0] + dir[0] * k0, gy = from[1] + dir[1] * k0, lx = dir[0] * (at(0) - k0), ly = dir[1] * (at(0) - k0), l2 = lx * lx + ly * ly || 1;
     let best: { name: string; lat: number; lon: number } | null = null, nearest = Infinity;
-    for (const t of this.tiles.visible) {
+    for (const part of this.tiles.parts) {
+      const { t } = part;
       if (!t.things) continue;
       const f = t.things, k = 1 / 2 ** t.z, [ox, oy] = cam.toWorld(t.x * k, t.y * k), s = this.scaleOf(t);
       for (const r of t.runs!) {
@@ -199,7 +200,7 @@ export class Renderer {
         for (let i = 0; i < n; i++) {
           const o = (r.offset + i * INSTANCE_STRIDE) / 4, x = ox + f[o] * k * ws, y = oy - f[o + 1] * k * ws, w = f[o + 4], d = f[o + 5], box = w > 0;
           const u = clamp(((x - gx) * lx + (y - gy) * ly) / l2, 0, 1), reach = box ? Math.max(BUILDING_BASE, w, d) * s.unit * 1.5 : m.radius * f[o + 7] * s.prop * 1.5;
-          if (Math.hypot(x - gx - lx * u, y - gy - ly * u) > reach) continue;
+          if (Math.hypot(x - gx - lx * u, y - gy - ly * u) > reach || !within(part, f[o], f[o + 1])) continue;
           const kind = Math.floor(f[o + 11]), fit = kind === 5 || kind === 6 ? snug(f[o + 11] - kind, cam.zoom, kind === 6) : 1, grow = Math.min(1, (held - f[o + 3]) / GROW_ZOOMS);
           const side = (v: number) => effectiveMeters(v, s.pow) * s.unit * fit * grow, half = box ? side(w) / 2 : m.radius * f[o + 7] * s.prop * grow;
           // (buildings stand behind their front, the rest around their middle)
@@ -232,13 +233,18 @@ export class Renderer {
     this.batches = [];
     const held = this.grown - this.q.hold, meshy = 1 / this.q.mesh;
     const tileDraws: { t: Tile; d: number; casing: number; props: number }[] = [];
-    for (const t of this.tiles.visible) {
+    for (const { t, n, x: px, y: py } of this.tiles.parts) {
       const k = 1 / 2 ** t.z, [ox, oy] = cam.toWorld(t.x * k, t.y * k);
+      // which square of the tile to draw (see in_part in common.wgsl)
+      const part = n > 1 ? n + 128 * (px + 128 * py) : 0;
       const { unit, prop, pow, heightBoost } = this.scaleOf(t);
-      const row = (mode: number, u = unit) => [ox, oy, k * ws, 0, u, u, pow, heightBoost, held, GROW_ZOOMS, mode, 0];
+      const row = (mode: number, u = unit) => [ox, oy, k * ws, 0, u, u, pow, heightBoost, held, GROW_ZOOMS, mode, part];
       const d = this.pushDraw(row(0)), casing = this.pushDraw(row(1)), props = prop === unit ? d : this.pushDraw(row(0, prop));
       tileDraws.push({ t, d, casing, props });
-      const cells = t.head!.cells, seen = Array.from({ length: cells * cells }, (_, i) => this.tiles.inView(t, (i % cells) / cells, Math.floor(i / cells) / cells, 1 / cells));
+      const cells = t.head!.cells, seen = Array.from({ length: cells * cells }, (_, i) => {
+        const cx = i % cells, cy = Math.floor(i / cells);
+        return cx * n < (px + 1) * cells && (cx + 1) * n > px * cells && cy * n < (py + 1) * cells && (cy + 1) * n > py * cells && this.tiles.inView(t, cx / cells, cy / cells, 1 / cells);
+      });
       if (t.inst) for (const r of t.runs!) {
         if (!seen[r.cell] || (!this.q.trees && this.foliage.has(r.proto))) continue;
         const isProp = this.props.has(r.proto), at = isProp ? props : d;

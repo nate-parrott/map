@@ -29,11 +29,24 @@ struct Frame {
 struct Draw {
   origin: vec4<f32>,  // world-px of the tile's north-west corner, z = tile size px
   size: vec4<f32>,    // px per detail metre, px per footprint metre, pow, height boost
-  misc: vec4<f32>,    // zoom for growth, grow length, line mode, -
+  misc: vec4<f32>,    // zoom for growth, grow length, line mode, part of the tile to draw (see in_part)
 };
 @group(0) @binding(0) var<uniform> frame: Frame;
 @group(0) @binding(1) var<uniform> draw: Draw;
 
 fn tile_to_world(p: vec2<f32>) -> vec2<f32> {
   return vec2<f32>(draw.origin.x + p.x * draw.origin.z, draw.origin.y - p.y * draw.origin.z);
+}
+// While a finer tile loads, its square is drawn from a coarser one: n squares to a side, this one at
+// x, y, packed as n + 128 (x + 128 y). 0 = the whole tile.
+fn in_part(p: vec2<f32>) -> bool {
+  let code = draw.misc.w;
+  if (code <= 0.0) { return true; }
+  let row = floor(code / 16384.0);
+  let col = floor((code - row * 16384.0) / 128.0);
+  let q = p * (code - row * 16384.0 - col * 128.0) - vec2<f32>(col, row);
+  return q.x >= 0.0 && q.y >= 0.0 && q.x < 1.0 && q.y < 1.0;
+}
+fn world_in_part(w: vec2<f32>) -> bool {
+  return in_part(vec2<f32>(w.x - draw.origin.x, draw.origin.y - w.y) / draw.origin.z);
 }

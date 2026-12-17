@@ -52,9 +52,9 @@ async function images() {
         if (!/(?:property|name)\s*=\s*["']?(?:og:image(?::secure_url|:url)?|twitter:image(?::src)?)["'\s]/i.test(tag[0])) continue;
         const c = tag[0].match(/content\s*=\s*"([^"]*)"/i)?.[1] ?? tag[0].match(/content\s*=\s*'([^']*)'/i)?.[1];
         if (!c) continue;
-        const img = new URL(c.replace(/&amp;/g, '&').replace(/&#x2F;/gi, '/'), r.url);
+        const img = new URL(c.replace(/&amp;|&#0?38;/g, '&').replace(/&#x2F;/gi, '/'), r.url);
         if (img.protocol === 'http:') img.protocol = 'https:';
-        if (img.protocol === 'https:' && img.href.length < 900) return img.href;
+        if (img.protocol === 'https:' && img.href.length < 900 && !/placeholder/i.test(img.pathname)) return img.href;
       }
     } catch { /* unreachable or too slow: no picture */ }
     return '';

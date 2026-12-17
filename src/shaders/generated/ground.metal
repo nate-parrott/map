@@ -55,15 +55,61 @@ metal::float2 tile_to_world(
     return metal::float2(_e4 + (p.x * _e9), _e15 - (p.y * _e20));
 }
 
+bool in_part(
+    metal::float2 p_1,
+    constant Draw& draw
+) {
+    bool local = {};
+    bool local_1 = {};
+    bool local_2 = {};
+    float code = draw.misc.w;
+    if (code <= 0.0) {
+        return true;
+    }
+    float row = metal::floor(code / 16384.0);
+    float col = metal::floor((code - (row * 16384.0)) / 128.0);
+    metal::float2 q = (p_1 * ((code - (row * 16384.0)) - (col * 128.0))) - metal::float2(col, row);
+    if (q.x >= 0.0) {
+        local = q.y >= 0.0;
+    } else {
+        local = false;
+    }
+    bool _e35 = local;
+    if (_e35) {
+        local_1 = q.x < 1.0;
+    } else {
+        local_1 = false;
+    }
+    bool _e42 = local_1;
+    if (_e42) {
+        local_2 = q.y < 1.0;
+    } else {
+        local_2 = false;
+    }
+    bool _e49 = local_2;
+    return _e49;
+}
+
+bool world_in_part(
+    metal::float2 w,
+    constant Draw& draw
+) {
+    float _e5 = draw.origin.x;
+    float _e10 = draw.origin.y;
+    float _e17 = draw.origin.z;
+    bool _e20 = in_part(metal::float2(w.x - _e5, _e10 - w.y) / metal::float2(_e17), draw);
+    return _e20;
+}
+
 float shadow_tap(
-    metal::float3 p_1,
+    metal::float3 p_2,
     metal::float2 o_1,
     constant Frame& frame,
     metal::depth2d<float, metal::access::sample> shadow_tex,
     metal::sampler shadow_smp
 ) {
     float _e8 = frame.sun_dir.w;
-    float _e12 = shadow_tex.sample_compare(shadow_smp, p_1.xy + (o_1 * _e8), p_1.z);
+    float _e12 = shadow_tex.sample_compare(shadow_smp, p_2.xy + (o_1 * _e8), p_2.z);
     return _e12;
 }
 
@@ -78,11 +124,11 @@ float shadow_narrow(
         return 1.0;
     }
     metal::float4x4 _e10 = frame.light_uv;
-    metal::float3 p_2 = (_e10 * metal::float4(world, 1.0)).xyz;
-    float _e18 = shadow_tap(p_2, metal::float2(-1.4, -0.5), frame, shadow_tex, shadow_smp);
-    float _e22 = shadow_tap(p_2, metal::float2(0.5, -1.4), frame, shadow_tex, shadow_smp);
-    float _e27 = shadow_tap(p_2, metal::float2(1.4, 0.5), frame, shadow_tex, shadow_smp);
-    float _e32 = shadow_tap(p_2, metal::float2(-0.5, 1.4), frame, shadow_tex, shadow_smp);
+    metal::float3 p_3 = (_e10 * metal::float4(world, 1.0)).xyz;
+    float _e18 = shadow_tap(p_3, metal::float2(-1.4, -0.5), frame, shadow_tex, shadow_smp);
+    float _e22 = shadow_tap(p_3, metal::float2(0.5, -1.4), frame, shadow_tex, shadow_smp);
+    float _e27 = shadow_tap(p_3, metal::float2(1.4, 0.5), frame, shadow_tex, shadow_smp);
+    float _e32 = shadow_tap(p_3, metal::float2(-0.5, 1.4), frame, shadow_tex, shadow_smp);
     return (((_e18 + _e22) + _e27) + _e32) * 0.25;
 }
 
@@ -105,7 +151,7 @@ float shadow_wide(
         return _e14;
     }
     metal::float4x4 _e17 = frame.light_uv;
-    metal::float3 p_3 = (_e17 * metal::float4(world_1, 1.0)).xyz;
+    metal::float3 p_4 = (_e17 * metal::float4(world_1, 1.0)).xyz;
     uint2 loop_bound = uint2(4294967295u);
     bool loop_init = true;
     while(true) {
@@ -144,7 +190,7 @@ float shadow_wide(
                     float _e36 = y;
                     float _e40 = y;
                     float _e41 = x;
-                    float _e48 = shadow_tap(p_3, metal::float2(_e35 + (_e36 * 0.35), _e40 - (_e41 * 0.35)) * 3.6, frame, shadow_tex, shadow_smp);
+                    float _e48 = shadow_tap(p_4, metal::float2(_e35 + (_e36 * 0.35), _e40 - (_e41 * 0.35)) * 3.6, frame, shadow_tex, shadow_smp);
                     s = _e34 + _e48;
                 }
             }
@@ -227,10 +273,10 @@ vertex vs_mainOutput vs_main(
     metal::float2 c = metal::float2(static_cast<float>((44u >> id) & 1u), static_cast<float>((50u >> id) & 1u));
     metal::float4 _e15 = frame.ground_rect;
     metal::float4 _e19 = frame.ground_rect;
-    metal::float2 w = metal::mix(_e15.xy, _e19.zw, c);
+    metal::float2 w_1 = metal::mix(_e15.xy, _e19.zw, c);
     metal::float4x4 _e25 = frame.view_proj;
-    o.pos = _e25 * metal::float4(w, 0.0, 1.0);
-    o.world = w;
+    o.pos = _e25 * metal::float4(w_1, 0.0, 1.0);
+    o.world = w_1;
     VOut _e31 = o;
     const auto _tmp = _e31;
     return vs_mainOutput { _tmp.pos, _tmp.world };

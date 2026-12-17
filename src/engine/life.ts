@@ -9,14 +9,15 @@ import type { Tile } from './tiles.ts';
 import { type Cars, Pacer, Passing } from './trains.ts';
 import type { Spot, TransitNet, Trip } from './transit.ts';
 
-export type Vehicle = { id: string; kind: 'bus' | 'ferry'; label: string; route: string; trip: string; stop: string; x: number; y: number; fx: number; fy: number; t0: number; t1: number; hx: number; hy: number };
-export type Live = { trips: Trip[]; vehicles: Map<string, Vehicle>; now(): number };
+/** `up`: feet above the sea, planes only */
+export type Vehicle = { id: string; up?: number; kind: 'bus' | 'ferry' | 'plane'; label: string; route: string; trip: string; stop: string; x: number; y: number; fx: number; fy: number; t0: number; t1: number; hx: number; hy: number };
+export type Live = { trips: Trip[]; vehicles: Map<string, Vehicle>; /** when planes were last heard from */ planes: number; now(): number };
 /** model, world px x/y, rotation, px per unit, height px, anim, tint, casts ground shade? */
 export type Put = (model: number, x: number, y: number, rot: number, unit: number, o?: { lift?: number; anim?: number; tint?: [number, number, number]; airborne?: boolean; mark?: number; /** depth bias, see model.wgsl */ front?: number; shadow?: boolean }) => void;
 
 type Flock = { x: number; y: number; a: number; n: number; seed: number; on: boolean };
 /** Something moving that can be pointed at; x, y in world px, top = px above ground. */
-export type Mover = { id: string; kind: 'train' | 'bus' | 'ferry'; label: string; route: string; x: number; y: number; top: number; reach: number; /** world px of each car, flattened */ cars: number[] };
+export type Mover = { id: string; kind: 'train' | 'bus' | 'ferry' | 'plane'; label: string; route: string; x: number; y: number; /** px off the ground */ up?: number; top: number; reach: number; /** world px of each car, flattened */ cars: number[] };
 const SAILS: [number, number, number][] = [[0.84, 0.28, 0.24], [0.18, 0.44, 0.62], [0.96, 0.92, 0.82], [0.25, 0.62, 0.58]];
 const frac = (v: number) => v - Math.floor(v);
 const rnd = (i: number) => frac(Math.sin(i * 127.1 + 3.7) * 43758.547);
@@ -31,7 +32,7 @@ export class Life {
   /** metres along each drive, worked out when first seen */
   private runs = new WeakMap<number[], Float64Array>();
   private strips: { x0: number; y0: number; x1: number; y1: number }[] = [];
-  live: Live = { trips: [], vehicles: new Map(), now: () => Date.now() / 1000 };
+  live: Live = { trips: [], vehicles: new Map(), planes: 0, now: () => Date.now() / 1000 };
   /** what was drawn, for hover, tap and train signs */
   drawn: Mover[] = [];
   show = { vehicles: true, wildlife: true, clouds: true };
@@ -90,6 +91,7 @@ export class Life {
     if (z > 16.9 && this.show.vehicles) this.traffic(z, t, tiles, place, put, visible);
     // ---- buses and ferries, gliding between reports
     if (this.show.vehicles) for (const v of this.live.vehicles.values()) {
+      if (v.kind === 'plane') continue;
       const bus = v.kind === 'bus';
       if (z < (bus ? 14.2 : 10.8)) continue;
       const f = Math.max(0, Math.min(1.15, (now - v.t0) / (v.t1 - v.t0))), mx = v.fx + (v.x - v.fx) * f, my = v.fy + (v.y - v.fy) * f;
@@ -143,8 +145,17 @@ export class Life {
         put(this.ids.bird, x + bx * c - by * s, y + bx * s + by * c, f.a + Math.sin(t + i) * 0.12, 2.5 + rnd(i + f.seed) * 0.7, { lift: 64 + Math.sin(t * 0.7 + i) * 5, anim: 3 + rnd(i * 3 + f.seed) * 0.99, airborne: true });
       }
     }
-    // ---- planes using the real runways
-    if (this.show.wildlife && z > 10.9) this.strips.forEach((s, i) => {
+    // ---- planes: the real ones where the feed can be had, otherwise made up ones using the real runways
+    const real = now - this.live.planes < 60;
+    if (real && this.show.vehicles && z > 10.9) for (const v of this.live.vehicles.values()) {
+      if (v.kind !== 'plane') continue;
+      const f = Math.max(0, Math.min(2.5, (now - v.t0) / (v.t1 - v.t0))), [x, y] = place(v.fx + (v.x - v.fx) * f, v.fy + (v.y - v.fy) * f), up = 1 + 150 * (1 - Math.exp(-v.up! / 7000));
+      if (!visible(x, y, 180)) continue;
+      const u = Math.max(1.5, pxPerMeter(z, mpw) * 4.5);
+      put(this.ids.plane, x, y, heading(v.hx, v.hy), u, { lift: up, airborne: v.up! > 0, mark: v.id === this.selected ? 0.2 : 0 });
+      this.drawn.push({ id: v.id, kind: 'plane', label: v.label, route: '', x, y, up, top: 0, reach: 3.5 * u, cars: [x, y] });
+    }
+    if (!real && this.show.wildlife && z > 10.9) this.strips.forEach((s, i) => {
       const L = Math.hypot(s.x1 - s.x0, s.y1 - s.y0), ux = (s.x1 - s.x0) / L, uy = (s.y1 - s.y0) / L, period = 46;
       for (const k of [0, 0.5]) {
         const p = frac(t / period + i * 0.31 + k), leaving = k === 0;

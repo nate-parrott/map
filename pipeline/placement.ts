@@ -27,7 +27,7 @@ export type Instance = {
 };
 /** Stations and venues: tall, narrow, and never built over. */
 export type PlacedPin = { x: number; y: number; birth: number; rot: number; /** stands behind its point, like a building */ back: boolean; /** a small business: part of the street wall */ small: boolean };
-export type Building = { x: number; y: number; ax: number; ay: number; w: number; d: number; h: number; area: number; pri: number; use: number; done: boolean; rank: number; notable: boolean; /** how much likelier it is to stand than one in a row of brownstones: where buildings are few and large, each has to do more of the talking */ weight: number; /** 0..1: how much of the city around it is towers */ tall: number; /** set by `face`: class of the street it fronts, and the middle of that front */ cls?: number; fx?: number; fy?: number };
+export type Building = { x: number; y: number; ax: number; ay: number; w: number; d: number; h: number; area: number; pri: number; use: number; done: boolean; rank: number; notable: boolean; /** on Times Square: wears lit signs */ signs?: boolean; /** how much likelier it is to stand than one in a row of brownstones: where buildings are few and large, each has to do more of the talking */ weight: number; /** 0..1: how much of the city around it is towers */ tall: number; /** set by `face`: class of the street it fronts, and the middle of that front */ cls?: number; fx?: number; fy?: number };
 export const USE = { none: 0, church: 1, temple: 2, school: 3, industrial: 4 };
 export type PlacedLandmark = { x: number; y: number; rot: number; hw: number; hd: number; cx: number; cy: number; rank: number; scale: number; unitMeters: number; birth: number; /** zoom at which it reaches full size */ full: number; span?: number; landmarkIndex: number };
 
@@ -47,6 +47,8 @@ const TINTS = {
   brick: ['#c46a4c', '#d58d63', '#b9604a', '#e2b98c', '#cf7d5a', '#e9cfa2', '#a96350'].map(hex),
   stone: ['#e9d7b4', '#dcc29b', '#d8ac8a', '#eadfca', '#cfa07c'].map(hex),
   glass: ['#8fc6d6', '#9ed2cf', '#84b4d0', '#b3d8dc', '#7fa8c4'].map(hex),
+  /** quiet greys and stone, so the signs do the shouting */
+  square: ['#8f95a8', '#c4b49e', '#7a8398', '#d3c3a8', '#a3adba'].map(hex),
   ware: ['#c9785a', '#d9b48e', '#b9a596', '#c4927a', '#a9b4ae', '#d6c4a8'].map(hex),
   church: ['#b9735a', '#d9c3a0', '#a88876', '#e4d4b6', '#9c6a58'].map(hex),
   tree: ['#6fae4e', '#86bd55', '#5d9e4d', '#9cc65c', '#7db560', '#a9c95a'].map(hex),
@@ -399,7 +401,8 @@ export function makeBuilding(b: Building, s: number): Instance {
   const r = hash2(b.x, b.y), r2 = hash2(b.y * 1.3, b.x * 0.7), hood = hash2(Math.floor(b.x * 9e4), Math.floor(b.y * 9e4));
   const h = b.h, a = b.area;
   let proto: string, tints = TINTS.brick;
-  if (b.use === USE.church) { proto = 'church'; tints = TINTS.church; }
+  if (b.signs) { proto = h >= 30 ? (Math.max(w, d) > 44 && h < Math.max(w, d) * 1.6 ? `signBlock${1 + Math.floor(r * 2)}` : `signTower${1 + Math.floor(r * 3)}`) : `signLow${1 + Math.floor(r * 2)}`; tints = TINTS.square; }
+  else if (b.use === USE.church) { proto = 'church'; tints = TINTS.church; }
   else if (b.use === USE.temple) { proto = 'temple'; tints = TINTS.stone; }
   else if (b.use === USE.school) { proto = 'school'; tints = TINTS.brick; }
   else if (h >= 70) { if (r < 0.5) { proto = 'glassTower'; tints = TINTS.glass; } else { proto = 'stoneTower'; tints = TINTS.stone; } }
@@ -413,7 +416,7 @@ export function makeBuilding(b: Building, s: number): Instance {
   else if (a < 260 && h < 11) { proto = pick(['houseRed', 'houseBlue', 'houseBrown'], (r + hood) / 2); tints = TINTS.house; }
   else if (h < 7) { proto = 'stripmall'; tints = TINTS.stone; }
   else { proto = 'lowrise'; tints = r2 < 0.35 ? TINTS.stone : TINTS.brick; }
-  if (isShopping(cls)) {
+  if (isShopping(cls) && !b.signs) {
     if (/^(lowrise|stripmall|house)/.test(proto)) { proto = a < 170 ? `shopRow${1 + Math.floor(r * 3)}` : `shopBrick${1 + Math.floor(r * 3)}`; if (tints === TINTS.house || tints === TINTS.stone) tints = r2 < 0.4 ? TINTS.stone : TINTS.brick; }
     else if (/^(midrise|slabTower)/.test(proto)) proto = `shopMid${1 + Math.floor(r * 2)}`;
   }

@@ -17,7 +17,8 @@ type Saved = { id: string; name: string; model?: string; x?: number; y?: number;
 const MARKS = 'clay-map-marks';
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const PIN_NAME: Record<string, string> = { grill: 'Grill & barbecue', noodles: 'Noodles', curry: 'Curry & spice', icecream: 'Ice cream', books: 'Books', theater: 'Theater', deli: 'Deli & sandwiches', bar: 'Bar', taco: 'Tacos & Mexican' };
+const WORK_NAME: Record<string, string> = { art: 'Art', film: 'Film location', tv: 'TV location', photo: 'Famous photo', record: 'Music history', writing: 'Literary landmark' };
+const PIN_NAME: Record<string, string> = { art: 'Art', film: 'Film location', photo: 'Famous photo', record: 'Music history', writing: 'Literary landmark', grill: 'Grill & barbecue', noodles: 'Noodles', curry: 'Curry & spice', icecream: 'Ice cream', books: 'Books', theater: 'Theater', deli: 'Deli & sandwiches', bar: 'Bar', taco: 'Tacos & Mexican' };
 
 export class Ui {
   private sheet = new Sheet($('#sheet')); private box = $<HTMLInputElement>('#q'); private list = $('#results'); private tip = $('#tip');
@@ -126,14 +127,14 @@ export class Ui {
   private mover(x: number, y: number): { v: Mover; d: number } | null {
     let best: { v: Mover; d: number } | null = null;
     for (const v of this.r.life.drawn) for (let i = 0; i < v.cars.length; i += 2) {
-      const [sx, sy] = this.screen(v.cars[i], v.cars[i + 1]), d = Math.max(0, Math.hypot(sx - x, sy - v.top * 0.35 - y) - v.reach * 0.5);
+      const [sx, sy] = this.screen(v.cars[i], v.cars[i + 1], v.up), d = Math.max(0, Math.hypot(sx - x, sy - v.top * 0.35 - y) - v.reach * 0.5);
       if (d < 11 && (!best || d < best.d)) best = { v, d };
     }
     return best;
   }
-  private screen(wx: number, wy: number): [number, number] {
-    const m = this.cam.viewProj(false), w = m[3] * wx + m[7] * wy + m[15];
-    return [((m[0] * wx + m[4] * wy + m[12]) / w * 0.5 + 0.5) * this.cam.width, (0.5 - (m[1] * wx + m[5] * wy + m[13]) / w * 0.5) * this.cam.height];
+  private screen(wx: number, wy: number, up = 0): [number, number] {
+    const m = this.cam.viewProj(false), w = m[3] * wx + m[7] * wy + m[11] * up + m[15];
+    return [((m[0] * wx + m[4] * wy + m[8] * up + m[12]) / w * 0.5 + 0.5) * this.cam.width, (0.5 - (m[1] * wx + m[5] * wy + m[9] * up + m[13]) / w * 0.5) * this.cam.height];
   }
   private trip(q: Reach | undefined) {
     if (!q) return '<span>No connection found</span>';
@@ -177,12 +178,16 @@ export class Ui {
       this.ticking = () => this.arrivals(at);
       body += `<div class="live">${this.arrivals(at)}</div>`;
       body += `<p class="note">${one} stations on a one-seat ride (bright lines), ${half} within 30 minutes. Fainter lines are one change away.<span class="hover"> Point at any stop for travel time.</span></p>`;
-    } else kicker = d.kind === 'landmark' ? (card?.built ? `Landmark · ${card.built}` : 'Landmark') : d.id.startsWith('drop-') ? 'Dropped pin' : [card?.hood, PIN_NAME[d.venue ?? ''] ?? (d.venue ? d.venue[0].toUpperCase() + d.venue.slice(1) : '')].filter(Boolean).join(' · ');
+    } else if (card?.work) kicker = [card.hood, WORK_NAME[card.work.kind]].filter(Boolean).join(' · ');
+    else kicker = d.kind === 'landmark' ? (card?.built ? `Landmark · ${card.built}` : 'Landmark') : d.id.startsWith('drop-') ? 'Dropped pin' : [card?.hood, PIN_NAME[d.venue ?? ''] ?? (d.venue ? d.venue[0].toUpperCase() + d.venue.slice(1) : '')].filter(Boolean).join(' · ');
     if (card) {
+      const w = card.work, still = w && card.links[0]?.image ? card.links[0] : null;
+      if (still) body += `<a class="still" href="${esc(still.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(still.image!)}" alt="" referrerpolicy="no-referrer"><span>${esc(still.source)}</span></a>`;
+      if (w) body += `<p class="work"><b>${esc(w.title)}</b> ${esc(w.by)}, ${esc(w.year)}</p>`;
       body += `<p>${esc(card.blurb)}</p>`;
       if (card.address) body += `<p class="note">${esc(card.address)}</p>`;
       body += this.placeLinks(d, card.address ?? '', card.website ?? '');
-      if (card.links.length) body += `<ul class="links">${card.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${l.image ? `<img src="${esc(l.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<b>${esc(l.title)}</b><span>${esc(l.source)}</span></a></li>`).join('')}</ul>`;
+      if (card.links.length) body += `<ul class="links">${card.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${l.image && l !== still ? `<img src="${esc(l.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<b>${esc(l.title)}</b><span>${esc(l.source)}</span></a></li>`).join('')}</ul>`;
     } else if (d.station === undefined) {
       if (d.id.startsWith('p-')) body += `${d.address ? `<p>${esc(d.address)}</p>` : ''}${this.placeLinks(d, d.address ?? '', d.website ?? '')}<p class="note">Listed in OpenStreetMap.</p>`;
       else body += this.placeLinks(d, '', '');
@@ -307,7 +312,15 @@ export class Ui {
       void run();
       return last;
     };
-    if (v.kind === 'train') {
+    if (v.kind === 'plane') {
+      this.ticking = () => {
+        const p = this.live.data.vehicles.get(v.id), i = this.live.planeInfo.get(v.id);
+        if (!p || !i) return '<p class="note">This plane has flown out of range.</p>';
+        const way = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(i.track / 45) % 8];
+        return `<p class="status">${p.up ? `<b>${(Math.round(p.up / 100) * 100).toLocaleString('en-US')} ft</b> up, heading ${way} at ${Math.round(i.knots * 1.15078)} mph` : 'On the ground'}</p>${i.type ? `<p>${esc(i.type)}</p>` : ''}<p class="note">Live from <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a></p>`;
+      };
+      open('Plane', v.label, this.ticking());
+    } else if (v.kind === 'train') {
       const head = this.trainCalls(v.id), r = this.r.net.routes.get(v.route), end = head[head.length - 1]?.name;
       this.ticking = () => {
         const c = this.trainCalls(v.id);

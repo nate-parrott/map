@@ -3,6 +3,7 @@
 import { type Clay } from '../pipeline/clay.ts';
 import { LANDMARKS } from '../pipeline/models/landmarks.ts';
 import '../pipeline/models/landmarks-more.ts';
+import '../pipeline/models/landmarks-culture.ts';
 import { PROTOS } from '../pipeline/models/prototypes.ts';
 import '../pipeline/models/pins.ts';
 

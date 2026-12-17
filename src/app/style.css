@@ -68,6 +68,10 @@ button { color: inherit; }
 #sheet .x { position: absolute; right: 10px; top: 12px; }
 #sheet .body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 2px 18px 18px; }
 #sheet p { margin: 10px 0 0; }
+.still { position: relative; display: block; margin: 12px 0 0; }
+.still img { display: block; width: 100%; max-height: 230px; min-height: 90px; object-fit: cover; object-position: 50% 25%; border-radius: 12px; background: var(--line); }
+.still span { position: absolute; right: 7px; bottom: 7px; padding: 2px 7px; border-radius: 7px; background: rgb(30 26 34 / .62); color: #fff; font-size: calc(11px * var(--fs)); }
+#sheet .work { color: var(--soft); font-size: calc(14px * var(--fs)); } #sheet .work b { color: var(--ink); font-weight: calc(600 + var(--dw)); }
 #sheet .note { color: var(--soft); font-size: calc(13px * var(--fs)); }
 #sheet .fact { border-top: 1px solid var(--line); padding-top: 9px; font-size: calc(13.5px * var(--fs)); color: var(--soft); }
 .mark { display: inline-flex; align-items: center; gap: 9px; margin-top: 6px; cursor: pointer; font-weight: calc(600 + var(--dw)); }

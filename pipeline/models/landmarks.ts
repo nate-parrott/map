@@ -1,5 +1,6 @@
 // Hand-sculpted landmarks. Roughly 10 units across; -y is the front.
 import { archShape, Clay, ellipse, ngon, rect, type V2, type V3 } from '../clay.ts';
+import { screen, ticker } from './screens.ts';
 
 export type Landmark = {
   id: string; name: string; lon: number; lat: number;
@@ -343,11 +344,39 @@ add({ id: 'moynihan', name: 'Moynihan Train Hall', lon: -73.9953, lat: 40.7513, 
   for (const x of [-5.9, 5.9]) c.color('#efe3ca').at(x, -2.8, 0, () => c.box(1.8, 2.6, 0, 4.1, { bevel: 0.15 }));
   for (const x of [-3, -1, 1, 3]) c.at(x, 0.6, 3.3, () => { c.color('#8fc1d0').slab(ngon(24, 0.95).filter(([, y]) => y > -0.01).map(([a, z]) => [a, z * 0.9 + 0.02] as V2), 4.4, { bevel: 0.1 }); });
 });
-add({ id: 'times-sq', name: 'Times Square', lon: -73.98652, lat: 40.75635, rank: 2, front: 209, scale: 0.8, unitMeters: 8, station: '127' }, (c) => {
-  c.color('#4a4d57').box(3.4, 3.4, 0, 12, { bevel: 0.15 }); c.at(0, -1.75, 0, () => { c.glow(true); const cols = ['#ff5a4d', '#ffc83d', '#3fb8ff', '#ff6fb3', '#7de06a']; for (let k = 0; k < 5; k++) c.color(cols[k]).at(0, 0, 1 + k * 2.1, () => c.box(3.0, 0.3, 0, 1.8, { bevel: 0.1 })); c.glow(false); });
-  for (const s of [-1, 1]) c.at(s * 3.6, 1.4, 0, () => { c.color('#6d6a78').box(2.8, 3, 0, 7 + s, { bevel: 0.15, win: [0.8, 1] }); c.glow(true).color(s > 0 ? '#3fb8ff' : '#ff6fb3').at(-s * 0.2, -1.55, 2.2, () => c.box(2.1, 0.25, 0, 3.2, { bevel: 0.1 })); c.glow(false); });
-  c.color('#e2433a').at(0, -4.4, 0, () => { for (let k = 0; k < 5; k++) c.at(0, k * 0.5, 0, () => c.box(3.2, 0.55, 0, 0.3 + k * 0.3, { bevel: 0.06 })); });
-  c.color(P.white).cyl(0.1, 12, 3, { seg: 6, bevel: 0 }); c.glow(true).color('#fff2b8').at(0, 0, 14.2, () => c.ball(0.75, 0.4, 14, 9)); c.glow(false);
+// One Times Square: a wedge of a tower, all signs, with the New Year's Eve ball on top.
+add({ id: 'times-sq', name: 'Times Square', lon: -73.98652, lat: 40.75635, rank: 2, front: 209, scale: 0.95, unitMeters: 8, station: '127' }, (c) => {
+  const wedge = (k: number): V2[] => [[-2.3 * k, -2.5 * k], [2.3 * k, -2.5 * k], [1.35 * k, 2.6 * k], [-1.35 * k, 2.6 * k]];
+  c.color('#4b4f63').prism(wedge(1.12), 0, 1.3, { bevel: 0.12 }).prism(wedge(1), 1.1, 11.4, { bevel: 0.15, win: [0.7, 0.8], glass: true });
+  c.glow(true).color('#ffe2a6').at(0, -2.84, 0, () => c.box(3.9, 0.12, 0.3, 0.6, { bevel: 0 })); c.glow(false);
+  c.at(0, -2.5, 0, () => { ticker(c, 4.7, 1.75, 0.6, 0.1); screen(c, 3.9, 2.75, 2.3, 'wave', 0.1); screen(c, 3.9, 5.45, 2.0, 'sun', 0.1); screen(c, 3.9, 7.85, 2.0, 'headline', 0.1); screen(c, 3.9, 10.2, 1.7, 'star', 0.1); });
+  // the long sides splay back
+  for (const s of [-1, 1]) c.at(s * 1.825, 0.05, 0, () => { c.rotZ(s * (90 + (Math.atan2(0.95, 5.1) * 180) / Math.PI)); ticker(c, 5.0, 1.75, 0.6, 0.1); screen(c, 4.2, 2.75, 3.4, s > 0 ? 'shades' : 'heart', 0.1); screen(c, 4.2, 6.6, 2.2, s > 0 ? 'tiles' : 'slice', 0.1); screen(c, 4.2, 9.3, 2.5, s > 0 ? 'bottle' : 'sun', 0.1); });
+  c.at(0, 2.6, 0, () => { c.rotZ(180); screen(c, 2.1, 2.6, 4.2, 'bottle', 0.1); screen(c, 2.1, 7.3, 4.2, 'shades', 0.1); });
+  c.color('#e9ddc8').prism(wedge(0.8), 12.4, 0.9, { bevel: 0.15 }); c.color(P.white).cyl(0.13, 13.2, 3.7, { seg: 8, bevel: 0 });
+  c.glow(true).color('#fff0b0').at(0, 0, 0, () => { c.ball(0.95, 15.6, 16, 10); }); c.glow(false); c.color('#e0a83c').cyl(1.02, 15.5, 0.2, { seg: 20, bevel: 0.03 });
+});
+// The north end: Father Duffy, the red steps over the ticket booth, and across 47th Street the sign tower.
+add({ id: 'duffy-sq', name: 'Duffy Square', lon: -73.98497, lat: 40.75921, rank: 3, front: 209, snap: false, scale: 0.85, unitMeters: 5.5, beside: ['times-sq', 14.2] }, (c) => {
+  c.color('#d9cdbb').prism([[-4.4, -7.2], [4.4, -7.2], [4.8, 2.9], [-4.8, 2.9]], 0, 0.2, { bevel: 0.06 });
+  // steps
+  const N = 9, run = 0.5, rise = 0.27;
+  for (let k = 0; k < N; k++) { c.glow(true).color(k % 2 ? '#e0322c' : '#ee4438').at(0, -1.9 + k * run, 0, () => c.box(5.6, run + 0.02, 0.15, 0.25 + (k + 1) * rise, { bevel: 0.03 })); } c.glow(false);
+  for (const s of [-1, 1]) c.color('#cfe6ea').at(s * 2.95, 0, 0, () => c.with(() => { c.rotZ(90); c.slab([[-2.2, 0.15], [2.4, 0.15], [2.4, 3.5], [1.9, 3.5], [-2.2, 1.1]], 0.16, { bevel: 0.04 }); }));
+  c.color('#f7f1e4').at(0, 2.45, 0, () => c.box(5.8, 0.5, 0.15, 2.9, { bevel: 0.08 }));
+  // people sitting on them
+  const coats = ['#f3c25a', '#3f78b5', '#fbf5e8', '#4aa39a', '#f09a6a', '#3d3a40', '#9ac1d6'];
+  [[-2.1, 1], [-1.2, 1], [0.7, 2], [1.9, 2], [-0.4, 4], [2.2, 5], [-1.8, 5], [-1.1, 5], [1.1, 6], [0.1, 7], [-2.2, 7], [1.9, 8]].forEach(([x, k], i) => c.at(x, -1.95 + k * run, 0.4 + (k + 1) * rise, () => { c.color(coats[i % 7]).cyl(0.17, -0.05, 0.42, { top: 0.12, seg: 8, bevel: 0.05 }); c.color(['#8a5a3f', '#e8b894', '#c68a62'][i % 3]).ball(0.13, 0.48, 8, 6); }));
+  // Father Duffy before his cross
+  c.at(0, -4.3, 0.15, () => { c.color('#b9aea0').box(1.7, 1.5, 0, 0.5, { bevel: 0.08 }).box(1.15, 1.0, 0.45, 0.75, { bevel: 0.08 }); c.color('#8f9a92').at(0, 0.28, 1.1, () => { c.box(0.34, 0.28, 0, 2.7, { bevel: 0.06 }).box(1.2, 0.26, 1.65, 0.34, { bevel: 0.06 }); }); c.color('#55695c').at(0, -0.18, 1.15, () => c.cyl(0.3, 0, 1.15, { top: 0.2, seg: 10, bevel: 0.06 }).ball(0.2, 1.3, 10, 7)); });
+  // café tables
+  for (const [x, y, t] of [[-3.1, -3.2, '#e6362f'], [3.2, -3.6, '#e6362f'], [-2.9, -5.9, '#ffc93a'], [3.0, -6.1, '#ffc93a']] as const) c.at(x, y, 0.2, () => { c.color('#f7efe0').cyl(0.05, 0, 1.25, { seg: 5, bevel: 0 }).cyl(0.4, 0.4, 0.08, { seg: 12, bevel: 0.02 }); c.color(t).cone(0.85, 1.1, 0.45, 12); for (const s of [-1, 1]) c.color('#c9342e').at(s * 0.68, 0, 0, () => c.box(0.28, 0.28, 0, 0.32, { bevel: 0.04 })); });
+  // across the street
+  c.at(0, 8.3, 0, () => {
+    c.color('#3f4356').box(5.4, 4.6, 0, 1.5, { bevel: 0.12 }); c.color('#6b7088').box(5.0, 4.3, 1.3, 12.4, { bevel: 0.15, win: [0.7, 0.85], glass: true }); c.color('#e9ddc8').box(3.6, 3, 13.5, 0.9, { bevel: 0.15 });
+    c.at(0, -2.15, 0, () => { ticker(c, 5.1, 1.75, 0.6, 0.11); screen(c, 4.4, 2.8, 2.3, 'headline', 0.11); screen(c, 4.4, 5.5, 3.0, 'wave', 0.11); screen(c, 4.4, 8.9, 2.0, 'slice', 0.11); screen(c, 4.4, 11.25, 2.0, 'sun', 0.11); });
+    for (const s of [-1, 1]) c.at(s * 2.5, 0, 0, () => { c.rotZ(90 * s); screen(c, 3.5, 2.8, 4.4, s > 0 ? 'star' : 'bottle', 0.11); screen(c, 3.5, 7.7, 3.2, s > 0 ? 'heart' : 'tiles', 0.11); });
+  });
 });
 
 // ------------------------------------------------------------- Airports

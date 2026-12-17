@@ -32,7 +32,7 @@ export type LabelData = {
   routes?: string[];
 };
 export type StationKind = 'under' | 'elevated' | 'cut' | 'ferry';
-export const VENUE_KINDS = ['restaurant', 'pizza', 'coffee', 'bakery', 'bagel', 'deli', 'taco', 'noodles', 'dumpling', 'burger', 'seafood', 'grill', 'curry', 'icecream', 'bar', 'beer', 'books', 'museum', 'gallery', 'theater', 'music', 'cinema', 'market', 'garden', 'shop'] as const;
+export const VENUE_KINDS = ['restaurant', 'pizza', 'coffee', 'bakery', 'bagel', 'deli', 'taco', 'noodles', 'dumpling', 'burger', 'seafood', 'grill', 'curry', 'icecream', 'bar', 'beer', 'books', 'museum', 'gallery', 'theater', 'music', 'cinema', 'market', 'garden', 'shop', 'art', 'film', 'photo', 'record', 'writing'] as const;
 export type VenueKind = (typeof VENUE_KINDS)[number];
 /** Anything you can tap: landmarks, stations and venues share one list and one renderer. */
 export type NodeData = {
@@ -53,7 +53,9 @@ export type NodeData = {
   station?: number;
 };
 export type Link = { title: string; source: string; url: string; /** the page's own preview picture (https) */ image?: string };
-export type Card = { blurb: string; built?: string; hood?: string; address?: string; tags?: string[]; website?: string; links: Link[] };
+/** What a place is known for: made, shot, painted or set there. */
+export type Work = { kind: 'art' | 'film' | 'tv' | 'photo' | 'record' | 'writing'; title: string; by: string; year: string };
+export type Card = { blurb: string; work?: Work; built?: string; hood?: string; address?: string; tags?: string[]; website?: string; links: Link[] };
 export type RouteData = { id: string; name: string; color: string; mode: 'subway' | 'ferry' };
 /** pts: flattened [x, y, offset x, offset y], running a → b. */
 export type SegmentData = { a: string; b: string; t: number; routes: string[]; pts: number[] };

@@ -8,13 +8,18 @@ export type Tile = {
   key: string; z: number; x: number; y: number;
   state: 'idle' | 'queued' | 'loading' | 'ready' | 'failed';
   children: Tile[]; parent: Tile | null;
-  lastUsed: number; priority: number;
+  lastUsed: number; lastDrawn: number; priority: number;
   head?: TileHeader; runs?: TileRun[];
   fillV?: Buffer; fillI?: Buffer; edgeV?: Buffer; edgeI?: Buffer; lineV?: Buffer; lineI?: Buffer; inst?: Buffer;
   /** what `inst` holds, for pointing at things: 12 floats each, see bake.ts */
   things?: Float32Array;
 };
+/** A tile to draw, all of it or the square of it that stands in for a finer tile still on its way (`n` squares to a side, this one at `x`, `y`). */
+export type Part = { t: Tile; n: number; x: number; y: number };
+export const within = (p: Part, u: number, v: number) => u * p.n >= p.x && u * p.n < p.x + 1 && v * p.n >= p.y && v * p.n < p.y + 1;
 const MAX_READY = 150, PARALLEL = 10;
+/** How far past the edge of the screen tiles are fetched (1 = not at all), and how many of those at a time. */
+const AHEAD = 1.75, PARALLEL_AHEAD = 5, AHEAD_PRIORITY = 200;
 
 export async function fetchGzip(url: string): Promise<ArrayBuffer> {
   const r = await fetch(url);
@@ -25,7 +30,9 @@ export async function fetchGzip(url: string): Promise<ArrayBuffer> {
 export class TileSet {
   readonly all = new Map<string, Tile>();
   readonly roots: Tile[] = [];
+  /** every tile on screen, and which parts of each to draw: together they cover every place once */
   visible: Tile[] = [];
+  parts: Part[] = [];
   private frame = 0;
   private loading = 0;
   /** every loaded tile, so eviction never walks the whole city */
@@ -38,7 +45,7 @@ export class TileSet {
   constructor(private device: Device, private base: string, private manifest: MapManifest) {
     for (const key of manifest.tiles) {
       const [z, x, y] = key.split('/').map(Number);
-      this.all.set(key, { key, z, x, y, state: 'idle', children: [], parent: null, lastUsed: 0, priority: 0 });
+      this.all.set(key, { key, z, x, y, state: 'idle', children: [], parent: null, lastUsed: 0, lastDrawn: 0, priority: 0 });
     }
     for (const t of this.all.values()) {
       const p = this.all.get(`${t.z - 1}/${t.x >> 1}/${t.y >> 1}`);
@@ -50,10 +57,11 @@ export class TileSet {
   update(cam: Camera, vp: Mat4, linger: number) {
     this.frame++;
     this.visible = [];
+    this.parts = [];
     this.wanted = [];
     const s = cam.worldSize;
     const dist0 = cam.distance, eye = cam.eye();
-    const inView = (t: Tile, fx = 0, fy = 0, f = 1) => {
+    const inView = (t: Tile, fx = 0, fy = 0, f = 1, slack = 1.12) => {
       const k = 1 / 2 ** t.z;
       const [x0, y0] = cam.toWorld((t.x + fx) * k, (t.y + fy) * k), w = k * s * f;
       let l = true, r = true, b = true, tp = true;
@@ -61,7 +69,7 @@ export class TileSet {
         const x = x0 + (i & 1 ? w : 0), y = y0 - (i & 2 ? w : 0), z = i & 4 ? 130 : 0;
         const cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12], cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13], cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
         // slack so shadows and oversized buildings from neighbours still appear
-        const e = Math.abs(cw) * 1.12;
+        const e = Math.abs(cw) * slack;
         if (cx > -e) l = false; if (cx < e) r = false; if (cy > -e) b = false; if (cy < e) tp = false;
       }
       return !(l || r || b || tp);
@@ -78,31 +86,28 @@ export class TileSet {
       if (t.z < Math.floor(cam.zoom - far + 1e-6)) return 2;
       return t.z < Math.floor(linger - far + 1e-6) && t.children.every((c) => c.state === 'ready' || !inView(c)) ? 1 : 0;
     };
-    const covers = (t: Tile): boolean => {
-      if (!inView(t)) return true;
-      if (t.state === 'ready') return true;
-      return wantsChildren(t) > 0 && t.children.every(covers);
-    };
-    const want = (t: Tile, priority: number) => { t.lastUsed = this.frame; if (t.state === 'idle') { t.priority = priority; this.wanted.push(t); } };
-    const draw = (t: Tile) => { t.lastUsed = this.frame; this.visible.push(t); };
-    const drawLoaded = (t: Tile, depth: number) => { if (!inView(t)) return; if (t.state === 'ready') draw(t); else if (depth > 0) for (const c of t.children) drawLoaded(c, depth - 1); };
-    const visit = (t: Tile) => {
+    const want = (t: Tile, priority: number) => { if (t.state === 'idle' && t.lastUsed !== this.frame) { t.priority = priority; this.wanted.push(t); } t.lastUsed = this.frame; };
+    const draw = (t: Tile, n = 1, x = 0, y = 0) => { if (t.lastDrawn !== this.frame) this.visible.push(t); t.lastUsed = t.lastDrawn = this.frame; this.parts.push({ t, n, x, y }); };
+    /** Anything loaded that belongs on screen here? Looks `depth` levels past the tiles that are wanted. */
+    const some = (t: Tile, depth: number): boolean => inView(t) && (wantsChildren(t) ? t.children.some((c) => some(c, depth)) : t.state === 'ready' || (depth > 0 && t.children.some((c) => some(c, depth - 1))));
+    // What is on screen stays: a tile still loading leaves only its own square to the coarser tile `under` it.
+    const fill = (t: Tile, under: Tile | null, depth: number) => {
       if (!inView(t)) return;
       const finer = wantsChildren(t);
-      if (finer) {
-        if (finer === 1) want(t, 0); // about to take over
-        // stand-in ancestor two levels up keeps fast zoom-outs and pans covered
-        if (t.z % 2 === 1) want(t, 100 - t.z);
-        if (t.state !== 'ready' || t.children.every(covers)) t.children.forEach(visit);
-        else { draw(t); t.children.forEach(request); }
-        return;
-      }
-      want(t, 0);
-      if (t.state === 'ready') draw(t);
-      else t.children.forEach((c) => drawLoaded(c, 2));
+      if (!finer && t.state === 'ready') draw(t);
+      else if ((finer || depth > 0) && some(t, depth)) { const u = t.state === 'ready' ? t : under; for (const c of t.children) fill(c, u, finer ? depth : depth - 1); }
+      else if (t.state === 'ready') draw(t);
+      else if (under) { const n = 2 ** (t.z - under.z); draw(under, n, t.x - under.x * n, t.y - under.y * n); }
     };
-    const request = (t: Tile) => { if (!inView(t)) return; if (wantsChildren(t)) t.children.forEach(request); else want(t, 0); };
-    this.roots.forEach(visit);
+    const fetch = (t: Tile, slack: number, priority: number) => {
+      if (!inView(t, 0, 0, 1, slack)) return;
+      const finer = wantsChildren(t);
+      // the coarser tiles above stand in during fast pans and zoom-outs; one about to take over is needed now
+      want(t, finer === 2 ? priority + 100 - t.z : priority);
+      if (finer) for (const c of t.children) fetch(c, slack, priority);
+    };
+    for (const t of this.roots) { fill(t, null, 2); fetch(t, 1.12, 0); }
+    for (const t of this.roots) fetch(t, AHEAD, AHEAD_PRIORITY);
     this.pump();
     this.evict();
   }
@@ -112,6 +117,7 @@ export class TileSet {
     while (this.loading < PARALLEL && this.wanted.length) {
       const t = this.wanted.shift()!;
       if (t.state !== 'idle') continue;
+      if (t.priority >= AHEAD_PRIORITY && this.loading >= PARALLEL_AHEAD) break;
       t.state = 'loading';
       this.loading++;
       fetchGzip(`${this.base}/${t.key}.clay?v=${this.manifest.version}`).then((buf) => this.upload(t, buf)).catch((e) => { console.warn(e); t.state = 'failed'; }).finally(() => { this.loading--; this.onLoad(); });

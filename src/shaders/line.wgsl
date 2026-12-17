@@ -8,6 +8,7 @@ struct VOut {
   @location(4) half_width: f32,
   @location(5) @interpolate(flat) cls: u32,
   @location(6) @interpolate(flat) fade: f32,
+  @location(7) world: vec2<f32>,
 };
 // ext.xy extrusion (×2), ext.z cross sign, ext.w cap amount.
 // dist: px along the line / zoom (×1024) at which a street the map only now has room for starts to show, 0 = always.
@@ -47,10 +48,12 @@ struct VOut {
   o.normal = n * ext.z;
   o.half_width = hw;
   o.cls = cls.x;
+  o.world = w;
   return o;
 }
 fn stripe(x: f32, half_size: f32) -> f32 { return clamp(half_size + 0.5 - abs(x), 0.0, 1.0); }
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
+  if (!world_in_part(i.world)) { discard; }
   let d = length(vec2<f32>(i.cross, i.cap));
   let aa = max(fwidth(d), 1e-4);
   var alpha = clamp((1.0 - d) / aa + 0.5, 0.0, 1.0) * i.fade;

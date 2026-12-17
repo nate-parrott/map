@@ -25,6 +25,7 @@ struct VOut {
   return o;
 }
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
+  if (!world_in_part(i.world)) { discard; }
   if (i.mode == 1u) {
     // Water side: contact shade under the lip, pale shallows, one foam line.
     let shallow = (1.0 - i.t) * (1.0 - i.t) * 0.55;

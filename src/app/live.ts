@@ -1,10 +1,10 @@
 // Realtime feeds → plain data for the engine. Subway comes straight from the MTA (it allows
-// cross-origin reads); buses and NYC Ferry don't, so those go through /feed (see vite.config.ts).
+// cross-origin reads); buses, NYC Ferry and planes don't, so those go through /feed (see vite.config.ts).
 import { PbfReader } from 'pbf';
 import type { Live, Vehicle } from '../engine/life.ts';
 import type { FerryTrips } from '../shared/format.ts';
 import type { Trip, TripStop } from '../engine/transit.ts';
-import { latToY, lonToX } from '../shared/geo.ts';
+import { latToY, lonToX, metersPerWorld } from '../shared/geo.ts';
 
 const SUBWAY = ['', '-ace', '-bdfm', '-g', '-jz', '-nqrw', '-l', '-si'].map((s) => `https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs${s}`);
 type Fields = Record<number, (v: PbfReader, wire: number) => void>;
@@ -22,10 +22,12 @@ function carry(t: Trip, old: Trip | undefined): Trip {
   if (i > 0) t.stops = [...old!.stops.slice(0, i).map((s) => (s.dep > t.seen ? { ...s, arr: Math.min(s.arr, t.seen), dep: t.seen } : s)), ...t.stops];
   return t;
 }
+const AIRLINES: Record<string, string> = { AAL: 'American', DAL: 'Delta', UAL: 'United', JBU: 'JetBlue', SWA: 'Southwest', ASA: 'Alaska', NKS: 'Spirit', FFT: 'Frontier', RPA: 'Republic', EDV: 'Endeavor', ENY: 'Envoy', JIA: 'PSA', GJS: 'GoJet', FDX: 'FedEx', UPS: 'UPS', BAW: 'British Airways', VIR: 'Virgin Atlantic', AFR: 'Air France', DLH: 'Lufthansa', KLM: 'KLM', EIN: 'Aer Lingus', IBE: 'Iberia', TAP: 'TAP', SWR: 'Swiss', ACA: 'Air Canada', UAE: 'Emirates', QTR: 'Qatar Airways', THY: 'Turkish', ELY: 'El Al', SIA: 'Singapore Airlines', JAL: 'Japan Airlines', ANA: 'ANA', KAL: 'Korean Air', AVA: 'Avianca', CMP: 'Copa', EJA: 'NetJets' };
+const flightName = (c: string) => { const m = /^([A-Z]{3})(\d.*)$/.exec(c); return m && AIRLINES[m[1]] ? `${AIRLINES[m[1]]} ${m[2]}` : c; };
 /** One call a vehicle still has to make. */
 export type Call = { name: string; /** unix seconds */ t: number; stop?: string };
 export class LiveFeeds {
-  readonly data: Live = { trips: [], vehicles: new Map(), now: () => Date.now() / 1000 };
+  readonly data: Live = { trips: [], vehicles: new Map(), planes: 0, now: () => Date.now() / 1000 };
   /** newest successful update per feed, for the status line */
   updated: Record<'subway' | 'bus' | 'ferry', number> = { subway: 0, bus: 0, ferry: 0 };
   private perFeed = new Map<string, Map<string, Trip>>();
@@ -36,6 +38,7 @@ export class LiveFeeds {
     every(20000, async () => { await Promise.allSettled(SUBWAY.map((u) => this.subway(u))); this.data.trips = [...this.perFeed.values()].flatMap((m) => [...m.values()]); });
     every(30000, () => this.vehicles('bus', '/feed/bus'));
     every(15000, () => this.vehicles('ferry', '/feed/ferry'));
+    every(10000, () => this.planes());
   }
   private async get(url: string) {
     const r = await fetch(url);
@@ -65,7 +68,7 @@ export class LiveFeeds {
     this.perFeed.set(url, listed);
     this.updated.subway = now;
   }
-  private async vehicles(kind: Vehicle['kind'], url: string) {
+  private async vehicles(kind: 'bus' | 'ferry', url: string) {
     const p = await this.get(url), now = this.data.now(), seen = new Set<string>(), span = kind === 'bus' ? 34 : 18;
     read(p, p.length, { 2: (q) => {
       let id = '', route = '', trip = '', stop = '', lat = 0, lon = 0, bearing = -1, label = '';
@@ -89,6 +92,29 @@ export class LiveFeeds {
     } });
     for (const [k, v] of this.data.vehicles) if (v.kind === kind && !seen.has(k)) this.data.vehicles.delete(k);
     this.updated[kind] = now;
+  }
+
+  /** What each plane is, as far as it says. */
+  readonly planeInfo = new Map<string, { type: string; knots: number; track: number }>();
+  private async planes() {
+    const r = await fetch('/feed/planes');
+    if (!r.ok) throw new Error(`/feed/planes: ${r.status}`);
+    const { ac } = await r.json() as { ac: { hex: string; flight?: string; r?: string; t?: string; desc?: string; category?: string; alt_baro?: number | 'ground'; gs?: number; track?: number; true_heading?: number; lat?: number; lon?: number; seen_pos?: number }[] }, now = this.data.now(), seen = new Set<string>(), span = 10;
+    for (const a of ac) {
+      // helicopters have no model yet; C is trucks on the airfield
+      if (a.lat === undefined || a.lon === undefined || (a.seen_pos ?? 0) > 40 || a.category === 'A7' || a.category?.startsWith('C')) continue;
+      const id = `plane:${a.hex}`, up = typeof a.alt_baro === 'number' ? Math.max(1, a.alt_baro) : 0, track = a.track ?? a.true_heading ?? 45, rad = (track * Math.PI) / 180, hx = Math.sin(rad), hy = -Math.cos(rad);
+      // aim for where it will be at the next report, so it is drawn about where it really is
+      const ahead = ((a.gs ?? 0) * 0.5144) / metersPerWorld(latToY(a.lat)), late = ahead * (a.seen_pos ?? 0), x0 = lonToX(a.lon) + hx * late, y0 = latToY(a.lat) + hy * late, x = x0 + hx * ahead * span, y = y0 + hy * ahead * span;
+      const label = flightName(a.flight?.trim() || a.r || a.hex), o = this.data.vehicles.get(id), f = o ? Math.max(0, Math.min(2.5, (now - o.t0) / (o.t1 - o.t0))) : 0;
+      let fx = o ? o.fx + (o.x - o.fx) * f : x0, fy = o ? o.fy + (o.y - o.fy) * f : y0;
+      if (Math.hypot(fx - x0, fy - y0) > 5e-5) { fx = x0; fy = y0; }
+      this.data.vehicles.set(id, { id, kind: 'plane', label, route: '', trip: '', stop: '', up, x, y, fx, fy, t0: now, t1: now + span, hx, hy });
+      this.planeInfo.set(id, { type: (a.desc ?? a.t ?? '').replace(/[A-Z]{4,}/g, (w) => w[0] + w.slice(1).toLowerCase()), knots: a.gs ?? 0, track });
+      seen.add(id);
+    }
+    for (const [k, v] of this.data.vehicles) if (v.kind === 'plane' && !seen.has(k)) { this.data.vehicles.delete(k); this.planeInfo.delete(k); }
+    this.data.planes = now;
   }
 
   // ------------------------------------------------------------ upcoming stops, on demand

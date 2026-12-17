@@ -1,0 +1,1874 @@
+[
+ {
+  "name": "Saurien",
+  "kind": "art",
+  "neighborhood": "Midtown",
+  "address": "",
+  "at": [
+   -73.972611,
+   40.76225
+  ],
+  "rank": 3,
+  "blurb": "Eighteen feet of bright red Calder, crouched at the corner of the old IBM Building like something that wandered in from a museum. Around the block at 56th Street is Michael Heizer’s Levitated Mass, an 11-ton boulder that seems to float.",
+  "tags": [
+   "public art",
+   "saurien"
+  ],
+  "links": [
+   {
+    "title": "Saurien",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Saurien"
+   },
+   {
+    "title": "Sesame Street sculptures in the atrium",
+    "source": "RXR",
+    "url": "https://rxr.com/rxr-reveals-public-art-installation-at-590-madison/"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "art",
+   "title": "Saurien",
+   "by": "Alexander Calder",
+   "year": "1975"
+  }
+ },
+ {
+  "name": "Group of Four Trees",
+  "kind": "art",
+  "neighborhood": "Financial District",
+  "address": "",
+  "at": [
+   -74.0089367,
+   40.7075343
+  ],
+  "rank": 2,
+  "blurb": "David Rockefeller’s bank spent about ten years looking for something big enough for this plaza, and ended up with four 43-foot trees that look scribbled on the sky. It was Dubuffet’s first outdoor sculpture in the country. You can walk underneath.",
+  "tags": [
+   "public art",
+   "group of four trees"
+  ],
+  "links": [
+   {
+    "title": "Gang of four in Chase Plaza",
+    "source": "Forgotten New York",
+    "url": "https://forgotten-ny.com/2013/04/gang-of-four-in-chase-plaza/"
+   },
+   {
+    "title": "Group of Four Trees",
+    "source": "Downtown Alliance",
+    "url": "https://downtownny.com/organization/group-of-four-trees-by-jean-dubuffet/fosun-plaza/"
+   },
+   {
+    "title": "Group of Four Trees",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Group_of_Four_Trees_(Jean_Dubuffet)"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "art",
+   "title": "Group of Four Trees",
+   "by": "Jean Dubuffet",
+   "year": "1972"
+  }
+ },
+ {
+  "name": "The Sphere",
+  "kind": "art",
+  "neighborhood": "World Trade Center",
+  "address": "",
+  "at": [
+   -74.01389,
+   40.71056
+  ],
+  "rank": 3,
+  "blurb": "Koenig’s bronze stood between the Twin Towers from 1972. It was recovered from the wreckage in 2001, spent fifteen years in Battery Park, and came back to overlook the site in 2017. The damage has been left as it was found.",
+  "tags": [
+   "public art",
+   "the sphere (große kugelkaryatide)"
+  ],
+  "links": [
+   {
+    "title": "The Sphere",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/The_Sphere"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "art",
+   "title": "The Sphere (Große Kugelkaryatide)",
+   "by": "Fritz Koenig",
+   "year": "1968–1971"
+  }
+ },
+ {
+  "name": "Metronome",
+  "kind": "art",
+  "neighborhood": "Union Square",
+  "address": "",
+  "at": [
+   -73.9903291,
+   40.7344122
+  ],
+  "rank": 2,
+  "blurb": "Fifteen glowing digits that generations of New Yorkers have failed to read: they counted the time since midnight and the time left until the next one, meeting in the middle. Since 2020 they have counted down the climate deadline instead.",
+  "tags": [
+   "public art",
+   "metronome"
+  ],
+  "links": [
+   {
+    "title": "The Climate Clock",
+    "source": "Untapped New York",
+    "url": "https://www.untappedcities.com/climate-clock-union-square-counts-time-climate-change-action/"
+   },
+   {
+    "title": "A clock counts down to climate doomsday",
+    "source": "Hyperallergic",
+    "url": "https://hyperallergic.com/in-new-york-city-a-clock-counts-down-to-climate-doomsday"
+   },
+   {
+    "title": "Metronome",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Metronome_(public_artwork)"
+   }
+  ],
+  "work": {
+   "kind": "art",
+   "title": "Metronome",
+   "by": "Kristin Jones and Andrew Ginzel",
+   "year": "1999"
+  }
+ },
+ {
+  "name": "High Line Plinth: the Buddha",
+  "kind": "art",
+  "neighborhood": "Chelsea",
+  "address": "",
+  "at": [
+   -74.0009116,
+   40.7520761
+  ],
+  "rank": 3,
+  "blurb": "A 27-foot sandstone Buddha stands over Tenth Avenue, in homage to the Bamiyan Buddhas the Taliban blew up in 2001. Its hands are cast from melted-down artillery shells. The spot last belonged to a giant pigeon.",
+  "tags": [
+   "public art",
+   "the light that shines through the universe"
+  ],
+  "links": [
+   {
+    "title": "Colossal Buddha opens on the High Line",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/colossal-buddha-sculpture-opens-on-the-high-line/"
+   },
+   {
+    "title": "Homage to the Bamiyan Buddhas",
+    "source": "The Art Newspaper",
+    "url": "https://www.theartnewspaper.com/2026/04/27/towering-homage-to-bamiyan-buddhas-rises-over-manhattans-high-line"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "art",
+   "title": "The Light That Shines Through the Universe",
+   "by": "Tuan Andrew Nguyen",
+   "year": "2026"
+  }
+ },
+ {
+  "name": "Bust of Sylvette",
+  "kind": "art",
+  "neighborhood": "Greenwich Village",
+  "address": "",
+  "at": [
+   -73.9983905,
+   40.727029
+  ],
+  "rank": 3,
+  "blurb": "Picasso’s original was a small sheet of folded, painted metal from 1954. Nesjar blew it up to 36 feet and 60 tons of concrete, with the lines sandblasted in, and set it between three towers. It is a city landmark.",
+  "tags": [
+   "public art",
+   "bust of sylvette"
+  ],
+  "links": [
+   {
+    "title": "Bust of Sylvette",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bust_of_Sylvette"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "art",
+   "title": "Bust of Sylvette",
+   "by": "Pablo Picasso, built by Carl Nesjar",
+   "year": "1968"
+  }
+ },
+ {
+  "name": "Atlas",
+  "kind": "art",
+  "neighborhood": "Midtown",
+  "address": "",
+  "at": [
+   -73.9771778,
+   40.7589222
+  ],
+  "rank": 2,
+  "blurb": "The 15-foot Titan was cast in Corona, Queens, and has held up the heavens across from St. Patrick’s since 1937. With the sphere and pedestal it reaches 45 feet, the largest sculpture at Rockefeller Center.",
+  "tags": [
+   "public art",
+   "atlas"
+  ],
+  "links": [
+   {
+    "title": "Atlas",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Atlas_(statue)"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "art",
+   "title": "Atlas",
+   "by": "Lee Lawrie and Rene Chambellan",
+   "year": "1937"
+  }
+ },
+ {
+  "name": "Swing Low: Harriet Tubman",
+  "kind": "art",
+  "neighborhood": "Morningside Heights",
+  "address": "",
+  "at": [
+   -73.9528,
+   40.80819
+  ],
+  "rank": 2,
+  "blurb": "Tubman strides forward while roots pull at the back of her skirt. The roots stand for slavery, and the skirt is covered with images of the people she helped escape. It is named for a spiritual that carried coded messages north.",
+  "tags": [
+   "public art",
+   "swing low"
+  ],
+  "links": [
+   {
+    "title": "Harriet Tubman Memorial",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Harriet_Tubman_Memorial_(New_York_City)"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "art",
+   "title": "Swing Low",
+   "by": "Alison Saar",
+   "year": "2008"
+  }
+ },
+ {
+  "name": "Duke Ellington Memorial",
+  "kind": "art",
+  "neighborhood": "East Harlem",
+  "address": "",
+  "at": [
+   -73.9493474,
+   40.7969043
+  ],
+  "rank": 3,
+  "blurb": "Nine bronze muses hold up Ellington and a grand piano, 25 feet over the corner where Fifth Avenue meets 110th Street. It took an 18-year campaign to get it there.",
+  "tags": [
+   "public art",
+   "duke ellington memorial"
+  ],
+  "links": [
+   {
+    "title": "Duke Ellington Circle",
+    "source": "Central Park Conservancy",
+    "url": "https://www.centralparknyc.org/locations/duke-ellington"
+   },
+   {
+    "title": "Duke Ellington Memorial",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Duke_Ellington_Memorial"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "art",
+   "title": "Duke Ellington Memorial",
+   "by": "Robert Graham",
+   "year": "1997"
+  }
+ },
+ {
+  "name": "Invisible Man",
+  "kind": "art",
+  "neighborhood": "Hamilton Heights",
+  "address": "",
+  "at": [
+   -73.9498955,
+   40.8303033
+  ],
+  "rank": 2,
+  "blurb": "A 15-foot slab of bronze with a man missing from it: the walking figure is a hole, and you see the park through it. It faces 730 Riverside Drive, where Ralph Ellison lived.",
+  "tags": [
+   "public art",
+   "invisible man: a memorial to ralph ellison"
+  ],
+  "links": [
+   {
+    "title": "Ralph Ellison Memorial",
+    "source": "Riverside Park Conservancy",
+    "url": "https://riversideparknyc.org/parks/ralph-ellison-memorial/"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "art",
+   "title": "Invisible Man: A Memorial to Ralph Ellison",
+   "by": "Elizabeth Catlett",
+   "year": "2003"
+  }
+ },
+ {
+  "name": "Lorelei Fountain",
+  "kind": "art",
+  "neighborhood": "Concourse",
+  "address": "",
+  "at": [
+   -73.9231889,
+   40.8275
+  ],
+  "rank": 3,
+  "blurb": "It was made for Heinrich Heine’s hometown, Düsseldorf, which refused it amid antisemitism and nationalist propaganda. German American singers and neighbors brought it to the Bronx instead, in 1899. Vandals cut off the mermaids’ arms within a year.",
+  "tags": [
+   "public art",
+   "heinrich heine fountain"
+  ],
+  "links": [
+   {
+    "title": "Lorelei Fountain",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Lorelei_Fountain"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "art",
+   "title": "Heinrich Heine Fountain",
+   "by": "Ernst Herter",
+   "year": "1896"
+  }
+ },
+ {
+  "name": "Bushwick Collective",
+  "kind": "art",
+  "neighborhood": "Bushwick",
+  "address": "",
+  "at": [
+   -73.922232,
+   40.707515
+  ],
+  "rank": 2,
+  "blurb": "Blocks of warehouse walls turned into an outdoor gallery. It began in 2012 with one donated wall, and the paint keeps changing, so no two visits match. The anniversary block party is still going in 2026.",
+  "tags": [
+   "public art",
+   "bushwick collective murals"
+  ],
+  "links": [
+   {
+    "title": "Murals by the Bushwick Collective",
+    "source": "Untapped New York",
+    "url": "https://www.untappedcities.com/street-art-hotspot-murals-bushwick-collective-brooklyn/"
+   },
+   {
+    "title": "Bushwick Collective 2026",
+    "source": "Brooklyn Street Art",
+    "url": "https://www.brooklynstreetart.com/2026/06/18/bushwick-collective-2026-part-2-bring-your-a-game/"
+   }
+  ],
+  "work": {
+   "kind": "art",
+   "title": "Bushwick Collective murals",
+   "by": "Many artists",
+   "year": "since 2012"
+  }
+ },
+ {
+  "name": "Strawberry Fields",
+  "kind": "art",
+  "neighborhood": "Central Park",
+  "address": "",
+  "at": [
+   -73.975,
+   40.77556
+  ],
+  "rank": 3,
+  "blurb": "A quiet patch of Central Park across from the Dakota, where John Lennon lived and was killed. The black-and-white mosaic says one word, Imagine.",
+  "tags": [
+   "public art",
+   "imagine mosaic"
+  ],
+  "links": [
+   {
+    "title": "Strawberry Fields",
+    "source": "Central Park Conservancy",
+    "url": "https://www.centralparknyc.org/locations/strawberry-fields"
+   },
+   {
+    "title": "Strawberry Fields",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Strawberry_Fields_(memorial)"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "art",
+   "title": "Imagine mosaic",
+   "by": "City of Naples, for John Lennon",
+   "year": "1985"
+  }
+ },
+ {
+  "name": "Spook Central (55 Central Park West)",
+  "kind": "film",
+  "neighborhood": "Upper West Side",
+  "address": "",
+  "at": [
+   -73.9791438,
+   40.77223447
+  ],
+  "rank": 3,
+  "blurb": "Dana’s haunted apartment house is a real one, with brick that fades from deep purple at the base to yellow-white at the top. The rooftop temple was a three-story set on a soundstage in Burbank.",
+  "tags": [
+   "movie",
+   "film location",
+   "ghostbusters"
+  ],
+  "links": [
+   {
+    "title": "Ghostbusters (1984)",
+    "source": "NYC in Film",
+    "url": "https://nycinfilm.com/2021/11/18/ghostbusters-1984/"
+   },
+   {
+    "title": "New York, you've changed: Ghostbusters, part 1",
+    "source": "Scouting NY",
+    "url": "https://www.scoutingny.com/new-york-youve-changed-ghostbusters-part-1/"
+   },
+   {
+    "title": "55 Central Park West",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/55_Central_Park_West"
+   }
+  ],
+  "work": {
+   "kind": "film",
+   "title": "Ghostbusters",
+   "by": "Ivan Reitman",
+   "year": "1984"
+  }
+ },
+ {
+  "name": "Marilyn’s subway grate",
+  "kind": "film",
+  "neighborhood": "Midtown",
+  "address": "",
+  "at": [
+   -73.971728,
+   40.757547
+  ],
+  "rank": 2,
+  "blurb": "At about one in the morning on September 15, 1954, hundreds of people watched the wind blow Marilyn Monroe’s white dress up, fourteen times. They cheered so loudly they nearly ruined it. The scene was shot again on a sound stage, and the film uses both.",
+  "tags": [
+   "movie",
+   "film location",
+   "the seven year itch"
+  ],
+  "links": [
+   {
+    "title": "The Seven Year Itch",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/The_Seven_Year_Itch"
+   },
+   {
+    "title": "Where to find Marilyn's subway grate",
+    "source": "Viewing NYC",
+    "url": "https://viewing.nyc/heres-where-you-can-find-marilyn-monroes-iconic-subway-grate-in-midtown-manhattan/"
+   },
+   {
+    "title": "The Seven Year Itch locations",
+    "source": "Movie Locations",
+    "url": "https://www.movie-locations.com/movies/s/Seven-Year-Itch.php"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "film",
+   "title": "The Seven Year Itch",
+   "by": "Billy Wilder",
+   "year": "1955"
+  }
+ },
+ {
+  "name": "Lenny’s Pizza",
+  "kind": "film",
+  "neighborhood": "Bath Beach",
+  "address": "",
+  "at": [
+   -73.998545,
+   40.605107
+  ],
+  "rank": 2,
+  "blurb": "Tony Manero struts up 86th Street, orders two slices, stacks them and eats both at once. The counter was Lenny’s, under the elevated train. Lenny’s has closed, but the train still goes by overhead.",
+  "tags": [
+   "movie",
+   "film location",
+   "saturday night fever"
+  ],
+  "links": [
+   {
+    "title": "Reel Brooklyn: Saturday Night Fever",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2016/11/07/reel-brooklyn-saturday-night-fever-bay-ridge/"
+   },
+   {
+    "title": "Saturday Night Fever",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Saturday_Night_Fever"
+   }
+  ],
+  "work": {
+   "kind": "film",
+   "title": "Saturday Night Fever",
+   "by": "John Badham",
+   "year": "1977"
+  }
+ },
+ {
+  "name": "French Connection chase",
+  "kind": "film",
+  "neighborhood": "Bensonhurst",
+  "address": "",
+  "at": [
+   -73.996895,
+   40.626472
+  ],
+  "rank": 2,
+  "blurb": "Gene Hackman’s Popeye Doyle commandeers a Pontiac and chases an elevated train across Brooklyn. Some of the crashes were real accidents, and they stayed in the film. It all ends at the 62nd Street station, on the stairs.",
+  "tags": [
+   "movie",
+   "film location",
+   "the french connection"
+  ],
+  "links": [
+   {
+    "title": "Reel Brooklyn: The French Connection",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2016/08/15/reel-brooklyn-french-connection-gravesendbensonhurst/"
+   },
+   {
+    "title": "The French Connection locations",
+    "source": "Scouting NY",
+    "url": "https://www.scoutingny.com/french-connection-filming-locations/5/"
+   },
+   {
+    "title": "The chase was dangerous",
+    "source": "Gothamist",
+    "url": "https://gothamist.com/arts-entertainment/emthe-french-connectionem-car-chase-was-dangerous-and-life-threatening"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "film",
+   "title": "The French Connection",
+   "by": "William Friedkin",
+   "year": "1971"
+  }
+ },
+ {
+  "name": "Dog Day Afternoon bank",
+  "kind": "film",
+  "neighborhood": "Windsor Terrace",
+  "address": "",
+  "at": [
+   -73.982316,
+   40.657848
+  ],
+  "rank": 3,
+  "blurb": "Al Pacino shouts Attica! to the crowd outside this Windsor Terrace corner, a line that wasn’t in the script. The real robbery was on Avenue P in August 1972. It was filmed in the cold, so actors held ice in their mouths to hide their breath.",
+  "tags": [
+   "movie",
+   "film location",
+   "dog day afternoon"
+  ],
+  "links": [
+   {
+    "title": "Reel Brooklyn: Dog Day Afternoon",
+    "source": "Brooklyn Magazine",
+    "url": "https://www.bkmag.com/2016/06/06/reel-brooklyn-dog-day-afternoon/"
+   },
+   {
+    "title": "Dog Day Afternoon locations",
+    "source": "Movie Locations",
+    "url": "https://movie-locations.com/movies/d/Dog-Day-Afternoon.php"
+   },
+   {
+    "title": "Dog Day Afternoon",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Dog_Day_Afternoon"
+   }
+  ],
+  "work": {
+   "kind": "film",
+   "title": "Dog Day Afternoon",
+   "by": "Sidney Lumet",
+   "year": "1975"
+  }
+ },
+ {
+  "name": "Men in Black headquarters",
+  "kind": "film",
+  "neighborhood": "Financial District",
+  "address": "",
+  "at": [
+   -74.015185,
+   40.7051968
+  ],
+  "rank": 2,
+  "blurb": "The front door of the agency that polices aliens is really a ventilation building for the Brooklyn-Battery Tunnel. The director thought it was perfect, and it is hard to argue.",
+  "tags": [
+   "movie",
+   "film location",
+   "men in black"
+  ],
+  "links": [
+   {
+    "title": "Men in Black",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Men_in_Black_(1997_film)"
+   },
+   {
+    "title": "Men in Black film locations",
+    "source": "Untapped New York",
+    "url": "https://www.untappedcities.com/film-locations-original-men-in-black-preserves-images-nyc-90s/"
+   }
+  ],
+  "work": {
+   "kind": "film",
+   "title": "Men in Black",
+   "by": "Barry Sonnenfeld",
+   "year": "1997"
+  }
+ },
+ {
+  "name": "The Warriors conclave",
+  "kind": "film",
+  "neighborhood": "Upper West Side",
+  "address": "",
+  "at": [
+   -73.9749214,
+   40.7970522
+  ],
+  "rank": 3,
+  "blurb": "Cyrus asks a thousand gang members, Can you dig it?, and is shot. The script puts them in Van Cortlandt Park in the Bronx, but the crowd gathered in a playground in Riverside Park near 97th Street.",
+  "tags": [
+   "movie",
+   "film location",
+   "the warriors"
+  ],
+  "links": [
+   {
+    "title": "Six locations from The Warriors",
+    "source": "Time Out",
+    "url": "https://www.timeout.com/newyork/news/the-6-new-york-locations-that-helped-turn-the-warriors-into-a-cult-classic-101624"
+   },
+   {
+    "title": "The Warriors locations",
+    "source": "Movie Locations",
+    "url": "https://www.movie-locations.com/movies/w/Warriors-1979.php"
+   },
+   {
+    "title": "The Warriors",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/The_Warriors_(film)"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "film",
+   "title": "The Warriors",
+   "by": "Walter Hill",
+   "year": "1979"
+  }
+ },
+ {
+  "name": "Highbridge Pool",
+  "kind": "film",
+  "neighborhood": "Washington Heights",
+  "address": "",
+  "at": [
+   -73.933879,
+   40.8426407
+  ],
+  "rank": 2,
+  "blurb": "The number 96,000 fills this pool with some 500 swimmers, filmed over two days. It is one of eleven giant public pools the city opened in the summer of 1936.",
+  "tags": [
+   "movie",
+   "film location",
+   "in the heights"
+  ],
+  "links": [
+   {
+    "title": "In the Heights locations",
+    "source": "Untapped New York",
+    "url": "https://www.untappedcities.com/filming-locations-in-the-heights/"
+   },
+   {
+    "title": "Highbridge Park",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Highbridge_Park"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "film",
+   "title": "In the Heights",
+   "by": "Jon M. Chu",
+   "year": "2021"
+  }
+ },
+ {
+  "name": "The Friends building",
+  "kind": "film",
+  "neighborhood": "West Village",
+  "address": "",
+  "at": [
+   -74.005243,
+   40.732292
+  ],
+  "rank": 2,
+  "blurb": "The outside of Monica’s apartment, for ten seasons. The inside was a set in Burbank, 2,800 miles away. The real building went up in 1900 and has 22 one-bedroom apartments.",
+  "tags": [
+   "tv show",
+   "friends"
+  ],
+  "links": [
+   {
+    "title": "Friends Apartment Building",
+    "source": "Atlas Obscura",
+    "url": "https://www.atlasobscura.com/places/friends-apartment-building"
+   },
+   {
+    "title": "The Friends apartment building",
+    "source": "Free Tours by Foot",
+    "url": "https://freetoursbyfoot.com/friends-apartment-building/"
+   },
+   {
+    "title": "Friends filming locations",
+    "source": "The Hollywood Reporter",
+    "url": "https://www.hollywoodreporter.com/lifestyle/real-estate/friends-tv-series-filming-locations-1234959673/"
+   }
+  ],
+  "work": {
+   "kind": "tv",
+   "title": "Friends",
+   "by": "David Crane and Marta Kauffman",
+   "year": "1994–2004"
+  }
+ },
+ {
+  "name": "New York County Courthouse",
+  "kind": "film",
+  "neighborhood": "Civic Center",
+  "address": "",
+  "at": [
+   -74.001528,
+   40.714222
+  ],
+  "rank": 2,
+  "blurb": "Twelve Angry Men was filmed here, and so was the trial of Santa Claus in Miracle on 34th Street. Guy Lowell won the job in 1913 with a round design that ended up a hexagon, and died two weeks before the dedication in 1927.",
+  "tags": [
+   "movie",
+   "film location",
+   "12 angry men"
+  ],
+  "links": [
+   {
+    "title": "12 Angry Men (1957 film)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/12_Angry_Men_(1957_film)"
+   },
+   {
+    "title": "New York County Courthouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_York_County_Courthouse"
+   }
+  ],
+  "work": {
+   "kind": "film",
+   "title": "12 Angry Men",
+   "by": "Sidney Lumet",
+   "year": "1957"
+  }
+ },
+ {
+  "name": "Daily News Building (the Daily Planet)",
+  "kind": "film",
+  "neighborhood": "Murray Hill",
+  "address": "",
+  "at": [
+   -73.97306,
+   40.74972
+  ],
+  "rank": 2,
+  "blurb": "Clark Kent’s newspaper, in the film, was a real one’s headquarters. The Daily News building went up in 1930 with a 12-foot globe turning in the lobby, and the filmmakers picked it because the globe looked like the Planet’s logo.",
+  "tags": [
+   "movie",
+   "film location",
+   "superman"
+  ],
+  "links": [
+   {
+    "title": "Superman",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Superman_(1978_film)"
+   },
+   {
+    "title": "Daily News Building",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Daily_News_Building"
+   }
+  ],
+  "work": {
+   "kind": "film",
+   "title": "Superman",
+   "by": "Richard Donner",
+   "year": "1978"
+  }
+ },
+ {
+  "name": "School of Rock",
+  "kind": "film",
+  "neighborhood": "Grymes Hill",
+  "address": "",
+  "at": [
+   -74.0935587,
+   40.6147187
+  ],
+  "rank": 2,
+  "blurb": "Horace Green Prep, where Jack Black’s fake substitute teaches a class to play rock, is the Main Hall of Wagner College on Grymes Hill. The hallways were in another school, out on Long Island.",
+  "tags": [
+   "movie",
+   "film location",
+   "school of rock"
+  ],
+  "links": [
+   {
+    "title": "School of Rock locations",
+    "source": "Movie Locations",
+    "url": "https://movie-locations.com/movies/s/School-Of-Rock.php"
+   },
+   {
+    "title": "Filmed at Wagner",
+    "source": "Wagner College",
+    "url": "https://wagner.edu/newsroom/filmed-at-wagner-2023/"
+   },
+   {
+    "title": "Wagner College",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Wagner_College"
+   }
+  ],
+  "work": {
+   "kind": "film",
+   "title": "School of Rock",
+   "by": "Richard Linklater",
+   "year": "2003"
+  }
+ },
+ {
+  "name": "Calvary Cemetery",
+  "kind": "film",
+  "neighborhood": "Sunnyside",
+  "address": "",
+  "at": [
+   -73.9175,
+   40.735
+  ],
+  "rank": 3,
+  "blurb": "Vito Corleone was buried here, with the family’s rivals lined up to pay their respects. The monument was a prop. About three million real New Yorkers lie around it, with Manhattan’s skyline behind the stones.",
+  "tags": [
+   "movie",
+   "film location",
+   "the godfather"
+  ],
+  "links": [
+   {
+    "title": "Calvary Cemetery",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Calvary_Cemetery_(Queens)"
+   },
+   {
+    "title": "The Godfather locations",
+    "source": "Scouting NY",
+    "url": "https://www.scoutingny.com/the-godfather-the-new-york-city-filming-locations-then-and-now/3/"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "film",
+   "title": "The Godfather",
+   "by": "Francis Ford Coppola",
+   "year": "1972"
+  }
+ },
+ {
+  "name": "Fort Apache",
+  "kind": "film",
+  "neighborhood": "Longwood",
+  "address": "",
+  "at": [
+   -73.892673,
+   40.825626
+  ],
+  "rank": 3,
+  "blurb": "Officers called the 41st Precinct house Fort Apache, and Paul Newman’s film took the name. Some interiors were shot here, but the station house you see from outside is the 42nd Precinct’s, on Washington Avenue. Detectives use this building now.",
+  "tags": [
+   "movie",
+   "film location",
+   "fort apache, the bronx"
+  ],
+  "links": [
+   {
+    "title": "Fort Apache the Bronx (1981)",
+    "source": "NYC in Film",
+    "url": "https://nycinfilm.com/2022/03/08/fort-apache-the-bronx-1981/"
+   },
+   {
+    "title": "Fort Apache, The Bronx",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Fort_Apache,_The_Bronx"
+   }
+  ],
+  "work": {
+   "kind": "film",
+   "title": "Fort Apache, The Bronx",
+   "by": "Daniel Petrie",
+   "year": "1981"
+  }
+ },
+ {
+  "name": "Paul Strand’s bank photo",
+  "kind": "photo",
+  "neighborhood": "Financial District",
+  "address": "",
+  "at": [
+   -74.01056,
+   40.70694
+  ],
+  "rank": 2,
+  "blurb": "Strand photographed people hurrying to work past the huge dark windows of J.P. Morgan’s new bank, and made the bank look like it was winning. The building is still here at 23 Wall Street.",
+  "tags": [
+   "photography",
+   "wall street"
+  ],
+  "links": [
+   {
+    "title": "Wall Street (photograph)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Wall_Street_(photograph)"
+   },
+   {
+    "title": "23 Wall Street",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/23_Wall_Street"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "photo",
+   "title": "Wall Street",
+   "by": "Paul Strand",
+   "year": "1915"
+  }
+ },
+ {
+  "name": "Bandits’ Roost",
+  "kind": "photo",
+  "neighborhood": "Chinatown",
+  "address": "",
+  "at": [
+   -73.9998611,
+   40.7148611
+  ],
+  "rank": 2,
+  "blurb": "Riis’s picture of an alley in Mulberry Bend made comfortable New Yorkers look at the slums. The Bend was torn down, partly because of it, and became this park. One of two assistants may have actually pressed the shutter.",
+  "tags": [
+   "photography",
+   "bandits’ roost, 59 1/2 mulberry street"
+  ],
+  "links": [
+   {
+    "title": "Bandits’ Roost, 59 1/2 Mulberry Street",
+    "source": "MoMA",
+    "url": "https://www.moma.org/collection/works/50859"
+   },
+   {
+    "title": "Mulberry Bend",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Mulberry_Bend"
+   },
+   {
+    "title": "Bandits' Roost",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bandits%27_Roost,_59_1/2_Mulberry_Street"
+   },
+   {
+    "title": "Columbus Park",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Columbus_Park_(Manhattan)"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "photo",
+   "title": "Bandits’ Roost, 59 1/2 Mulberry Street",
+   "by": "Jacob Riis (perhaps an assistant)",
+   "year": "1888"
+  }
+ },
+ {
+  "name": "Pike and Henry Streets",
+  "kind": "photo",
+  "neighborhood": "Chinatown",
+  "address": "",
+  "at": [
+   -73.992926,
+   40.712795
+  ],
+  "rank": 2,
+  "blurb": "Berenice Abbott stood here on March 6, 1936, and caught the Manhattan Bridge tower hanging at the end of a street of tenements. The bridge is still there.",
+  "tags": [
+   "photography",
+   "pike and henry streets"
+  ],
+  "links": [
+   {
+    "title": "Pike and Henry Streets",
+    "source": "Google Arts & Culture",
+    "url": "https://artsandculture.google.com/asset/pike-and-henry-streets/igFsvuxcvZHDUQ"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "photo",
+   "title": "Pike and Henry Streets",
+   "by": "Berenice Abbott",
+   "year": "1936"
+  }
+ },
+ {
+  "name": "Charlotte Street",
+  "kind": "photo",
+  "neighborhood": "Crotona Park East",
+  "address": "",
+  "at": [
+   -73.8925602,
+   40.8345922
+  ],
+  "rank": 2,
+  "blurb": "On October 5, 1977, Jimmy Carter walked through the rubble here, and the pictures made one block stand for every ruined city. Since the 1980s it has been Charlotte Gardens: ranch houses with lawns, in the middle of the Bronx.",
+  "tags": [
+   "photography",
+   "president carter on charlotte street"
+  ],
+  "links": [
+   {
+    "title": "Carter in the South Bronx",
+    "source": "DocsTeach, National Archives",
+    "url": "https://docsteach.org/document/jimmy-carter-greets-residents-of-south-bronx-new-york/"
+   },
+   {
+    "title": "Charlotte Street",
+    "source": "Forgotten New York",
+    "url": "https://forgotten-ny.com/2021/01/charlotte-street-crotona-park/"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "photo",
+   "title": "President Carter on Charlotte Street",
+   "by": "White House staff photographer",
+   "year": "1977"
+  }
+ },
+ {
+  "name": "The Writers’ Bench",
+  "kind": "photo",
+  "neighborhood": "Mott Haven",
+  "address": "",
+  "at": [
+   -73.9275,
+   40.8181
+  ],
+  "rank": 3,
+  "blurb": "Graffiti writers from all over the city met at a bench on the uptown platform, signed each other’s black books and watched the painted 2 and 5 trains roll in. When the trains were cleaned up in the late 1980s, the meetings ended.",
+  "tags": [
+   "photography",
+   "subway graffiti, watched from the bench"
+  ],
+  "links": [
+   {
+    "title": "149th Street–Grand Concourse station",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/149th_Street%E2%80%93Hostos_station"
+   },
+   {
+    "title": "The Writers' Bench",
+    "source": "@149st",
+    "url": "https://at149st.com/bench.html"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "photo",
+   "title": "Subway graffiti, watched from the bench",
+   "by": "Writers from all five boroughs",
+   "year": "1970s–1980s"
+  }
+ },
+ {
+  "name": "Miracle on the Hudson",
+  "kind": "photo",
+  "neighborhood": "Hell's Kitchen",
+  "address": "",
+  "at": [
+   -74.0046,
+   40.7695
+  ],
+  "rank": 2,
+  "blurb": "Canada geese took out both engines, and Flight 1549 came down on the river here on January 15, 2009. All 155 people lived. Janis Krums, on a ferry going to help, posted a phone photo to about 170 followers, and it went around the world in minutes.",
+  "tags": [
+   "photography",
+   "’there’s a plane in the hudson’"
+  ],
+  "links": [
+   {
+    "title": "US Airways Flight 1549",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/US_Airways_Flight_1549"
+   },
+   {
+    "title": "170 followers and a photo",
+    "source": "MPR News",
+    "url": "https://newscut.mprnews.org/2019/01/the-day-a-guy-with-170-twitter-followers-changed-the-world-of-information-forever/"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "photo",
+   "title": "There’s a plane in the Hudson",
+   "by": "Janis Krums",
+   "year": "2009"
+  }
+ },
+ {
+  "name": "The Freewheelin’ Bob Dylan",
+  "kind": "record",
+  "neighborhood": "Greenwich Village",
+  "address": "",
+  "at": [
+   -74.002042,
+   40.732392
+  ],
+  "rank": 2,
+  "blurb": "Bob Dylan and Suze Rotolo walked up the middle of this slushy street in February 1963, freezing, for the album cover. Rotolo said it was Jones Street. The photographer, Don Hunstein, said Cornelia, a block away. The mystery stands.",
+  "tags": [
+   "music history",
+   "the freewheelin’ bob dylan"
+  ],
+  "links": [
+   {
+    "title": "The Freewheelin' Bob Dylan",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/The_Freewheelin%27_Bob_Dylan"
+   },
+   {
+    "title": "Outside 5 Jones Street",
+    "source": "Viewing NYC",
+    "url": "https://viewing.nyc/media/b1e4c85c907fdfb3044e61bfb2428d09"
+   },
+   {
+    "title": "Greenwich Village, February 1963",
+    "source": "The Blue Moment",
+    "url": "https://thebluemoment.com/2017/03/27/greenwich-village-february-1963/"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "record",
+   "title": "The Freewheelin’ Bob Dylan",
+   "by": "Bob Dylan; cover by Don Hunstein",
+   "year": "1963"
+  }
+ },
+ {
+  "name": "Physical Graffiti building",
+  "kind": "record",
+  "neighborhood": "East Village",
+  "address": "",
+  "at": [
+   -73.98492,
+   40.727225
+  ],
+  "rank": 2,
+  "blurb": "Led Zeppelin’s double album had holes cut where these windows are, so the pictures inside showed through. To fit a square sleeve, the designers cropped out the fourth floor.",
+  "tags": [
+   "music history",
+   "physical graffiti"
+  ],
+  "links": [
+   {
+    "title": "Physical Graffiti",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Physical_Graffiti"
+   }
+  ],
+  "work": {
+   "kind": "record",
+   "title": "Physical Graffiti",
+   "by": "Led Zeppelin; cover by Peter Corriston and Mike Doud",
+   "year": "1975"
+  }
+ },
+ {
+  "name": "The Ramones wall",
+  "kind": "record",
+  "neighborhood": "NoHo",
+  "address": "",
+  "at": [
+   -73.9910293,
+   40.7254147
+  ],
+  "rank": 2,
+  "blurb": "The four of them slouched against a brick wall by a community garden, and Roberta Bayley, shooting for Punk magazine, got the cover of their first album. The label paid $125 for it, about a month’s rent.",
+  "tags": [
+   "music history",
+   "ramones"
+  ],
+  "links": [
+   {
+    "title": "Ramones",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ramones_(album)"
+   },
+   {
+    "title": "How Roberta Bayley shot the Ramones",
+    "source": "SPIN",
+    "url": "https://www.spinmagazine.com/2026/07/theres-not-one-thing-wrong-with-that-photo-how-roberta-bayley-shot-the-ramones-1976-debut/"
+   }
+  ],
+  "work": {
+   "kind": "record",
+   "title": "Ramones",
+   "by": "Ramones; photo by Roberta Bayley",
+   "year": "1976"
+  }
+ },
+ {
+  "name": "Paul’s Boutique corner",
+  "kind": "record",
+  "neighborhood": "Lower East Side",
+  "address": "",
+  "at": [
+   -73.9883599,
+   40.7200786
+  ],
+  "rank": 2,
+  "blurb": "There was no Paul’s Boutique. The Beastie Boys hung the sign on a shop called Lee’s Sportswear and photographed the whole corner. Since September 2023 Ludlow and Rivington has been Beastie Boys Square.",
+  "tags": [
+   "music history",
+   "paul’s boutique"
+  ],
+  "links": [
+   {
+    "title": "Paul's Boutique",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Paul%27s_Boutique"
+   },
+   {
+    "title": "Beastie Boys Square",
+    "source": "NME",
+    "url": "https://www.nme.com/news/music/pauls-boutique-intersection-officially-renamed-beastie-boys-square-3495757"
+   }
+  ],
+  "work": {
+   "kind": "record",
+   "title": "Paul’s Boutique",
+   "by": "Beastie Boys",
+   "year": "1989"
+  }
+ },
+ {
+  "name": "Electric Lady Studios",
+  "kind": "record",
+  "neighborhood": "Greenwich Village",
+  "address": "",
+  "at": [
+   -73.99889,
+   40.73306
+  ],
+  "rank": 3,
+  "blurb": "Jimi Hendrix turned an old nightclub into a studio, opened it with a party in August 1970, then flew to England to play the Isle of Wight. Hendrix died less than three weeks later, after about ten weeks of recording here.",
+  "tags": [
+   "music history",
+   "electric lady studios"
+  ],
+  "links": [
+   {
+    "title": "Electric Lady Studios",
+    "source": "Electric Lady",
+    "url": "https://electricladystudios.com/"
+   },
+   {
+    "title": "Electric Lady Studios",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Electric_Lady_Studios"
+   }
+  ],
+  "work": {
+   "kind": "record",
+   "title": "Electric Lady Studios",
+   "by": "Jimi Hendrix, John Storyk and Eddie Kramer",
+   "year": "1970"
+  }
+ },
+ {
+  "name": "Tin Pan Alley",
+  "kind": "record",
+  "neighborhood": "NoMad",
+  "address": "",
+  "at": [
+   -73.989735,
+   40.745963
+  ],
+  "rank": 2,
+  "blurb": "Around 1900 this block of 28th Street was packed with sheet-music publishers, each with a cheap piano going. A newspaperman said it sounded like banging tin pans, and the name stuck to the whole songwriting business.",
+  "tags": [
+   "music history",
+   "the american popular song"
+  ],
+  "links": [
+   {
+    "title": "Tin Pan Alley",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tin_Pan_Alley"
+   }
+  ],
+  "work": {
+   "kind": "record",
+   "title": "The American popular song",
+   "by": "Sheet-music publishers",
+   "year": "1890s–1900s"
+  }
+ },
+ {
+  "name": "CBGB",
+  "kind": "record",
+  "neighborhood": "NoHo",
+  "address": "",
+  "at": [
+   -73.99194,
+   40.72528
+  ],
+  "rank": 2,
+  "blurb": "It stood for Country, Bluegrass and Blues, and got the Ramones, Blondie and Talking Heads instead. Patti Smith played the last show in October 2006, for three and a half hours. A clothing shop moved in afterward.",
+  "tags": [
+   "music history",
+   "cbgb & omfug"
+  ],
+  "links": [
+   {
+    "title": "CBGB",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/CBGB"
+   }
+  ],
+  "work": {
+   "kind": "record",
+   "title": "CBGB & OMFUG",
+   "by": "Hilly Kristal",
+   "year": "1973–2006"
+  }
+ },
+ {
+  "name": "Run-DMC JMJ Way",
+  "kind": "record",
+  "neighborhood": "Hollis",
+  "address": "",
+  "at": [
+   -73.7529811,
+   40.7069376
+  ],
+  "rank": 2,
+  "blurb": "Run, DMC and Jam Master Jay all grew up in Hollis, and started out hoping to rap for the DJs in Two-Fifths Park. In August 2009 the city named this corner after them.",
+  "tags": [
+   "music history",
+   "run-d.m.c."
+  ],
+  "links": [
+   {
+    "title": "Run-DMC",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Run-DMC"
+   },
+   {
+    "title": "Hollis street renamed for Run-DMC",
+    "source": "QNS",
+    "url": "https://qns.com/2009/09/hollis-street-renamed-for-run-dmc/"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "record",
+   "title": "Run-D.M.C.",
+   "by": "Run-DMC",
+   "year": "1984"
+  }
+ },
+ {
+  "name": "Wu-Tang Clan District",
+  "kind": "record",
+  "neighborhood": "Park Hill",
+  "address": "",
+  "at": [
+   -74.0846576,
+   40.615193
+  ],
+  "rank": 2,
+  "blurb": "The Wu-Tang Clan called it Shaolin and put Staten Island on the map with Enter the Wu-Tang in November 1993. In 2019 this corner got a street sign that says Wu-Tang Clan District. A new mural for co-founder Power went up in Park Hill in 2026.",
+  "tags": [
+   "music history",
+   "enter the wu-tang (36 chambers)"
+  ],
+  "links": [
+   {
+    "title": "The Wu-Tang Clan mural",
+    "source": "NYC Tourism",
+    "url": "https://www.nyctourism.com/places/wu-tang-clan-mural/"
+   },
+   {
+    "title": "Hip-hop on Staten Island",
+    "source": "NYC Tourism",
+    "url": "https://www.nyctourism.com/articles/staten-island-hip-hop-culture/"
+   },
+   {
+    "title": "The new Power Grant mural",
+    "source": "Street Art NYC",
+    "url": "https://streetartnyc.org/blog/2026/06/04/gano-grills-austin-sepulveda-john-echo-and-will-power-pay-tribute-to-wu-tang-clan-visionary-co-founder-oliver-power-grant-in-new-staten-island-mural-production/"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "record",
+   "title": "Enter the Wu-Tang (36 Chambers)",
+   "by": "Wu-Tang Clan",
+   "year": "1993"
+  }
+ },
+ {
+  "name": "Basquiat studio",
+  "kind": "art",
+  "neighborhood": "NoHo",
+  "address": "",
+  "at": [
+   -73.9925,
+   40.72667
+  ],
+  "rank": 2,
+  "blurb": "It had been a stable, a gang clubhouse and a dance hall before Andy Warhol bought it. Jean-Michel Basquiat lived and painted here from 1983 until dying here in 1988. The street was named for Basquiat in October 2025; a few months later someone stole the plaque.",
+  "tags": [
+   "public art",
+   "paintings, 1983-88"
+  ],
+  "links": [
+   {
+    "title": "The street named after Basquiat",
+    "source": "Hyperallergic",
+    "url": "https://hyperallergic.com/1051357/visit-the-nyc-street-now-named-after-basquiat/"
+   },
+   {
+    "title": "57 Great Jones Street",
+    "source": "EV Grieve",
+    "url": "https://evgrieve.com/search/label/57%20Great%20Jones%20St."
+   },
+   {
+    "title": "57 Great Jones Street",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/57_Great_Jones_Street"
+   }
+  ],
+  "work": {
+   "kind": "art",
+   "title": "Paintings, 1983-88",
+   "by": "Jean-Michel Basquiat",
+   "year": "1983–1988"
+  }
+ },
+ {
+  "name": "Warhol’s Factory",
+  "kind": "art",
+  "neighborhood": "Union Square",
+  "address": "",
+  "at": [
+   -73.9908,
+   40.7368
+  ],
+  "rank": 2,
+  "blurb": "Warhol’s studio moved to the sixth floor in 1968, and that June Valerie Solanas shot and badly wounded Warhol there. The building was made for a piano company in 1892. It once had a minaret on the roof, which disappeared before the Second World War.",
+  "tags": [
+   "public art",
+   "the factory"
+  ],
+  "links": [
+   {
+    "title": "Decker Building",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Decker_Building"
+   }
+  ],
+  "work": {
+   "kind": "art",
+   "title": "The Factory",
+   "by": "Andy Warhol",
+   "year": "1968–1973"
+  }
+ },
+ {
+  "name": "Edward Hopper’s studio",
+  "kind": "art",
+  "neighborhood": "Greenwich Village",
+  "address": "",
+  "at": [
+   -73.995634,
+   40.731148
+  ],
+  "rank": 2,
+  "blurb": "Hopper lived and painted at the top of 3 Washington Square North from 1913 until dying in 1967. The diner in Nighthawks was probably pieced together from several around the Village; none ever stood on the corner people point to.",
+  "tags": [
+   "public art",
+   "nighthawks"
+  ],
+  "links": [
+   {
+    "title": "Nighthawks",
+    "source": "Art Institute of Chicago",
+    "url": "https://www.artic.edu/artworks/111628/nighthawks"
+   },
+   {
+    "title": "Hopper's Greenwich Village",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/edward-hoppers-greenwich-village-the-real-life-inspirations-behind-his-paintings/"
+   },
+   {
+    "title": "Early Sunday Morning",
+    "source": "Whitney Museum",
+    "url": "https://whitney.org/collection/works/46345"
+   }
+  ],
+  "work": {
+   "kind": "art",
+   "title": "Nighthawks",
+   "by": "Edward Hopper",
+   "year": "1942"
+  }
+ },
+ {
+  "name": "Central Park Carousel",
+  "kind": "writing",
+  "neighborhood": "Central Park",
+  "address": "",
+  "at": [
+   -73.975261,
+   40.769939
+  ],
+  "rank": 2,
+  "blurb": "Holden Caulfield sits in the rain here watching Phoebe go around, and is happy for once. The carousel in the book burned down in 1950. The one you ride was made in 1908 for a Coney Island trolley terminal, with 57 hand-carved horses.",
+  "tags": [
+   "books",
+   "literary",
+   "the catcher in the rye"
+  ],
+  "links": [
+   {
+    "title": "Central Park Carousel",
+    "source": "Central Park Conservancy",
+    "url": "https://www.centralparknyc.org/locations/carousel"
+   },
+   {
+    "title": "Central Park Carousel",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Central_Park_Carousel"
+   },
+   {
+    "title": "The Catcher in the Rye",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/The_Catcher_in_the_Rye"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "writing",
+   "title": "The Catcher in the Rye",
+   "by": "J. D. Salinger",
+   "year": "1951"
+  }
+ },
+ {
+  "name": "Crossing Brooklyn Ferry",
+  "kind": "writing",
+  "neighborhood": "Dumbo",
+  "address": "",
+  "at": [
+   -73.99306,
+   40.70333
+  ],
+  "rank": 2,
+  "blurb": "Walt Whitman wrote to the people who would cross this river long after, meaning you. The poem came out in 1856 as Sun-Down Poem, and its lines are now cut into the railings of the pier. Ferries still stop next door.",
+  "tags": [
+   "books",
+   "literary",
+   "crossing brooklyn ferry"
+  ],
+  "links": [
+   {
+    "title": "Fulton Ferry Landing",
+    "source": "Brooklyn Bridge Park",
+    "url": "https://brooklynbridgepark.org/places-to-see/fulton-ferry-landing/"
+   },
+   {
+    "title": "Crossing Brooklyn Ferry",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Crossing_Brooklyn_Ferry"
+   }
+  ],
+  "open": true,
+  "work": {
+   "kind": "writing",
+   "title": "Crossing Brooklyn Ferry",
+   "by": "Walt Whitman",
+   "year": "1856"
+  }
+ },
+ {
+  "name": "Langston Hughes House",
+  "kind": "writing",
+  "neighborhood": "Harlem",
+  "address": "",
+  "at": [
+   -73.940537,
+   40.807207
+  ],
+  "rank": 2,
+  "blurb": "Hughes had the top floor for the last twenty years of a writing life, from 1947 to 1967, and wrote Montage of a Dream Deferred here. It is around the corner from the Great Day in Harlem stoop, and under restoration.",
+  "tags": [
+   "books",
+   "literary",
+   "montage of a dream deferred"
+  ],
+  "links": [
+   {
+    "title": "Restoring Langston Hughes' house",
+    "source": "National Trust for Historic Preservation",
+    "url": "https://savingplaces.org/stories/restoring-langston-hughes-house-harlem"
+   },
+   {
+    "title": "Langston Hughes residence",
+    "source": "NYC LGBT Historic Sites Project",
+    "url": "https://www.nyclgbtsites.org/site/langston-hughes-residence/"
+   },
+   {
+    "title": "Langston Hughes House",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Langston_Hughes_House"
+   }
+  ],
+  "work": {
+   "kind": "writing",
+   "title": "Montage of a Dream Deferred",
+   "by": "Langston Hughes",
+   "year": "1951"
+  }
+ },
+ {
+  "name": "Kerouac in Ozone Park",
+  "kind": "writing",
+  "neighborhood": "Ozone Park",
+  "address": "",
+  "at": [
+   -73.842877,
+   40.675303
+  ],
+  "rank": 3,
+  "blurb": "Jack Kerouac lived above this shop on Cross Bay Boulevard with family, wrote The Town and the City, and began On the Road in 1949. Friends called Kerouac the Wizard of Ozone Park.",
+  "tags": [
+   "books",
+   "literary",
+   "on the road"
+  ],
+  "links": [
+   {
+    "title": "Jack Kerouac",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Jack_Kerouac"
+   },
+   {
+    "title": "Kerouac in Ozone Park",
+    "source": "QNS",
+    "url": "https://qns.com/2012/03/beat-generation-writer-kerouac-called-ozone-park-home/"
+   }
+  ],
+  "work": {
+   "kind": "writing",
+   "title": "On the Road",
+   "by": "Jack Kerouac",
+   "year": "1957"
+  }
+ },
+ {
+  "name": "The Strand",
+  "kind": "books",
+  "neighborhood": "Greenwich Village",
+  "address": "",
+  "at": [
+   -73.9908,
+   40.7333
+  ],
+  "rank": 2,
+  "blurb": "Fourth Avenue once had 48 bookshops and was called Book Row. The Strand, founded there in 1927, is the last one left. The slogan still says 18 miles of books; the shelves now hold 23.",
+  "tags": [
+   "books",
+   "strand bookstore"
+  ],
+  "links": [
+   {
+    "title": "Strand Bookstore",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Strand_Bookstore"
+   }
+  ]
+ },
+ {
+  "name": "Steinway & Sons factory",
+  "kind": "music",
+  "neighborhood": "Astoria",
+  "address": "",
+  "at": [
+   -73.8998295,
+   40.7802324
+  ],
+  "rank": 2,
+  "blurb": "In the 1870s William Steinway moved the family piano works out to Astoria and built a village around it, with a library, a kindergarten and a fire department. The pianos sold across the Americas are still made here.",
+  "tags": [
+   "pianos",
+   "steinway grand pianos"
+  ],
+  "links": [
+   {
+    "title": "Steinway & Sons",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Steinway_%26_Sons"
+   },
+   {
+    "title": "Inside the Steinway factory",
+    "source": "Brownstoner",
+    "url": "https://www.brownstoner.com/queens/arts-and-culture/how-to-tour-the-steinway-sons-factory-in-astoria-queens/"
+   }
+  ]
+ },
+ {
+  "name": "Macy’s",
+  "kind": "shop",
+  "neighborhood": "Herald Square",
+  "address": "",
+  "at": [
+   -73.98833,
+   40.75028
+  ],
+  "rank": 2,
+  "blurb": "Some of the 1902 wooden escalators still clatter. The store fills almost the whole block, because one small corner building held out, and sold for a million dollars in 1911.",
+  "tags": [
+   "shopping",
+   "macy’s herald square"
+  ],
+  "links": [
+   {
+    "title": "Macy's Herald Square",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Macy%27s_Herald_Square"
+   }
+  ]
+ },
+ {
+  "name": "The Glass Cube",
+  "kind": "shop",
+  "neighborhood": "Midtown",
+  "address": "",
+  "at": [
+   -73.97298,
+   40.76383
+  ],
+  "rank": 2,
+  "blurb": "A 32-foot glass cube with nothing in it but a staircase; the shop is under the plaza. It opened in May 2006 and was rebuilt between 2017 and 2019 with 62 round skylights in the paving.",
+  "tags": [
+   "shopping",
+   "apple fifth avenue"
+  ],
+  "links": [
+   {
+    "title": "Apple Fifth Avenue",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Apple_Fifth_Avenue"
+   }
+  ],
+  "open": true
+ },
+ {
+  "name": "Kaufman Astoria Studios",
+  "kind": "film",
+  "neighborhood": "Astoria",
+  "address": "",
+  "at": [
+   -73.9247,
+   40.7567
+  ],
+  "rank": 3,
+  "blurb": "The Marx Brothers made their first two films here, the Army Signal Corps had it for nearly thirty years, and Sesame Street has been shot inside since 1993. It opened in 1920. A lender sued to foreclose in 2026.",
+  "tags": [
+   "tv show",
+   "sesame street"
+  ],
+  "links": [
+   {
+    "title": "Kaufman Astoria Studios",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kaufman_Astoria_Studios"
+   },
+   {
+    "title": "Foreclosure suit",
+    "source": "Deadline",
+    "url": "https://deadline.com/2026/04/kaufman-astoria-studios-facing-foreclosure-1236876997/"
+   }
+  ],
+  "work": {
+   "kind": "tv",
+   "title": "Sesame Street",
+   "by": "Sesame Workshop",
+   "year": "here since 1993"
+  }
+ }
+]

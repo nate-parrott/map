@@ -3,14 +3,14 @@
 // otherwise geocoded with NYC Planning's public GeoSearch (cached in data/geocode.json).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { latToY, lonToX } from '../src/shared/geo.ts';
-import { type Card, type Link, type PoiIndex, VENUE_KINDS, type VenueKind } from '../src/shared/format.ts';
+import { type Card, type Link, type PoiIndex, VENUE_KINDS, type VenueKind, type Work } from '../src/shared/format.ts';
 import type { Business } from './commerce.ts';
 import { IMAGES } from './enrich.ts';
 import type { Landmark } from './models/landmarks.ts';
 
 type Poi = { name: string; kind: string; detail: string; x: number; y: number };
-type RawVenue = { name: string; kind: string; neighborhood: string; address: string; /** lon/lat, where the geocoder can't help (New Jersey) */ at?: [number, number]; rank: number; blurb: string; tags: string[]; links: Link[] };
-export type Venue = { id: string; name: string; kind: VenueKind; x: number; y: number; rank: number };
+type RawVenue = { name: string; kind: string; neighborhood: string; address: string; /** lon/lat, where the geocoder can't help (New Jersey) */ at?: [number, number]; rank: number; blurb: string; tags: string[]; links: Link[]; /** stands in the open: a pin on the ground, not a building */ open?: boolean; work?: Work };
+export type Venue = { id: string; name: string; kind: VenueKind; x: number; y: number; rank: number; open: boolean };
 type RawHood = { name: string; borough: string; rank: 1 | 2 | 3; lon: number; lat: number; blurb: string; facts: string[] };
 
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/^the /, '').replace(/[^a-z0-9]+/g, '');
@@ -44,8 +44,8 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
     const at = near ?? home;
     if (!at) { console.warn(`  no location for ${v.name} (${v.address})`); continue; }
     if (near) matched++; else coded++;
-    venues.push({ id, name: v.name, kind: v.kind as VenueKind, x: at.x, y: at.y, rank: Math.max(1, Math.min(3, v.rank)) });
-    cards[id] = { blurb: v.blurb, hood: v.neighborhood, address: v.address.replace(/,? NY(,? USA)?$/, ''), tags: v.tags, links: v.links ?? [] };
+    venues.push({ id, name: v.name, kind: v.kind as VenueKind, x: at.x, y: at.y, rank: Math.max(1, Math.min(3, v.rank)), open: !!v.open });
+    cards[id] = { blurb: v.blurb, hood: v.neighborhood, address: v.address.replace(/,? NY(,? USA)?$/, ''), tags: v.tags, links: v.links ?? [], work: v.work };
   }
   // A venue that *is* a landmark lends its reporting to the landmark's card.
   const words = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ').filter((w) => w.length > 2 && !/^(the|and|new|york|brooklyn)$/.test(w)));
@@ -60,8 +60,8 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
   for (const [v, l] of twin) console.log(`  ${v} is landmark ${l}`);
   writeFileSync(cachePath, JSON.stringify(cache));
   console.log(`  venues: ${matched} matched to OSM, ${coded} geocoded by address`);
-  const lm = json<Record<string, { built?: string; blurb: string; links: Link[] }>>('content/landmarks.json', {});
-  for (const l of landmarks) { const c = lm[l.id]; if (c) cards[l.id] = { blurb: c.blurb, built: c.built, links: [...(c.links ?? [])] }; }
+  const lm = json<Record<string, { built?: string; work?: Work; blurb: string; links: Link[] }>>('content/landmarks.json', {});
+  for (const l of landmarks) { const c = lm[l.id]; if (c) cards[l.id] = { blurb: c.blurb, built: c.built, work: c.work, links: [...(c.links ?? [])] }; }
   for (const [v, l] of twin) { const c = cards[l]; if (c) c.links = [...c.links, ...cards[v].links.filter((k) => !c.links.some((q) => q.url === k.url))].slice(0, 4); delete cards[v]; }
   // websites, from the OSM business of the same name close by
   const named = new Map<string, Business[]>();

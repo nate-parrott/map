@@ -1,6 +1,7 @@
 // Representative pieces. Buildings are nine-slice: bodies stretch to each real
 // footprint while cornices, stoops, spires and water towers keep their size.
 import { archShape, Clay, ngon, rect, roundRect, type V3 } from '../clay.ts';
+import { type Art, screen, ticker } from './screens.ts';
 
 export type Proto = { name: string; clay: Clay; lo: Clay };
 const protos: Proto[] = [];
@@ -162,6 +163,66 @@ building('slabTower', [22, 13, 28], (c, w, d, h) => {
   c.color('#9a877a').anchor(0, 0, 1).box(5, 4.5, h - 0.1, 2.6, { bevel: 0.35 });
   c.anchor('s', 0, 1); waterTower(c, -w * 0.28, 0, h, 0.9);
 });
+
+// ---- Times Square: ordinary towers and theatres that wear lit signs on every side.
+// Signs take their share of a wall, so they grow with it.
+type Sign = [x: number, z: number, w: number, h: number, art: Art];
+const signs = (c: Clay, w: number, d: number, h: number, front: Sign[], side: Sign[], band = 0) => {
+  const wall = (len: number, list: Sign[]) => {
+    for (const [x, z, sw, sh, art] of list) c.at(len * x, 0, 0, () => screen(c, len * sw, h * z, h * sh, art, 0.3));
+    if (band) ticker(c, len * 1.01, h * band, h * 0.045, 0.3);
+  };
+  c.anchor('f', -1, 'f').at(0, -d / 2, 0, () => wall(w, front));
+  c.anchor('f', 1, 'f').at(0, d / 2, 0, () => { c.rotZ(180); wall(w, front); });
+  for (const s of [-1, 1]) c.anchor(s, 'f', 'f').at((s * w) / 2, 0, 0, () => { c.rotZ(90 * s); wall(d, s > 0 ? side : side.map(([x, z, sw, sh, art]) => [-x, z, sw, sh, art] as Sign)); });
+};
+const TOWER_SIGNS: [Sign[], Sign[]][] = [
+  [[[-0.02, 0.13, 0.86, 0.2, 'sun'], [-0.2, 0.38, 0.46, 0.3, 'shades'], [0.27, 0.38, 0.34, 0.2, 'headline']], [[0.02, 0.13, 0.84, 0.22, 'wave'], [-0.22, 0.4, 0.42, 0.26, 'bottle'], [0.26, 0.4, 0.4, 0.17, 'star']]],
+  [[[0.2, 0.13, 0.5, 0.34, 'heart'], [-0.27, 0.13, 0.34, 0.5, 'bottle'], [0.2, 0.52, 0.48, 0.15, 'headline']], [[0, 0.13, 0.88, 0.19, 'tiles'], [0.18, 0.37, 0.5, 0.28, 'sun'], [-0.28, 0.37, 0.32, 0.18, 'slice']]],
+  [[[0, 0.13, 0.88, 0.24, 'wave'], [0.23, 0.41, 0.4, 0.22, 'slice'], [-0.22, 0.41, 0.4, 0.3, 'star']], [[-0.22, 0.13, 0.42, 0.36, 'shades'], [0.25, 0.13, 0.42, 0.2, 'heart'], [0.25, 0.37, 0.42, 0.22, 'headline']]],
+];
+TOWER_SIGNS.forEach(([front, side], i) => building(`signTower${i + 1}`, [20, 20, 36], (c, w, d, h) => {
+  body(c, w, d, h, 0.6, i !== 1);
+  c.color('#e9ddc8', 0.4).anchor('s', 's', 1).box(w - 4, d - 4, h - 0.2, 2.4, { bevel: 0.4 });
+  c.color('#3a3d4b').anchor('s', 's', 0).box(w + 0.7, d + 0.7, 0, 3.0, { bevel: 0.2 });
+  c.glow(true).color('#ffe2a6').anchor('s', -1, 0).at(0, -d / 2 - 0.45, 0, () => c.box(w - 2, 0.25, 0.6, 1.7, { bevel: 0 })); c.glow(false);
+  signs(c, w, d, h, front, side, 0.068);
+}));
+/** A billboard on legs up on the roof, lit on both faces. */
+const roofSign = (c: Clay, h: number, w: number, tall: number, a: Art, b: Art) => {
+  c.color('#4a4d5c'); for (const x of [-0.38, 0, 0.38]) c.at(w * x, 0, 0, () => c.box(0.45, 0.45, h - 0.2, tall * 0.5 + 1.6, { bevel: 0 }));
+  for (const side of [0, 180]) c.with(() => { c.rotZ(side); c.at(0, -0.3, 0, () => screen(c, w, h + 1.5, tall, side ? b : a, 0.25)); });
+};
+// whole-block buildings: rows of signs rather than one stretched thin
+const BLOCK_SIGNS: [Sign[], Sign[], [Art, Art, Art, Art]][] = [
+  [[[-0.3, 0.14, 0.32, 0.3, 'sun'], [0.03, 0.14, 0.28, 0.5, 'bottle'], [0.33, 0.14, 0.28, 0.3, 'tiles'], [-0.3, 0.5, 0.32, 0.22, 'headline'], [0.33, 0.5, 0.28, 0.3, 'star']],
+    [[-0.38, 0.14, 0.2, 0.4, 'heart'], [-0.13, 0.14, 0.26, 0.27, 'wave'], [0.15, 0.14, 0.24, 0.42, 'shades'], [0.39, 0.14, 0.18, 0.3, 'slice'], [-0.13, 0.47, 0.26, 0.2, 'star']], ['wave', 'sun', 'slice', 'heart']],
+  [[[-0.28, 0.14, 0.38, 0.42, 'wave'], [0.07, 0.14, 0.26, 0.27, 'shades'], [0.35, 0.14, 0.24, 0.48, 'heart'], [0.07, 0.47, 0.26, 0.22, 'headline']],
+    [[-0.36, 0.14, 0.24, 0.3, 'tiles'], [-0.09, 0.14, 0.24, 0.46, 'star'], [0.17, 0.14, 0.22, 0.28, 'curtain'], [0.39, 0.14, 0.18, 0.44, 'bottle'], [-0.36, 0.5, 0.24, 0.2, 'sun']], ['shades', 'headline', 'tiles', 'wave']],
+];
+BLOCK_SIGNS.forEach(([front, side, [p, q, r, u]], i) => building(`signBlock${i + 1}`, [48, 60, 42], (c, w, d, h) => {
+  body(c, w, d, h, 0.6, i === 1); parapet(c, w, d, h, '#e9ddc8', 0.5);
+  c.color('#a08d80').anchor('s', 's', 1).at(0, d * 0.12, 0, () => c.box(w - 22, d - 34, h - 0.2, 4, { bevel: 0.5 }));
+  c.color('#3a3d4b').anchor('s', 's', 0).box(w + 0.7, d + 0.7, 0, 3.6, { bevel: 0.2 });
+  c.glow(true).color('#ffe2a6').anchor('s', -1, 0).at(0, -d / 2 - 0.45, 0, () => c.box(w - 2, 0.25, 0.6, 2.1, { bevel: 0 })); c.glow(false);
+  signs(c, w, d, h, front, side, 0.07);
+  for (const s of [-1, 1]) c.anchor(s, -1, 1).at(s * (w / 2 - 10), -d / 2 + 2.5, 0, () => roofSign(c, h, 15, 8, s > 0 ? p : q, r));
+  for (const s of [-1, 1]) c.anchor(s, 0, 1).at(s * (w / 2 - 2.5), 6, 0, () => { c.rotZ(90 * s); roofSign(c, h, 17, 9, s > 0 ? u : r, p); });
+}));
+const LOW_SIGNS: [Sign[], Sign[]][] = [
+  [[[-0.2, 0.36, 0.5, 0.52, 'curtain'], [0.28, 0.36, 0.34, 0.72, 'star']], [[0, 0.36, 0.8, 0.5, 'headline']]],
+  [[[0, 0.34, 0.9, 0.66, 'tiles']], [[-0.2, 0.36, 0.44, 0.5, 'slice'], [0.26, 0.36, 0.38, 0.5, 'heart']]],
+];
+LOW_SIGNS.forEach(([front, side], i) => building(`signLow${i + 1}`, [18, 18, 16], (c, w, d, h) => {
+  body(c, w, d, h, 0.4); parapet(c, w, d, h, '#efe0c2', 0.5);
+  c.color('#a08d80').anchor('s', 1, 1).at(-w * 0.2, d * 0.2, 0, () => c.box(3, 3, h - 0.1, 2, { bevel: 0.3 }));
+  c.color('#3a3d4b').anchor('s', -1, 0).at(0, -d / 2 - 0.1, 0, () => c.box(w + 0.1, 0.6, 0, 3.6, { bevel: 0.08 }));
+  c.glow(true).color('#ffe2a6').at(0, -d / 2 - 0.5, 0, () => c.box(w - 2, 0.25, 0.6, 2.2, { bevel: 0 })); c.glow(false);
+  c.anchor(0, -1, 1).at(0, -d / 2 + 2, 0, () => roofSign(c, h, 12, 6.5, i ? 'shades' : 'wave', i ? 'star' : 'tiles')); c.anchor('s', -1, 0);
+  // marquee
+  c.color('#c9342e').at(0, -d / 2 - 1.4, 0, () => c.box(w * 0.6, 2.6, 3.3, 1.3, { bevel: 0.1 })); c.glow(true).color('#fff3d6').at(0, -d / 2 - 2.8, 0, () => c.box(w * 0.54, 0.2, 3.6, 0.7, { bevel: 0 })); c.glow(false);
+  signs(c, w, d, h, front, side);
+}));
 
 building('warehouse', [22, 17, 9], (c, w, d, h) => {
   c.color(TINT, 1).anchor('s', 's', 's'); c.slice = true; c.box(w, d, 0, h - 1.6, { bevel: 0.35 }); c.slice = false;

@@ -18,6 +18,7 @@ fn grow_factor(birth: f32) -> f32 {
   return 1.0 - u * u * u + 0.22 * t * u * u;
 }
 fn model_whole(v: VIn) -> vec3<f32> {
+  if (!in_part(v.ipos.xy)) { return vec3<f32>(0.0); }
   let safe = max(v.idims.xyz, vec3<f32>(0.001));
   // snug: big buildings without room for their whole size yet
   let late = floor(v.iextra.y) == 5.0;

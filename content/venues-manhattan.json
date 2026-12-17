@@ -5,7 +5,7 @@
   "neighborhood": "Lower East Side",
   "address": "205 E Houston St, New York, NY",
   "rank": 1,
-  "blurb": "Hang on to your paper ticket and tip the cutter for a taste of pastrami while you wait. In 2026 the deli reopened the Ludlow Room, a tiled dining room that had spent decades as a meat cooler.",
+  "blurb": "Hang on to your paper ticket and tip the cutter for a taste of pastrami while you wait. In 2026 the deli reopened the Ludlow Room, a tiled dining room that had spent decades as a meat cooler. Harry met Sally for that lunch here in 1989; a sign marks the table.",
   "tags": [
    "pastrami",
    "jewish",
@@ -23,6 +23,11 @@
     "title": "Katz's Deli reopens 'secret' dining room closed to public for nearly 80 years",
     "source": "6sqft",
     "url": "https://www.6sqft.com/katzs-deli-reopens-secret-dining-room-closed-to-public-for-nearly-80-years/?p=239371"
+   },
+   {
+    "title": "When Harry Met Sally",
+    "source": "Movie Locations",
+    "url": "https://movie-locations.com/movies/w/When-Harry-Met-Sally.php"
    }
   ]
  },
@@ -319,7 +324,7 @@
   "neighborhood": "East Village",
   "address": "15 E 7th St, New York, NY",
   "rank": 1,
-  "blurb": "Your choices are light or dark, served two mugs at a time over sawdust. The bar dates itself to 1854, kept women out until a court case in 1970, and has barely dusted the walls since.",
+  "blurb": "Your choices are light or dark, served two mugs at a time over sawdust. The bar dates itself to 1854, kept women out until a court case in 1970, and has barely dusted the walls since. John Sloan painted the place five times, starting in 1912.",
   "tags": [
    "ale",
    "irish",
@@ -331,6 +336,11 @@
     "title": "17 NYC businesses that feel like old New York",
     "source": "6sqft",
     "url": "https://www.6sqft.com/nyc-businesses-that-feel-like-old-new-york/"
+   },
+   {
+    "title": "John Sloan’s McSorley’s Bar",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/McSorley%27s_Old_Ale_House"
    }
   ]
  },
@@ -1161,7 +1171,10 @@
   "kind": "burger",
   "neighborhood": "Jersey City Heights",
   "address": "470 Tonnele Ave, Jersey City, NJ",
-  "at": [-74.06155, 40.74706],
+  "at": [
+   -74.06155,
+   40.74706
+  ],
   "rank": 2,
   "blurb": "Built as a diner for the 1939 World's Fair and parked on Tonnele Avenue since 1946, it remains a round counter with a griddle at its heart. Sliders are smashed into onions and cost very little.",
   "tags": [
@@ -1188,7 +1201,10 @@
   "kind": "pizza",
   "neighborhood": "Jersey City Heights",
   "address": "435 Palisade Ave, Jersey City, NJ",
-  "at": [-74.04472, 40.74351],
+  "at": [
+   -74.04472,
+   40.74351
+  ],
   "rank": 3,
   "blurb": "Rick Easton's Roman-style slabs are light, crisp and topped with whatever vegetable deserves attention that day. There is no fixed menu, hours are few, and beans or bread may turn out to be the best order.",
   "tags": [

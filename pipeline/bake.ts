@@ -10,6 +10,7 @@ import type { Clay } from './clay.ts';
 import { buildFills, buildLines, Bytes, quadrant, type Ribbon } from './geometry.ts';
 import { LANDMARKS } from './models/landmarks.ts';
 import './models/landmarks-more.ts';
+import './models/landmarks-culture.ts';
 import { PROTOS, protoIndex } from './models/prototypes.ts';
 import { BASES, VENUE_STYLE } from './models/pins.ts';
 import { type Business, businessId, findShopping, interest, loadBusinesses, markShopping, type Piece } from './commerce.ts';
@@ -88,6 +89,18 @@ for (const { x: tx, y: ty } of detailTiles()) {
     b.notable = b.use === USE.church || b.use === USE.temple || b.h > 90 || (b.use === USE.school && b.rank < 0.5);
     buildings.push(b);
   }
+}
+// The walls around Times Square wear lit signs: everything that looks onto Broadway or Seventh from 42nd Street to 49th.
+{
+  const a: Pt = [lonToX(-73.98685), latToY(40.7557)], b: Pt = [lonToX(-73.9841), latToY(40.7607)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
+  let n = 0;
+  for (const q of buildings) {
+    const dx = q.x - a[0], dy = q.y - a[1], along = dx * ux + dy * uy, off = Math.abs(dy * ux - dx * uy) * MPW - Math.sqrt(q.area) / 2;
+    if (along < 0 || along > l || off > 42 || q.h < 9) continue;
+    // (OSM has only the podium, or nothing, for several of these towers)
+    q.signs = q.notable = true; q.pri += 1; q.rank = Math.min(q.rank, 0.08); q.h = Math.max(q.h, q.area > 1200 ? 44 : 24); n++;
+  }
+  log(`${n} buildings with lit signs on Times Square`);
 }
 const businesses = loadBusinesses(allPois);
 const shops = findShopping(pieces, businesses, M);
@@ -269,6 +282,7 @@ function settle(x: number, y: number, around: { b: Building; gap: number }[], re
   return { x, y, rot };
 }
 for (const v of content.venues) {
+  if (v.open) { const model = protoIndex[`pin-${v.kind}`]; want.push({ id: v.id, kind: 'venue', name: v.name, model, x: v.x, y: v.y, rot: 0, rank: v.rank, height: bounds[model].hi[2], radius: 4, scale: 1.1, unitMeters: 0, span: 0, venue: v.kind, floor: [0, 13.3, 14.3, 15.45][v.rank] }); continue; }
   const around: { b: Building; d: number; gap: number }[] = [];
   for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const b of byCell.get(`${Math.floor(v.x / CELL) + i},${Math.floor(v.y / CELL) + j}`) ?? []) { const d = Math.hypot(b.x - v.x, b.y - v.y) * MPW; if (d < 90) around.push({ b, d, gap: d - Math.sqrt(b.area) / 2 }); }
   around.sort((p, q) => p.gap - q.gap);
@@ -285,7 +299,7 @@ want.sort((a, b) => a.floor - b.floor || (a.kind === b.kind ? 0 : a.kind === 'st
 for (const w of want) {
   let z = w.floor;
   for (; z < 17.4; z += 0.1) {
-    const px = 1 / (512 * 2 ** z), roomy = w.kind === 'venue' ? Math.sqrt(venueUnit(z) / pinUnit(z)) : 1; // venues are larger than other pins
+    const px = 1 / (512 * 2 ** z), roomy = w.base !== undefined ? Math.sqrt(venueUnit(z) / pinUnit(z)) : 1; // venues are larger than other pins
     const ok = nodes.every((o) => {
       if (o.birth > z) return true;
       const gap = pinGap(z) * px * (o.kind === 'station' ? 1 : roomy);
@@ -374,7 +388,7 @@ const tall = (() => {
   log(`building weights: ${[at('Bed-Stuy', -73.94, 40.685), at('Park Slope', -73.978, 40.67), at('Midtown', -73.98, 40.755), at('Upper West Side', -73.975, 40.787), at('Navy Yard', -73.971, 40.701), at('East Village', -73.983, 40.727), at('Flushing', -73.82, 40.765)].join(', ')}`);
 }
 const pins = new Places<PlacedPin>(1 / 2 ** 14);
-for (const n of nodes) if (n.kind !== 'landmark') pins.add({ x: n.x, y: n.y, birth: n.birth, rot: n.rot, back: n.kind === 'venue', small: false });
+for (const n of nodes) if (n.kind !== 'landmark') pins.add({ x: n.x, y: n.y, birth: n.birth, rot: n.rot, back: n.base !== undefined, small: false });
 for (const q of small) pins.add({ x: q.x, y: q.y, birth: q.birth, rot: q.rot, back: true, small: true });
 log(`${nodes.length} nodes: ${[12, 13, 14, 15, 16, 17].map((z) => `${nodes.filter((n) => n.birth <= z).length} by z${z}`).join(', ')}`);
 

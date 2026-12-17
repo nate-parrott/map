@@ -24,6 +24,7 @@ fn grain4(xy: vec2<f32>, k: f32) -> vec4<f32> {
   return mix(a, b, frame.grain_a.w);
 }
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
+  if (!world_in_part(i.world)) { discard; }
   let big = grain4(i.world, 1.0);
   let fine = grain4(i.world, 4.0);
   var c = i.color;
