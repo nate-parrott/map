@@ -1,12 +1,16 @@
 # Clay Map
 
-An illustrated, clay-style 3D map of New York, baked from OpenStreetMap and drawn by a small custom engine.
+An illustrated, clay-style 3D map of New York and San Francisco, baked from OpenStreetMap and drawn by a small custom engine.
+New York is at `/` and `/nyc`, San Francisco at `/sf`.
 
     npm install
     npm run fetch    # OSM vector tiles (Protomaps, ~180 MB), borough outlines, MTA + NYC Ferry GTFS → data/
     npm run enrich   # optional: business websites and addresses (Overpass), preview pictures for links → data/
-    npm run bake     # → public/tiles (all five boroughs to street level; needs ~8 GB of memory)
-    npm run dev      # tap the zoom level in the footer (or ?debug) for performance settings; D hides it
+    npm run bake     # → public/tiles/nyc (all five boroughs to street level; 10–18 min, ~8 GB of memory)
+    npm run dev      # / and /sf; tap the zoom level in the footer (or ?debug) for performance settings; D hides it
+
+`fetch`, `enrich` and `bake` work on New York unless told otherwise: `npm run bake -- sf` (about a minute).
+`npm run deploy` publishes both cities, so both need to be baked.
 
 Press K to copy the debug id of whatever is under the mouse (`bay@40.674786,-73.964745`, `station:…`, `train:…`).
 
@@ -17,14 +21,15 @@ or a binary at `tools/bin/naga-cli/bin/naga`). Output in `src/shaders/generated`
 
 | | |
 |---|---|
-| `src/shared` | Sizing curves, colours, formats, region. Used by baker *and* engine, so they can't disagree. |
-| `pipeline/osm, geometry, transit` | Vector tiles / GTFS → fills, bevel strips, ribbons, bundled subway lines |
+| `src/shared` | Sizing curves, colours, formats, and `cities` (what the page needs to know about each city). Used by baker *and* engine, so they can't disagree. |
+| `pipeline/city` | What the baker needs to know about each city: folders, outlying areas, airports, how many buildings |
+| `pipeline/osm, geometry, transit` (`-nyc`, `-sf`) | Vector tiles / GTFS → fills, bevel strips, ribbons, bundled subway lines |
 | `pipeline/coverage` | Which tiles: a rectangle of overview levels, street levels along the borough outlines |
 | `pipeline/drives` | Stretches of named street (one-way aware) that cars are drawn along close in |
 | `pipeline/commerce`, `enrich` | Shopping streets, small businesses, websites, link pictures |
 | `pipeline/placement` | Works chunk by chunk. Picks representative buildings, trees and boats; collision-free at exaggerated size at every zoom |
-| `pipeline/clay`, `pipeline/models` | Modelling kit (soft bevels, ray-traced AO), nine-slice buildings, venue pins, stations, vehicles, landmarks |
-| `pipeline/content`, `content/` | Neighbourhoods, landmark cards and venues (edit the JSON, re-bake); search index |
+| `pipeline/clay`, `pipeline/models` | Modelling kit (soft bevels, ray-traced AO), nine-slice buildings, venue pins, stations, vehicles; landmarks in `models/nyc` and `models/sf` |
+| `pipeline/content`, `content/{nyc,sf}` | Neighbourhoods, landmark cards and venues (edit the JSON, re-bake); search index |
 | `src/gfx` | GPU abstraction + WebGL2 backend |
 | `src/engine` | Camera, tiles, renderer, labels; `scene` (tappable things), `transit` (routing, train positions), `trains` (smooth pacing between feed updates, trains passing each other), `life` (vehicles, boats, birds, planes, clouds), `env` (light and weather). No DOM and no WebGL. |
 | `src/app` | Browser shell: input, lettering, live feeds, sky, settings (lettering), search, cards |
@@ -36,14 +41,21 @@ function of zoom that is heavily exaggerated far out and converges on true scale
 tile-level swaps don't pop. Buildings hang off the middle of their street front, so that point never moves.
 On screen, sizes follow the zoom with a short lag (`EASE` in `renderer.ts`), which fades out as buildings reach true scale.
 
-How many buildings show is a share that rises with zoom (`buildingShare` in `style.ts`), raised where a neighbourhood has few,
+How many buildings show is a share that rises with zoom (`share` in `pipeline/city.ts`), raised where a neighbourhood has few,
 large buildings so Midtown doesn't look emptier than Bed-Stuy (`weight` in `placement`). Nothing stands before z12.5: the widest views belong to the landmarks. From there to z14 the gaps are filled
 with small cover: ordinary buildings at about half size, which reach full size by z15.6. Streets only the next level has fade in
 before the swap.
 
-The bake writes to `data/tiles.next` and swaps it into `public/tiles` when it has finished.
+San Francisco differs in two ways, both switches in `src/shared/cities.ts`. `rise`: buildings come up out of the ground over a moment
+instead of growing with the zoom (`growth.ts`). `hills`: the ground has height, read from the terrain tiles in `public/terrain` by the
+camera and the vertex shaders alike (`elevation.ts`, `elevation.wgsl`), and exaggerated further out. `?flat` turns the hills off.
+`npx tsx tools/check-growth.ts` and `tools/check-terrain.ts` test them.
+
+The bake writes to `data/tiles.next` and swaps it into `public/tiles/{city}` when it has finished.
 
 ## Live data
+
+New York only; San Francisco's travel times come from the Muni and BART timetables.
 
 Subway trips come straight from the MTA and are placed along the baked line geometry from their arrival times. Buses and
 NYC Ferry report positions, but their feeds lack CORS headers, so the page reads them through `relay/`, a
@@ -60,11 +72,11 @@ Implement `Device` (`src/gfx/device.ts`). Shaders already exist as `generated/*.
 `npm run shaders`): vertex buffers at 0–1, uniforms at 8 + slot, textures/samplers at their slot. Tile and model files are
 GPU-ready and used as-is. The camera and light matrices read `device.clipZ`. Text goes through the `TextRasterizer` hook.
 
-Data © OpenStreetMap contributors (ODbL), Protomaps, MTA.
+Data © OpenStreetMap contributors (ODbL), Protomaps, MTA, SFMTA, BART. Terrain: AWS Terrain Tiles.
 
 ## iOS app
 
-`ios/` is a native SwiftUI + Metal app (iOS 26+) drawing the same tiles with the same shaders (WGSL → MSL).
+`ios/` is a native SwiftUI + Metal app (iOS 26+) drawing the same New York tiles with the same shaders (WGSL → MSL).
 
 - `npm run ios` copies shaders, style tables and tiles into the app and regenerates the Xcode project (needs `xcodegen`). Run it after every bake: tiles and style table must come from the same run. `npx tsx tools/ios.ts --near` bundles only the wide views and the centre; the rest streams from `TileServer` (`ios/project.yml`).
 - Put `DEVELOPMENT_TEAM = …` in `ios/Local.xcconfig` (not checked in).

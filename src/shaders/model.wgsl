@@ -1,6 +1,7 @@
 //#include common
 //#include lighting
 //#include model_vertex
+//#include elevation
 struct VOut {
   @builtin(position) pos: vec4<f32>,
   @location(0) world: vec3<f32>,
@@ -10,15 +11,24 @@ struct VOut {
   @location(4) @interpolate(flat) material: u32,
   @location(5) @interpolate(flat) seed: f32,
   @location(6) @interpolate(flat) mark: vec4<f32>,
+  @location(8) @interpolate(flat) opacity: f32,
   @location(7) cut: vec2<f32>,      // 1 where the model was cut off here; px below its cut
 };
 @vertex fn vs_main(v: VIn) -> VOut {
   var o: VOut;
   let whole = model_whole(v);
+  o.opacity = mix(1.0, smoothstep(0.0, 0.85, grow_factor(v.ipos.w)), frame.rise.x);
   let top = cut_height(v);
   o.world = vec3<f32>(whole.xy, min(whole.z, top));
   o.cut = vec2<f32>(select(0.0, 1.0, whole.z > top), top - o.world.z);
-  o.pos = frame.view_proj * vec4<f32>(o.world, 1.0);
+  // Keep the lighting and shadow coordinates relative to the ground.
+  // Foundations follow the slope while the upper storeys stay level.
+  let origin = tile_to_world(v.ipos.xy);
+  let base = height_at(origin);
+  let foot = height_at(o.world.xy);
+  let lift = mix(foot, base, smoothstep(0.0, max(3.0, abs(foot-base)*2.0), o.world.z));
+  let raised = o.world + vec3<f32>(0.0,0.0,lift);
+  o.pos = frame.view_proj * vec4<f32>(raised, 1.0);
   o.normal = model_normal(v);
   o.color = vec4<f32>(model_color(v), v.normal.w);
   o.material = u32(v.anchor.w * 127.0 + 0.5);
@@ -37,7 +47,7 @@ struct VOut {
     // Pins (255), venue buildings (254) and trains (253) keep their place on screen but test depth as
     // if nearer, so buildings never hide them.
     if (v.iparams.x == 255u) { o.seed = -1.0; } else { o.seed += 1000.0; }
-    let toward = frame.view_proj * vec4<f32>(o.world + normalize(frame.eye.xyz - o.world) * select(select(4.0, 46.0, v.iparams.x == 254u), 110.0, v.iparams.x == 255u), 1.0);
+    let toward = frame.view_proj * vec4<f32>(raised + normalize(frame.eye.xyz - raised) * select(select(4.0, 46.0, v.iparams.x == 254u), 110.0, v.iparams.x == 255u), 1.0);
     o.pos.z = toward.z / toward.w * o.pos.w;
   }
   return o;
@@ -95,7 +105,7 @@ fn hash(p: vec2<f32>) -> f32 {
     // creases between puffs stay in their own soft shade
     var cc = mix(lo, hi, smoothstep(0.05, 0.95, soft) * mix(0.62, 1.0, i.color.a) + rim * 0.22) * mix(vec3<f32>(1.0), normalize(frame.sun_color.rgb + vec3<f32>(0.6)) * 1.73, 0.3);
     cc *= 1.0 - frame.fall.x * 0.18;
-    return vec4<f32>(cc, 1.0);
+    return vec4<f32>(cc, 1.0) * i.opacity;
   }
   // walls pale toward their cut
   if (i.cut.x > 0.0 && !sliced) {
@@ -145,5 +155,5 @@ fn hash(p: vec2<f32>) -> f32 {
   c = pow(max(c, vec3<f32>(0.0)), vec3<f32>(1.0 / 2.2)) * 1.06;
   let grey = dot(c, vec3<f32>(0.30, 0.59, 0.11));
   c = mix(c, vec3<f32>(grey) * mix(vec3<f32>(0.92, 0.93, 0.98), vec3<f32>(0.75, 0.8, 0.95), night), frame.sky.w * 0.55 * (1.0 - min(1.0, i.mark.a * 4.0)));
-  return vec4<f32>(c, 1.0);
+  return vec4<f32>(c, 1.0) * i.opacity;
 }

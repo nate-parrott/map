@@ -1,9 +1,10 @@
 // The page around the map: search, cards, sky controls, hover tips. Plain DOM.
-import type { Camera } from '../engine/camera.ts';
+import { type Camera, project } from '../engine/camera.ts';
 import { type Mover, SI_CROSSING } from '../engine/life.ts';
 import type { Renderer } from '../engine/renderer.ts';
 import type { SceneNode } from '../engine/scene.ts';
 import type { Reach } from '../engine/transit.ts';
+import { CITIES, type City } from '../shared/cities.ts';
 import type { HoodData, LabelData, NodeData } from '../shared/format.ts';
 import { metersPerWorld, TILE_PX, xToLon, yToLat } from '../shared/geo.ts';
 import type { Input } from './input.ts';
@@ -14,7 +15,6 @@ import { Sheet } from './sheet.ts';
 import type { Skies, TimeMode, WeatherMode } from './sky.ts';
 
 type Saved = { id: string; name: string; model?: string; x?: number; y?: number; extra?: Partial<NodeData> };
-const MARKS = 'clay-map-marks';
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const WORK_NAME: Record<string, string> = { art: 'Art', film: 'Film location', tv: 'TV location', photo: 'Famous photo', record: 'Music history', writing: 'Literary landmark' };
@@ -39,10 +39,10 @@ export class Ui {
   /** 1 while a station is in focus; main eases env.focus toward it */
   focus = 0;
 
-  constructor(private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void) {
+  constructor(private city: City, tiles: string, private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void) {
     const m = r.manifest;
     this.mpw = metersPerWorld(m.center[1]);
-    this.search = new Search(r.scene, r.net, m.cards, m.hoods, this.mpw, `${import.meta.env.BASE_URL}tiles`, m.version);
+    this.search = new Search(r.scene, r.net, m.cards, m.hoods, this.mpw, tiles, m.version);
     this.restoreMarks();
     input.onTap = (x, y) => this.tap(x, y);
     input.onDoubleTap = () => clearTimeout(this.pending);
@@ -62,6 +62,7 @@ export class Ui {
     this.sheet.onDismiss = () => this.close();
     setInterval(() => this.tick(), 4000);
     this.skyPanel();
+    this.cityPanel();
   }
 
   // ------------------------------------------------------------------ picking
@@ -133,8 +134,8 @@ export class Ui {
     return best;
   }
   private screen(wx: number, wy: number, up = 0): [number, number] {
-    const m = this.cam.viewProj(false), w = m[3] * wx + m[7] * wy + m[11] * up + m[15];
-    return [((m[0] * wx + m[4] * wy + m[8] * up + m[12]) / w * 0.5 + 0.5) * this.cam.width, (0.5 - (m[1] * wx + m[5] * wy + m[9] * up + m[13]) / w * 0.5) * this.cam.height];
+    const [x, y] = project(this.cam.viewProj(false), wx, wy, this.cam.heightAt(wx, wy) + up, this.cam.width, this.cam.height);
+    return [x, y];
   }
   private trip(q: Reach | undefined) {
     if (!q) return '<span>No connection found</span>';
@@ -170,14 +171,14 @@ export class Ui {
       this.r.focusStation(d.station);
       this.focus = 1;
       const s = this.r.net.stations[d.station];
-      kicker = s.kind === 'ferry' ? 'Ferry landing' : `${{ under: 'Subway', elevated: 'Elevated', cut: 'Open-cut' }[s.kind]} station`;
+      kicker = this.city.stations[s.kind];
       const one = [...this.reach].filter(([, q]) => q.transfers === 0 && q.stops).length, half = [...this.reach].filter(([, q]) => q.minutes <= 30).length - 1;
       body += `<p class="bullets big">${s.routes.map((r) => this.bullet(r)).join('')}</p>`;
       if (before && from !== null && from !== d.station) { const q = before.get(d.station); body += `<p class="trip">From <b>${esc(this.r.net.stations[from].name)}</b> ${this.trip(q)}</p>`; }
-      const at = d.station;
-      this.ticking = () => this.arrivals(at);
-      body += `<div class="live">${this.arrivals(at)}</div>`;
-      body += `<p class="note">${one} stations on a one-seat ride (bright lines), ${half} within 30 minutes. Fainter lines are one change away.<span class="hover"> Point at any stop for travel time.</span></p>`;
+      const at = d.station, bart = this.city.id === 'sf' ? s.routes.filter((r) => r.length > 2) : [];
+      if (bart.length) body += `<p>BART ${esc(bart.join(', '))}</p>`;
+      if (this.city.live) { this.ticking = () => this.arrivals(at); body += `<div class="live">${this.arrivals(at)}</div>`; }
+      body += `<p class="note">${one} stations on a one-seat ride (bright lines), ${half} within 30 minutes. Fainter lines are one change away.${this.city.live ? '' : ' Times come from the timetable.'}<span class="hover"> Point at any stop for travel time.</span></p>`;
     } else if (card?.work) kicker = [card.hood, WORK_NAME[card.work.kind]].filter(Boolean).join(' · ');
     else kicker = d.kind === 'landmark' ? (card?.built ? `Landmark · ${card.built}` : 'Landmark') : d.id.startsWith('drop-') ? 'Dropped pin' : [card?.hood, PIN_NAME[d.venue ?? ''] ?? (d.venue ? d.venue[0].toUpperCase() + d.venue.slice(1) : '')].filter(Boolean).join(' · ');
     if (card) {
@@ -200,8 +201,8 @@ export class Ui {
   /** The place elsewhere: its own site, Google Maps, Apple Maps. */
   private placeLinks(d: NodeData, address: string, website: string) {
     const at = `${yToLat(d.y).toFixed(6)},${xToLon(d.x).toFixed(6)}`, dropped = d.id.startsWith('drop-');
-    const boro = [...this.r.manifest.hoods].sort((a, b) => Math.hypot(a.x - d.x, a.y - d.y) - Math.hypot(b.x - d.x, b.y - d.y))[0]?.borough ?? '', state = /jersey/i.test(boro) || xToLon(d.x) < -74.03 && yToLat(d.y) > 40.66 ? 'NJ' : 'NY';
-    const city = state === 'NJ' ? 'NJ' : `${/manhattan/i.test(boro) ? 'New York' : boro}, NY`, full = address && !/,/.test(address) ? `${address}, ${city}` : address || city;
+    const hood = [...this.r.manifest.hoods].sort((a, b) => Math.hypot(a.x - d.x, a.y - d.y) - Math.hypot(b.x - d.x, b.y - d.y))[0];
+    const city = this.city.locality(hood?.borough ?? '', xToLon(d.x), yToLat(d.y)), full = address && !/,/.test(address) ? `${address}, ${city}` : address || city;
     const where = `${d.name}, ${full}`, google = dropped ? at : where, apple = dropped ? `ll=${at}&q=Dropped%20pin` : `q=${encodeURIComponent(d.name)}&sll=${at}${address ? `&address=${encodeURIComponent(full)}` : ''}`;
     let host = '';
     try { host = new URL(website).host.replace(/^www\./, ''); } catch { /* none */ }
@@ -286,7 +287,7 @@ export class Ui {
 
   // ----------------------------------------------------------------- vehicles
   private eta(t: number) { const m = (t - this.live.data.now()) / 60; return m < 0.7 ? 'now' : `${Math.round(m)} min`; }
-  private clock(t: number) { return new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }); }
+  private clock(t: number) { return new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: this.city.timeZone }); }
   private stopName(id: string) { const s = this.r.net.stationAt(id); return s === undefined ? '' : this.r.net.stations[s].name; }
   private trainCalls(id: string): Call[] {
     const t = this.live.data.trips.find((q) => q.id === id), now = this.live.data.now();
@@ -365,13 +366,14 @@ export class Ui {
   }
 
   // -------------------------------------------------------------------- marks
+  private get marks() { return this.city.id === 'nyc' ? 'clay-map-marks' : `clay-map-marks-${this.city.id}`; }
   private saveMarks() {
     const out: Saved[] = this.r.scene.nodes.filter((n) => n.marked).map((n) => (n.temporary || n.local ? { id: n.data.id, name: n.data.name, model: this.r.manifest.models[n.data.model].name, x: n.data.x, y: n.data.y, extra: { venue: n.data.venue, base: n.data.base, tint: n.data.tint, rot: n.data.rot, height: n.data.height, website: n.data.website, address: n.data.address } } : { id: n.data.id, name: n.data.name }));
-    try { localStorage.setItem(MARKS, JSON.stringify(out)); } catch { /* private window: marks last for this visit */ }
+    try { localStorage.setItem(this.marks, JSON.stringify(out)); } catch { /* private window: marks last for this visit */ }
   }
   private restoreMarks() {
     let saved: Saved[] = [];
-    try { saved = JSON.parse(localStorage.getItem(MARKS) ?? '[]'); } catch { /* nothing saved */ }
+    try { saved = JSON.parse(localStorage.getItem(this.marks) ?? '[]'); } catch { /* nothing saved */ }
     for (const s of saved) {
       const n = s.model && s.x !== undefined ? this.r.scene.add(s.id, s.name, s.model, s.x, s.y!, s.extra) : this.r.scene.byId.get(s.id);
       if (n) n.marked = true;
@@ -421,7 +423,7 @@ export class Ui {
     let place = '';
     if (zoom >= 13.8) place = nearest(this.r.scene.labels.filter((l) => l.kind === 'hood'), 1600)?.text ?? '';
     if (!place && zoom >= 12.2) place = (nearest(this.r.manifest.hoods, 6000)?.borough ?? '').replace(/^The /, 'the ');
-    const text = place ? `Search ${place} and beyond…` : 'Search New York…';
+    const text = place ? `Search ${place} and beyond…` : `Search ${this.city.name}…`;
     if (this.box.placeholder !== text) this.box.placeholder = text;
   }
   clearSearch() {
@@ -446,9 +448,18 @@ export class Ui {
     $('#skybtn').onclick = () => this.openPanel('sky');
     $('#setbtn').onclick = () => this.openPanel('settings');
   }
-  /** Opens one of the panels below the bar, or shuts it if it was open; null shuts both. */
-  private openPanel(which: 'sky' | 'settings' | null) {
-    for (const [id, button] of [['sky', 'skybtn'], ['settings', 'setbtn']] as const) {
+  // --------------------------------------------------------------------- city
+  private cityPanel() {
+    const button = $('#citybtn'), row = (c: City) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#city-${c.id}"/></svg><b>${esc(c.name)}</b>`;
+    button.innerHTML = `${row(this.city)}<svg class="more" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>`;
+    button.onclick = () => this.openPanel('cities');
+    $('#cities').innerHTML = Object.values(CITIES).map((c) => `<a href="${c.path}"${c === this.city ? ' aria-current="page"' : ''}>${row(c)}</a>`).join('');
+    $('#cities').onclick = (e) => { if ((e.target as HTMLElement).closest('[aria-current]')) { e.preventDefault(); this.openPanel(null); } };
+    $('#credits').textContent = this.city.credits.map((c) => ` · ${c}`).join('');
+  }
+  /** Opens one of the panels below the bar, or shuts it if it was open; null shuts them all. */
+  private openPanel(which: 'sky' | 'settings' | 'cities' | null) {
+    for (const [id, button] of [['sky', 'skybtn'], ['settings', 'setbtn'], ['cities', 'citybtn']] as const) {
       const open = which === id && $(`#${id}`).hidden;
       $(`#${id}`).hidden = !open;
       $(`#${button}`).setAttribute('aria-expanded', String(open));

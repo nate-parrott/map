@@ -5,7 +5,8 @@ import { nightness } from '../engine/env.ts';
 import { FULL_QUALITY, Renderer } from '../engine/renderer.ts';
 import { WebGL2Device } from '../gfx/webgl2.ts';
 import { latToY, lonToX, xToLon, yToLat } from '../shared/geo.ts';
-import { CENTER } from '../shared/region.ts';
+import { cityAt } from '../shared/cities.ts';
+import { loadElevation } from './elevation.ts';
 import { Input } from './input.ts';
 import { Perf } from './perf.ts';
 import { LiveFeeds } from './live.ts';
@@ -14,6 +15,8 @@ import { Skies, type TimeMode, type WeatherMode } from './sky.ts';
 import { configureText, rasterizeText } from './text.ts';
 import { Ui } from './ui.ts';
 
+const city = cityAt(location.pathname), tiles = `/tiles/${city.id}`;
+document.title = `${city.name} · Clay Map`;
 const canvas = document.querySelector<HTMLCanvasElement>('#map')!;
 const compass = document.querySelector<HTMLButtonElement>('#compass')!;
 const pill = document.querySelector<HTMLButtonElement>('#debug')!;
@@ -26,10 +29,13 @@ const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply());
 let dpr = perf.ratio;
 const device = new WebGL2Device(canvas, perf.s.msaa);
-const renderer = await Renderer.create(device, `${import.meta.env.BASE_URL}tiles`, rasterizeText, Math.min(2, native), perf.s);
+const hills = city.hills && !params.has('flat') ? loadElevation().catch((e) => { console.warn('no terrain', e); return undefined; }) : undefined;
+const renderer = await Renderer.create(device, tiles, rasterizeText, Math.min(2, native), perf.s, city);
 
 const cam = new Camera();
 cam.towers = renderer.towers;
+cam.elevation = await hills;
+if (cam.elevation) renderer.setElevation(cam.elevation);
 const roots = renderer.tiles.roots;
 const n0 = 2 ** renderer.manifest.minLevel, inset = 1.7;
 cam.bounds = {
@@ -39,7 +45,7 @@ cam.bounds = {
 function readHash() {
   const h = location.hash.slice(1).split('/').map(Number);
   if (h.length >= 3 && h.every(Number.isFinite)) { cam.zoom = h[0]; cam.y = latToY(h[1]); cam.x = lonToX(h[2]); cam.bearing = h[3] ?? 0; cam.tilt = h[4] ?? 0; }
-  else { cam.x = lonToX(CENTER.lon); cam.y = latToY(CENTER.lat); cam.zoom = mobile ? 14.6 : 15; }
+  else { cam.x = lonToX(city.center.lon); cam.y = latToY(city.center.lat); cam.zoom = city.zoom[mobile ? 1 : 0]; }
   cam.clampCenter();
 }
 readHash();
@@ -51,16 +57,16 @@ function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(
 const input = new Input(canvas, cam, invalidate);
 renderer.tiles.onLoad = invalidate;
 configureText(renderer.net.routes);
-const live = new LiveFeeds(invalidate);
+const live = new LiveFeeds(city, tiles, invalidate);
 renderer.life.live = live.data;
-const skies = new Skies(invalidate);
+const skies = new Skies(city.center, invalidate);
 if (params.has('time')) skies.time = params.get('time') as TimeMode;
 if (params.has('weather')) skies.weather = params.get('weather') as WeatherMode;
 const settings = new Settings(() => { renderer.relabel(); invalidate(); });
 await settings.apply();
-const ui = new Ui(renderer, cam, input, live, skies, invalidate);
+const ui = new Ui(city, tiles, renderer, cam, input, live, skies, invalidate);
 Object.assign(renderer.env, skies.target());
-if (!params.has('nolive')) live.start();
+if (city.live && !params.has('nolive')) live.start();
 
 function apply() {
   renderer.setQuality(perf.s);

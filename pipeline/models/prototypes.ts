@@ -5,16 +5,18 @@ import { type Art, screen, ticker } from './screens.ts';
 
 export type Proto = { name: string; clay: Clay; lo: Clay };
 const protos: Proto[] = [];
-function building(name: string, ref: V3, build: (c: Clay, w: number, d: number, h: number) => void) {
+/** A city's own version of something takes the shared one's place. */
+const put = (p: Proto) => { const i = protos.findIndex((q) => q.name === p.name); if (i < 0) protos.push(p); else protos[i] = p; };
+export function building(name: string, ref: V3, build: (c: Clay, w: number, d: number, h: number) => void) {
   const make = (q: number) => { Clay.quality = q; const c = new Clay(ref); build(c, ...ref); Clay.quality = 1; return c.bakeAO(48, 9); };
-  protos.push({ name, clay: make(1), lo: make(0.5) });
+  put({ name, clay: make(1), lo: make(0.5) });
 }
 export function prop(name: string, build: (c: Clay) => void, reach = 5) {
   const make = (q: number) => { Clay.quality = q; const c = new Clay(); build(c); Clay.quality = 1; return c.bakeAO(48, reach); };
-  protos.push({ name, clay: make(1), lo: make(0.5) });
+  put({ name, clay: make(1), lo: make(0.5) });
 }
-const TINT = '#ffffff';
-const body = (c: Clay, w: number, d: number, h: number, bevel = 0.4, glass = false) => {
+export const TINT = '#ffffff';
+export const body = (c: Clay, w: number, d: number, h: number, bevel = 0.4, glass = false) => {
   c.color(TINT, 1).anchor('s', 's', 's');
   c.slice = true;
   c.box(w, d, 0, h, { bevel, glass });

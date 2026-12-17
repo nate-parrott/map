@@ -1,0 +1,52 @@
+// The cities on the map. Everything the page, the engine and the baker need to know about a city
+// is here; what only the baker needs is in pipeline/city.ts. Each has its tiles in /tiles/{id}.
+import type { StationKind } from './format.ts';
+
+export type CityId = 'nyc' | 'sf';
+export type City = {
+  id: CityId; name: string;
+  /** its address on the site */
+  path: string;
+  /** where the map opens, and at what zoom on a computer and on a phone */
+  center: { lon: number; lat: number }; zoom: [desk: number, phone: number];
+  /** z15 tiles in here feed individual buildings and trees */
+  detail: { west: number; south: number; east: number; north: number };
+  timeZone: string;
+  stations: Record<StationKind, string>;
+  /** whose data it is, besides OpenStreetMap, Protomaps and Open-Meteo */
+  credits: string[];
+  /** live arrivals, buses and boats; without them stations show timetable travel times */
+  live: boolean;
+  /** real terrain, exaggerated (see engine/elevation.ts) */
+  hills: boolean;
+  /** Buildings rise out of the ground and fade in over a moment once they are due. Otherwise their size just follows the zoom. */
+  rise: boolean;
+  /** runway of an airport beyond the streets we bake, for planes to use: [lon, lat] of its ends */
+  runway: [[number, number], [number, number]];
+  /** what follows a street address near a place; `borough` is the closest neighbourhood's */
+  locality(borough: string, lon: number, lat: number): string;
+};
+export const CITIES: Record<CityId, City> = {
+  nyc: {
+    id: 'nyc', name: 'New York', path: '/',
+    center: { lon: -73.9795, lat: 40.6695 }, zoom: [15, 14.6],
+    detail: { west: -74.265, south: 40.49, east: -73.69, north: 40.925 },
+    timeZone: 'America/New_York', credits: ['MTA', 'NYC Ferry'],
+    stations: { under: 'Subway station', elevated: 'Elevated station', cut: 'Open-cut station', ferry: 'Ferry landing' },
+    live: true, hills: false, rise: false,
+    runway: [[-74.18, 40.6777], [-74.1665, 40.705]],
+    locality: (borough, lon, lat) => /jersey/i.test(borough) || (lon < -74.03 && lat > 40.66) ? 'NJ' : `${/manhattan/i.test(borough) ? 'New York' : borough}, NY`,
+  },
+  sf: {
+    id: 'sf', name: 'San Francisco', path: '/sf',
+    center: { lon: -122.422, lat: 37.776 }, zoom: [12.7, 13],
+    detail: { west: -122.525, south: 37.702, east: -122.35, north: 37.838 },
+    timeZone: 'America/Los_Angeles', credits: ['SFMTA', 'BART', 'AWS Terrain Tiles'],
+    stations: { under: 'Underground station', elevated: 'Elevated station', cut: 'Street stop', ferry: 'Ferry landing' },
+    live: false, hills: true, rise: true,
+    runway: [[-122.39, 37.613], [-122.355, 37.628]],
+    locality: () => 'San Francisco, CA',
+  },
+};
+/** Which city an address shows: /sf is San Francisco, anything else (/, /nyc) New York. */
+export const cityAt = (path: string) => CITIES[/^\/sf(\/|$)/.test(path) ? 'sf' : 'nyc'];

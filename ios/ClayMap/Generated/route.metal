@@ -11,6 +11,9 @@ namespace route {
 struct type_3 {
     metal::float4 inner[32];
 };
+struct type_4 {
+    metal::float4 inner[4];
+};
 struct Frame {
     metal::float4x4 view_proj;
     metal::float4x4 light_view_proj;
@@ -36,6 +39,8 @@ struct Frame {
     type_3 fill_style;
     type_3 line_color;
     type_3 line_casing;
+    type_4 zoom_history;
+    metal::float4 rise;
 };
 struct Draw {
     metal::float4 origin;
@@ -60,6 +65,52 @@ metal::float2 tile_to_world(
     float _e15 = draw.origin.y;
     float _e20 = draw.origin.z;
     return metal::float2(_e4 + (p.x * _e9), _e15 - (p.y * _e20));
+}
+
+bool in_part(
+    metal::float2 p_1,
+    constant Draw& draw
+) {
+    bool local = {};
+    bool local_1 = {};
+    bool local_2 = {};
+    float code = draw.misc.w;
+    if (code <= 0.0) {
+        return true;
+    }
+    float row = metal::floor(code / 16384.0);
+    float col = metal::floor((code - (row * 16384.0)) / 128.0);
+    metal::float2 q = (p_1 * ((code - (row * 16384.0)) - (col * 128.0))) - metal::float2(col, row);
+    if (q.x >= 0.0) {
+        local = q.y >= 0.0;
+    } else {
+        local = false;
+    }
+    bool _e35 = local;
+    if (_e35) {
+        local_1 = q.x < 1.0;
+    } else {
+        local_1 = false;
+    }
+    bool _e42 = local_1;
+    if (_e42) {
+        local_2 = q.y < 1.0;
+    } else {
+        local_2 = false;
+    }
+    bool _e49 = local_2;
+    return _e49;
+}
+
+bool world_in_part(
+    metal::float2 w_1,
+    constant Draw& draw
+) {
+    float _e5 = draw.origin.x;
+    float _e10 = draw.origin.y;
+    float _e17 = draw.origin.z;
+    bool _e20 = in_part(metal::float2(w_1.x - _e5, _e10 - w_1.y) / metal::float2(_e17), draw);
+    return _e20;
 }
 
 struct vs_mainInput {

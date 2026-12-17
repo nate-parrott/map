@@ -5,7 +5,7 @@ import QuartzCore
 import simd
 import UIKit
 
-private let occlHeight = 150.0, fillAt = 140, lineAt = 140 + 256, frameFloats = 140 + 32 * 4 * 4
+private let occlHeight = 150.0, fillAt = 140, lineAt = 140 + 256, frameFloats = 140 + 32 * 4 * 4 + 20
 private let drawStride = 256, maxDraws = 384, maxDyn = 6144, inFlight = 3
 private let vsFrame = 8, vsDraw = 9
 
@@ -217,7 +217,7 @@ struct Quality { var shadow = 2048, occlusion = 384, shadeEvery = 2, msaa = 4 }
         let fz = cam.zoom.rounded(.down), fr = cam.zoom - fz
         func grain(_ z: Double) -> [Double] { let k = 512 * exp2(z) / 256; return [frac(cam.x * k), frac(-cam.y * k), exp2(z - cam.zoom) / 256] }
         set(104, grain(fz) + [fr]); set(108, grain(fz + 1) + [0])
-        set(112, [x0 - 4, y0 - 4, x1 + 4, y1 + 4]); set(116, [cam.width, cam.height, 0, 0])
+        set(112, [x0 - 4, y0 - 4, x1 + 4, y1 + 4]); set(116, [cam.width, cam.height, 0, 1])
         set(120, [env.time.truncatingRemainder(dividingBy: 4000), lit.night, env.wet, env.ground]); set(124, [env.cloud, env.fog, env.wind, env.focus]); set(128, [env.rain, env.snow, 2, 1])
         let drift = env.time * 0.0035 * (0.4 + env.wind)
         func cloud(_ z: Double) -> [Double] { let k = 512 * exp2(z) / 1500; return [frac(cam.x * k - drift), frac(-cam.y * k + drift * 0.4), exp2(z - cam.zoom) / 1500] }
@@ -271,6 +271,8 @@ struct Quality { var shadow = 2048, occlusion = 384, shadeEvery = 2, msaa = 4 }
         desc.depthAttachment.texture = msaaDepth; desc.depthAttachment.loadAction = .clear; desc.depthAttachment.clearDepth = 1; desc.depthAttachment.storeAction = .dontCare
         if let e = cb.makeRenderCommandEncoder(descriptor: desc) {
             e.label = "main"; e.setFrontFacing(.counterClockwise)
+            // where the web engine has terrain (elevation.wgsl): New York is flat, but something has to be bound
+            e.setVertexTexture(grainTex, index: 3); e.setVertexSamplerState(repeating, index: 3)
             e.setDepthStencilState(depthOff)
             e.setFragmentTexture(grainTex, index: 2); e.setFragmentSamplerState(repeating, index: 2)
             e.setRenderPipelineState(pipes["fill"]!)
@@ -432,7 +434,7 @@ struct Quality { var shadow = 2048, occlusion = 384, shadeEvery = 2, msaa = 4 }
         let draw = pushDraw([0, 0, 1, 0, 1, ppm, 1, 1, z, style.growZooms, 0, 0]), base = ring.dyn.contents()
         for (i, d) in dyn.enumerated() {
             let p = base.advanced(by: i * instanceStride), f = p.assumingMemoryBound(to: Float.self), b = p.assumingMemoryBound(to: UInt8.self)
-            f[0] = Float(d.x); f[1] = Float(-d.y); f[2] = Float(d.rot); f[3] = -100
+            f[0] = Float(d.x); f[1] = Float(-d.y); f[2] = Float(d.rot); f[3] = -1 // all there: see grow_factor in model_vertex.wgsl
             f[4] = Float(d.span); f[5] = 0; f[6] = 0; f[7] = Float(d.unit)
             b[32] = UInt8(clamp(d.tint.x, 0, 1) * 255); b[33] = UInt8(clamp(d.tint.y, 0, 1) * 255); b[34] = UInt8(clamp(d.tint.z, 0, 1) * 255); b[35] = UInt8(255 * (1 - d.mark))
             b[36] = d.front; b[37] = 1; b[38] = 1; b[39] = UInt8(truncatingIfNeeded: d.model * 37)

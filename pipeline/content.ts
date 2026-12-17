@@ -1,15 +1,17 @@
 // Hand-written and researched content: neighbourhoods, landmark cards and venues, plus the
 // search index of every named business OSM has. Venue addresses are matched to OSM first and
-// otherwise geocoded with NYC Planning's public GeoSearch (cached in data/geocode.json).
+// otherwise geocoded with NYC Planning's public GeoSearch (cached in data/geocode.json); outside
+// New York each venue says where it is (`at`).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { latToY, lonToX } from '../src/shared/geo.ts';
 import { type Card, type Link, type PoiIndex, VENUE_KINDS, type VenueKind, type Work } from '../src/shared/format.ts';
 import type { Business } from './commerce.ts';
 import { IMAGES } from './enrich.ts';
-import type { Landmark } from './models/landmarks.ts';
+import { CITY, CONTENT } from './city.ts';
+import type { Landmark } from './models/landmark.ts';
 
 type Poi = { name: string; kind: string; detail: string; x: number; y: number };
-type RawVenue = { name: string; kind: string; neighborhood: string; address: string; /** lon/lat, where the geocoder can't help (New Jersey) */ at?: [number, number]; rank: number; blurb: string; tags: string[]; links: Link[]; /** stands in the open: a pin on the ground, not a building */ open?: boolean; work?: Work };
+type RawVenue = { name: string; kind: string; neighborhood: string; address: string; /** lon/lat, where the geocoder can't help */ at?: [number, number]; rank: number; blurb: string; tags: string[]; links: Link[]; /** stands in the open: a pin on the ground, not a building */ open?: boolean; work?: Work };
 export type Venue = { id: string; name: string; kind: VenueKind; x: number; y: number; rank: number; open: boolean };
 type RawHood = { name: string; borough: string; rank: 1 | 2 | 3; lon: number; lat: number; blurb: string; facts: string[] };
 
@@ -31,13 +33,13 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
     const want = address.match(/^(\d+)/)?.[1], got = f?.properties?.housenumber;
     return (cache[address] = f && (!want || String(got ?? '').replace(/\D.*$/, '') === want) ? f.geometry.coordinates : null);
   };
-  const raw: RawVenue[] = existsSync('content') ? readdirSync('content').filter((f) => /^venues-.*\.json$/.test(f)).sort().flatMap((f) => json<RawVenue[]>(`content/${f}`, [])) : [];
+  const raw: RawVenue[] = readdirSync(CONTENT).filter((f) => /^venues.*\.json$/.test(f)).sort().flatMap((f) => json<RawVenue[]>(`${CONTENT}/${f}`, []));
   let matched = 0, coded = 0;
   for (const v of raw) {
     let id = `v-${slug(v.name)}`;
     if (cards[id]) id += `-${slug(v.neighborhood)}`; // a second branch
     if (cards[id] || !VENUE_KINDS.includes(v.kind as VenueKind)) continue;
-    const g = v.at ?? (/NJ/.test(v.address) ? null : await geocode(v.address));
+    const g = v.at ?? (CITY.id !== 'nyc' || /NJ/.test(v.address) ? null : await geocode(v.address));
     const home = g ? { x: lonToX(g[0]), y: latToY(g[1]) } : null;
     const options = byName.get(plain(v.name)) ?? [];
     const near = home ? options.map((p) => ({ p, d: Math.hypot(p.x - home.x, p.y - home.y) })).sort((a, b) => a.d - b.d).find((o) => o.d < 1.2e-5)?.p : options.length === 1 ? options[0] : undefined;
@@ -59,8 +61,8 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
   }
   for (const [v, l] of twin) console.log(`  ${v} is landmark ${l}`);
   writeFileSync(cachePath, JSON.stringify(cache));
-  console.log(`  venues: ${matched} matched to OSM, ${coded} geocoded by address`);
-  const lm = json<Record<string, { built?: string; work?: Work; blurb: string; links: Link[] }>>('content/landmarks.json', {});
+  console.log(`  venues: ${matched} matched to OSM, ${coded} placed by address or by hand`);
+  const lm = json<Record<string, { built?: string; work?: Work; blurb: string; links: Link[] }>>(`${CONTENT}/landmarks.json`, {});
   for (const l of landmarks) { const c = lm[l.id]; if (c) cards[l.id] = { blurb: c.blurb, built: c.built, work: c.work, links: [...(c.links ?? [])] }; }
   for (const [v, l] of twin) { const c = cards[l]; if (c) c.links = [...c.links, ...cards[v].links.filter((k) => !c.links.some((q) => q.url === k.url))].slice(0, 4); delete cards[v]; }
   // websites, from the OSM business of the same name close by
@@ -72,7 +74,7 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
   const pics = json<Record<string, string>>(IMAGES, {});
   for (const c of Object.values(cards)) c.links = c.links.map((k) => (pics[k.url] ? { ...k, image: pics[k.url] } : k));
   console.log(`  websites for ${Object.values(cards).filter((c) => c.website).length} of ${Object.keys(cards).length} cards; pictures for ${Object.values(cards).flatMap((c) => c.links).filter((k) => k.image).length} of ${Object.values(cards).flatMap((c) => c.links).length} links`);
-  const hoods = json<RawHood[]>('content/neighborhoods.json', []).map((h) => ({ ...h, x: lonToX(h.lon), y: latToY(h.lat) }));
+  const hoods = json<RawHood[]>(`${CONTENT}/neighborhoods.json`, []).map((h) => ({ ...h, x: lonToX(h.lon), y: latToY(h.lat) }));
   return { cards, venues: venues.filter((v) => !twin.has(v.id)), hoods };
 }
 

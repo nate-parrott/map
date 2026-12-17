@@ -1,5 +1,7 @@
 // Close-up street furniture: where crosswalks go and where street names fit.
+import { latToY, metersPerWorld } from '../src/shared/geo.ts';
 import { isStreet, lineClass, lineWidth, pxPerMeter } from '../src/shared/style.ts';
+import { CITY } from './city.ts';
 import type { Ribbon } from './geometry.ts';
 import type { Line, Pt } from './osm.ts';
 
@@ -55,8 +57,8 @@ export function crossings(lines: Line[], meters: number): Ribbon[] {
   }
   return out;
 }
-/** px per metre at ZOOM in New York */
-const PX_PER_M = pxPerMeter(ZOOM, 40075016.7 * Math.cos((40.67 * Math.PI) / 180));
+/** px per metre at ZOOM */
+const PX_PER_M = pxPerMeter(ZOOM, metersPerWorld(latToY(CITY.center.lat)));
 
 const SHORT: [RegExp, string][] = [[/\bStreet$/, 'St'], [/\bAvenue$/, 'Ave'], [/\bPlace$/, 'Pl'], [/\bBoulevard$/, 'Blvd'], [/\bRoad$/, 'Rd'], [/\bDrive$/, 'Dr'], [/\bParkway$/, 'Pkwy'], [/\bCourt$/, 'Ct'], [/\bLane$/, 'Ln'], [/\bTerrace$/, 'Ter'], [/\bSquare$/, 'Sq']];
 export const shortName = (s: string) => SHORT.reduce((t, [re, to]) => t.replace(re, to), s);

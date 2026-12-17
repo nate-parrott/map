@@ -11,6 +11,9 @@ namespace weather {
 struct type_3 {
     metal::float4 inner[32];
 };
+struct type_4 {
+    metal::float4 inner[4];
+};
 struct Frame {
     metal::float4x4 view_proj;
     metal::float4x4 light_view_proj;
@@ -36,6 +39,8 @@ struct Frame {
     type_3 fill_style;
     type_3 line_color;
     type_3 line_casing;
+    type_4 zoom_history;
+    metal::float4 rise;
 };
 struct Draw {
     metal::float4 origin;
@@ -59,10 +64,56 @@ metal::float2 tile_to_world(
     return metal::float2(_e4 + (p.x * _e9), _e15 - (p.y * _e20));
 }
 
-float rnd(
-    metal::float2 p_1
+bool in_part(
+    metal::float2 p_1,
+    constant Draw& draw
 ) {
-    return metal::fract(metal::sin(metal::dot(p_1, metal::float2(127.1, 311.7))) * 43758.547);
+    bool local = {};
+    bool local_1 = {};
+    bool local_2 = {};
+    float code = draw.misc.w;
+    if (code <= 0.0) {
+        return true;
+    }
+    float row = metal::floor(code / 16384.0);
+    float col = metal::floor((code - (row * 16384.0)) / 128.0);
+    metal::float2 q_2 = (p_1 * ((code - (row * 16384.0)) - (col * 128.0))) - metal::float2(col, row);
+    if (q_2.x >= 0.0) {
+        local = q_2.y >= 0.0;
+    } else {
+        local = false;
+    }
+    bool _e35 = local;
+    if (_e35) {
+        local_1 = q_2.x < 1.0;
+    } else {
+        local_1 = false;
+    }
+    bool _e42 = local_1;
+    if (_e42) {
+        local_2 = q_2.y < 1.0;
+    } else {
+        local_2 = false;
+    }
+    bool _e49 = local_2;
+    return _e49;
+}
+
+bool world_in_part(
+    metal::float2 w,
+    constant Draw& draw
+) {
+    float _e5 = draw.origin.x;
+    float _e10 = draw.origin.y;
+    float _e17 = draw.origin.z;
+    bool _e20 = in_part(metal::float2(w.x - _e5, _e10 - w.y) / metal::float2(_e17), draw);
+    return _e20;
+}
+
+float rnd(
+    metal::float2 p_2
+) {
+    return metal::fract(metal::sin(metal::dot(p_2, metal::float2(127.1, 311.7))) * 43758.547);
 }
 
 float rain(
@@ -76,14 +127,14 @@ float rain(
     metal::float2 slant = metal::float2(px.x + (px.y * 0.16), px.y);
     q = slant / size;
     float _e14 = q.x;
-    float col = metal::floor(_e14);
+    float col_1 = metal::floor(_e14);
     float _e17 = q.y;
     float _e21 = frame.env.x;
-    float _e24 = rnd(metal::float2(col, seed));
-    float _e33 = rnd(metal::float2(col, seed + 3.0));
+    float _e24 = rnd(metal::float2(col_1, seed));
+    float _e33 = rnd(metal::float2(col_1, seed + 3.0));
     q.y = _e17 - (((_e21 * speed) * (0.8 + (_e24 * 0.5))) + (_e33 * 9.0));
     float _e39 = q.y;
-    metal::float2 cell = metal::float2(col, metal::floor(_e39));
+    metal::float2 cell = metal::float2(col_1, metal::floor(_e39));
     float _e44 = rnd(cell + metal::float2(seed));
     float _e48 = frame.fall.x;
     if (_e44 > (0.55 * _e48)) {

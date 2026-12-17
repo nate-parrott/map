@@ -1,7 +1,7 @@
 // More hand-sculpted landmarks, spread over the parts of the city the first set left bare.
 // Same conventions as landmarks.ts: about 10 units across, -y is the front.
-import { archShape, Clay, ellipse, ngon, rect, type V2, type V3 } from '../clay.ts';
-import { add, columns, flag, type Landmark, LANDMARKS, P, pediment, ring, steps, tree } from './landmarks.ts';
+import { archShape, Clay, ellipse, ngon, rect, type V2, type V3 } from '../../clay.ts';
+import { add, columns, flag, type Landmark, LANDMARKS, P, pediment, ring, steps, tree } from '../landmark.ts';
 
 const half = (n: number, r: number, k = 1): V2[] => ngon(n, r).filter(([, y]) => y > -0.01).map(([x, z]) => [x, z * k] as V2);
 /** a smooth mound that starts at ground level */

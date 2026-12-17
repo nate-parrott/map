@@ -1,4 +1,4 @@
-// What the sky is doing: New York's real sun and weather, or whatever you picked.
+// What the sky is doing: the city's real sun and weather, or whatever you picked.
 import type { Env } from '../engine/env.ts';
 
 export type TimeMode = 'auto' | 'day' | 'golden' | 'night';
@@ -11,12 +11,13 @@ const PRESET: Record<Exclude<WeatherMode, 'auto'>, Omit<Sky, 'sun'>> = {
   snow: { cloud: 0.85, rain: 0, snow: 0.9, ground: 0.9, fog: 0.1, wet: 0.1, wind: 0.6 },
   fog: { cloud: 0.6, rain: 0, snow: 0, ground: 0, fog: 0.9, wet: 0.3, wind: 0.2 },
 };
-/** Sine of the sun's altitude over New York. */
-export function sunAltitude(d = new Date()) {
+type Place = { lon: number; lat: number };
+/** Sine of the sun's altitude. */
+function sunAltitude(at: Place, d = new Date()) {
   const rad = Math.PI / 180, days = d.getTime() / 86400000 + 2440587.5 - 2451545;
   const g = (357.529 + 0.98560028 * days) * rad, L = (280.459 + 0.98564736 * days + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, e = 23.439 * rad;
   const dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
-  const sidereal = (280.46062 + 360.98564737 * days - 73.98) * rad, ha = sidereal - ra, lat = 40.67 * rad;
+  const sidereal = (280.46062 + 360.98564737 * days + at.lon) * rad, ha = sidereal - ra, lat = at.lat * rad;
   return Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha);
 }
 export class Skies {
@@ -24,13 +25,13 @@ export class Skies {
   weather: WeatherMode = 'auto';
   private real: Omit<Sky, 'sun'> = PRESET.clear;
   realName = 'Clear';
-  constructor(private onChange: () => void) {
+  constructor(private at: Place, private onChange: () => void) {
     const go = () => { if (!document.hidden) this.fetch().catch((e) => console.info('weather', e.message)); };
     go();
     setInterval(go, 600000);
   }
   private async fetch() {
-    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=40.67&longitude=-73.98&current=weather_code,cloud_cover,wind_speed_10m,snow_depth');
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${this.at.lat.toFixed(2)}&longitude=${this.at.lon.toFixed(2)}&current=weather_code,cloud_cover,wind_speed_10m,snow_depth`);
     const c = (await r.json()).current, code: number = c.weather_code, wind = Math.min(1, c.wind_speed_10m / 35);
     const is = (...k: number[]) => k.includes(code);
     const base: Exclude<WeatherMode, 'auto'> = is(45, 48) ? 'fog' : is(71, 73, 75, 77, 85, 86) ? 'snow' : code >= 51 ? 'rain' : c.cloud_cover > 60 ? 'cloudy' : 'clear';
@@ -41,7 +42,7 @@ export class Skies {
     this.onChange();
   }
   target(): Sky {
-    const sun = { auto: sunAltitude(), day: 0.8, golden: 0.11, night: -0.5 }[this.time];
+    const sun = { auto: sunAltitude(this.at), day: 0.8, golden: 0.11, night: -0.5 }[this.time];
     return { sun, ...(this.weather === 'auto' ? this.real : PRESET[this.weather]) };
   }
   /** Eases the engine's env toward the target; true while still changing. */

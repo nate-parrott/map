@@ -2,6 +2,7 @@
 // cross-origin reads); buses, NYC Ferry and planes don't, so those go through /feed (see vite.config.ts).
 import { PbfReader } from 'pbf';
 import type { Live, Vehicle } from '../engine/life.ts';
+import type { City } from '../shared/cities.ts';
 import type { FerryTrips } from '../shared/format.ts';
 import type { Trip, TripStop } from '../engine/transit.ts';
 import { latToY, lonToX, metersPerWorld } from '../shared/geo.ts';
@@ -34,7 +35,7 @@ export class LiveFeeds {
   updated: Record<'subway' | 'bus' | 'ferry', number> = { subway: 0, bus: 0, ferry: 0 };
   private perFeed = new Map<string, Map<string, Trip>>();
   private timers: number[] = [];
-  constructor(private onUpdate: () => void) {}
+  constructor(private city: City, private tiles: string, private onUpdate: () => void) {}
   start() {
     const every = (ms: number, fn: () => Promise<void>) => { const go = () => { if (!document.hidden) fn().then(this.onUpdate).catch((e) => console.info('feed', e.message)); }; go(); this.timers.push(window.setInterval(go, ms)); };
     every(20000, async () => { await Promise.allSettled(SUBWAY.map((u) => this.subway(u))); this.data.trips = [...this.perFeed.values()].flatMap((m) => [...m.values()]); });
@@ -151,15 +152,15 @@ export class LiveFeeds {
     return trips;
   }
   async busCalls(v: Vehicle): Promise<Call[]> {
-    const [trips, names] = await Promise.all([this.tripFeed(`${RELAY}/bus-trips`), this.json<Record<string, string>>(`${import.meta.env.BASE_URL}tiles/busstops.json`)]);
+    const [trips, names] = await Promise.all([this.tripFeed(`${RELAY}/bus-trips`), this.json<Record<string, string>>(`${this.tiles}/busstops.json`)]);
     return (trips.get(v.trip) ?? []).map((s) => ({ name: names[s.id] ?? `Stop ${s.id}`, t: s.arr }));
   }
   /** Predictions when NYC Ferry publishes them, otherwise the trip's timetable. */
   async ferryCalls(v: Vehicle, nameOf: (stop: string) => string): Promise<{ calls: Call[]; scheduled: boolean }> {
     const live = await this.tripFeed(`${RELAY}/ferry-trips`).then((m) => m.get(v.trip)).catch(() => undefined);
     if (live?.length) return { scheduled: false, calls: live.map((s) => ({ name: nameOf(`f${s.id}`), t: s.arr, stop: `f${s.id}` })) };
-    const plan = (await this.json<FerryTrips>(`${import.meta.env.BASE_URL}tiles/ferry.json`))[v.trip] ?? [], now = new Date(this.data.now() * 1000);
-    const [h, m, sec] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now).split(':').map(Number);
+    const plan = (await this.json<FerryTrips>(`${this.tiles}/ferry.json`))[v.trip] ?? [], now = new Date(this.data.now() * 1000);
+    const [h, m, sec] = new Intl.DateTimeFormat('en-US', { timeZone: this.city.timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now).split(':').map(Number);
     const midnight = this.data.now() - (h * 3600 + m * 60 + sec);
     return { scheduled: true, calls: plan.map(([stop, t]) => ({ name: nameOf(stop), t: midnight + t, stop })) };
   }

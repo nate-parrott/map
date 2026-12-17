@@ -12,10 +12,22 @@ struct VIn {
 };
 const BUILDING_BASE: f32 = 10.0;
 fn grow_factor(birth: f32) -> f32 {
-  let t = clamp((draw.misc.x - birth) / draw.misc.y, 0.0, 1.0);
-  // out fast, so nothing lingers as a doll's house; a touch of overshoot as it lands
-  let u = 1.0 - t;
-  return 1.0 - u * u * u + 0.22 * t * u * u;
+  // things placed afresh each frame say themselves how far they have risen
+  if (birth <= 0.0) { return -birth; }
+  if (frame.rise.x == 0.0) { // misc: zoom reached, zooms it takes
+    let t = clamp((draw.misc.x - birth) / draw.misc.y, 0.0, 1.0);
+    // out fast, so nothing lingers as a doll's house; a touch of overshoot as it lands
+    let u = 1.0 - t;
+    return 1.0 - u * u * u + 0.22 * t * u * u;
+  }
+  // misc: lowest and highest zoom of late
+  if (birth < draw.misc.x) { return 1.0; }
+  if (birth >= draw.misc.y) { return 0.0; }
+  var count = vec4<f32>(0.0);
+  for (var i = 0; i < 4; i++) {
+    count += select(vec4<f32>(0.0), vec4<f32>(1.0), frame.zoom_history[i] > vec4<f32>(birth));
+  }
+  return smoothstep(0.0, 1.0, dot(count, vec4<f32>(0.0625)));
 }
 fn model_whole(v: VIn) -> vec3<f32> {
   if (!in_part(v.ipos.xy)) { return vec3<f32>(0.0); }
@@ -28,7 +40,7 @@ fn model_whole(v: VIn) -> vec3<f32> {
   let detail = vec3<f32>(v.offset.xyz) / 256.0 * draw.size.x * v.idims.w;
   let g = grow_factor(v.ipos.w);
   // Buildings hang off the middle of their street front, so it never moves however they are scaled.
-  var p = (v.anchor.xyz * dims + detail + vec3<f32>(0.0, dims.y, 0.0)) * g;
+  var p = (v.anchor.xyz * dims + detail + vec3<f32>(0.0, dims.y, 0.0)) * vec3<f32>(vec2<f32>(mix(g, 0.76 + 0.24 * g, frame.rise.x)), g);
   let kind = floor(v.iextra.y);
   let t = frame.env.x;
   let ph = fract(v.iextra.y) * 6.2832;

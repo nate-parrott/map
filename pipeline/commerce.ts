@@ -6,6 +6,7 @@ import { isStreet, shopping } from '../src/shared/style.ts';
 import { pinFor } from '../src/shared/trades.ts';
 import { type Business as Raw, BUSINESSES } from './enrich.ts';
 import type { Line, Pt } from './osm.ts';
+import { CONTENT } from './city.ts';
 import { hash2, RoadIndex } from './placement.ts';
 
 export type Piece = { a: Pt; b: Pt; cls: number; name: string; oneway: boolean; shops: number };
@@ -36,7 +37,7 @@ export const businessId = (b: { name: string; x: number; y: number }) => {
 /**
  * Marks street pieces as shopping streets: at least `STRONG` shops per 100 m on the same street
  * nearby, plus quieter stretches that continue one. OSM lists few shops in some parts of the city,
- * so content/shopping-streets.json names well-known ones too: [street, lon, lat, metres around].
+ * so shopping-streets.json in content/ names well-known ones too: [street, lon, lat, metres around].
  * Returns an index of just those pieces.
  */
 export function findShopping(pieces: Piece[], businesses: Business[], m: number): { index: RoadIndex; lengths: Map<string, number> } {
@@ -59,7 +60,7 @@ export function findShopping(pieces: Piece[], businesses: Business[], m: number)
   for (const p of pieces) if (p.name) { const n = near(p).reduce((s, q) => s + q.shops, 0); if (n >= 6) density.set(p, n / 3); }
   for (const [p, d] of density) if (d >= STRONG) on.add(p);
   const told = new Map<string, { x: number; y: number; r: number }[]>();
-  for (const [name, lon, lat, r] of JSON.parse(readFileSync('content/shopping-streets.json', 'utf8')) as [string, number, number, number][]) { const t = { x: lonToX(lon), y: latToY(lat), r: r * m }, a = told.get(name); if (a) a.push(t); else told.set(name, [t]); }
+  for (const [name, lon, lat, r] of JSON.parse(readFileSync(`${CONTENT}/shopping-streets.json`, 'utf8')) as [string, number, number, number][]) { const t = { x: lonToX(lon), y: latToY(lat), r: r * m }, a = told.get(name); if (a) a.push(t); else told.set(name, [t]); }
   for (const p of pieces) if (told.get(p.name)?.some((t) => Math.hypot(mid(p)[0] - t.x, mid(p)[1] - t.y) < t.r)) on.add(p);
   let edge = [...on];
   while (edge.length) { const next: Piece[] = []; for (const p of edge) for (const q of near(p)) if (!on.has(q) && (density.get(q) ?? 0) >= WEAK) { on.add(q); next.push(q); } edge = next; }

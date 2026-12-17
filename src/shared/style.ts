@@ -48,10 +48,9 @@ export function buildingSize(zoom: number, metersPerWorld: number): SizeParams {
  */
 export const cutMeters = (zoom: number) => { const t = Math.max(0, Math.min(1, (zoom - 15.9) / 1.4)); return 24 * 2 ** (5 * (1 - t * t * (3 - 2 * t))); };
 /**
- * How many real buildings may stand, and how far apart (px). Several neighbourhoods in view:
- * a scattering for texture (none before z12.5: the widest views belong to the landmarks). One neighbourhood: enough to catch its character. Street: all of them.
+ * How far apart real buildings stand (px). How many may is up to the city: `share` in pipeline/city.ts. Several
+ * neighbourhoods in view: a scattering for texture. One: enough to catch its character. Street: all of them.
  */
-export const buildingShare = (zoom: number) => stops([[12.5, 0], [12.75, 0.003], [13.2, 0.004], [14, 0.011], [14.5, 0.025], [14.8, 0.045], [15.2, 0.14], [15.7, 0.5], [16, 0.6], [16.5, 0.8], [17, 1]], zoom);
 export const buildingGap = (zoom: number) => stops([[11.7, 12], [12.4, 15], [13.2, 28], [13.6, 34], [14, 29], [14.5, 22], [14.8, 16], [15.2, 9], [15.7, 2], [16, 1.2], [16.5, 0.4], [17, 0]], zoom);
 /**
  * A building that has no room yet stands smaller than it is until there is (also in model_vertex.wgsl):

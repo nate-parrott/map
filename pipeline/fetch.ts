@@ -1,20 +1,21 @@
-// Downloads what bake.ts needs: OSM vector tiles (Protomaps daily build) and MTA subway GTFS.
+// Downloads what bake.ts needs: OSM vector tiles (Protomaps daily build) and transit timetables.
 // Protomaps keeps only recent builds: pass a newer date if this one has expired.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { PMTiles } from 'pmtiles';
 import { MAX_SOURCE_LEVEL, type TileId, tileKey } from '../src/shared/region.ts';
-import { BOROUGHS, detailTiles, levelTiles } from './coverage.ts';
+import { CITY } from './city.ts';
+import { detailTiles, levelTiles, OUTLINE } from './coverage.ts';
 
-const BUILD = process.argv[2] ?? '20261127';
+const BUILD = process.argv.find((a) => /^\d{8}$/.test(a)) ?? '20261214';
 const pm = new PMTiles(`https://build.protomaps.com/${BUILD}.pmtiles`);
 
-if (!existsSync(BOROUGHS)) {
+if (OUTLINE && !existsSync(OUTLINE)) {
   const res = await fetch('https://data.cityofnewyork.us/resource/gthc-hcne.geojson');
   if (!res.ok) throw new Error(`boroughs: ${res.status}`);
-  mkdirSync(dirname(BOROUGHS), { recursive: true });
-  writeFileSync(BOROUGHS, await res.text());
+  mkdirSync(dirname(OUTLINE), { recursive: true });
+  writeFileSync(OUTLINE, await res.text());
   console.log('borough outlines downloaded');
 }
 const want = new Map<string, TileId>();
@@ -51,13 +52,18 @@ async function feed(name: string, url: string, files: string[]) {
   console.log(`${name} downloaded`);
 }
 const GTFS = ['shapes.txt', 'trips.txt', 'stops.txt', 'stop_times.txt', 'routes.txt'];
-await feed('gtfs', 'https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip', GTFS);
-await feed('ferry', 'https://nycferry.connexionz.net/rtt/public/utility/gtfs.aspx', GTFS);
-for (const k of ['b', 'm', 'q', 'bx', 'si', 'busco']) await feed(`bus-${k}`, `https://rrgtfsfeeds.s3.amazonaws.com/gtfs_${k}.zip`, ['stops.txt']);
-if (!existsSync('data/stations.csv')) {
-  // station complexes and whether each is in a tunnel, a cut or up on a viaduct
-  const res = await fetch('https://data.ny.gov/api/views/39hk-dx4f/rows.csv?accessType=DOWNLOAD');
-  if (!res.ok) throw new Error(`stations: ${res.status}`);
-  writeFileSync('data/stations.csv', await res.text());
-  console.log('MTA station list downloaded');
+if (CITY.id === 'sf') {
+  await feed('muni', 'https://muni-gtfs.apps.sfmta.com/data/muni_gtfs-current.zip', GTFS);
+  await feed('bart', 'https://www.bart.gov/dev/schedules/google_transit.zip', GTFS);
+} else {
+  await feed('gtfs', 'https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip', GTFS);
+  await feed('ferry', 'https://nycferry.connexionz.net/rtt/public/utility/gtfs.aspx', GTFS);
+  for (const k of ['b', 'm', 'q', 'bx', 'si', 'busco']) await feed(`bus-${k}`, `https://rrgtfsfeeds.s3.amazonaws.com/gtfs_${k}.zip`, ['stops.txt']);
+  if (!existsSync('data/stations.csv')) {
+    // station complexes and whether each is in a tunnel, a cut or up on a viaduct
+    const res = await fetch('https://data.ny.gov/api/views/39hk-dx4f/rows.csv?accessType=DOWNLOAD');
+    if (!res.ok) throw new Error(`stations: ${res.status}`);
+    writeFileSync('data/stations.csv', await res.text());
+    console.log('MTA station list downloaded');
+  }
 }

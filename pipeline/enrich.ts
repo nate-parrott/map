@@ -1,9 +1,10 @@
 // Optional extras for cards, fetched once and cached in data/:
 //   npm run enrich   business websites and addresses (OpenStreetMap via Overpass), preview images for links
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { CITY, CONTENT, DATA } from './city.ts';
 
 const UA = 'clay-map-bake/1.0 (one-off map build)';
-export const BUSINESSES = 'data/osm-business.json', IMAGES = 'data/og.json';
+export const BUSINESSES = `${DATA}/business.json`, IMAGES = 'data/og.json';
 export type Business = { name: string; kind: string; detail: string; lon: number; lat: number; website: string; address: string };
 
 const cleanUrl = (u: string): string => {
@@ -14,7 +15,7 @@ const cleanUrl = (u: string): string => {
 
 async function businesses() {
   if (existsSync(BUSINESSES)) return;
-  const box = '40.49,-74.26,40.92,-73.69';
+  const { south, west, north, east } = CITY.detail, box = [south, west, north, east].join();
   const q = `[out:json][timeout:300][maxsize:800000000];(nwr["name"]["shop"](${box});nwr["name"]["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|biergarten|cinema|theatre|library|arts_centre|music_venue|nightclub|pharmacy|bank|marketplace|events_venue|veterinary|bicycle_rental|studio|post_office)$"](${box});nwr["name"]["tourism"~"^(museum|gallery|hotel|attraction|zoo|aquarium)$"](${box});nwr["name"]["leisure"~"^(fitness_centre|sports_centre|garden|dance)$"](${box});nwr["name"]["craft"](${box}););out center tags;`;
   const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(q)}` });
   if (!r.ok) throw new Error(`Overpass: ${r.status} ${(await r.text()).slice(0, 200)}`);
@@ -24,6 +25,7 @@ async function businesses() {
     if (!t?.name || p.lat === undefined) return [];
     return [{ name: t['name:en'] ?? t.name, kind: t.amenity ?? t.shop ?? t.tourism ?? t.leisure ?? t.craft ?? '', detail: t.cuisine ?? '', lon: +p.lon.toFixed(6), lat: +p.lat.toFixed(6), website: cleanUrl(t.website ?? t['contact:website'] ?? t.url ?? ''), address: t['addr:housenumber'] && t['addr:street'] ? `${t['addr:housenumber']} ${t['addr:street']}` : '' }];
   });
+  mkdirSync(DATA, { recursive: true });
   writeFileSync(BUSINESSES, JSON.stringify(out));
   console.log(`${out.length} businesses, ${out.filter((b) => b.website).length} with a website, ${out.filter((b) => b.address).length} with an address`);
 }
@@ -32,7 +34,7 @@ async function businesses() {
 async function images() {
   const have: Record<string, string> = existsSync(IMAGES) ? JSON.parse(readFileSync(IMAGES, 'utf8')) : {};
   const urls = new Set<string>();
-  for (const f of readdirSync('content').filter((q) => q.endsWith('.json'))) for (const m of readFileSync(`content/${f}`, 'utf8').matchAll(/"url":\s*"([^"]+)"/g)) urls.add(m[1]);
+  for (const f of readdirSync(CONTENT).filter((q) => q.endsWith('.json'))) for (const m of readFileSync(`${CONTENT}/${f}`, 'utf8').matchAll(/"url":\s*"([^"]+)"/g)) urls.add(m[1]);
   const queue = [...urls].filter((u) => !(u in have));
   console.log(`${urls.size} links, ${queue.length} to look at`);
   const host = (u: string) => { try { return new URL(u).host; } catch { return ''; } }, busy = new Map<string, number>();

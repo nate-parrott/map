@@ -2,9 +2,12 @@ import type { Buffer, Device, Pipeline, RenderPass, Texture, VertexLayout } from
 import { INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest } from '../shared/format.ts';
 import { metersPerWorld, xToLon, yToLat } from '../shared/geo.ts';
 import { buildingSize, cutMeters, BUILDING_BASE, effectiveMeters, FILLS, GROW_ZOOMS, hexToRgb, leafZoom, LINE_CLASSES, lineWidth, pxPerMeter, SIDEWALK, snug, stops, streetness, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../shared/style.ts';
+import type { City } from '../shared/cities.ts';
 import { type Camera, project } from './camera.ts';
+import { density, type Elevation, HEIGHT, originX, originY, WIDTH } from './elevation.ts';
 import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
+import { Growth } from './growth.ts';
 import { Life, type Put } from './life.ts';
 import { Scene, type SceneNode } from './scene.ts';
 import { TransitNet } from './transit.ts';
@@ -13,7 +16,9 @@ import { fetchGzip, type Tile, TileSet, within } from './tiles.ts';
 
 const OCCL_HEIGHT = 150;     // px of height the occlusion map can represent
 const FILL_AT = 140, LINE_AT = FILL_AT + 256;
-const FRAME_FLOATS = FILL_AT + 32 * 4 * 4;
+const HISTORY = FILL_AT + 32 * 4 * 4;
+const RISE = HISTORY + 16;
+const FRAME_FLOATS = RISE + 4;
 const MAX_DYN = 6144;
 const DRAW_STRIDE = 256;     // bytes; matches the strictest uniform alignment
 const MAX_DRAWS = 384;
@@ -48,14 +53,19 @@ export type Quality = {
 export const FULL_QUALITY: Quality = { shadow: 2048, shadowSoft: 2, occlusion: true, shadeEvery: 2, hold: 0, mesh: 1, trees: true, grain: true, weather: true, streets: true, vehicles: true, wildlife: true, clouds: true };
 const OCCL = 384;
 type ModelBatch = { model: number; coarse: boolean; airborne: boolean; shadow: boolean; buffer: Buffer; offset: number; count: number; draw: number; /** every instance of the run is out: the next cell's run may join on */ full: boolean };
-type Dyn = { model: number; airborne: boolean; x: number; y: number; rot: number; span: number; unit: number; lift: number; anim: number; tint: [number, number, number]; mark: number; front: number; shadow: boolean };
+type Dyn = { /** 0..1: how far it has risen */ show?: number; model: number; airborne: boolean; x: number; y: number; rot: number; span: number; unit: number; lift: number; anim: number; tint: [number, number, number]; mark: number; front: number; shadow: boolean };
 const WHITE: [number, number, number] = [1, 1, 1];
 export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
 
 export class Renderer {
   readonly tiles: TileSet;
   private labels: LabelLayer;
-  private pipes: Record<'fill' | 'edge' | 'line' | 'ground' | 'model' | 'shadow' | 'occl' | 'blur' | 'label' | 'route' | 'weather', Pipeline>;
+  private pipes: Record<'terrain' | 'fill' | 'edge' | 'line' | 'ground' | 'model' | 'shadow' | 'occl' | 'blur' | 'label' | 'route' | 'weather', Pipeline>;
+  // Hills: the flat map is drawn into `surface` first, which then covers a grid bent to the terrain.
+  private elevationTex: Texture;
+  private hills: { v: Buffer; i: Buffer; count: number; frame: Buffer } | null = null;
+  private surface?: Texture;
+  private painting = false;
   private frameBuf: Buffer;
   private drawBuf: Buffer;
   private frame = new Float32Array(FRAME_FLOATS);
@@ -87,32 +97,35 @@ export class Renderer {
   private signs = new Map<string, LabelData>();
   private tints = new Map<string, [number, number, number]>();
   /** zoom objects are grown to, and the one they are sized for; both ease after the camera's */
+  private growth = new Growth();
   private grown = NaN; private sized = 0;
   /** camera of the last frame */
   private stood = '';
 
-  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality) {
+  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City) {
     const manifest: MapManifest = await (await fetch(`${base}/map.json`)).json();
     const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`);
-    return new Renderer(device, base, manifest, models, raster, scale, q);
+    return new Renderer(device, base, manifest, models, raster, scale, q, city);
   }
 
-  constructor(readonly device: Device, base: string, readonly manifest: MapManifest, models: ArrayBuffer, raster: TextRasterizer, scale: number, private q: Quality) {
+  constructor(readonly device: Device, base: string, readonly manifest: MapManifest, models: ArrayBuffer, raster: TextRasterizer, scale: number, private q: Quality, private city: City) {
     this.mpw = metersPerWorld(manifest.center[1]);
     manifest.models.forEach((m, i) => { if (/^(tree|conifer|bush|graves|umbrella|headstone|obelisk)/.test(m.name)) this.foliage.add(i); if (this.foliage.has(i) || /^(mausoleum|sailboat)$/.test(m.name)) this.props.add(i); if (m.name.startsWith('train')) this.trains.add(i); });
     this.tiles = new TileSet(device, base, manifest);
-    this.scene = new Scene(manifest);
+    this.scene = new Scene(manifest, city.rise);
     this.net = new TransitNet(manifest);
-    this.life = new Life(manifest, this.net, this.mpw);
+    this.life = new Life(manifest, this.net, this.mpw, city.runway);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
     this.labels = new LabelLayer(device, raster, scale);
     const pipe = (label: string, shader: string, buffers: VertexLayout[], blend: 'none' | 'alpha' | 'multiply', depth: 'off' | 'test' | 'test-write', cull: 'none' | 'back', depthBias?: { constant: number; slope: number }) => device.createPipeline({ label, shader, buffers, blend, depth, cull, depthBias });
     this.pipes = {
+      terrain: pipe('terrain', 'terrain', [{ stride: 8, step: 'vertex', attributes: [{ location: 0, format: 'float32x2', offset: 0 }] }], 'none', 'test-write', 'none'),
       fill: pipe('fill', 'fill', FILL_LAYOUT, 'none', 'off', 'none'),
       edge: pipe('edge', 'edge', EDGE_LAYOUT, 'alpha', 'off', 'none'),
       line: pipe('line', 'line', LINE_LAYOUT, 'alpha', 'off', 'none'),
       ground: pipe('ground', 'ground', [], 'multiply', 'off', 'none'),
-      model: pipe('model', 'model', MODEL_LAYOUT, 'none', 'test-write', 'back'),
+      // (only what rises fades: opaque is cheaper)
+      model: pipe('model', 'model', MODEL_LAYOUT, city.rise ? 'alpha' : 'none', 'test-write', 'back'),
       shadow: pipe('shadow', 'model_shadow', MODEL_LAYOUT, 'none', 'test-write', 'back', { constant: 3, slope: 2 }),
       occl: pipe('occlusion', 'model_occl', MODEL_LAYOUT, 'none', 'test-write', 'back'),
       blur: pipe('blur', 'blur', [], 'none', 'off', 'none'),
@@ -120,6 +133,7 @@ export class Renderer {
       weather: pipe('weather', 'weather', [], 'alpha', 'off', 'none'),
       label: pipe('label', 'label', LABEL_LAYOUT, 'alpha', 'off', 'none'),
     };
+    this.elevationTex = device.createTexture(1, 1, 'rgba8', 'linear-clamp');
     this.frameBuf = device.createBuffer('uniform', FRAME_FLOATS * 4);
     this.drawBuf = device.createBuffer('uniform', MAX_DRAWS * DRAW_STRIDE);
     this.shadowTex = this.makeShadow();
@@ -133,6 +147,19 @@ export class Renderer {
     this.modelI = device.createBuffer('index', new Uint16Array(models, manifest.vertexBytes));
     this.dynBuf = device.createBuffer('vertex', this.dynData.byteLength);
     FILLS.forEach((f, i) => { this.frame.set([f.pattern, 0, 0, 0], FILL_AT + i * 4 + 128); });
+  }
+  setElevation(field: Elevation) {
+    const dev = this.device, cols = 240, rows = 180, grid: number[] = [], indices: number[] = [];
+    this.elevationTex.destroy();
+    this.elevationTex = dev.createTexture(WIDTH, HEIGHT, 'rgba8', 'linear-clamp');
+    dev.writeTexture(this.elevationTex, 0, 0, WIDTH, HEIGHT, field.pixels);
+    // a grid on the screen, not on the ground, keeps triangles small at every zoom
+    for (let y = 0; y <= rows; y++) for (let x = 0; x <= cols; x++) {
+      grid.push(x * 2 / cols - 1, y * 2 / rows - 1);
+      const i = y * (cols + 1) + x;
+      if (x && y) indices.push(i - cols - 2, i - cols - 1, i - 1, i - 1, i - cols - 1, i);
+    }
+    this.hills = { v: dev.createBuffer('vertex', new Float32Array(grid)), i: dev.createBuffer('index', new Uint16Array(indices)), count: indices.length, frame: dev.createBuffer('uniform', FRAME_FLOATS * 4) };
   }
   /** 0..1: how much of the city around a place is towers. */
   towers = (x: number, y: number) => {
@@ -177,6 +204,8 @@ export class Renderer {
     // at true scale buildings have to fit the streets they stand on, so there size follows the map
     this.sized = zoom - (zoom - this.grown) * (1 - smoothstep(16.2, 17.4, zoom));
   }
+  /** Objects due up to this zoom are drawn. */
+  private get held() { return this.city.rise ? this.growth.high : this.grown - this.q.hold; }
   /** How big the objects of a tile are drawn. */
   private scaleOf(t: Tile) {
     // Past the deepest baked level, let objects scale with the map instead of shrinking apart.
@@ -186,9 +215,9 @@ export class Renderer {
   }
   /** The baked building, tree or other object under a screen point: what it is and where it stands. */
   pickThing(cam: Camera, sx: number, sy: number): { name: string; lat: number; lon: number } | null {
-    const { from, dir } = cam.ray(sx, sy), ws = cam.worldSize, cut = this.cut(cam.zoom) || Infinity, held = this.grown - this.q.hold;
+    const { from, dir } = cam.ray(sx, sy), ws = cam.worldSize, cut = this.cut(cam.zoom) || Infinity, held = this.held;
     // the stretch of the ray that is near enough to the ground to hit something, seen from above
-    const at = (z: number) => (z - from[2]) / Math.min(dir[2], -0.05), k0 = at(700), gx = from[0] + dir[0] * k0, gy = from[1] + dir[1] * k0, lx = dir[0] * (at(0) - k0), ly = dir[1] * (at(0) - k0), l2 = lx * lx + ly * ly || 1;
+    const at = (z: number) => (z - from[2]) / Math.min(dir[2], -0.05), k0 = at(700 + cam.relief), gx = from[0] + dir[0] * k0, gy = from[1] + dir[1] * k0, lx = dir[0] * (at(-cam.relief) - k0), ly = dir[1] * (at(-cam.relief) - k0), l2 = lx * lx + ly * ly || 1;
     let best: { name: string; lat: number; lon: number } | null = null, nearest = Infinity;
     for (const part of this.tiles.parts) {
       const { t } = part;
@@ -201,12 +230,14 @@ export class Renderer {
           const o = (r.offset + i * INSTANCE_STRIDE) / 4, x = ox + f[o] * k * ws, y = oy - f[o + 1] * k * ws, w = f[o + 4], d = f[o + 5], box = w > 0;
           const u = clamp(((x - gx) * lx + (y - gy) * ly) / l2, 0, 1), reach = box ? Math.max(BUILDING_BASE, w, d) * s.unit * 1.5 : m.radius * f[o + 7] * s.prop * 1.5;
           if (Math.hypot(x - gx - lx * u, y - gy - ly * u) > reach || !within(part, f[o], f[o + 1])) continue;
-          const kind = Math.floor(f[o + 11]), fit = kind === 5 || kind === 6 ? snug(f[o + 11] - kind, cam.zoom, kind === 6) : 1, grow = Math.min(1, (held - f[o + 3]) / GROW_ZOOMS);
-          const side = (v: number) => effectiveMeters(v, s.pow) * s.unit * fit * grow, half = box ? side(w) / 2 : m.radius * f[o + 7] * s.prop * grow;
+          const kind = Math.floor(f[o + 11]), fit = kind === 5 || kind === 6 ? snug(f[o + 11] - kind, cam.zoom, kind === 6) : 1;
+          const grow = this.city.rise ? this.growth.factor(f[o + 3]) : Math.min(1, (held - f[o + 3]) / GROW_ZOOMS), foot = this.city.rise ? 0.76 + 0.24 * grow : grow;
+          if (grow < 0.1) continue;
+          const side = (v: number) => effectiveMeters(v, s.pow) * s.unit * fit * foot, half = box ? side(w) / 2 : m.radius * f[o + 7] * s.prop * foot;
           // (buildings stand behind their front, the rest around their middle)
-          const lo = [-half, box ? 0 : -half, 0], hi = [half, box ? side(d) : half, box ? Math.min(cut, side(f[o + 6]) * s.heightBoost) : m.height * f[o + 7] * s.prop * grow];
+          const lo = [-half, box ? 0 : -half, 0], hi = [half, box ? side(d) : half, box ? Math.min(cut, side(f[o + 6]) * s.heightBoost * grow / foot) : m.height * f[o + 7] * s.prop * grow];
           const c = Math.cos(f[o + 2]), sn = Math.sin(f[o + 2]), px = from[0] - x, py = from[1] - y;
-          const p = [px * c + py * sn, -px * sn + py * c, from[2]], v = [dir[0] * c + dir[1] * sn, -dir[0] * sn + dir[1] * c, dir[2]];
+          const p = [px * c + py * sn, -px * sn + py * c, from[2]-cam.heightAt(x, y)], v = [dir[0] * c + dir[1] * sn, -dir[0] * sn + dir[1] * c, dir[2]];
           let a = 0, b = nearest;
           for (let q = 0; q < 3; q++) { const inv = 1 / (v[q] || 1e-9), e = (lo[q] - p[q]) * inv, g = (hi[q] - p[q]) * inv; a = Math.max(a, Math.min(e, g)); b = Math.min(b, Math.max(e, g)); }
           if (a < b) { nearest = a; best = { name: m.name, lat: yToLat((t.y + f[o + 1]) * k), lon: xToLon((t.x + f[o]) * k) }; }
@@ -224,21 +255,27 @@ export class Renderer {
     const dev = this.device, zo = dev.clipZ === 'zero-to-one';
     const vp = cam.viewProj(zo), ws = cam.worldSize;
     this.ease(cam.zoom, dt);
-    this.tiles.update(cam, vp, this.grown);
+    // Extra map around the viewport supplies pixels revealed by lifting or lowering a hill.
+    const hills = cam.elevation ? this.hills : null, margin = hills ? 1.5 : 1;
+    const flatVP = vp.slice();
+    for (let i=0; i<16; i+=4) { flatVP[i] /= margin; flatVP[i+1] /= margin; }
+    this.tiles.update(cam, flatVP, this.grown);
     this.scene.shops(this.tiles.visible, cam.zoom);
-    const busy = this.scene.step(dt, this.grown) || this.grown !== cam.zoom;
+    const reached = this.grown - this.q.hold, rising = this.city.rise && this.growth.advance(reached, dt);
+    const busy = this.scene.step(dt, this.grown) || this.grown !== cam.zoom || rising;
+    this.frame.set(this.growth.samples, HISTORY); this.frame[RISE] = this.city.rise ? 1 : 0;
 
     // ---- per-draw constants
     this.drawCount = 0;
     this.batches = [];
-    const held = this.grown - this.q.hold, meshy = 1 / this.q.mesh;
+    const held = this.held, due = this.city.rise ? [this.growth.low, held] : [held, GROW_ZOOMS], meshy = 1 / this.q.mesh;
     const tileDraws: { t: Tile; d: number; casing: number; props: number }[] = [];
     for (const { t, n, x: px, y: py } of this.tiles.parts) {
       const k = 1 / 2 ** t.z, [ox, oy] = cam.toWorld(t.x * k, t.y * k);
       // which square of the tile to draw (see in_part in common.wgsl)
       const part = n > 1 ? n + 128 * (px + 128 * py) : 0;
       const { unit, prop, pow, heightBoost } = this.scaleOf(t);
-      const row = (mode: number, u = unit) => [ox, oy, k * ws, 0, u, u, pow, heightBoost, held, GROW_ZOOMS, mode, part];
+      const row = (mode: number, u = unit) => [ox, oy, k * ws, 0, u, u, pow, heightBoost, ...due, mode, part];
       const d = this.pushDraw(row(0)), casing = this.pushDraw(row(1)), props = prop === unit ? d : this.pushDraw(row(0, prop));
       tileDraws.push({ t, d, casing, props });
       const cells = t.head!.cells, seen = Array.from({ length: cells * cells }, (_, i) => {
@@ -262,7 +299,8 @@ export class Renderer {
     // ---- frame constants
     const { right, fwd2 } = cam.basis();
     const sun = normalize([-0.60 * right[0] - 0.16 * fwd2[0], -0.60 * right[1] - 0.16 * fwd2[1], lerp(0.86, 0.46, lit.gold)]);
-    const c = [cam.ground(0, 0), cam.ground(cam.width, 0), cam.ground(0, cam.height), cam.ground(cam.width, cam.height)];
+    const dx = cam.width*(margin-1)/2, dy = cam.height*(margin-1)/2;
+    const c = [cam.plane(-dx,-dy), cam.plane(cam.width+dx,-dy), cam.plane(-dx,cam.height+dy), cam.plane(cam.width+dx,cam.height+dy)];
     const x0 = Math.min(...c.map((p) => p[0])), x1 = Math.max(...c.map((p) => p[0])), y0 = Math.min(...c.map((p) => p[1])), y1 = Math.max(...c.map((p) => p[1]));
     const light = this.lightMatrix(sun, c, cam);
     const bias = new Float32Array([0.5, 0, 0, 0, 0, zo ? -0.5 : 0.5, 0, 0, 0, 0, zo ? 1 : 0.5, 0, 0.5, 0.5, zo ? 0 : 0.5, 1]);
@@ -271,19 +309,19 @@ export class Renderer {
     occl[0] = 2 / ow; occl[5] = 2 / oh; occl[10] = zo ? -1 / 400 : -2 / 400; occl[12] = -ocx * occl[0]; occl[13] = -ocy * occl[5]; occl[14] = 1; occl[15] = 1;
     const f = this.frame;
     f.set(vp, 0); f.set(light, 16); f.set(mul(bias, light), 32); f.set(occl, 48); f.set(mul(bias, occl), 64);
-    f.set([...cam.eye(), 0], 80);
+    f.set([...cam.eye(), (cam.x-originX)*density/WIDTH], 80);
     f.set([...sun, 1 / this.shadowTex.width], 84);
-    f.set([...lit.key, 0], 88);
-    f.set([...lit.sky, 0], 92);
-    f.set([...lit.bounce, 0], 96);
+    f.set([...lit.key, (cam.y-originY)*density/HEIGHT], 88);
+    f.set([...lit.sky, density/WIDTH/ws], 92);
+    f.set([...lit.bounce, cam.elevation?.at(cam.x,cam.y) ?? 0], 96);
     const street = streetness(cam.zoom);
     f.set([cam.zoom, OCCL_HEIGHT, dpr, street], 100);
     const fz = Math.floor(cam.zoom), fr = cam.zoom - fz;
     const grain = (z: number): [number, number, number] => { const k = (512 * 2 ** z) / 256; return [frac(cam.x * k), frac(-cam.y * k), 2 ** (z - cam.zoom) / 256]; };
     const ga = grain(fz), gb = grain(fz + 1);
-    f.set([...ga, fr], 104); f.set([...gb, 0], 108);
+    f.set([...ga, fr], 104); f.set([...gb, cam.gain], 108);
     f.set([x0 - 4, y0 - 4, x1 + 4, y1 + 4], 112);
-    f.set([cam.width, cam.height, this.cut(cam.zoom), 0], 116);
+    f.set([cam.width, cam.height, this.cut(cam.zoom), margin], 116);
     const T = env.time % 4000;
     f.set([T, lit.night, env.wet, env.ground], 120);
     f.set([env.cloud, env.fog, env.wind, env.focus], 124);
@@ -307,6 +345,17 @@ export class Renderer {
     this.layoutLabels(cam, vp, lit.night > 0.5 ? 'night' : 'day');
     dev.beginFrame();
     dev.writeBuffer(this.frameBuf, 0, f);
+    if (hills) {
+      f.set(flatVP,0);
+      f[119] = 1/margin;
+      dev.writeBuffer(hills.frame,0,f);
+      const scale = Math.min(dpr, 4096/(margin*Math.max(cam.width,cam.height)));
+      const w = Math.ceil(cam.width*scale*margin), h = Math.ceil(cam.height*scale*margin);
+      if (!this.surface || this.surface.width!==w || this.surface.height!==h) {
+        this.surface?.destroy();
+        this.surface = dev.createTexture(w,h,'rgba8','linear-clamp');
+      }
+    }
     dev.writeBuffer(this.drawBuf, 0, this.draws.subarray(0, (this.drawCount * DRAW_STRIDE) / 4));
 
     // Shade is redrawn every frame while anything in view changes; a still view only has swaying
@@ -323,7 +372,7 @@ export class Renderer {
     }
 
     const water = grade(FILLS[0].color, env, 'water');
-    dev.pass({ label: 'main', clearColor: [...water, 1], clearDepth: true }, (p) => {
+    const paint = (p: RenderPass) => {
       p.setTexture(2, this.grainTex);
       p.setPipeline(this.pipes.fill);
       for (const { t, d } of tileDraws) if (t.fillV) { this.bind(p, d); p.setVertexBuffer(0, t.fillV); p.setIndexBuffer(t.fillI!, 'uint32'); p.drawIndexed(t.head!.fillCount); }
@@ -343,7 +392,24 @@ export class Renderer {
         p.setPipeline(this.pipes.route); p.setVertexBuffer(0, this.routeV); p.setIndexBuffer(this.routeI!, 'uint32');
         for (const d of [routeGlow, routeCore]) { this.bind(p, d); p.drawIndexed(this.routeCount); }
       }
+    };
+    if (hills) {
+      this.painting = true;
+      dev.pass({label:'surface', target:{color:this.surface!}, clearColor:[...water,1]}, paint);
+      this.painting = false;
+    }
+    dev.pass({ label: 'main', clearColor: [...water, 1], clearDepth: true }, (p) => {
+      p.setTexture(3, this.elevationTex);
+      if (hills) {
+        p.setPipeline(this.pipes.terrain);
+        this.bind(p,0);
+        p.setTexture(0,this.surface!);
+        p.setVertexBuffer(0,hills.v);
+        p.setIndexBuffer(hills.i,'uint16');
+        p.drawIndexed(hills.count);
+      } else paint(p);
       p.setTexture(0, this.shadowTex);
+      p.setTexture(2, this.grainTex);
       p.setPipeline(this.pipes.model); this.drawModels(p, false);
       if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); }
       p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.draw(p);
@@ -353,7 +419,7 @@ export class Renderer {
   }
 
   private bind(p: RenderPass, draw: number) {
-    p.setUniforms(0, this.frameBuf, 0, FRAME_FLOATS * 4);
+    p.setUniforms(0, this.painting ? this.hills!.frame : this.frameBuf, 0, FRAME_FLOATS * 4);
     p.setUniforms(1, this.drawBuf, draw * DRAW_STRIDE, 48);
   }
   private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false) {
@@ -368,7 +434,7 @@ export class Renderer {
     }
   }
   private near(vp: Mat4, cam: Camera, x: number, y: number, r: number) {
-    const [sx, sy] = project(vp, x, y, 0, cam.width, cam.height), m = r + 60;
+    const [sx, sy] = project(vp, x, y, cam.heightAt(x, y), cam.width, cam.height), m = r + 60;
     return sx > -m && sx < cam.width + m && sy > -m && sy < cam.height + m;
   }
   /** Orthographic sun fitted to the visible ground, snapped to texels so shadows don't crawl. */
@@ -407,7 +473,10 @@ export class Renderer {
       n.seen = false;
       if (n.show <= 0.01) continue;
       let [x, y] = cam.toWorld(d.x, d.y);
-      const unit = this.scene.unit(n, this.sized, this.mpw) * n.show;
+      const start = dyn.length;
+      // it rises to its full size out of the ground, or grows into it
+      const rise = this.city.rise ? smoothstep(0, 1, n.show) : 1, grow = this.city.rise ? 1 : n.show;
+      const unit = this.scene.unit(n, this.sized, this.mpw) * grow;
       const reach = Math.max(d.span * ppm * 0.6, d.radius * unit) + d.height * unit;
       if (!near(x, y, reach)) continue;
       // a dropped pin is its own marker: no glow, no ring
@@ -418,10 +487,11 @@ export class Renderer {
         put(base.model, x, y, d.rot, unit, { tint: wall, mark, lift: n.lift, front: bias });
         put(trade.front, x, y, d.rot, unit, { tint: this.tint(trade.color), lift: n.lift, front: bias });
         x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
-        put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit, front: 255, mark: mark * 0.5, tint: MARK_TINT });
-      } else dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary ? face : d.rot, span: d.span * n.show, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1 });
+        put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
+      } else dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1 });
       if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 });
-      const [sx, sy] = project(vp, x, y, 0, cam.width, cam.height), [, top] = project(vp, x, y, d.height * unit + n.lift, cam.width, cam.height);
+      for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
+      const [sx, sy] = project(vp, x, y, cam.heightAt(x, y), cam.width, cam.height), [, top] = project(vp, x, y, cam.heightAt(x, y) + d.height * unit * rise + n.lift, cam.width, cam.height);
       n.seen = true; n.sx = sx; n.sy = sy; n.top = top; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.85);
     }
     if (z > 16.2) for (const [mx, my, rot] of this.manifest.entrances) {
@@ -431,10 +501,10 @@ export class Renderer {
     this.life.step(cam, env, dt, put, near, this.tiles.visible);
 
     dyn.sort((a, b) => Number(a.airborne) - Number(b.airborne) || a.model - b.model || Number(a.shadow) - Number(b.shadow));
-    const draw = this.pushDraw([0, 0, 1, 0, 1, ppm, 1, 1, z, GROW_ZOOMS, 0, 0]), dv = new DataView(this.dynData);
+    const draw = this.pushDraw([0, 0, 1, 0, 1, ppm, 1, 1, z, z, 0, 0]), dv = new DataView(this.dynData);
     for (let i = 0; i < dyn.length; i++) {
       const q = dyn[i], o = i * INSTANCE_STRIDE;
-      dv.setFloat32(o, q.x, true); dv.setFloat32(o + 4, -q.y, true); dv.setFloat32(o + 8, q.rot, true); dv.setFloat32(o + 12, -100, true);
+      dv.setFloat32(o, q.x, true); dv.setFloat32(o + 4, -q.y, true); dv.setFloat32(o + 8, q.rot, true); dv.setFloat32(o + 12, -(q.show ?? 1), true);
       dv.setFloat32(o + 16, q.span, true); dv.setFloat32(o + 20, 0, true); dv.setFloat32(o + 24, 0, true); dv.setFloat32(o + 28, q.unit, true);
       for (let k = 0; k < 3; k++) dv.setUint8(o + 32 + k, q.tint[k] * 255);
       dv.setUint8(o + 35, 255 * (1 - q.mark));
@@ -479,14 +549,14 @@ export class Renderer {
     if (z > TRAIN_SIGNS) for (const v of this.life.drawn) if (v.kind === 'train' && this.net.routes.has(v.route)) {
       let l = this.signs.get(v.route);
       if (!l) this.signs.set(v.route, (l = { text: v.route, x: 0, y: 0, kind: 'train', min: 0, max: 24, rank: 0, routes: [v.route] }));
-      const [x, y] = project(vp, v.x, v.y, v.top, W, H);
+      const [x, y] = project(vp, v.x, v.y, cam.heightAt(v.x, v.y) + v.top, W, H);
       if (x > -20 && y > -20 && x < W + 20 && y < H + 20) out.push({ label: l, x, y: y - 4, rank: 0 });
     }
     for (const l of this.scene.labels) {
       if (z < l.min || z > l.max) continue;
       const [wx, wy] = cam.toWorld(l.x, l.y);
       if (Math.abs(wx) > W * 1.6 || Math.abs(wy) > H * 2.2) continue;
-      const [sx, sy] = project(vp, wx, wy, 0, W, H);
+      const [sx, sy] = project(vp, wx, wy, cam.heightAt(wx, wy), W, H);
       if (sx < -120 || sy < -30 || sx > W + 120 || sy > H + 30) continue;
       out.push({ label: l, x: sx, y: sy, rank: l.rank });
     }

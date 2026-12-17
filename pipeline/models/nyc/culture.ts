@@ -1,7 +1,7 @@
 // Art on the street, and places known from films, photographs, records and paintings.
 // Same conventions as landmarks.ts: about 10 units across, -y is the front.
-import { archShape, Clay, ngon, rect, type V2, type V3 } from '../clay.ts';
-import { add, flag, P, ring, tree } from './landmarks.ts';
+import { archShape, Clay, ngon, rect, type V2, type V3 } from '../../clay.ts';
+import { add, flag, P, ring, tree } from '../landmark.ts';
 
 const SKIN = ['#8a5a3f', '#e8b894', '#c68a62', '#6b4331'], COATS = ['#d5473c', '#3f78b5', '#f0bd4f', '#4aa39a', '#7a4f8c', '#fbf5e8', '#3d3a40', '#ee8a3c'];
 const person = (c: Clay, x: number, y: number, z: number, i: number, k = 1, hat = '') => c.at(x, y, z, () => { c.scale(k); c.color(COATS[i % COATS.length]).cyl(0.24, 0, 0.78, { top: 0.15, seg: 8, bevel: 0.06 }); c.color(SKIN[(i * 3 + (i >> 2)) % 4]).ball(0.19, 0.95, 8, 6); if (hat) c.color(hat).cyl(0.27, 1.02, 0.06, { seg: 10, bevel: 0.02 }).cyl(0.17, 1.05, 0.19, { seg: 10, bevel: 0.05 }); });

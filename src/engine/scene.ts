@@ -25,7 +25,8 @@ export class Scene {
   searching = false;
   /** the model of a dropped pin */
   readonly dropped: number;
-  constructor(readonly manifest: MapManifest) {
+  /** `rise`: things are out or not, and take a moment to get there; otherwise they grow with the zoom */
+  constructor(readonly manifest: MapManifest, private rise: boolean) {
     this.dropped = this.modelIndex('pin-drop');
     this.nodes = manifest.nodes.map((n) => new SceneNode(n));
     for (const n of this.nodes) this.byId.set(n.data.id, n);
@@ -77,6 +78,7 @@ export class Scene {
   private ease(d: NodeData, zoom: number) { return d.full === undefined || zoom >= d.full ? 1 : 0.66 + 0.34 * Math.max(0, (zoom - d.birth) / (d.full - d.birth)) ** 2; }
   /** 0..1: how far grown in at this zoom. */
   private due(d: NodeData, zoom: number) {
+    if (this.rise) return zoom > d.birth && (!d.away || zoom < d.away[0] || zoom > d.away[1]) ? 1 : 0;
     const grown = (from: number) => Math.max(0, Math.min(1, (zoom - from) / GROW_ZOOMS));
     return d.away ? Math.max(grown(d.birth) * (1 - grown(d.away[0] - GROW_ZOOMS)), grown(d.away[1])) : grown(d.birth);
   }
@@ -92,7 +94,8 @@ export class Scene {
       // a dropped pin is already a marker, so it just stands there
       const plain = d.model === this.dropped, pop = plain ? 0 : n.selected ? 1 : n.matched ? 0.5 : n.hovered ? 0.35 : 0, lift = plain ? 0 : (n.selected ? 10 : 0) + (n.marked ? 11 : 0) + (n.matched ? 4 : 0);
       // growth that only follows the zoom tracks it exactly; state changes ease
-      if (Math.abs(show - n.show) > 0.02 && n.show !== show) { n.show = approach(n.show, show, k); busy ||= n.show !== show; } else n.show = show;
+      if (this.rise) { n.show += Math.sign(show - n.show) * Math.min(Math.abs(show - n.show), dt / 280); busy ||= n.show !== show; }
+      else if (Math.abs(show - n.show) > 0.02 && n.show !== show) { n.show = approach(n.show, show, k); busy ||= n.show !== show; } else n.show = show;
       n.pop = approach(n.pop, pop, k); n.lift = approach(n.lift, lift, k);
       if (n.pop !== pop || n.lift !== lift) busy = true;
       if (n.temporary && show === 0 && n.show === 0) this.remove(n);

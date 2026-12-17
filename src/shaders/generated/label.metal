@@ -7,6 +7,9 @@ using metal::uint;
 struct type_2 {
     metal::float4 inner[32];
 };
+struct type_3 {
+    metal::float4 inner[4];
+};
 struct Frame {
     metal::float4x4 view_proj;
     metal::float4x4 light_view_proj;
@@ -32,6 +35,8 @@ struct Frame {
     type_2 fill_style;
     type_2 line_color;
     type_2 line_casing;
+    type_3 zoom_history;
+    metal::float4 rise;
 };
 struct Draw {
     metal::float4 origin;
@@ -119,9 +124,13 @@ vertex vs_mainOutput vs_main(
     float _e8 = frame.viewport.x;
     float _e18 = frame.viewport.y;
     o.pos = metal::float4(((pos.x / _e8) * 2.0) - 1.0, 1.0 - ((pos.y / _e18) * 2.0), 0.0, 1.0);
+    metal::float4 _e29 = o.pos;
+    float _e34 = frame.viewport.w;
+    metal::float4 _e39 = o.pos;
+    o.pos = metal::float4(_e29.xy * metal::min(1.0, _e34), _e39.zw);
     o.uv = uv;
-    VOut _e28 = o;
-    const auto _tmp = _e28;
+    VOut _e43 = o;
+    const auto _tmp = _e43;
     return vs_mainOutput { _tmp.pos, _tmp.uv };
 }
 

@@ -7,6 +7,9 @@ using metal::uint;
 struct type_3 {
     metal::float4 inner[32];
 };
+struct type_4 {
+    metal::float4 inner[4];
+};
 struct Frame {
     metal::float4x4 view_proj;
     metal::float4x4 light_view_proj;
@@ -32,6 +35,8 @@ struct Frame {
     type_3 fill_style;
     type_3 line_color;
     type_3 line_casing;
+    type_4 zoom_history;
+    metal::float4 rise;
 };
 struct Draw {
     metal::float4 origin;
@@ -113,13 +118,54 @@ bool world_in_part(
 
 float grow_factor(
     float birth,
+    constant Frame& frame,
     constant Draw& draw
 ) {
-    float _e4 = draw.misc.x;
-    float _e9 = draw.misc.y;
-    float t = metal::clamp((_e4 - birth) / _e9, 0.0, 1.0);
-    float u = 1.0 - t;
-    return (1.0 - ((u * u) * u)) + (((0.22 * t) * u) * u);
+    metal::float4 count = metal::float4(0.0);
+    int i = 0;
+    if (birth <= 0.0) {
+        return -(birth);
+    }
+    float _e7 = frame.rise.x;
+    if (_e7 == 0.0) {
+        float _e13 = draw.misc.x;
+        float _e18 = draw.misc.y;
+        float t = metal::clamp((_e13 - birth) / _e18, 0.0, 1.0);
+        float u = 1.0 - t;
+        return (1.0 - ((u * u) * u)) + (((0.22 * t) * u) * u);
+    }
+    float _e37 = draw.misc.x;
+    if (birth < _e37) {
+        return 1.0;
+    }
+    float _e43 = draw.misc.y;
+    if (birth >= _e43) {
+        return 0.0;
+    }
+    uint2 loop_bound = uint2(4294967295u);
+    bool loop_init = true;
+    while(true) {
+        if (metal::all(loop_bound == uint2(0u))) { break; }
+        loop_bound -= uint2(loop_bound.y == 0u, 1u);
+        if (!loop_init) {
+            int _e69 = i;
+            i = as_type<int>(as_type<uint>(_e69) + as_type<uint>(1));
+        }
+        loop_init = false;
+        int _e51 = i;
+        if (_e51 < 4) {
+        } else {
+            break;
+        }
+        {
+            metal::float4 _e54 = count;
+            int _e61 = i;
+            metal::float4 _e63 = frame.zoom_history.inner[_e61];
+            count = _e54 + metal::select(metal::float4(0.0), metal::float4(1.0), _e63 > metal::float4(birth));
+        }
+    }
+    metal::float4 _e71 = count;
+    return metal::smoothstep(0.0, 1.0, metal::dot(_e71, metal::float4(0.0625)));
 }
 
 metal::float3 model_whole(
@@ -150,54 +196,55 @@ metal::float3 model_whole(
     metal::float3 dims = ((((fit * BUILDING_BASE) * metal::pow(safe / metal::float3(10.0), metal::float3(_e53))) * _e60) * metal::float3(0.5, 0.5, _e65)) * metal::step(metal::float3(0.002), v_1.idims.xyz);
     float _e85 = draw.size.x;
     metal::float3 detail = ((static_cast<metal::float3>(v_1.offset.xyz) / metal::float3(256.0)) * _e85) * v_1.idims.w;
-    float _e92 = grow_factor(v_1.ipos.w, draw);
-    p_2 = (((v_1.anchor.xyz * dims) + detail) + metal::float3(0.0, dims.y, 0.0)) * _e92;
+    float _e92 = grow_factor(v_1.ipos.w, frame, draw);
+    float _e109 = frame.rise.x;
+    p_2 = (((v_1.anchor.xyz * dims) + detail) + metal::float3(0.0, dims.y, 0.0)) * metal::float3(metal::float2(metal::mix(_e92, 0.76 + (0.24 * _e92), _e109)), _e92);
     float kind = metal::floor(v_1.iextra.y);
     float t_1 = frame.env.x;
     float ph = metal::fract(v_1.iextra.y) * 6.2832;
     if (kind == 2.0) {
         float r = metal::sin((t_1 * 1.3) + ph) * 0.09;
         float q_1 = metal::sin((t_1 * 0.9) + (ph * 1.7)) * 0.05;
-        float _e133 = p_2.x;
-        float _e135 = p_2.y;
-        float _e137 = p_2.z;
-        float _e141 = p_2.z;
-        float _e143 = p_2.y;
-        float _e147 = p_2.x;
-        p_2 = metal::float3(_e133, _e135 - (_e137 * r), ((_e141 + (_e143 * r)) + (_e147 * q_1)) + ((metal::sin((t_1 * 1.1) + ph) * 0.35) * v_1.idims.w));
+        float _e144 = p_2.x;
+        float _e146 = p_2.y;
+        float _e148 = p_2.z;
+        float _e152 = p_2.z;
+        float _e154 = p_2.y;
+        float _e158 = p_2.x;
+        p_2 = metal::float3(_e144, _e146 - (_e148 * r), ((_e152 + (_e154 * r)) + (_e158 * q_1)) + ((metal::sin((t_1 * 1.1) + ph) * 0.35) * v_1.idims.w));
     } else {
         if (kind == 3.0) {
-            float _e164 = p_2.z;
-            float _e166 = p_2.y;
-            p_2.z = _e164 + (metal::abs(_e166) * ((metal::sin((t_1 * 9.0) + ph) * 0.55) + 0.15));
+            float _e175 = p_2.z;
+            float _e177 = p_2.y;
+            p_2.z = _e175 + (metal::abs(_e177) * ((metal::sin((t_1 * 9.0) + ph) * 0.55) + 0.15));
         } else {
             if (kind == 4.0) {
                 float k = 1.0 + (0.05 * metal::sin(t_1 * 3.0));
-                metal::float3 _e187 = p_2;
-                float _e191 = p_2.z;
-                p_2 = metal::float3(_e187.xy * k, _e191);
+                metal::float3 _e198 = p_2;
+                float _e202 = p_2.z;
+                p_2 = metal::float3(_e198.xy * k, _e202);
             }
         }
     }
-    float _e194 = p_2.z;
-    p_2.z = _e194 + v_1.iextra.x;
+    float _e205 = p_2.z;
+    p_2.z = _e205 + v_1.iextra.x;
     float c = metal::cos(v_1.ipos.z);
     float s = metal::sin(v_1.ipos.z);
-    metal::float2 _e206 = tile_to_world(v_1.ipos.xy, draw);
-    float _e208 = p_2.x;
-    float _e211 = p_2.y;
-    float _e215 = p_2.x;
-    float _e218 = p_2.y;
-    xy = _e206 + metal::float2((_e208 * c) - (_e211 * s), (_e215 * s) + (_e218 * c));
+    metal::float2 _e217 = tile_to_world(v_1.ipos.xy, draw);
+    float _e219 = p_2.x;
+    float _e222 = p_2.y;
+    float _e226 = p_2.x;
+    float _e229 = p_2.y;
+    xy = _e217 + metal::float2((_e219 * c) - (_e222 * s), (_e226 * s) + (_e229 * c));
     if (kind == 1.0) {
-        metal::float2 _e226 = xy;
-        float _e239 = p_2.z;
-        float _e246 = frame.sky.z;
-        xy = _e226 + (((metal::float2(metal::sin((t_1 * 1.4) + ph), metal::cos((t_1 * 1.1) + (ph * 1.3))) * _e239) * 0.035) * _e246);
+        metal::float2 _e237 = xy;
+        float _e250 = p_2.z;
+        float _e257 = frame.sky.z;
+        xy = _e237 + (((metal::float2(metal::sin((t_1 * 1.4) + ph), metal::cos((t_1 * 1.1) + (ph * 1.3))) * _e250) * 0.035) * _e257);
     }
-    metal::float2 _e249 = xy;
-    float _e251 = p_2.z;
-    return metal::float3(_e249, _e251);
+    metal::float2 _e260 = xy;
+    float _e262 = p_2.z;
+    return metal::float3(_e260, _e262);
 }
 
 float cut_height(

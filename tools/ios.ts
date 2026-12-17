@@ -2,7 +2,7 @@
 // one namespace per shader so they can live in a single library.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { latToY, lonToX, metersPerWorld } from '../src/shared/geo.ts';
-import { CENTER } from '../src/shared/region.ts';
+import { CITIES } from '../src/shared/cities.ts';
 import { BUILDING_BASE, FILLS, GROW_ZOOMS, LINE_CLASSES, SIDEWALK, TABLES, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../src/shared/style.ts';
 
 const APP = 'ios/ClayMap';
@@ -17,7 +17,7 @@ console.log(`style.json and ${files.length} shaders → ${APP}/Generated`);
 
 // Tiles in the app bundle: all of them, or with --near every wide view plus full detail around
 // the centre, streaming the rest from TileServer.
-const SRC = 'public/tiles', OUT = 'ios/Resources/tiles', NEAR = 5000;
+const CENTER = CITIES.nyc.center, SRC = 'public/tiles/nyc', OUT = 'ios/Resources/tiles', NEAR = 5000;
 if (existsSync(`${SRC}/map.json`)) {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });

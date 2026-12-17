@@ -1,0 +1,101 @@
+[
+  {
+    "name": "Mission District",
+    "lon": -122.416,
+    "lat": 37.758,
+    "borough": "San Francisco",
+    "rank": 1,
+    "blurb": "Walk the mural-lined alleys between Mission and Valencia, then head west to the slopes of Dolores Park.",
+    "facts": []
+  },
+  {
+    "name": "Castro",
+    "lon": -122.435,
+    "lat": 37.76,
+    "borough": "San Francisco",
+    "rank": 1,
+    "blurb": "A rainbow flag marks the meeting of Castro and Market in the heart of the city\u2019s LGBTQ community.",
+    "facts": []
+  },
+  {
+    "name": "Chinatown",
+    "lon": -122.407,
+    "lat": 37.794,
+    "borough": "San Francisco",
+    "rank": 1,
+    "blurb": "Lanterns hang over Grant Avenue a block uphill from the Financial District.",
+    "facts": []
+  },
+  {
+    "name": "North Beach",
+    "lon": -122.41,
+    "lat": 37.8,
+    "borough": "San Francisco",
+    "rank": 1,
+    "blurb": "Caf\u00e9s and Italian bakeries line Columbus Avenue near Washington Square.",
+    "facts": []
+  },
+  {
+    "name": "Haight-Ashbury",
+    "lon": -122.448,
+    "lat": 37.77,
+    "borough": "San Francisco",
+    "rank": 1,
+    "blurb": "Vintage shops and painted Victorians lead west to Golden Gate Park.",
+    "facts": []
+  },
+  {
+    "name": "Sunset District",
+    "lon": -122.49,
+    "lat": 37.753,
+    "borough": "San Francisco",
+    "rank": 1,
+    "blurb": "Rows of pastel houses stretch downhill toward Ocean Beach.",
+    "facts": []
+  },
+  {
+    "name": "Richmond District",
+    "lon": -122.483,
+    "lat": 37.78,
+    "borough": "San Francisco",
+    "rank": 1,
+    "blurb": "Clement Street runs between the Presidio and Golden Gate Park.",
+    "facts": []
+  },
+  {
+    "name": "SoMa",
+    "lon": -122.402,
+    "lat": 37.778,
+    "borough": "San Francisco",
+    "rank": 1,
+    "blurb": "Long blocks of warehouses, museums and towers run diagonally south of Market Street.",
+    "facts": []
+  },
+  {
+    "name": "Marina District",
+    "lon": -122.438,
+    "lat": 37.802,
+    "borough": "San Francisco",
+    "rank": 1,
+    "blurb": "The waterfront green looks out toward Alcatraz and the Golden Gate.",
+    "facts": []
+  },
+  {
+    "name": "Hayes Valley",
+    "lon": -122.424,
+    "lat": 37.776,
+    "borough": "San Francisco",
+    "rank": 1,
+    "blurb": "Small shops and sidewalk caf\u00e9s surround Patricia\u2019s Green.",
+    "facts": []
+  },
+  {
+    "name": "Japantown",
+    "lon": -122.4306,
+    "lat": 37.7865,
+    "borough": "San Francisco",
+    "rank": 2,
+    "blurb": "From the Peace Pagoda, follow Buchanan Street north past restaurants and shops to the red torii gate.",
+    "facts": []
+  }
+]

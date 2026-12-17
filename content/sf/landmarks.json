@@ -1,0 +1,50 @@
+{
+  "golden-gate": {
+    "blurb": "International Orange towers frame the passage from the Pacific into San Francisco Bay.",
+    "links": []
+  },
+  "coit": {
+    "blurb": "A fluted concrete tower crowns Telegraph Hill. Look inside for murals of California life in the 1930s.",
+    "links": []
+  },
+  "pyramid": {
+    "blurb": "A pale spire rises above the redwoods tucked into the park at its base.",
+    "links": []
+  },
+  "salesforce": {
+    "blurb": "The rounded glass tower stands beside the rooftop gardens of Salesforce Park.",
+    "links": []
+  },
+  "ferry": {
+    "blurb": "A clock tower marks the foot of Market Street. The long hall opens onto the ferry slips.",
+    "links": []
+  },
+  "palace": {
+    "blurb": "A terracotta dome rises above a ring of columns beside the Marina lagoon.",
+    "links": []
+  },
+  "city-hall": {
+    "blurb": "The gilded dome faces Civic Center Plaza across Polk Street.",
+    "links": []
+  },
+  "sutro": {
+    "blurb": "Three striped antenna masts rise above the ridge between Twin Peaks and Mount Sutro.",
+    "links": []
+  },
+  "alcatraz": {
+    "blurb": "The old cellhouse and lighthouse stand above the rocky shoreline of the island.",
+    "links": []
+  },
+  "conservatory": {
+    "blurb": "White glass galleries shelter tropical plants along the eastern end of Golden Gate Park.",
+    "links": []
+  },
+  "painted": {
+    "blurb": "A row of colorful Victorian houses looks across Steiner Street toward Alamo Square.",
+    "links": []
+  },
+  "peace-plaza": {
+    "blurb": "Five circular roofs rise above Japantown Peace Plaza. The Peace Pagoda stands between the two wings of Japan Center.",
+    "links": []
+  }
+}

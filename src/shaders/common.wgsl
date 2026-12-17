@@ -15,7 +15,7 @@ struct Frame {
   grain_a: vec4<f32>,       // xy offset, z scale, w weight of octave b
   grain_b: vec4<f32>,       // xy offset, z scale
   ground_rect: vec4<f32>,   // world-px rect covered by the view
-  viewport: vec4<f32>,      // css px w, h; height buildings are cut at, px (0 = whole)
+  viewport: vec4<f32>,      // css px w, h; height buildings are cut at, px (0 = whole); how much more than the screen is drawn
   env: vec4<f32>,           // time s, night 0..1, wet 0..1, settled snow 0..1
   sky: vec4<f32>,           // cloud cover, fog, wind, transit focus (dims everything else)
   fall: vec4<f32>,          // rain, snowfall, shadow samples (0 none, 1 few, 2 full), clay grain on/off
@@ -25,11 +25,13 @@ struct Frame {
   fill_style: array<vec4<f32>, 32>,   // pattern
   line_color: array<vec4<f32>, 32>,   // rgb, width px
   line_casing: array<vec4<f32>, 32>,  // rgb, profile
+  zoom_history: array<vec4<f32>, 4>,  // the last moments' zooms, for rising
+  rise: vec4<f32>,          // 1 = objects rise out of the ground and fade in once due, 0 = their size follows the zoom
 };
 struct Draw {
   origin: vec4<f32>,  // world-px of the tile's north-west corner, z = tile size px
   size: vec4<f32>,    // px per detail metre, px per footprint metre, pow, height boost
-  misc: vec4<f32>,    // zoom for growth, grow length, line mode, part of the tile to draw (see in_part)
+  misc: vec4<f32>,    // how far zoom has got objects (see grow_factor) x2, line mode, part of the tile to draw (see in_part)
 };
 @group(0) @binding(0) var<uniform> frame: Frame;
 @group(0) @binding(1) var<uniform> draw: Draw;

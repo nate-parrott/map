@@ -5,9 +5,10 @@
 // there is always room) and add candidates that now fit between roads, water,
 // landmarks and each other at their *exaggerated* size. Tiles then hold a strict
 // superset of their parent's objects: no popping and no overlaps at any zoom.
-import { buildingGap, buildingShare, isShopping, isStreet, buildingSize, effectiveMeters, fillKind, landmarkUnit, leafZoom, lineClass, lineWidth, pinUnit, POI_SCALE, snug, venueUnit } from '../src/shared/style.ts';
+import { buildingGap, isShopping, isStreet, buildingSize, effectiveMeters, fillKind, landmarkUnit, leafZoom, lineClass, lineWidth, pinUnit, POI_SCALE, snug, stops, venueUnit } from '../src/shared/style.ts';
 import { TILE_PX } from '../src/shared/geo.ts';
 import { MAX_LEVEL, type TileId } from '../src/shared/region.ts';
+import { TUNE } from './city.ts';
 import { protoIndex } from './models/prototypes.ts';
 import { Grid } from './raster.ts';
 import type { Line, Pt, SourceTile } from './osm.ts';
@@ -42,6 +43,7 @@ const hex = (h: string): [number, number, number] => { const n = parseInt(h.slic
 const pick = <T>(a: readonly T[], t: number) => a[Math.min(a.length - 1, Math.floor(t * a.length))];
 
 const TINTS = {
+  pastel: ['#88b4b0', '#f3cb88', '#adc3df', '#e9a89e', '#d8b5cd', '#98b6a1', '#e9debd', '#85a5c4'].map(hex),
   row: ['#a8654a', '#bd7654', '#c98a66', '#9a624e', '#d6aa84', '#dec9a6', '#b95a45', '#b48562', '#d3ad8a', '#8f5f52'].map(hex),
   house: ['#f3dcb4', '#e9b79a', '#b9d3c4', '#f4e8cf', '#d9a98a', '#bcd0dc', '#f0cf9a', '#e6c3b0'].map(hex),
   brick: ['#c46a4c', '#d58d63', '#b9604a', '#e2b98c', '#cf7d5a', '#e9cfa2', '#a96350'].map(hex),
@@ -227,7 +229,7 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
 
     // --- buildings
     const pad = buildingGap(s) * px;
-    const share = buildingShare(s);
+    const share = stops(TUNE.share, s);
     const real = s >= 17.4, spread = Math.max(0, Math.min(1, (15.7 - s) / 1.2)), likely = (b: Building) => share * (1 + (b.weight - 1) * spread);
     for (const b of local) {
       if (b.done || b.rank > likely(b) * (b.notable ? 5 : 1) || !inLevel(b.x, b.y)) continue;
@@ -259,7 +261,7 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
     // smaller and closer together. Before z14 anything may, as small cover around the bigger models:
     // sparse at z13, where the landmarks lead, and filling in towards z14.
     const wide = Math.max(0, Math.min(1, (14.2 - s) / 0.8)), cover = s < 14, extra = wide * (5 - 3 * Math.max(0, Math.min(1, 14 - s)));
-    if (s < 15.5 && share) for (const b of local) {
+    if (s >= TUNE.fill && s < 15.5 && share) for (const b of local) {
       if (b.done || (!cover && b.weight < 1.25 && b.tall < 0.2 && b.area < 1500) || b.rank > likely(b) * (1 + extra * b.weight) || !inLevel(b.x, b.y)) continue;
       const rot = Math.atan2(b.ay, b.ax), W = (effectiveMeters(b.w, bs.pow) * bs.unit * px) / 2, D = (effectiveMeters(b.d, bs.pow) * bs.unit * px) / 2;
       for (const fit of cover ? [0.62, 0.5, 0.4] : [0.85, 0.7, 0.55]) {
@@ -272,7 +274,7 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
     }
 
     // --- stand-ins where we have no individual footprints
-    if (s >= 13 && s <= 14) {
+    if (s >= TUNE.standIns[0] && s <= TUNE.standIns[1]) {
       const step = 34 * px;
       for (let y = cy0; y < cy1; y += step) for (let x = cx0; x < cx1; x += step) {
         const cx = x + rand() * step, cy = y + rand() * step, r0 = rand(), r1 = rand(), r2 = rand();
@@ -409,6 +411,7 @@ export function makeBuilding(b: Building, s: number): Instance {
   else if (h >= 36) { proto = r < 0.3 ? 'slabTower' : r < 0.5 ? 'stoneTower' : r < 0.62 ? 'glassTower' : 'midrise'; tints = proto === 'glassTower' ? TINTS.glass : proto === 'stoneTower' ? TINTS.stone : TINTS.brick; }
   else if (b.use === USE.industrial || (a > 1100 && h < 14)) { proto = r < 0.28 && a > 300 ? 'factory' : 'warehouse'; tints = TINTS.ware; if (a < 220) proto = 'lowrise'; }
   else if (h >= 20) { proto = r < 0.5 ? 'midrise' : r < 0.75 ? 'slabTower' : 'lowrise'; tints = r2 < 0.4 ? TINTS.stone : TINTS.brick; }
+  else if (TUNE.victorian && w < 14 && a < 310 && h < 15 && !isShopping(cls)) { proto = r < 0.55 ? 'sfGable' : 'sfMarina'; tints = TINTS.pastel; }
   else if (Math.min(w, d) <= 9.2 && h >= 7.6 && a < 260) {
     proto = isShopping(cls) ? `shopRow${1 + Math.floor(r * 3)}` : cls >= lineClass.tertiary && isStreet(cls) && r < 0.2 ? 'shop' : r < 0.28 + hood * 0.3 ? 'bay' : 'brownstone';
     tints = TINTS.row;

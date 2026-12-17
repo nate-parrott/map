@@ -1,5 +1,6 @@
 // The moving city. Live vehicles come from the host app as plain data; boats, birds, clouds
 // and planes are simulated here as functions of time, so any backend gets the same city.
+import type { City } from '../shared/cities.ts';
 import type { MapManifest } from '../shared/format.ts';
 import { lineWidth, pxPerMeter, TRANSIT_WIDTH, stops, trainUnit, vehicleUnit } from '../shared/style.ts';
 import { latToY, lonToX } from '../shared/geo.ts';
@@ -39,13 +40,13 @@ export class Life {
   /** id of the vehicle whose card is open */
   selected: string | null = null;
 
-  constructor(private m: MapManifest, private net: TransitNet, private mpw: number) {
+  constructor(private m: MapManifest, private net: TransitNet, private mpw: number, beyond: City['runway']) {
     this.pacer = new Pacer(net);
     this.ids = Object.fromEntries(m.models.map((x, i) => [x.name, i]));
-    // the longest strip of each airport, plus Newark's, which lies outside the detailed area
+    // the longest strip of each airport, plus one outside the detailed area
     const by = new Map<string, (typeof m.runways)[number]>();
     for (const r of m.runways) { const o = by.get(r.airport); if (!o || Math.hypot(r.x1 - r.x0, r.y1 - r.y0) > Math.hypot(o.x1 - o.x0, o.y1 - o.y0)) by.set(r.airport, r); }
-    this.strips = [...by.values(), { x0: lonToX(-74.1800), y0: latToY(40.6777), x1: lonToX(-74.1665), y1: latToY(40.7050) }];
+    this.strips = [...by.values(), { x0: lonToX(beyond[0][0]), y0: latToY(beyond[0][1]), x1: lonToX(beyond[1][0]), y1: latToY(beyond[1][1]) }];
   }
 
   step(cam: Camera, env: Env, dt: number, put: Put, visible: (x: number, y: number, r: number) => boolean, tiles: Tile[]) {

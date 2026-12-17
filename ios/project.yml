@@ -28,8 +28,8 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSLocationWhenInUseUsageDescription: Shows where you are on the map and gives directions from there.
         CADisableMinimumFrameDurationOnPhone: true
-        # tiles that aren't bundled come from here; point it at wherever public/tiles is hosted
-        TileServer: http://localhost:5199/tiles
+        # tiles that aren't bundled come from here; point it at wherever public/tiles/nyc is hosted
+        TileServer: http://localhost:5199/tiles/nyc
         NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
     settings:
       base:

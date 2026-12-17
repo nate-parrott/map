@@ -1,11 +1,7 @@
 // Finds z-fighting before it ships: different-coloured faces that lie on the same plane,
-// overlap and look the same way. Run with `npx tsx tools/coplanar.ts`.
+// overlap and look the same way. Run with `npx tsx tools/coplanar.ts [sf]`.
 import { type Clay } from '../pipeline/clay.ts';
-import { LANDMARKS } from '../pipeline/models/landmarks.ts';
-import '../pipeline/models/landmarks-more.ts';
-import '../pipeline/models/landmarks-culture.ts';
-import { PROTOS } from '../pipeline/models/prototypes.ts';
-import '../pipeline/models/pins.ts';
+import { LANDMARKS, PROTOS } from '../pipeline/models/index.ts';
 
 type V3 = [number, number, number];
 const NEAR = 0.035; // model units; below this the depth buffer can't separate them far out

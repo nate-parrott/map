@@ -1,8 +1,8 @@
 // Things that stand for something: venue pins (little cake stands with an icon on top),
 // stations, vehicles and wildlife. About 8 units across; -y faces the viewer.
 import { archShape, Clay, ngon, rect, type V2, type V3 } from '../clay.ts';
-import { jet } from './landmarks.ts';
-import { indexProtos, prop } from './prototypes.ts';
+import { jet } from './landmark.ts';
+import { prop } from './prototypes.ts';
 
 const C = { cream: '#fbf3e2', dark: '#3d3a40', wood: '#a8703f', gold: '#f0bd4f', red: '#d5473c', green: '#6fae4e', teal: '#3f9d95', blue: '#3f78b5', pink: '#f08aa0', brown: '#7a4a32', crust: '#d99b4e', white: '#fffaf0', steel: '#aab6bd', plum: '#7a4f8c' };
 // A venue is a little building in the local style (a "base"), a street front in its trade's
@@ -256,4 +256,3 @@ prop('car', (c) => {
   c.color(TINT, 1).at(-0.3, 0, 0, () => c.box(1.9, 1.5, 1.36, 0.22, { bevel: 0.14, r: 0.35 }));
   c.glow(true).color('#fff3c4'); for (const s of [-1, 1]) c.at(2.14, s * 0.6, 0.62, () => c.ball(0.17, 0, 8, 5)); c.color('#ff4a36'); for (const s of [-1, 1]) c.at(-2.14, s * 0.62, 0.66, () => c.ball(0.15, 0, 8, 5)); c.glow(false);
 }, 2);
-indexProtos();
