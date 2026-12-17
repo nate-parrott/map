@@ -1,5 +1,6 @@
 import '@fontsource-variable/fredoka';
 import './style.css';
+import { loadElevation } from './elevation.ts';
 import { Camera } from '../engine/camera.ts';
 import { nightness } from '../engine/env.ts';
 import { FULL_QUALITY, Renderer } from '../engine/renderer.ts';
@@ -26,9 +27,15 @@ const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply());
 let dpr = perf.ratio;
 const device = new WebGL2Device(canvas, perf.s.msaa);
-const renderer = await Renderer.create(device, '/tiles', rasterizeText, Math.min(2, native), perf.s);
+const terrain = params.has('flat') ? undefined : loadElevation().catch(e => {
+  console.warn('Elevation tiles unavailable', e);
+  return undefined;
+});
+const renderer = await Renderer.create(device, './tiles', rasterizeText, Math.min(2, native), perf.s);
 
 const cam = new Camera();
+cam.elevation = await terrain;
+renderer.setElevation(cam.elevation);
 cam.towers = renderer.towers;
 const roots = renderer.tiles.roots;
 const n0 = 2 ** renderer.manifest.minLevel, inset = 1.7;
@@ -39,7 +46,7 @@ cam.bounds = {
 function readHash() {
   const h = location.hash.slice(1).split('/').map(Number);
   if (h.length >= 3 && h.every(Number.isFinite)) { cam.zoom = h[0]; cam.y = latToY(h[1]); cam.x = lonToX(h[2]); cam.bearing = h[3] ?? 0; cam.tilt = h[4] ?? 0; }
-  else { cam.x = lonToX(CENTER.lon); cam.y = latToY(CENTER.lat); cam.zoom = mobile ? 14.6 : 15; }
+  else { cam.x = lonToX(CENTER.lon); cam.y = latToY(CENTER.lat); cam.zoom = mobile ? 13 : 12.7; }
   cam.clampCenter();
 }
 readHash();
@@ -60,7 +67,7 @@ const settings = new Settings(() => { renderer.relabel(); invalidate(); });
 await settings.apply();
 const ui = new Ui(renderer, cam, input, live, skies, invalidate);
 Object.assign(renderer.env, skies.target());
-if (!params.has('nolive')) live.start();
+// Static SF transit uses scheduled running times.
 
 function apply() {
   renderer.setQuality(perf.s);

@@ -51,7 +51,7 @@ export const cutMeters = (zoom: number) => { const t = Math.max(0, Math.min(1, (
  * How many real buildings may stand, and how far apart (px). Several neighbourhoods in view:
  * a scattering for texture. One neighbourhood: enough to catch its character. Street: all of them.
  */
-export const buildingShare = (zoom: number) => stops([[11.7, 0], [12, 0.0014], [12.4, 0.003], [13.2, 0.004], [14, 0.011], [14.5, 0.025], [14.8, 0.045], [15.2, 0.14], [15.7, 0.5], [16, 0.6], [16.5, 0.8], [17, 1]], zoom);
+export const buildingShare = (zoom: number) => stops([[12.75, 0], [13, 0.00032], [13.4, 0.0015], [14, 0.011], [14.5, 0.025], [14.8, 0.045], [15.2, 0.14], [15.7, 0.5], [16, 0.6], [16.5, 0.8], [17, 1]], zoom);
 export const buildingGap = (zoom: number) => stops([[11.7, 12], [12.4, 15], [13.2, 28], [13.6, 34], [14, 29], [14.5, 22], [14.8, 16], [15.2, 9], [15.7, 2], [16, 1.2], [16.5, 0.4], [17, 0]], zoom);
 /**
  * A building that has no room yet stands smaller than it is until there is (also in model_vertex.wgsl):
@@ -168,8 +168,6 @@ export const fillKind = Object.fromEntries(FILLS.map((f, i) => [f.name, i])) as 
  */
 export const leafZoom = (level: number) => Math.min(16.6, level + 3.2);
 
-/** Instances spend this many zoom levels growing from nothing to full size after `birth`. */
-export const GROW_ZOOMS = 0.3;
 
 export function hexToLinear(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);
@@ -183,3 +181,6 @@ export function hexToRgb(hex: string): [number, number, number] {
 
 /** The raw tables, for renderers in other languages (see tools/ios.ts). */
 export const TABLES = { buildingPx: BUILDING_PX, propPx: PROP_PX, buildingPow: BUILDING_POW, heightBoost: HEIGHT_BOOST, landmarkPx: LANDMARK_PX, pinPx: PIN_PX, vehiclePx: VEHICLE_PX, trainPx: TRAIN_PX };
+
+/** Legacy native export still uses zoom-based growth. */
+export const GROW_ZOOMS = 0.3;

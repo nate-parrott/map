@@ -55,8 +55,8 @@ export function crossings(lines: Line[], meters: number): Ribbon[] {
   }
   return out;
 }
-/** px per metre at ZOOM in New York */
-const PX_PER_M = pxPerMeter(ZOOM, 40075016.7 * Math.cos((40.67 * Math.PI) / 180));
+/** px per metre at ZOOM in San Francisco */
+const PX_PER_M = pxPerMeter(ZOOM, 40075016.7 * Math.cos((37.776 * Math.PI) / 180));
 
 const SHORT: [RegExp, string][] = [[/\bStreet$/, 'St'], [/\bAvenue$/, 'Ave'], [/\bPlace$/, 'Pl'], [/\bBoulevard$/, 'Blvd'], [/\bRoad$/, 'Rd'], [/\bDrive$/, 'Dr'], [/\bParkway$/, 'Pkwy'], [/\bCourt$/, 'Ct'], [/\bLane$/, 'Ln'], [/\bTerrace$/, 'Ter'], [/\bSquare$/, 'Sq']];
 export const shortName = (s: string) => SHORT.reduce((t, [re, to]) => t.replace(re, to), s);

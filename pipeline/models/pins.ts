@@ -169,15 +169,12 @@ prop('pin-drop', (c) => { c.color('#f6bd2e').lathe([[0.04, 0], [0.5, 1.2], [2.3,
 
 // ------------------------------------------------------------------- stations
 const G = '#2f6b4f';
-prop('station-under', (c) => {
-  // green stair kiosk: railings, two globes and a board
-  c.color('#d8cfc0').box(6.2, 7.2, 0, 0.35, { bevel: 0.12 });
-  c.color('#2b2a31').box(3.4, 5.4, 0.2, 0.25, { bevel: 0.02 }); for (let i = 0; i < 5; i++) c.color(i % 2 ? '#8d877f' : '#a39d94').at(0, -2.2 + i * 1.0, 0.4, () => c.box(3.2, 0.7, 0, 0.12 + (4 - i) * 0.02, { bevel: 0.03 }));
-  c.color(G); for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) c.at(s * 2.1, -2.6 + i * 1.8, 0.2, () => c.cyl(0.16, 0, 2.2, { seg: 6, bevel: 0 })); c.at(s * 2.1, 0.1, 0, () => { c.box(0.3, 5.8, 2.1, 0.35, { bevel: 0.1 }); c.box(0.22, 5.6, 1.1, 0.22, { bevel: 0.05 }); }); }
-  c.at(0, 2.8, 0, () => { c.box(4.4, 0.3, 2.1, 0.35, { bevel: 0.1 }); c.box(4.2, 0.25, 0.3, 1.6, { bevel: 0.05 }); });
-  for (const s of [-1, 1]) c.at(s * 2.1, -2.9, 0, () => { c.color(G).cyl(0.28, 0, 3.4, { seg: 8, bevel: 0.05 }).cyl(0.5, 3.2, 0.3, { seg: 10, bevel: 0.1 }); c.glow(true).color('#4fbf6a').ball(0.85, 4.1, 14, 9); c.glow(false).color(C.white).lathe([[0.86, 3.9], [0.88, 4.05], [0.6, 3.5], [0.3, 3.4]].reverse() as V2[], 14); });
-  c.color('#26252c').at(0, -2.9, 2.5, () => c.box(3.3, 0.35, 0, 1.0, { bevel: 0.1 })); c.color(C.white).at(0, -2.95, 3.25, () => c.box(3.1, 0.4, 0, 0.1, { bevel: 0.02 }));
-}, 4);
+// Subway wayfinding pylons and small red Muni stop flags.
+prop('station-under', c => {
+  c.color('#344958').box(1.7,1.1,0,5.6,{ bevel: 0.19 });
+  c.color('#fff9e6').box(2,1.3,3.6,1.7,{ bevel: 0.2 });
+  c.color('#288ccc').box(2,1.3,5.1,0.65,{ bevel: 0.14 });
+}, 3);
 prop('station-elevated', (c) => {
   // platforms on legs with a train-long canopy; tracks run along x
   c.color('#6f8f86'); for (const x of [-4, 0, 4]) for (const y of [-1.8, 1.8]) c.at(x, y, 0, () => c.box(0.5, 0.5, 0, 3.0, { bevel: 0.08 })); for (const x of [-4, 0, 4]) c.at(x, 0, 2.5, () => c.box(0.5, 5.2, 0, 0.5, { bevel: 0.08 }));
@@ -186,11 +183,11 @@ prop('station-elevated', (c) => {
   c.color('#4c6f64'); for (const y of [-3, 3]) c.at(0, y, 3.5, () => c.box(10.4, 0.16, 0, 0.9, { bevel: 0.04 })); c.color('#d8cbb4').at(-4.6, -4.0, 0, () => { for (let i = 0; i < 6; i++) c.at(i * 0.75, 0, 0, () => c.box(0.8, 1.6, 0, 3.1 - i * 0.5, { bevel: 0.05 })); });
   c.glow(true).color('#fff0b8'); for (const x of [-4.6, 4.6]) for (const y of [-2.6, 2.6]) c.at(x, y, 3.5, () => c.ball(0.28, 1.5, 8, 6)); c.glow(false);
 }, 4);
-prop('station-cut', (c) => {
-  // brick headhouse over an open cut
-  c.color('#b8664a').box(7, 4.4, 0, 3.0, { bevel: 0.15 }); c.color('#ecdcbd').box(7.3, 4.7, 2.5, 0.58, { bevel: 0.15 }).box(7.2, 4.6, 0, 0.5, { bevel: 0.1 }); c.color('#6f8c84').hip(7.8, 5.2, 2.95, 2.0, 4);
-  c.color('#4f6a73'); for (const x of [-2.5, 2.5]) c.at(x, -2.2, 0.6, () => c.slab(archShape(1.2, 1.7, 8), 0.25, { bevel: 0.05 })); c.color('#26252c').at(0, -2.25, 0, () => c.slab(archShape(2.0, 2.4, 10, 0.02), 0.3, { bevel: 0.06 })); c.color('#26252c').at(0, -2.75, 2.45, () => c.box(3.6, 0.5, 0, 0.75, { bevel: 0.1 })); c.glow(true).color('#4fbf6a'); for (const s of [-1, 1]) c.at(s * 1.6, -2.9, 0, () => c.ball(0.5, 1.9, 10, 7)); c.glow(false).color(G); for (const s of [-1, 1]) c.at(s * 1.6, -2.9, 0, () => c.cyl(0.14, 0, 1.5, { seg: 6, bevel: 0 }));
-}, 4);
+prop('station-cut', c => {
+  c.color('#455662').cyl(0.23,0,4.9).cyl(0.47,0,0.4);
+  c.color('#fff6df').box(2.6,0.54,3.1,2.0,{ bevel: 0.18 });
+  c.color('#d83b32').box(2.64,0.58,3.9,1.3,{ bevel: 0.19 });
+}, 2);
 prop('station-ferry', (c) => {
   c.color('#8f9aa0').box(9, 4.6, 0, 0.8, { bevel: 0.25 }); c.color('#d9b98a').box(8.6, 4.2, 0.75, 0.2, { bevel: 0.06 }); c.color('#f6f1e4'); for (const x of [-3, 0, 3]) for (const y of [-1.3, 1.3]) c.at(x, y, 0.9, () => c.cyl(0.16, 0, 2.4, { seg: 6, bevel: 0 })); c.color('#1d7fa8').slab([[-4.2, 3.2], [4.2, 3.2], [4.2, 3.55], [0, 4.3], [-4.2, 3.55]], 3.8, { bevel: 0.15 });
   c.color('#4f7f96'); for (const [x, y] of [[-4.6, -2.4], [4.6, -2.4], [-4.6, 2.4], [4.6, 2.4]]) c.at(x, y, 0, () => { c.color('#a8744a').cyl(0.4, 0, 3.0, { seg: 9 }); c.color(C.white).cyl(0.46, 2.5, 0.58, { seg: 9 }); }); c.color(C.white).at(0, 2.0, 1, () => { c.tube(ngon(16, 0.75).map(([x, y]) => [x, 0, y + 1.2] as V3), 0.24, 7, true); }); c.color('#c8c2b6').with(() => { c.at(0, 4.0, 0.85).rotX(8); c.box(1.8, 4.4, 0, 0.22, { bevel: 0.05 }); });

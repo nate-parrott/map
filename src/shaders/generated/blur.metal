@@ -7,6 +7,9 @@ using metal::uint;
 struct type_2 {
     metal::float4 inner[32];
 };
+struct type_3 {
+    metal::float4 inner[4];
+};
 struct Frame {
     metal::float4x4 view_proj;
     metal::float4x4 light_view_proj;
@@ -32,6 +35,7 @@ struct Frame {
     type_2 fill_style;
     type_2 line_color;
     type_2 line_casing;
+    type_3 zoom_history;
 };
 struct Draw {
     metal::float4 origin;

@@ -1,6 +1,6 @@
 // Everything tappable: what is showing, how big, and in what state.
 import type { LabelData, MapManifest, NodeData, TileHeader } from '../shared/format.ts';
-import { GROW_ZOOMS, landmarkUnit, pinUnit, POI_SCALE, pxPerMeter } from '../shared/style.ts';
+import { landmarkUnit, pinUnit, POI_SCALE, pxPerMeter } from '../shared/style.ts';
 
 export class SceneNode {
   labels: LabelData[] = [];
@@ -77,8 +77,7 @@ export class Scene {
   private ease(d: NodeData, zoom: number) { return d.full === undefined || zoom >= d.full ? 1 : 0.66 + 0.34 * Math.max(0, (zoom - d.birth) / (d.full - d.birth)) ** 2; }
   /** 0..1: how far grown in at this zoom. */
   private due(d: NodeData, zoom: number) {
-    const grown = (from: number) => Math.max(0, Math.min(1, (zoom - from) / GROW_ZOOMS));
-    return d.away ? Math.max(grown(d.birth) * (1 - grown(d.away[0] - GROW_ZOOMS)), grown(d.away[1])) : grown(d.birth);
+    return zoom > d.birth && (!d.away || zoom < d.away[0] || zoom > d.away[1]) ? 1 : 0;
   }
   forced(n: SceneNode) { return n.marked || n.selected || n.matched; }
   /** Eases states; returns true while anything is still moving. */
@@ -91,8 +90,9 @@ export class Scene {
       if (this.searching && d.kind === 'venue' && !this.forced(n)) show = 0;
       // a dropped pin is already a marker, so it just stands there
       const plain = d.model === this.dropped, pop = plain ? 0 : n.selected ? 1 : n.matched ? 0.5 : n.hovered ? 0.35 : 0, lift = plain ? 0 : (n.selected ? 10 : 0) + (n.marked ? 11 : 0) + (n.matched ? 4 : 0);
-      // growth that only follows the zoom tracks it exactly; state changes ease
-      if (Math.abs(show - n.show) > 0.02 && n.show !== show) { n.show = approach(n.show, show, k); busy ||= n.show !== show; } else n.show = show;
+      // A partial zoom gesture must not leave half-transparent pins on screen.
+      n.show += Math.sign(show - n.show) * Math.min(Math.abs(show - n.show), dt / 280);
+      busy ||= n.show !== show;
       n.pop = approach(n.pop, pop, k); n.lift = approach(n.lift, lift, k);
       if (n.pop !== pop || n.lift !== lift) busy = true;
       if (n.temporary && show === 0 && n.show === 0) this.remove(n);

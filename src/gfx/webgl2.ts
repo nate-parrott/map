@@ -31,10 +31,10 @@ class GLBuffer implements Buffer {
 class GLTexture implements Texture {
   readonly id = nextId++;
   readonly handle: WebGLTexture;
-  constructor(readonly gl: WebGL2RenderingContext, readonly width: number, readonly height: number, readonly format: TextureFormat) {
+  constructor(readonly gl: WebGL2RenderingContext, readonly width: number, readonly height: number, readonly format: TextureFormat, private release: (id: number) => void) {
     this.handle = gl.createTexture()!;
   }
-  destroy() { this.gl.deleteTexture(this.handle); }
+  destroy() { this.release(this.id); this.gl.deleteTexture(this.handle); }
 }
 
 class GLPipeline implements Pipeline {
@@ -87,7 +87,13 @@ export class WebGL2Device implements Device {
 
   createTexture(width: number, height: number, format: TextureFormat, sampler: SamplerMode, opts?: { mipmaps?: boolean }): Texture {
     const gl = this.gl;
-    const t = new GLTexture(gl, width, height, format);
+    const t = new GLTexture(gl, width, height, format, id => {
+      // The terrain target follows viewport size. Release its attachment on resize.
+      for (const [key, fbo] of this.fbos) if (key.split('/').includes(String(id))) {
+        gl.deleteFramebuffer(fbo);
+        this.fbos.delete(key);
+      }
+    });
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, t.handle);
     const internal = format === 'rgba8' ? gl.RGBA8 : format === 'depth24' ? gl.DEPTH_COMPONENT24 : gl.DEPTH_COMPONENT32F;

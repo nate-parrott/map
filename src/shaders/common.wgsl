@@ -25,11 +25,12 @@ struct Frame {
   fill_style: array<vec4<f32>, 32>,   // pattern
   line_color: array<vec4<f32>, 32>,   // rgb, width px
   line_casing: array<vec4<f32>, 32>,  // rgb, profile
+  zoom_history: array<vec4<f32>, 4>,
 };
 struct Draw {
   origin: vec4<f32>,  // world-px of the tile's north-west corner, z = tile size px
   size: vec4<f32>,    // px per detail metre, px per footprint metre, pow, height boost
-  misc: vec4<f32>,    // zoom for growth, grow length, line mode, -
+  misc: vec4<f32>,    // minimum and maximum recent zoom, line mode, -
 };
 @group(0) @binding(0) var<uniform> frame: Frame;
 @group(0) @binding(1) var<uniform> draw: Draw;

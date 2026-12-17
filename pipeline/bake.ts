@@ -245,7 +245,7 @@ transit.stations.forEach((s, station) => {
     if (Math.cos(rot) < 0) rot += Math.PI; // of its two ends, show the one facing south
   }
   const rank = s.kind === 'ferry' ? 3 : s.routes.length >= 5 ? 1 : s.routes.length >= 3 ? 2 : 3;
-  want.push({ id: s.id, kind: 'station', name: s.name, model, x: s.p[0], y: s.p[1], rot, rank, height: bounds[model].hi[2], radius: 4, scale: s.kind === 'elevated' ? 0.85 : s.kind === 'under' ? 1 : 0.92, unitMeters: 0, span: 0, station, floor: [0, 12.4, 13.1, 13.8][rank] });
+  want.push({ id: s.id, kind: 'station', name: s.name, model, x: s.p[0], y: s.p[1], rot, rank, height: bounds[model].hi[2], radius: 4, scale: s.kind === 'elevated' ? 0.85 : s.kind === 'under' ? 0.8 : 0.68, unitMeters: 0, span: 0, station, floor: s.kind === 'cut' ? 15.2 : [0, 13, 13.6, 14.2][rank] });
 });
 // A venue takes over the real building it is in, dressed in whatever that block is built of.
 const BASE_OF: Record<string, string> = { brownstone: 'venue-row', bay: 'venue-row', shop: 'venue-brick', shopRow1: 'venue-row', shopRow2: 'venue-row', shopRow3: 'venue-row', shopBrick1: 'venue-brick', shopBrick2: 'venue-brick', shopBrick3: 'venue-brick', shopMid1: 'venue-stone', shopMid2: 'venue-stone', lowrise: 'venue-brick', midrise: 'venue-stone', slabTower: 'venue-brick', stoneTower: 'venue-stone', glassTower: 'venue-tower', houseRed: 'venue-house', houseBlue: 'venue-house', houseBrown: 'venue-house', warehouse: 'venue-ware', factory: 'venue-ware', stripmall: 'venue-ware' };
@@ -275,7 +275,7 @@ for (const v of content.venues) {
   const base = Object.entries(votes).sort((p, q) => q[1] - p[1])[0]?.[0] ?? 'venue-row';
   tally[base] = (tally[base] ?? 0) + 1;
   const { x, y, rot } = settle(v.x, v.y, around, 12);
-  want.push({ id: v.id, kind: 'venue', name: v.name, model: protoIndex[`pin-${v.kind}`], x, y, rot, rank: v.rank, height: BASES.find((q) => q.name === base)!.top + 3.5, radius: 4, scale: 1, unitMeters: 0, span: 0, venue: v.kind, base: BASES.findIndex((q) => q.name === base), tint: looks.find((q) => q.base === base)?.tint ?? [200, 150, 110], floor: [0, 13.3, 14.3, 15.45][v.rank] });
+  want.push({ id: v.id, kind: 'venue', name: v.name, model: protoIndex[`pin-${v.kind}`], x, y, rot, rank: v.rank, height: BASES.find((q) => q.name === base)!.top + 3.5, radius: 4, scale: 1, unitMeters: 0, span: 0, venue: v.kind, base: BASES.findIndex((q) => q.name === base), tint: looks.find((q) => q.base === base)?.tint ?? [200, 150, 110], floor: [0, 12.85, 13.55, 14.8][v.rank] });
 }
 log(`venue buildings: ${JSON.stringify(tally)}`);
 // Each pin appears at the first zoom where it clears everything more important.
@@ -368,7 +368,7 @@ const tall = (() => {
     b.tall = +tall.digits[Math.max(0, Math.min(tall.rows - 1, Math.floor((b.y - tall.y) / tall.cell))) * tall.cols + Math.max(0, Math.min(tall.cols - 1, Math.floor((b.x - tall.x) / tall.cell)))] / 9;
   }
   const at = (name: string, lon: number, lat: number) => { const x = lonToX(lon), y = latToY(lat), near = buildings.filter((b) => Math.hypot(b.x - x, b.y - y) * MPW < 400); return `${name} ×${(near.reduce((s, b) => s + b.weight, 0) / near.length).toFixed(1)}`; };
-  log(`building weights: ${[at('Bed-Stuy', -73.94, 40.685), at('Park Slope', -73.978, 40.67), at('Midtown', -73.98, 40.755), at('Upper West Side', -73.975, 40.787), at('Navy Yard', -73.971, 40.701), at('East Village', -73.983, 40.727), at('Flushing', -73.82, 40.765)].join(', ')}`);
+  log(`building weights: ${[at('Mission', -122.419, 37.76)].join(', ')}`);
 }
 const pins = new Places<PlacedPin>(1 / 2 ** 14);
 for (const n of nodes) if (n.kind !== 'landmark') pins.add({ x: n.x, y: n.y, birth: n.birth, rot: n.rot, back: n.kind === 'venue', small: false });
@@ -502,15 +502,15 @@ const addLabel = (l: LabelData) => {
 // Neighbourhoods we know show from borough zoom; the rest of OSM's
 // list joins in close up, and only inside the five boroughs and the Hudson waterfront.
 for (const h of content.hoods) addLabel({ text: h.name, x: h.x, y: h.y, kind: 'hood', min: [0, 10.8, 12.1, 13][h.rank], max: 16.8, rank: 0.4 + h.rank * 0.5 });
-for (const [text, lon, lat] of [['Manhattan', -73.9712, 40.7831], ['Brooklyn', -73.9495, 40.6465], ['Queens', -73.8148, 40.7235], ['The Bronx', -73.8648, 40.8448], ['Staten Island', -74.1502, 40.5795]] as const) addLabel({ text, x: lonToX(lon), y: latToY(lat), kind: 'city', min: 9, max: 12.6, rank: -1 });
+for (const [text, lon, lat] of [['San Francisco', -122.437, 37.765]] as const) addLabel({ text, x: lonToX(lon), y: latToY(lat), kind: 'city', min: 9, max: 12.6, rank: -1 });
 for (const [z, tiles] of levels) if (z <= MAX_SOURCE_LEVEL) for (const t of tiles) {
   const s = loadTile(t);
   if (!s) continue;
   const w = (p: Pt): Pt => [(t.x + p[0]) / 2 ** z, (t.y + p[1]) / 2 ** z];
   for (const p of s.places) {
     const [x, y] = w(p.p);
-    if (p.kind === 'locality' && p.rank >= 9 && p.name !== 'New York') addLabel({ text: p.name, x, y, kind: 'city', min: 9, max: 12.5, rank: 1 });
-    else if (p.kind === 'neighbourhood' && !/^(Manhattan|Brooklyn|Queens|The Bronx|Staten Island)$/.test(p.name) && (inCity(x, y, 100 * M) || (x > lonToX(-74.085) && x < lonToX(-74.01) && y < latToY(40.69) && y > latToY(40.79)))) addLabel({ text: p.name, x, y, kind: 'hood', min: content.hoods.some((h) => Math.hypot(h.x - x, h.y - y) < 1500 * M) ? 14.2 : 13.2, max: 16.8, rank: 3.4 });
+    if (p.kind === 'locality' && p.rank >= 9 && p.name !== 'San Francisco') addLabel({ text: p.name, x, y, kind: 'city', min: 9, max: 12.5, rank: 1 });
+    else if (p.kind === 'neighbourhood' && inCity(x, y, 100 * M)) addLabel({ text: p.name, x, y, kind: 'hood', min: content.hoods.some((h) => Math.hypot(h.x - x, h.y - y) < 1500 * M) ? 14.2 : 13.2, max: 16.8, rank: 3.4 });
   }
   for (const p of s.pois) {
     if (!p.name || (p.kind !== 'park' && p.kind !== 'cemetery' && p.kind !== 'beach' && p.kind !== 'zoo')) continue;
@@ -519,7 +519,7 @@ for (const [z, tiles] of levels) if (z <= MAX_SOURCE_LEVEL) for (const t of tile
   }
 }
 // airports' real runways, for take-offs
-const fields: [string, number, number][] = [['JFK', -73.78, 40.64], ['LGA', -73.873, 40.777]];
+const fields: [string, number, number][] = [['SFO', -122.375, 37.62]];
 const strips = runways.filter((r) => Math.hypot(r.x1 - r.x0, r.y1 - r.y0) * MPW > 250).flatMap((r) => { const f = fields.find(([, lon, lat]) => Math.hypot(lonToX(lon) - r.x0, latToY(lat) - r.y0) * MPW < 4500); return f ? [{ ...r, airport: f[0] }] : []; });
 writePoiIndex(`${OUT}/pois.json`, businesses, allPois, content.venues, businessId);
 writeFileSync(`${OUT}/ferry.json`, JSON.stringify(transit.ferryTrips));

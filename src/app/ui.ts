@@ -1,5 +1,5 @@
 // The page around the map: search, cards, sky controls, hover tips. Plain DOM.
-import type { Camera } from '../engine/camera.ts';
+import { project, type Camera } from '../engine/camera.ts';
 import { type Mover, SI_CROSSING } from '../engine/life.ts';
 import type { Renderer } from '../engine/renderer.ts';
 import type { SceneNode } from '../engine/scene.ts';
@@ -41,7 +41,7 @@ export class Ui {
   constructor(private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void) {
     const m = r.manifest;
     this.mpw = metersPerWorld(m.center[1]);
-    this.search = new Search(r.scene, r.net, m.cards, m.hoods, this.mpw, '/tiles', m.version);
+    this.search = new Search(r.scene, r.net, m.cards, m.hoods, this.mpw, './tiles', m.version);
     this.restoreMarks();
     input.onTap = (x, y) => this.tap(x, y);
     input.onDoubleTap = () => clearTimeout(this.pending);
@@ -132,8 +132,8 @@ export class Ui {
     return best;
   }
   private screen(wx: number, wy: number): [number, number] {
-    const m = this.cam.viewProj(false), w = m[3] * wx + m[7] * wy + m[15];
-    return [((m[0] * wx + m[4] * wy + m[12]) / w * 0.5 + 0.5) * this.cam.width, (0.5 - (m[1] * wx + m[5] * wy + m[13]) / w * 0.5) * this.cam.height];
+    const [x,y] = project(this.cam.viewProj(false), wx, wy, this.cam.heightAt(wx,wy), this.cam.width, this.cam.height);
+    return [x,y];
   }
   private trip(q: Reach | undefined) {
     if (!q) return '<span>No connection found</span>';
@@ -169,13 +169,13 @@ export class Ui {
       this.r.focusStation(d.station);
       this.focus = 1;
       const s = this.r.net.stations[d.station];
-      kicker = s.kind === 'ferry' ? 'Ferry landing' : `${{ under: 'Subway', elevated: 'Elevated', cut: 'Open-cut' }[s.kind]} station`;
+      kicker = 'SF transit · scheduled travel times';
+      const bart = s.routes.filter(id => id.length > 2);
+      if (bart.length) body += '<p>BART · ' + bart.map(esc).join(' · ') + '</p>';
       const one = [...this.reach].filter(([, q]) => q.transfers === 0 && q.stops).length, half = [...this.reach].filter(([, q]) => q.minutes <= 30).length - 1;
       body += `<p class="bullets big">${s.routes.map((r) => this.bullet(r)).join('')}</p>`;
       if (before && from !== null && from !== d.station) { const q = before.get(d.station); body += `<p class="trip">From <b>${esc(this.r.net.stations[from].name)}</b> ${this.trip(q)}</p>`; }
-      const at = d.station;
-      this.ticking = () => this.arrivals(at);
-      body += `<div class="live">${this.arrivals(at)}</div>`;
+
       body += `<p class="note">${one} stations on a one-seat ride (bright lines), ${half} within 30 minutes. Fainter lines are one change away.<span class="hover"> Point at any stop for travel time.</span></p>`;
     } else kicker = d.kind === 'landmark' ? (card?.built ? `Landmark · ${card.built}` : 'Landmark') : d.id.startsWith('drop-') ? 'Dropped pin' : [card?.hood, PIN_NAME[d.venue ?? ''] ?? (d.venue ? d.venue[0].toUpperCase() + d.venue.slice(1) : '')].filter(Boolean).join(' · ');
     if (card) {
@@ -195,8 +195,7 @@ export class Ui {
   /** The place elsewhere: its own site, Google Maps, Apple Maps. */
   private placeLinks(d: NodeData, address: string, website: string) {
     const at = `${yToLat(d.y).toFixed(6)},${xToLon(d.x).toFixed(6)}`, dropped = d.id.startsWith('drop-');
-    const boro = [...this.r.manifest.hoods].sort((a, b) => Math.hypot(a.x - d.x, a.y - d.y) - Math.hypot(b.x - d.x, b.y - d.y))[0]?.borough ?? '', state = /jersey/i.test(boro) || xToLon(d.x) < -74.03 && yToLat(d.y) > 40.66 ? 'NJ' : 'NY';
-    const city = state === 'NJ' ? 'NJ' : `${/manhattan/i.test(boro) ? 'New York' : boro}, NY`, full = address && !/,/.test(address) ? `${address}, ${city}` : address || city;
+    const city = 'San Francisco, CA', full = address && !/,/.test(address) ? `${address}, ${city}` : address || city;
     const where = `${d.name}, ${full}`, google = dropped ? at : where, apple = dropped ? `ll=${at}&q=Dropped%20pin` : `q=${encodeURIComponent(d.name)}&sll=${at}${address ? `&address=${encodeURIComponent(full)}` : ''}`;
     let host = '';
     try { host = new URL(website).host.replace(/^www\./, ''); } catch { /* none */ }
@@ -281,7 +280,7 @@ export class Ui {
 
   // ----------------------------------------------------------------- vehicles
   private eta(t: number) { const m = (t - this.live.data.now()) / 60; return m < 0.7 ? 'now' : `${Math.round(m)} min`; }
-  private clock(t: number) { return new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }); }
+  private clock(t: number) { return new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }); }
   private stopName(id: string) { const s = this.r.net.stationAt(id); return s === undefined ? '' : this.r.net.stations[s].name; }
   private trainCalls(id: string): Call[] {
     const t = this.live.data.trips.find((q) => q.id === id), now = this.live.data.now();
@@ -408,7 +407,7 @@ export class Ui {
     let place = '';
     if (zoom >= 13.8) place = nearest(this.r.scene.labels.filter((l) => l.kind === 'hood'), 1600)?.text ?? '';
     if (!place && zoom >= 12.2) place = (nearest(this.r.manifest.hoods, 6000)?.borough ?? '').replace(/^The /, 'the ');
-    const text = place ? `Search ${place} and beyond…` : 'Search New York…';
+    const text = place ? `Search ${place} and beyond…` : 'Search San Francisco…';
     if (this.box.placeholder !== text) this.box.placeholder = text;
   }
   clearSearch() {

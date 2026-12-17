@@ -14,7 +14,7 @@ const cleanUrl = (u: string): string => {
 
 async function businesses() {
   if (existsSync(BUSINESSES)) return;
-  const box = '40.49,-74.26,40.92,-73.69';
+  const box = '37.702,-122.525,37.838,-122.35';
   const q = `[out:json][timeout:300][maxsize:800000000];(nwr["name"]["shop"](${box});nwr["name"]["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|biergarten|cinema|theatre|library|arts_centre|music_venue|nightclub|pharmacy|bank|marketplace|events_venue|veterinary|bicycle_rental|studio|post_office)$"](${box});nwr["name"]["tourism"~"^(museum|gallery|hotel|attraction|zoo|aquarium)$"](${box});nwr["name"]["leisure"~"^(fitness_centre|sports_centre|garden|dance)$"](${box});nwr["name"]["craft"](${box}););out center tags;`;
   const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(q)}` });
   if (!r.ok) throw new Error(`Overpass: ${r.status} ${(await r.text()).slice(0, 200)}`);

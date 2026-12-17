@@ -41,10 +41,10 @@ export class Life {
   constructor(private m: MapManifest, private net: TransitNet, private mpw: number) {
     this.pacer = new Pacer(net);
     this.ids = Object.fromEntries(m.models.map((x, i) => [x.name, i]));
-    // the longest strip of each airport, plus Newark's, which lies outside the detailed area
+    // the longest strip of each airport, plus SFO's, which lies outside the detailed area
     const by = new Map<string, (typeof m.runways)[number]>();
     for (const r of m.runways) { const o = by.get(r.airport); if (!o || Math.hypot(r.x1 - r.x0, r.y1 - r.y0) > Math.hypot(o.x1 - o.x0, o.y1 - o.y0)) by.set(r.airport, r); }
-    this.strips = [...by.values(), { x0: lonToX(-74.1800), y0: latToY(40.6777), x1: lonToX(-74.1665), y1: latToY(40.7050) }];
+    this.strips = [...by.values(), { x0: lonToX(-122.390), y0: latToY(37.613), x1: lonToX(-122.355), y1: latToY(37.628) }];
   }
 
   step(cam: Camera, env: Env, dt: number, put: Put, visible: (x: number, y: number, r: number) => boolean, tiles: Tile[]) {

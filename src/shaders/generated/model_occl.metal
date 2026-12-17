@@ -7,6 +7,9 @@ using metal::uint;
 struct type_3 {
     metal::float4 inner[32];
 };
+struct type_4 {
+    metal::float4 inner[4];
+};
 struct Frame {
     metal::float4x4 view_proj;
     metal::float4x4 light_view_proj;
@@ -32,6 +35,7 @@ struct Frame {
     type_3 fill_style;
     type_3 line_color;
     type_3 line_casing;
+    type_4 zoom_history;
 };
 struct Draw {
     metal::float4 origin;
@@ -71,13 +75,46 @@ metal::float2 tile_to_world(
 
 float grow_factor(
     float birth,
+    constant Frame& frame,
     constant Draw& draw
 ) {
-    float _e4 = draw.misc.x;
-    float _e9 = draw.misc.y;
-    float t = metal::clamp((_e4 - birth) / _e9, 0.0, 1.0);
-    float u = 1.0 - t;
-    return (1.0 - ((u * u) * u)) + (((0.22 * t) * u) * u);
+    metal::float4 count = metal::float4(0.0);
+    int i_1 = 0;
+    if (birth <= 0.0) {
+        return -(birth);
+    }
+    float _e7 = draw.misc.x;
+    if (birth < _e7) {
+        return 1.0;
+    }
+    float _e13 = draw.misc.y;
+    if (birth >= _e13) {
+        return 0.0;
+    }
+    uint2 loop_bound = uint2(4294967295u);
+    bool loop_init = true;
+    while(true) {
+        if (metal::all(loop_bound == uint2(0u))) { break; }
+        loop_bound -= uint2(loop_bound.y == 0u, 1u);
+        if (!loop_init) {
+            int _e39 = i_1;
+            i_1 = as_type<int>(as_type<uint>(_e39) + as_type<uint>(1));
+        }
+        loop_init = false;
+        int _e21 = i_1;
+        if (_e21 < 4) {
+        } else {
+            break;
+        }
+        {
+            metal::float4 _e24 = count;
+            int _e31 = i_1;
+            metal::float4 _e33 = frame.zoom_history.inner[_e31];
+            count = _e24 + metal::select(metal::float4(0.0), metal::float4(1.0), _e33 > metal::float4(birth));
+        }
+    }
+    metal::float4 _e41 = count;
+    return metal::smoothstep(0.0, 1.0, metal::dot(_e41, metal::float4(0.0625)));
 }
 
 metal::float3 model_whole(
@@ -104,54 +141,54 @@ metal::float3 model_whole(
     metal::float3 dims = ((((fit * BUILDING_BASE) * metal::pow(safe / metal::float3(10.0), metal::float3(_e47))) * _e54) * metal::float3(0.5, 0.5, _e59)) * metal::step(metal::float3(0.002), v_1.idims.xyz);
     float _e79 = draw.size.x;
     metal::float3 detail = ((static_cast<metal::float3>(v_1.offset.xyz) / metal::float3(256.0)) * _e79) * v_1.idims.w;
-    float _e86 = grow_factor(v_1.ipos.w, draw);
-    p_1 = (((v_1.anchor.xyz * dims) + detail) + metal::float3(0.0, dims.y, 0.0)) * _e86;
+    float _e86 = grow_factor(v_1.ipos.w, frame, draw);
+    p_1 = (((v_1.anchor.xyz * dims) + detail) + metal::float3(0.0, dims.y, 0.0)) * metal::float3(metal::float2(0.76 + (0.24 * _e86)), _e86);
     float kind = metal::floor(v_1.iextra.y);
-    float t_1 = frame.env.x;
+    float t = frame.env.x;
     float ph = metal::fract(v_1.iextra.y) * 6.2832;
     if (kind == 2.0) {
-        float r = metal::sin((t_1 * 1.3) + ph) * 0.09;
-        float q = metal::sin((t_1 * 0.9) + (ph * 1.7)) * 0.05;
-        float _e127 = p_1.x;
-        float _e129 = p_1.y;
-        float _e131 = p_1.z;
-        float _e135 = p_1.z;
-        float _e137 = p_1.y;
-        float _e141 = p_1.x;
-        p_1 = metal::float3(_e127, _e129 - (_e131 * r), ((_e135 + (_e137 * r)) + (_e141 * q)) + ((metal::sin((t_1 * 1.1) + ph) * 0.35) * v_1.idims.w));
+        float r = metal::sin((t * 1.3) + ph) * 0.09;
+        float q = metal::sin((t * 0.9) + (ph * 1.7)) * 0.05;
+        float _e133 = p_1.x;
+        float _e135 = p_1.y;
+        float _e137 = p_1.z;
+        float _e141 = p_1.z;
+        float _e143 = p_1.y;
+        float _e147 = p_1.x;
+        p_1 = metal::float3(_e133, _e135 - (_e137 * r), ((_e141 + (_e143 * r)) + (_e147 * q)) + ((metal::sin((t * 1.1) + ph) * 0.35) * v_1.idims.w));
     } else {
         if (kind == 3.0) {
-            float _e158 = p_1.z;
-            float _e160 = p_1.y;
-            p_1.z = _e158 + (metal::abs(_e160) * ((metal::sin((t_1 * 9.0) + ph) * 0.55) + 0.15));
+            float _e164 = p_1.z;
+            float _e166 = p_1.y;
+            p_1.z = _e164 + (metal::abs(_e166) * ((metal::sin((t * 9.0) + ph) * 0.55) + 0.15));
         } else {
             if (kind == 4.0) {
-                float k = 1.0 + (0.05 * metal::sin(t_1 * 3.0));
-                metal::float3 _e181 = p_1;
-                float _e185 = p_1.z;
-                p_1 = metal::float3(_e181.xy * k, _e185);
+                float k = 1.0 + (0.05 * metal::sin(t * 3.0));
+                metal::float3 _e187 = p_1;
+                float _e191 = p_1.z;
+                p_1 = metal::float3(_e187.xy * k, _e191);
             }
         }
     }
-    float _e188 = p_1.z;
-    p_1.z = _e188 + v_1.iextra.x;
+    float _e194 = p_1.z;
+    p_1.z = _e194 + v_1.iextra.x;
     float c = metal::cos(v_1.ipos.z);
     float s = metal::sin(v_1.ipos.z);
-    metal::float2 _e200 = tile_to_world(v_1.ipos.xy, draw);
-    float _e202 = p_1.x;
-    float _e205 = p_1.y;
-    float _e209 = p_1.x;
-    float _e212 = p_1.y;
-    xy = _e200 + metal::float2((_e202 * c) - (_e205 * s), (_e209 * s) + (_e212 * c));
+    metal::float2 _e206 = tile_to_world(v_1.ipos.xy, draw);
+    float _e208 = p_1.x;
+    float _e211 = p_1.y;
+    float _e215 = p_1.x;
+    float _e218 = p_1.y;
+    xy = _e206 + metal::float2((_e208 * c) - (_e211 * s), (_e215 * s) + (_e218 * c));
     if (kind == 1.0) {
-        metal::float2 _e220 = xy;
-        float _e233 = p_1.z;
-        float _e240 = frame.sky.z;
-        xy = _e220 + (((metal::float2(metal::sin((t_1 * 1.4) + ph), metal::cos((t_1 * 1.1) + (ph * 1.3))) * _e233) * 0.035) * _e240);
+        metal::float2 _e226 = xy;
+        float _e239 = p_1.z;
+        float _e246 = frame.sky.z;
+        xy = _e226 + (((metal::float2(metal::sin((t * 1.4) + ph), metal::cos((t * 1.1) + (ph * 1.3))) * _e239) * 0.035) * _e246);
     }
-    metal::float2 _e243 = xy;
-    float _e245 = p_1.z;
-    return metal::float3(_e243, _e245);
+    metal::float2 _e249 = xy;
+    float _e251 = p_1.z;
+    return metal::float3(_e249, _e251);
 }
 
 float cut_height(

@@ -1,4 +1,5 @@
-import { TILE_PX } from '../shared/geo.ts';
+import type { Elevation } from './elevation.ts';
+import { metersPerWorld, TILE_PX } from '../shared/geo.ts';
 import { clamp, cross, lerp, type Mat4, mul, perspective, smoothstep, type Vec3, view } from './math.ts';
 
 const FOV = (24 * Math.PI) / 180; // long lens: nearly isometric, still a touch of depth
@@ -18,11 +19,25 @@ export class Camera {
   /** how full of towers a place is, 0..1 */
   towers: (x: number, y: number) => number = () => 0;
 
+  elevation?: Elevation;
+  get gain() {
+    return this.elevation ? this.worldSize / metersPerWorld(this.y) * lerp(2.65, 1.12, smoothstep(13, 17, this.zoom)) : 0;
+  }
+  heightAt(x: number, y: number) {
+    if (!this.elevation) return 0;
+    const s = this.worldSize, cap = this.height*0.145;
+    const dz = this.elevation.at(this.x+x/s, this.y-y/s)-this.elevation.at(this.x,this.y);
+    return cap*Math.tanh(dz*this.gain/cap);
+  }
   get worldSize() { return TILE_PX * 2 ** this.zoom; }
   /** Mostly top-down: flatter for the overview, leaning in as buildings take over, upright again over streets between towers. */
   get pitch() {
-    const near = smoothstep(14.6, 16.4, this.zoom);
-    return clamp(lerp(24, 40, smoothstep(11, 15.5, this.zoom)) - (near && 19 * near * this.towers(this.x, this.y)) + this.tilt, 0, 58) * RAD;
+    const wide = lerp(this.elevation ? 34 : 24, this.elevation ? 46 : 40, smoothstep(11, 15.5, this.zoom));
+    // The densest SF blocks score ~0.8. Ease toward overhead progressively
+    // while leaving the view across low-rise hills and manual tilt intact.
+    const dense = smoothstep(0.08, 0.72, this.towers(this.x, this.y));
+    const close = smoothstep(14, 17.35, this.zoom);
+    return clamp(lerp(wide, 13, dense * close) + this.tilt, 0, 58) * RAD;
   }
   get distance() { return this.height / 2 / Math.tan(FOV / 2); }
 
@@ -46,9 +61,28 @@ export class Camera {
     return { from: this.eye(), dir: [right[0] * nx + up[0] * ny - back[0], right[1] * nx + up[1] * ny - back[1], right[2] * nx + up[2] * ny - back[2]] };
   }
   /** Screen point → world px on the ground plane. */
-  ground(sx: number, sy: number): [number, number] {
+  plane(sx: number, sy: number): [number, number] {
     const { from: e, dir } = this.ray(sx, sy), k = -e[2] / Math.min(dir[2], -0.05);
     return [e[0] + dir[0] * k, e[1] + dir[1] * k];
+  }
+  /** First intersection of a screen ray with the heightfield. */
+  ground(sx: number, sy: number): [number, number] {
+    if (!this.elevation) return this.plane(sx,sy);
+    const {from,dir} = this.ray(sx,sy);
+    const cap = this.height*0.145;
+    const at = (z: number) => (z-from[2])/dir[2];
+    const gap = (t: number) => from[2]+t*dir[2]-this.heightAt(from[0]+t*dir[0],from[1]+t*dir[1]);
+    let lo = at(cap), hi = at(-cap);
+    const step = (hi-lo)/24;
+    for (let i=1; i<=24; i++) {
+      if (gap(lo+step) <= 0) { hi=lo+step; break; }
+      lo += step;
+    }
+    for (let i=0; i<14; i++) {
+      const t = (lo+hi)/2;
+      if (gap(t)>0) lo=t; else hi=t;
+    }
+    return [from[0]+dir[0]*hi,from[1]+dir[1]*hi];
   }
   toMercator(sx: number, sy: number): [number, number] {
     const [gx, gy] = this.ground(sx, sy), s = this.worldSize;
@@ -56,9 +90,20 @@ export class Camera {
   }
   /** Moves the map so mercator point `m` sits under the screen point. */
   anchor(m: [number, number], sx: number, sy: number) {
-    const n = this.toMercator(sx, sy);
-    this.x += m[0] - n[0]; this.y += m[1] - n[1];
-    this.clampCenter();
+    // Solve for the centre at the grabbed point's height. Damping keeps a
+    // steep face from making successive corrections alternate across the ridge.
+    const ws = this.worldSize;
+    for (let i = 0; i < (this.elevation ? 48 : 1); i++) {
+      const [x, y] = this.toWorld(...m);
+      const {from, dir} = this.ray(sx, sy);
+      const t = (this.heightAt(x,y)-from[2])/dir[2];
+      const dx = x-from[0]-dir[0]*t, dy = y-from[1]-dir[1]*t;
+      const weight = i === 0 ? 1 : 0.72;
+      this.x += weight*dx/ws;
+      this.y -= weight*dy/ws;
+      this.clampCenter();
+      if (Math.abs(dx)+Math.abs(dy) < 0.02) break;
+    }
   }
   /** Where the centre has to be for mercator point `m` to sit under the screen point at `zoom`. */
   centerFor(m: [number, number], zoom: number, sx: number, sy: number): [number, number] {

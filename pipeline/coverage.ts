@@ -1,38 +1,16 @@
-// Which tiles to bake. Overview levels cover a rectangle around the city; street levels follow
-// the borough outlines (NYC Planning, via fetch.ts) plus a margin.
-//
-// Every level is made of complete sibling groups: a tile refines into all four children or none,
-// so the renderer never has to clip a parent around a partial set of children.
-import { readFileSync } from 'node:fs';
+// City bounds and complete tile sibling groups.
 import { EARTH_CIRCUMFERENCE, latToY, lonToX } from '../src/shared/geo.ts';
 import { CENTER, DETAIL_BBOX, MAX_LEVEL, MIN_LEVEL, type TileId } from '../src/shared/region.ts';
-import type { Pt } from './osm.ts';
-import { Grid } from './raster.ts';
-
-const M = 1 / (EARTH_CIRCUMFERENCE * Math.cos((40.7 * Math.PI) / 180)); // one metre, world units
-export const BOROUGHS = 'data/nyc/boroughs.geojson';
-/** how far past the shoreline / city line street detail reaches, and the overview levels */
+const M = 1 / (EARTH_CIRCUMFERENCE * Math.cos((CENTER.lat * Math.PI) / 180)); // one metre, world units
 const MARGIN = 220 * M, AROUND: Record<number, number> = { 12: 9000 * M, 13: 2500 * M };
 
-const CITY = { x0: lonToX(-74.2557), x1: lonToX(-73.7), y0: latToY(40.9156), y1: latToY(40.4961) };
-let land: Grid | null = null;
-function city(): Grid {
-  if (land) return land;
-  const pad = 2000 * M, size = Math.max(CITY.x1 - CITY.x0, CITY.y1 - CITY.y0) + pad * 2;
-  land = new Grid(CITY.x0 - pad, CITY.y0 - pad, size, 3072);
-  const g = JSON.parse(readFileSync(BOROUGHS, 'utf8')) as { features: { geometry: { coordinates: [number, number][][][] } }[] };
-  for (const f of g.features) for (const poly of f.geometry.coordinates) land.poly(poly.map((r) => r.map(([lon, lat]) => [lonToX(lon), latToY(lat)] as Pt)), 1);
-  return land;
-}
+const CITY = { x0: lonToX(DETAIL_BBOX.west), x1: lonToX(DETAIL_BBOX.east), y0: latToY(DETAIL_BBOX.north), y1: latToY(DETAIL_BBOX.south) };
 /** `npm run bake -- near`: only the streets around the centre, for quick looks at a change. */
 const NEAR = process.argv.includes('near') ? { x: lonToX(CENTER.lon), y: latToY(CENTER.lat), r: 2600 * M } : null;
 /** Is any of the city within `margin` of this rectangle? */
 function touches(x0: number, y0: number, x1: number, y1: number, margin: number) {
   if (NEAR && (x0 > NEAR.x + NEAR.r || x1 < NEAR.x - NEAR.r || y0 > NEAR.y + NEAR.r || y1 < NEAR.y - NEAR.r)) return false;
-  const g = city(), c = (v: number) => Math.max(0, Math.min(g.n - 1, Math.floor(v)));
-  const i0 = c(g.ix(x0 - margin)), i1 = c(g.ix(x1 + margin)), j0 = c(g.iy(y0 - margin)), j1 = c(g.iy(y1 + margin));
-  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (g.data[j * g.n + i]) return true;
-  return false;
+  return x0 <= CITY.x1 + margin && x1 >= CITY.x0 - margin && y0 <= CITY.y1 + margin && y1 >= CITY.y0 - margin;
 }
 export const inCity = (x: number, y: number, margin = 0) => touches(x, y, x, y, margin);
 

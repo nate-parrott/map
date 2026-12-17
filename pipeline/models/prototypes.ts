@@ -49,6 +49,32 @@ building('brownstone', [7, 12, 11], (c, w, d, h) => {
   c.color('#8d7a70').anchor(0, 0, 1).at(0.4, 0.5, 0, () => c.box(2, 2.4, h - 0.2, 1.2, { bevel: 0.25 }));
 });
 
+// Projecting bays, painted wood trim and a raised entry or street-level garage.
+for (const gable of [true, false]) building(gable ? 'sfGable' : 'sfMarina', [8,14,10], (c,w,d,h) => {
+  body(c,w,d,h);
+  const trim = '#fff2d9';
+  c.anchor(0,-1,'s').at(1,-d/2+0.45,0,() => {
+    c.color(TINT,0.9).prism(ngon(8,2.35,Math.PI/8),2.5,h-2.5,{win:[1.6,3.2],bevel:0.16});
+    for (const z of [2.5,6.1,9.8]) c.color(trim).prism(ngon(8,2.5,Math.PI/8),z,0.32,{bevel:0.08});
+  });
+  c.anchor('s',-1,1).at(0,-d/2,0,()=>c.color(trim).box(w+0.45,1,h-0.25,0.7));
+  c.anchor(0,-1,0).at(-2.45,-d/2,0,()=>{
+    c.color('#445466').slab(archShape(1.55,3.5,8),0.6);
+    for(let i=0;i<4;i++) c.at(0,-0.35-i*0.45,0,()=>c.color(trim).box(1.9,0.55,0,1.5-i*0.35));
+  });
+  if(gable) {
+    c.anchor('s','s',1).color('#665864').hip(w+0.6,d+0.5,h,2.6,2);
+    c.anchor(0,-1,1).at(1,-d/2-0.55,h,()=>{
+      c.color(trim).slab([[-2.6,0],[2.6,0],[0,2.6]],1.2);
+      c.color(TINT,0.92).slab([[-2,0.15],[2,0.15],[0,2.15]],1.35);
+      c.color('#536479').box(0.83,1.45,0.42,0.86);
+    });
+  } else {
+    c.anchor(0,-1,0).at(1,-d/2,0,()=>c.color('#ead8bd').box(4.1,0.65,0,2.5));
+    c.anchor('s','s',1).color('#b76a52').box(w+0.4,d+0.3,h,0.55);
+  }
+});
+
 building('bay', [7.5, 13, 10.5], (c, w, d, h) => {
   // Park Slope's round-bayed limestone row
   body(c, w, d, h);
