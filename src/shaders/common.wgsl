@@ -26,7 +26,7 @@ struct Frame {
   line_color: array<vec4<f32>, 32>,   // rgb, width px
   line_casing: array<vec4<f32>, 32>,  // rgb, profile
   zoom_history: array<vec4<f32>, 4>,  // the last moments' zooms, for rising
-  rise: vec4<f32>,          // 1 = objects rise out of the ground and fade in once due, 0 = their size follows the zoom
+  rise: vec4<f32>,          // 1 = objects rise out of the ground and fade in once due, 0 = their size follows the zoom; y: how much less extra is drawn sideways than up and down; zw: depth of the ground at the middle of the screen, and what the top adds
 };
 struct Draw {
   origin: vec4<f32>,  // world-px of the tile's north-west corner, z = tile size px

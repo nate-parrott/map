@@ -8,7 +8,7 @@ import { latToY, lonToX, xToLon, yToLat } from '../shared/geo.ts';
 import { cityAt } from '../shared/cities.ts';
 import { loadElevation } from './elevation.ts';
 import { Input } from './input.ts';
-import { Perf } from './perf.ts';
+import { Perf, Resolution } from './perf.ts';
 import { LiveFeeds } from './live.ts';
 import { Settings } from './settings.ts';
 import { Skies, type TimeMode, type WeatherMode } from './sky.ts';
@@ -27,10 +27,15 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || params.ha
 await document.fonts.load('600 16px "Fredoka Variable"');
 const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply());
-let dpr = perf.ratio;
+let dpr = perf.ratio, resolution = new Resolution(dpr, perf.s.auto);
 const device = new WebGL2Device(canvas, perf.s.msaa);
+// The address holds the view, so starting over brings it back. Not twice in a row, in case that is what goes wrong.
+device.onLost = () => {
+  const again = () => { if (document.hidden || Date.now() - Number(sessionStorage.getItem('clay-map-lost') ?? 0) < 20000) return; sessionStorage.setItem('clay-map-lost', String(Date.now())); location.reload(); };
+  document.addEventListener('visibilitychange', again); again();
+};
 const hills = city.hills && !params.has('flat') ? loadElevation().catch((e) => { console.warn('no terrain', e); return undefined; }) : undefined;
-const renderer = await Renderer.create(device, tiles, rasterizeText, Math.min(2, native), perf.s, city);
+const renderer = await Renderer.create(device, tiles, rasterizeText, Math.min(3, native), perf.s, city);
 
 const cam = new Camera();
 cam.towers = renderer.towers;
@@ -70,10 +75,14 @@ if (city.live && !params.has('nolive')) live.start();
 
 function apply() {
   renderer.setQuality(perf.s);
-  dpr = perf.ratio; slow = 0;
+  dpr = perf.ratio; resolution = new Resolution(dpr, perf.s.auto);
   resize();
 }
-let slow = 0, wasBusy = false;
+/** where the map was in the last frame, whether it had moved then, and when it last did */
+let stood = '', moved = false, movedAt = 0;
+/** Writes to the page only what has changed: it would be laid out again. */
+const shown = new Map<string, string>();
+const show = (key: string, value: string, write: (v: string) => void) => { if (shown.get(key) !== value) { shown.set(key, value); write(value); } };
 function frame(t: number) {
   scheduled = false;
   const gap = last ? t - last : 16;
@@ -89,17 +98,19 @@ function frame(t: number) {
   busy = skies.step(env, dt) || busy;
   const df = ui.focus - env.focus;
   if (Math.abs(df) > 0.004) { env.focus += df * (1 - Math.exp(-dt / 90)); busy = true; } else env.focus = ui.focus;
-  // Sticky adaptive resolution: if sustained interactive frames run long, drop a notch.
-  if (acting && wasBusy && gap > 24 && gap < 100) slow++; else slow = Math.max(0, slow - 0.5);
-  if (perf.s.auto && slow > 30 && dpr > 1) { dpr = Math.max(1, dpr - 0.5); slow = 0; resize(); }
-  wasBusy = busy;
+  const stands = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt}`, moves = stands !== stood;
+  stood = stands;
+  if (moves) movedAt = t;
+  const ratio = resolution.next(gap, moves && moved, t - movedAt);
+  moved = moves;
+  if (ratio !== dpr) { dpr = ratio; resize(); }
   const t0 = performance.now();
   busy = renderer.render(cam, dpr, dt) || busy;
   const cpu = performance.now() - t0;
-  document.documentElement.dataset.theme = nightness(env) > 0.5 ? 'night' : 'day';
-  compass.style.display = Math.abs(cam.bearing) > 0.5 || Math.abs(cam.tilt) > 0.5 ? 'grid' : 'none';
-  compass.style.setProperty('--b', `${-cam.bearing}deg`);
-  pill.textContent = `z ${cam.zoom.toFixed(2)}`;
+  show('theme', nightness(env) > 0.5 ? 'night' : 'day', (v) => { document.documentElement.dataset.theme = v; });
+  show('compass', Math.abs(cam.bearing) > 0.5 || Math.abs(cam.tilt) > 0.5 ? 'grid' : 'none', (v) => { compass.style.display = v; });
+  show('bearing', `${-cam.bearing}deg`, (v) => compass.style.setProperty('--b', v));
+  show('zoom', `z ${cam.zoom.toFixed(2)}`, (v) => { pill.textContent = v; });
   ui.invite();
   device.timing = perf.open;
   perf.frame({ t, gap, cpu, gpu: device.gpuMs, acting, text: () => `${device.stats.draws} draws · ${(device.stats.triangles / 1e3).toFixed(0)}k triangles · ${canvas.width}×${canvas.height} (${dpr}×)\n${renderer.tiles.visible.length} tiles at level ${[...new Set(renderer.tiles.visible.map((v) => v.z))].sort().join(', ')} · ${live.data.trips.length} trains · ${live.data.vehicles.size} buses and boats · ${skies.realName.toLowerCase()}` });

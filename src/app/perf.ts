@@ -3,7 +3,7 @@
 import type { Quality } from '../engine/renderer.ts';
 
 export type Settings = Quality & {
-  /** device pixels per css pixel (0 = the screen's own, up to 2); drop it when frames run long */
+  /** device pixels per css pixel (0 = the screen's own, up to 3); lower it in motion when frames run long */
   resolution: number; auto: boolean;
   /** frames per second when nothing is being touched (0 = once a second) */
   idle: number;
@@ -15,8 +15,8 @@ type Choice = { key: keyof Settings; label: string; options: [value: number | bo
 const onOff = (key: keyof Settings, label: string, note?: string): Choice => ({ key, label, options: [[true, 'On'], [false, 'Off']], note });
 const GROUPS: [string, Choice[]][] = [
   ['Frame', [
-    { key: 'resolution', label: 'Resolution', options: [[0, 'Screen (up to 2×)'], [3, '3×'], [2, '2×'], [1.5, '1.5×'], [1.25, '1.25×'], [1, '1×'], [0.75, '0.75×']] },
-    onOff('auto', 'Lower it when slow'),
+    { key: 'resolution', label: 'Resolution', options: [[0, 'Screen'], [3, '3×'], [2, '2×'], [1.5, '1.5×'], [1.25, '1.25×'], [1, '1×'], [0.75, '0.75×']] },
+    onOff('auto', 'Lower it in motion if slow'),
     { key: 'idle', label: 'Idle frame rate', options: [[60, '60 fps'], [30, '30 fps'], [15, '15 fps'], [8, '8 fps'], [0, '1 fps']] },
     onOff('msaa', 'Smooth edges', 'reloads the page'),
   ]],
@@ -59,7 +59,7 @@ export class Perf {
     } catch { /* private window or nothing saved */ }
     this.build();
   }
-  get ratio() { return this.s.resolution || Math.min(this.native, 2); }
+  get ratio() { return this.s.resolution || Math.min(this.native, 3); }
   toggle(on = !this.open) {
     this.open = on;
     this.el.hidden = !on;
@@ -103,5 +103,35 @@ export class Perf {
     n('gpu', f.gpu === null ? 'n/a' : f.gpu.toFixed(1));
     this.el.querySelector('pre')!.textContent = `${f.text()}\nslowest frame ${this.slowest.toFixed(0)} ms`;
     this.last = f.t; this.frames = this.cpu = this.active = this.slowest = 0;
+  }
+}
+
+/** Pixels per css pixel: the full number at rest; in motion fewer, but only if that is what makes it smoother. */
+export class Resolution {
+  private moving: number;
+  private gaps: number[] = [];
+  /** how it ran before any pixels were given up */
+  private before = 0;
+  private settled = false;
+  constructor(private full: number, private auto: boolean) { this.moving = full; }
+  /** Call for every frame; `gap`: ms since the one before, `moved`: the map did, in both. */
+  next(gap: number, moved: boolean, still: number): number {
+    if (moved && gap < 100) this.gaps.push(gap);
+    if (this.auto && !this.settled && this.gaps.length >= 24) {
+      const gap = this.gaps.sort((a, b) => a - b)[this.gaps.length >> 1];
+      this.gaps = [];
+      if (gap > 20) {
+        this.before ||= gap;
+        // (a screen shows whole refreshes, so a small step may not show: go all the way before judging)
+        if (this.moving > 2) this.moving = 2;
+        else if (this.moving > 1.5) this.moving = 1.5;
+        else {
+          this.settled = true;
+          // No smoother with fewer pixels, so they aren't what is slow (Low Power Mode holds pages to 30 fps, for one).
+          if (gap > this.before * 0.85) this.moving = this.full;
+        }
+      }
+    }
+    return still > 180 ? this.full : this.moving;
   }
 }

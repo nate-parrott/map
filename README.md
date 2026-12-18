@@ -51,6 +51,13 @@ instead of growing with the zoom (`growth.ts`). `hills`: the ground has height, 
 camera and the vertex shaders alike (`elevation.ts`, `elevation.wgsl`), and exaggerated further out. `?flat` turns the hills off.
 `npx tsx tools/check-growth.ts` and `tools/check-terrain.ts` test them.
 
+## Keeping it quick
+
+- The page draws at the screen's own resolution (up to 3×). If moving the map runs below 50 fps it tries 2×, then 1.5×, while moving only, and goes back if that didn't help (`Resolution` in `app/perf.ts`).
+- While the map only slides, the shadow and contact maps are kept for up to 4 frames and moved along, and the flat sheet under the hills for 2 (`slid` in `renderer.ts`).
+- Models are drawn before the flat map, so what they hide is never shaded. Lettering on the ground carries the ground's depth for this.
+- Buffers rewritten each frame don't get a vertex array per offset (`bindVao` in `webgl2.ts`): those piled up while panning.
+
 The bake writes to `data/tiles.next` and swaps it into `public/tiles/{city}` when it has finished.
 
 ## Live data

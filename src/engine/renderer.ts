@@ -52,6 +52,16 @@ export type Quality = {
 };
 export const FULL_QUALITY: Quality = { shadow: 2048, shadowSoft: 2, occlusion: true, shadeEvery: 2, hold: 0, mesh: 1, trees: true, grain: true, weather: true, streets: true, vehicles: true, wildlife: true, clouds: true };
 const OCCL = 384;
+/** how far the ground gives way to models in the depth test */
+const UNDER = { constant: 8, slope: 4 };
+/** While the map only slides, its shade and (with hills) its flat sheet are kept for this many frames and moved along. */
+const KEEP_SHADE = 4, KEEP_SHEET = 2;
+/** px the map may slide under either before it is redrawn anyway */
+const SLACK = 24, SHEET_SLACK = 40;
+/** With hills: how much more than the screen the flat sheet covers (lifting moves the map mostly up and down), and the mesh's cells in px. */
+const SHEET_W = 1.25, SHEET_H = 1.5, MESH = 5;
+/** Where the camera was when something was drawn for later frames. */
+type Stand = { x: number; y: number; ws: number };
 type ModelBatch = { model: number; coarse: boolean; airborne: boolean; shadow: boolean; buffer: Buffer; offset: number; count: number; draw: number; /** every instance of the run is out: the next cell's run may join on */ full: boolean };
 type Dyn = { /** 0..1: how far it has risen */ show?: number; model: number; airborne: boolean; x: number; y: number; rot: number; span: number; unit: number; lift: number; anim: number; tint: [number, number, number]; mark: number; front: number; shadow: boolean };
 const WHITE: [number, number, number] = [1, 1, 1];
@@ -60,10 +70,10 @@ export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
 export class Renderer {
   readonly tiles: TileSet;
   private labels: LabelLayer;
-  private pipes: Record<'terrain' | 'fill' | 'edge' | 'line' | 'ground' | 'model' | 'shadow' | 'occl' | 'blur' | 'label' | 'route' | 'weather', Pipeline>;
+  private pipes: Record<'terrain' | 'fill' | 'edge' | 'line' | 'ground' | 'model' | 'rising' | 'shadow' | 'occl' | 'blur' | 'label' | 'lettering' | 'route' | 'weather', Pipeline>;
   // Hills: the flat map is drawn into `surface` first, which then covers a grid bent to the terrain.
   private elevationTex: Texture;
-  private hills: { v: Buffer; i: Buffer; count: number; frame: Buffer } | null = null;
+  private hills: { v?: Buffer; i?: Buffer; count: number; frame: Buffer; size: string } | null = null;
   private surface?: Texture;
   private painting = false;
   private frameBuf: Buffer;
@@ -91,8 +101,12 @@ export class Renderer {
   /** everything in tiles that is not a building */
   private props = new Set<number>();
   private trains = new Set<number>();
-  /** what the shadow and occlusion maps were last drawn for */
-  private shadeKey = ''; private shadeAge = 0;
+  /** what the shadow and occlusion maps were last drawn for, from where, and how far they reach past the screen */
+  private shadeKey = ''; private shadeAge = 0; private shadeReach = 0;
+  private shade: Stand & { light: Mat4; occl: Mat4 } = { x: 0, y: 0, ws: 1, light: mat4(), occl: mat4() };
+  private sheetKey = ''; private sheetAge = 0;
+  private sheet: Stand & { vp: Mat4 } = { x: 0, y: 0, ws: 1, vp: mat4() };
+  private last: Stand = { x: 0, y: 0, ws: 1 };
   private words = new Map<string, LabelData>();
   private signs = new Map<string, LabelData>();
   private tints = new Map<string, [number, number, number]>();
@@ -120,18 +134,21 @@ export class Renderer {
     const pipe = (label: string, shader: string, buffers: VertexLayout[], blend: 'none' | 'alpha' | 'multiply', depth: 'off' | 'test' | 'test-write', cull: 'none' | 'back', depthBias?: { constant: number; slope: number }) => device.createPipeline({ label, shader, buffers, blend, depth, cull, depthBias });
     this.pipes = {
       terrain: pipe('terrain', 'terrain', [{ stride: 8, step: 'vertex', attributes: [{ location: 0, format: 'float32x2', offset: 0 }] }], 'none', 'test-write', 'none'),
-      fill: pipe('fill', 'fill', FILL_LAYOUT, 'none', 'off', 'none'),
-      edge: pipe('edge', 'edge', EDGE_LAYOUT, 'alpha', 'off', 'none'),
-      line: pipe('line', 'line', LINE_LAYOUT, 'alpha', 'off', 'none'),
-      ground: pipe('ground', 'ground', [], 'multiply', 'off', 'none'),
-      // (only what rises fades: opaque is cheaper)
-      model: pipe('model', 'model', MODEL_LAYOUT, city.rise ? 'alpha' : 'none', 'test-write', 'back'),
+      // The flat map comes after the models, so what they hide is never shaded. Pushed back a little for the parts that reach below ground.
+      fill: pipe('fill', 'fill', FILL_LAYOUT, 'none', 'test', 'none', UNDER),
+      edge: pipe('edge', 'edge', EDGE_LAYOUT, 'alpha', 'test', 'none', UNDER),
+      line: pipe('line', 'line', LINE_LAYOUT, 'alpha', 'test', 'none', UNDER),
+      ground: pipe('ground', 'ground', [], 'multiply', 'test', 'none', UNDER),
+      model: pipe('model', 'model', MODEL_LAYOUT, 'none', 'test-write', 'back'),
+      // only while something is coming up and see-through: opaque is much cheaper
+      rising: pipe('rising', 'model', MODEL_LAYOUT, 'alpha', 'test-write', 'back'),
       shadow: pipe('shadow', 'model_shadow', MODEL_LAYOUT, 'none', 'test-write', 'back', { constant: 3, slope: 2 }),
       occl: pipe('occlusion', 'model_occl', MODEL_LAYOUT, 'none', 'test-write', 'back'),
       blur: pipe('blur', 'blur', [], 'none', 'off', 'none'),
-      route: pipe('route', 'route', ROUTE_LAYOUT, 'alpha', 'off', 'none'),
+      route: pipe('route', 'route', ROUTE_LAYOUT, 'alpha', 'test', 'none', UNDER),
       weather: pipe('weather', 'weather', [], 'alpha', 'off', 'none'),
       label: pipe('label', 'label', LABEL_LAYOUT, 'alpha', 'off', 'none'),
+      lettering: pipe('lettering', 'label', LABEL_LAYOUT, 'alpha', 'test', 'none', UNDER),
     };
     this.elevationTex = device.createTexture(1, 1, 'rgba8', 'linear-clamp');
     this.frameBuf = device.createBuffer('uniform', FRAME_FLOATS * 4);
@@ -149,17 +166,26 @@ export class Renderer {
     FILLS.forEach((f, i) => { this.frame.set([f.pattern, 0, 0, 0], FILL_AT + i * 4 + 128); });
   }
   setElevation(field: Elevation) {
-    const dev = this.device, cols = 240, rows = 180, grid: number[] = [], indices: number[] = [];
     this.elevationTex.destroy();
-    this.elevationTex = dev.createTexture(WIDTH, HEIGHT, 'rgba8', 'linear-clamp');
-    dev.writeTexture(this.elevationTex, 0, 0, WIDTH, HEIGHT, field.pixels);
-    // a grid on the screen, not on the ground, keeps triangles small at every zoom
+    this.elevationTex = this.device.createTexture(WIDTH, HEIGHT, 'rgba8', 'linear-clamp');
+    this.device.writeTexture(this.elevationTex, 0, 0, WIDTH, HEIGHT, field.pixels);
+    this.hills = { count: 0, frame: this.device.createBuffer('uniform', FRAME_FLOATS * 4), size: '' };
+  }
+  /** The mesh that is bent to the terrain: a grid on the screen, not on the ground, so its triangles stay small at every zoom. */
+  private mesh(cam: Camera) {
+    const h = this.hills!, size = `${cam.width}x${cam.height}`, dev = this.device;
+    if (h.size === size) return h;
+    // cells of MESH px, as many as 16-bit indices allow
+    const w = cam.width * SHEET_W, t = cam.height * SHEET_H, cell = Math.max(MESH, Math.sqrt((w * t) / 60000)), cols = Math.ceil(w / cell), rows = Math.ceil(t / cell), grid: number[] = [], indices: number[] = [];
     for (let y = 0; y <= rows; y++) for (let x = 0; x <= cols; x++) {
-      grid.push(x * 2 / cols - 1, y * 2 / rows - 1);
+      grid.push((x * 2 / cols - 1) * SHEET_W / SHEET_H, y * 2 / rows - 1);
       const i = y * (cols + 1) + x;
       if (x && y) indices.push(i - cols - 2, i - cols - 1, i - 1, i - 1, i - cols - 1, i);
     }
-    this.hills = { v: dev.createBuffer('vertex', new Float32Array(grid)), i: dev.createBuffer('index', new Uint16Array(indices)), count: indices.length, frame: dev.createBuffer('uniform', FRAME_FLOATS * 4) };
+    h.v?.destroy(); h.i?.destroy();
+    h.v = dev.createBuffer('vertex', new Float32Array(grid)); h.i = dev.createBuffer('index', new Uint16Array(indices));
+    h.count = indices.length; h.size = size;
+    return h;
   }
   /** 0..1: how much of the city around a place is towers. */
   towers = (x: number, y: number) => {
@@ -173,7 +199,7 @@ export class Renderer {
     this.q = { ...q };
     this.life.show = { vehicles: q.vehicles, wildlife: q.wildlife, clouds: q.clouds };
     if (resize) { this.shadowTex.destroy(); this.shadowTex = this.makeShadow(); }
-    this.shadeKey = '';
+    this.shadeKey = this.sheetKey = '';
   }
   /** Lights up everything reachable from a station (null clears). */
   focusStation(index: number | null) {
@@ -256,9 +282,9 @@ export class Renderer {
     const vp = cam.viewProj(zo), ws = cam.worldSize;
     this.ease(cam.zoom, dt);
     // Extra map around the viewport supplies pixels revealed by lifting or lowering a hill.
-    const hills = cam.elevation ? this.hills : null, margin = hills ? 1.5 : 1;
+    const hills = cam.elevation && this.hills ? this.mesh(cam) : null, marginX = hills ? SHEET_W : 1, margin = hills ? SHEET_H : 1;
     const flatVP = vp.slice();
-    for (let i=0; i<16; i+=4) { flatVP[i] /= margin; flatVP[i+1] /= margin; }
+    for (let i=0; i<16; i+=4) { flatVP[i] /= marginX; flatVP[i+1] /= margin; }
     this.tiles.update(cam, flatVP, this.grown);
     this.scene.shops(this.tiles.visible, cam.zoom);
     const reached = this.grown - this.q.hold, rising = this.city.rise && this.growth.advance(reached, dt);
@@ -299,16 +325,33 @@ export class Renderer {
     // ---- frame constants
     const { right, fwd2 } = cam.basis();
     const sun = normalize([-0.60 * right[0] - 0.16 * fwd2[0], -0.60 * right[1] - 0.16 * fwd2[1], lerp(0.86, 0.46, lit.gold)]);
-    const dx = cam.width*(margin-1)/2, dy = cam.height*(margin-1)/2;
+    const dx = cam.width*(marginX-1)/2, dy = cam.height*(margin-1)/2;
     const c = [cam.plane(-dx,-dy), cam.plane(cam.width+dx,-dy), cam.plane(-dx,cam.height+dy), cam.plane(cam.width+dx,cam.height+dy)];
     const x0 = Math.min(...c.map((p) => p[0])), x1 = Math.max(...c.map((p) => p[0])), y0 = Math.min(...c.map((p) => p[1])), y1 = Math.max(...c.map((p) => p[1]));
-    const light = this.lightMatrix(sun, c, cam);
+    // Shade is redrawn whenever the view changes, except that a sliding map takes it along for a few frames.
+    // What moves of its own (swaying trees, passing vehicles) has a shadow that lags as much.
+    const view = `${cam.zoom},${cam.bearing},${cam.tilt},${cam.width},${cam.height},${this.tiles.parts.map((p) => `${p.t.key}/${p.n}`)}`, shadeKey = `${view},${sun}`, from = (a: Stand) => Math.hypot(cam.x - a.x, cam.y - a.y) * ws;
+    const step = this.last.ws === ws ? from(this.last) : 0, slide = [(cam.x - this.last.x) * ws, -(cam.y - this.last.y) * ws];
+    const stale = busy || shadeKey !== this.shadeKey || ++this.shadeAge >= (step ? KEEP_SHADE : this.q.shadeEvery) || from(this.shade) > this.shadeReach;
+    this.last = { x: cam.x, y: cam.y, ws };
     const bias = new Float32Array([0.5, 0, 0, 0, 0, zo ? -0.5 : 0.5, 0, 0, 0, 0, zo ? 1 : 0.5, 0, 0.5, 0.5, zo ? 0 : 0.5, 1]);
-    const pad = 70, ow = x1 - x0 + pad * 2, oh = y1 - y0 + pad * 2, ocx = (x0 + x1) / 2, ocy = (y0 + y1) / 2;
-    const occl = mat4();
-    occl[0] = 2 / ow; occl[5] = 2 / oh; occl[10] = zo ? -1 / 400 : -2 / 400; occl[12] = -ocx * occl[0]; occl[13] = -ocy * occl[5]; occl[14] = 1; occl[15] = 1;
+    if (stale) {
+      this.shadeKey = shadeKey; this.shadeAge = 0; this.shadeReach = SLACK;
+      // a quick slide would outrun the slack: reach ahead, to where the map is going
+      let reach = c, [ox0, ox1, oy0, oy1] = [x0, x1, y0, y1];
+      if (step * (KEEP_SHADE - 1) > SLACK && step < 200) {
+        const [ax, ay] = slide.map((v) => v * (KEEP_SHADE - 1));
+        reach = [...c, ...c.map(([x, y]): [number, number] => [x + ax, y + ay])];
+        ox0 += Math.min(0, ax); ox1 += Math.max(0, ax); oy0 += Math.min(0, ay); oy1 += Math.max(0, ay);
+        this.shadeReach += step * (KEEP_SHADE - 1);
+      }
+      const pad = 70, ow = ox1 - ox0 + pad * 2, oh = oy1 - oy0 + pad * 2, occl = mat4();
+      occl[0] = 2 / ow; occl[5] = 2 / oh; occl[10] = zo ? -1 / 400 : -2 / 400; occl[12] = -(ox0 + ox1) / 2 * occl[0]; occl[13] = -(oy0 + oy1) / 2 * occl[5]; occl[14] = 1; occl[15] = 1;
+      this.shade = { ...this.last, light: this.lightMatrix(sun, reach, cam), occl };
+    }
+    const { light, occl } = this.shade, since = slid(this.shade, cam);
     const f = this.frame;
-    f.set(vp, 0); f.set(light, 16); f.set(mul(bias, light), 32); f.set(occl, 48); f.set(mul(bias, occl), 64);
+    f.set(vp, 0); f.set(light, 16); f.set(mul(bias, mul(light, since)), 32); f.set(occl, 48); f.set(mul(bias, mul(occl, since)), 64);
     f.set([...cam.eye(), (cam.x-originX)*density/WIDTH], 80);
     f.set([...sun, 1 / this.shadowTex.width], 84);
     f.set([...lit.key, (cam.y-originY)*density/HEIGHT], 88);
@@ -342,15 +385,31 @@ export class Renderer {
     const [ox, oy] = cam.toWorld(this.manifest.center[0], this.manifest.center[1]), tw = stops(TRANSIT_WIDTH, cam.zoom) * 1.15;
     const routeGlow = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 1, 0]), routeCore = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 0, 0]);
 
+    // The flat sheet under the hills likewise; its turn comes on frames that don't draw shade.
+    let paintSheet = false, sheetDraw = 0;
+    if (hills) {
+      const key = `${view},${dpr},${this.routeCount}`;
+      const must = busy || key !== this.sheetKey || from(this.sheet) > SHEET_SLACK || !this.surface;
+      paintSheet = must || (++this.sheetAge >= KEEP_SHEET && (!stale || this.sheetAge > KEEP_SHEET));
+      if (paintSheet) { this.sheetKey = key; this.sheetAge = 0; this.sheet = { ...this.last, vp: flatVP }; }
+      // ground → sheet: see terrain.wgsl
+      const m = mul(this.sheet.vp, slid(this.sheet, cam));
+      sheetDraw = this.pushDraw([m[0], m[4], m[12], 0, m[1], m[5], m[13], 0, m[3], m[7], m[15], 0]);
+    }
+
     this.layoutLabels(cam, vp, lit.night > 0.5 ? 'night' : 'day');
+    // how deep the ground lies at the bottom and top of the screen, for the lettering on it
+    const deep = (sy: number) => { const [x, y] = cam.plane(0, sy); return (vp[2] * x + vp[6] * y + vp[14]) / (vp[3] * x + vp[7] * y + vp[15]); }, low = deep(cam.height), high = deep(0);
+    f[RISE + 2] = hills ? 0 : (low + high) / 2; f[RISE + 3] = hills ? 0 : (high - low) / 2;
     dev.beginFrame();
     dev.writeBuffer(this.frameBuf, 0, f);
     if (hills) {
       f.set(flatVP,0);
-      f[119] = 1/margin;
+      f[119] = 1/margin; f[RISE+1] = margin/marginX - 1;
       dev.writeBuffer(hills.frame,0,f);
-      const scale = Math.min(dpr, 4096/(margin*Math.max(cam.width,cam.height)));
-      const w = Math.ceil(cam.width*scale*margin), h = Math.ceil(cam.height*scale*margin);
+      f[RISE+1] = 0;
+      const scale = Math.min(dpr, 4096/Math.max(marginX*cam.width,margin*cam.height));
+      const w = Math.ceil(cam.width*scale*marginX), h = Math.ceil(cam.height*scale*margin);
       if (!this.surface || this.surface.width!==w || this.surface.height!==h) {
         this.surface?.destroy();
         this.surface = dev.createTexture(w,h,'rgba8','linear-clamp');
@@ -358,13 +417,7 @@ export class Renderer {
     }
     dev.writeBuffer(this.drawBuf, 0, this.draws.subarray(0, (this.drawCount * DRAW_STRIDE) / 4));
 
-    // Shade is redrawn every frame while anything in view changes; a still view only has swaying
-    // trees and passing vehicles, whose shadows can lag a frame.
-    const key = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt},${cam.width},${cam.height},${sun},${this.batches.length},${busy}`;
-    const stale = busy || key !== this.shadeKey || ++this.shadeAge >= this.q.shadeEvery;
-    this.shadeKey = key;
     if (stale) {
-    this.shadeAge = 0;
     if (this.q.shadow) dev.pass({ label: 'shadow', target: { depth: this.shadowTex }, clearDepth: true }, (p) => { p.setPipeline(this.pipes.shadow); this.drawModels(p, true, true, true); });
     dev.pass({ label: 'occlusion', target: { color: this.occlTex, depth: this.occlDepth }, clearColor: [0, 0, 0, 0], clearDepth: true }, (p) => { if (this.q.occlusion) { p.setPipeline(this.pipes.occl); this.drawModels(p, true, false); } });
     for (const [src, dst, d] of [[this.occlTex, this.occlTmp, blurH], [this.occlTmp, this.occlTex, blurV]] as const)
@@ -387,13 +440,13 @@ export class Renderer {
       }
       p.setTexture(0, this.shadowTex); p.setTexture(1, this.occlTex);
       p.setPipeline(this.pipes.ground); this.bind(p, 0); p.draw(6);
-      p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.drawGround(p);
+      p.setPipeline(this.pipes.lettering); this.bind(p, 0); this.labels.drawGround(p);
       if (this.routeV) {
         p.setPipeline(this.pipes.route); p.setVertexBuffer(0, this.routeV); p.setIndexBuffer(this.routeI!, 'uint32');
         for (const d of [routeGlow, routeCore]) { this.bind(p, d); p.drawIndexed(this.routeCount); }
       }
     };
-    if (hills) {
+    if (paintSheet) {
       this.painting = true;
       dev.pass({label:'surface', target:{color:this.surface!}, clearColor:[...water,1]}, paint);
       this.painting = false;
@@ -402,20 +455,22 @@ export class Renderer {
       p.setTexture(3, this.elevationTex);
       if (hills) {
         p.setPipeline(this.pipes.terrain);
-        this.bind(p,0);
+        this.bind(p, sheetDraw);
         p.setTexture(0,this.surface!);
-        p.setVertexBuffer(0,hills.v);
-        p.setIndexBuffer(hills.i,'uint16');
+        p.setVertexBuffer(0,hills.v!);
+        p.setIndexBuffer(hills.i!,'uint16');
         p.drawIndexed(hills.count);
-      } else paint(p);
-      p.setTexture(0, this.shadowTex);
+      }
+      p.setTexture(0, this.shadowTex); p.setTexture(1, this.occlTex);
       p.setTexture(2, this.grainTex);
-      p.setPipeline(this.pipes.model); this.drawModels(p, false);
+      p.setPipeline(rising || this.dyn.some((q) => (q.show ?? 1) < 1) ? this.pipes.rising : this.pipes.model); this.drawModels(p, false);
+      if (!hills) paint(p);
       if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); }
       p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.draw(p);
     });
     dev.endFrame();
-    return busy || this.labels.starved;
+    // (what was moved along is drawn once more where the map comes to rest)
+    return busy || this.labels.starved || from(this.shade) > 0 || (!!hills && from(this.sheet) > 0);
   }
 
   private bind(p: RenderPass, draw: number) {
@@ -581,6 +636,12 @@ export class Renderer {
 
 const mix3 = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const frac = (v: number) => v - Math.floor(v);
+/** World px as seen from the camera now → as seen from where it stood. */
+function slid(then: Stand, cam: Camera): Mat4 {
+  const m = mat4(), k = then.ws / cam.worldSize;
+  m[0] = m[5] = m[10] = k; m[12] = (cam.x - then.x) * then.ws; m[13] = -(cam.y - then.y) * then.ws; m[15] = 1;
+  return m;
+}
 function upperBound(a: Float32Array, v: number) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
 
 /** Tileable clay surface: r = broad mottling, g = fine speckle, ba = normal of thumb-dented height. */

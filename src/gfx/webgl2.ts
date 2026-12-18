@@ -22,7 +22,7 @@ let nextId = 1;
 class GLBuffer implements Buffer {
   readonly id = nextId++;
   readonly handle: WebGLBuffer;
-  constructor(readonly gl: WebGL2RenderingContext, readonly target: number, readonly size: number, readonly onDestroy: (b: GLBuffer) => void) {
+  constructor(readonly gl: WebGL2RenderingContext, readonly target: number, readonly size: number, readonly dynamic: boolean, readonly onDestroy: (b: GLBuffer) => void) {
     this.handle = gl.createBuffer()!;
   }
   destroy() { this.onDestroy(this); this.gl.deleteBuffer(this.handle); }
@@ -49,10 +49,15 @@ export class WebGL2Device implements Device {
   stats: FrameStats = { draws: 0, triangles: 0 };
   readonly gl: WebGL2RenderingContext;
   private fbos = new Map<string, WebGLFramebuffer>();
-  /** Keyed by pipeline layout + buffers + offsets: WebGL has no base-instance, so offsets live in VAOs. */
-  private vaos = new Map<string, WebGLVertexArrayObject>();
+  /**
+   * Keyed by pipeline layout + buffers + offsets: WebGL has no base-instance, so offsets live in VAOs.
+   * Buffers rewritten each frame are read from ever new offsets, so those are left out of the key and set again (`at`).
+   */
+  private vaos = new Map<string, { vao: WebGLVertexArrayObject; at: number[] }>();
   private vaosByBuffer = new Map<number, Set<string>>();
 
+  /** The browser took the GPU away (long in the background, short of memory): nothing here draws again. */
+  onLost: () => void = () => {};
   timing = false;
   gpuMs: number | null = null;
   private timer: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null;
@@ -63,6 +68,7 @@ export class WebGL2Device implements Device {
     const gl = canvas.getContext('webgl2', { antialias, alpha: false, depth: true, powerPreference: 'high-performance', desynchronized: false });
     if (!gl) throw new Error('WebGL2 is not available');
     this.gl = gl;
+    canvas.addEventListener('webglcontextlost', () => this.onLost());
     this.timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
     this.uniformAlignment = Math.max(256, gl.getParameter(gl.UNIFORM_BUFFER_OFFSET_ALIGNMENT));
   }
@@ -70,7 +76,7 @@ export class WebGL2Device implements Device {
   createBuffer(usage: BufferUsage, data: ArrayBufferView | number): Buffer {
     const gl = this.gl;
     const target = usage === 'vertex' ? gl.ARRAY_BUFFER : usage === 'index' ? gl.ELEMENT_ARRAY_BUFFER : gl.UNIFORM_BUFFER;
-    const b = new GLBuffer(gl, target, typeof data === 'number' ? data : data.byteLength, (buf) => this.dropVaos(buf.id));
+    const b = new GLBuffer(gl, target, typeof data === 'number' ? data : data.byteLength, typeof data === 'number', (buf) => this.dropVaos(buf.id));
     gl.bindVertexArray(null);
     gl.bindBuffer(target, b.handle);
     if (typeof data === 'number') gl.bufferData(target, data, gl.DYNAMIC_DRAW);
@@ -125,8 +131,10 @@ export class WebGL2Device implements Device {
     this.gl.generateMipmap(this.gl.TEXTURE_2D);
   }
 
+  private programs = new Map<string, WebGLProgram>();
   createPipeline(desc: PipelineDesc): Pipeline {
-    const gl = this.gl;
+    const gl = this.gl, made = this.programs.get(desc.shader);
+    if (made) return new GLPipeline(desc, made);
     const src = SHADERS[desc.shader];
     if (!src) throw new Error(`Unknown shader ${desc.shader}`);
     const program = gl.createProgram()!;
@@ -151,6 +159,7 @@ export class WebGL2Device implements Device {
       const loc = gl.getUniformLocation(program, t.name);
       if (loc) gl.uniform1i(loc, t.slot);
     }
+    this.programs.set(desc.shader, program);
     return new GLPipeline(desc, program);
   }
 
@@ -215,38 +224,44 @@ export class WebGL2Device implements Device {
     return f;
   }
 
-  vao(layouts: VertexLayout[], buffers: (GLBuffer | undefined)[], offsets: number[], index: GLBuffer | undefined) {
+  bindVao(layouts: VertexLayout[], buffers: (GLBuffer | undefined)[], offsets: number[], index: GLBuffer | undefined) {
     const gl = this.gl;
     let key = `${index?.id ?? 0}`;
-    for (let i = 0; i < layouts.length; i++) key += `|${buffers[i]!.id}@${offsets[i]}:${layouts[i].stride}:${layouts[i].attributes.length}`;
-    let v = this.vaos.get(key);
-    if (v) return v;
-    v = gl.createVertexArray()!;
-    gl.bindVertexArray(v);
-    layouts.forEach((layout, slot) => {
+    for (let i = 0; i < layouts.length; i++) key += `|${buffers[i]!.id}@${buffers[i]!.dynamic ? '' : offsets[i]}:${layouts[i].stride}:${layouts[i].attributes.length}`;
+    const point = (slot: number) => {
+      const layout = layouts[slot];
       gl.bindBuffer(gl.ARRAY_BUFFER, buffers[slot]!.handle);
       for (const a of layout.attributes) {
         const f = FORMATS[a.format];
-        gl.enableVertexAttribArray(a.location);
         if (f.int) gl.vertexAttribIPointer(a.location, f.size, f.type, layout.stride, offsets[slot] + a.offset);
         else gl.vertexAttribPointer(a.location, f.size, f.type, f.norm, layout.stride, offsets[slot] + a.offset);
-        gl.vertexAttribDivisor(a.location, layout.step === 'instance' ? 1 : 0);
       }
+    };
+    const have = this.vaos.get(key);
+    if (have) {
+      gl.bindVertexArray(have.vao);
+      for (let i = 0; i < layouts.length; i++) if (have.at[i] !== offsets[i]) { point(i); have.at[i] = offsets[i]; }
+      return;
+    }
+    const vao = gl.createVertexArray()!;
+    gl.bindVertexArray(vao);
+    layouts.forEach((layout, slot) => {
+      point(slot);
+      for (const a of layout.attributes) { gl.enableVertexAttribArray(a.location); gl.vertexAttribDivisor(a.location, layout.step === 'instance' ? 1 : 0); }
     });
     if (index) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index.handle);
-    this.vaos.set(key, v);
+    this.vaos.set(key, { vao, at: offsets.slice(0, layouts.length) });
     for (const b of [...buffers, index]) if (b) {
       let s = this.vaosByBuffer.get(b.id);
       if (!s) this.vaosByBuffer.set(b.id, (s = new Set()));
       s.add(key);
     }
-    return v;
   }
 
   private dropVaos(bufferId: number) {
     for (const key of this.vaosByBuffer.get(bufferId) ?? []) {
       const v = this.vaos.get(key);
-      if (v) { this.gl.deleteVertexArray(v); this.vaos.delete(key); }
+      if (v) { this.gl.deleteVertexArray(v.vao); this.vaos.delete(key); }
     }
     this.vaosByBuffer.delete(bufferId);
   }
@@ -282,7 +297,11 @@ class GLRenderPass implements RenderPass {
     if (d.depthBias) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(d.depthBias.slope, d.depthBias.constant); }
     else gl.disable(gl.POLYGON_OFFSET_FILL);
   }
+  private uniforms: { buffer: Buffer; offset: number }[] = [];
   setUniforms(slot: number, buffer: Buffer, offset: number, size: number) {
+    const u = this.uniforms[slot];
+    if (u && u.buffer === buffer && u.offset === offset) return;
+    this.uniforms[slot] = { buffer, offset };
     this.dev.gl.bindBufferRange(this.dev.gl.UNIFORM_BUFFER, slot, (buffer as GLBuffer).handle, offset, size);
   }
   setTexture(slot: number, texture: Texture) {
@@ -291,19 +310,20 @@ class GLRenderPass implements RenderPass {
     gl.bindTexture(gl.TEXTURE_2D, (texture as GLTexture).handle);
   }
   setVertexBuffer(slot: number, buffer: Buffer, offset = 0) {
+    if (this.buffers[slot] === buffer && this.offsets[slot] === offset) return;
     this.buffers[slot] = buffer as GLBuffer;
     this.offsets[slot] = offset;
     this.dirty = true;
   }
   setIndexBuffer(buffer: Buffer, format: 'uint16' | 'uint32') {
+    if (this.index !== buffer) this.dirty = true;
     this.index = buffer as GLBuffer;
     this.indexType = format === 'uint16' ? 0x1403 : 0x1405;
     this.indexSize = format === 'uint16' ? 2 : 4;
-    this.dirty = true;
   }
   private bind() {
     if (!this.dirty) return;
-    this.dev.gl.bindVertexArray(this.dev.vao(this.pipeline!.desc.buffers, this.buffers, this.offsets, this.index));
+    this.dev.bindVao(this.pipeline!.desc.buffers, this.buffers, this.offsets, this.index);
     this.dirty = false;
   }
   drawIndexed(count: number, first = 0, instances = 1) {

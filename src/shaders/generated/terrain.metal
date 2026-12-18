@@ -46,7 +46,8 @@ struct Draw {
 struct VOut {
     metal::float4 pos;
     metal::float3 uv;
-    metal::float3 world;
+    metal::float2 slope;
+    char _pad3[8];
 };
 
 metal::float2 tile_to_world(
@@ -137,11 +138,12 @@ struct vs_mainInput {
 struct vs_mainOutput {
     metal::float4 pos [[position]];
     metal::float3 uv [[user(loc0), center_perspective]];
-    metal::float3 world [[user(loc1), center_perspective]];
+    metal::float2 slope [[user(loc1), center_perspective]];
 };
 vertex vs_mainOutput vs_main(
   vs_mainInput varyings [[stage_in]]
 , constant Frame& frame [[buffer(8)]]
+, constant Draw& draw [[buffer(9)]]
 , metal::texture2d<float, metal::access::sample> elevation_tex [[texture(3)]]
 , metal::sampler elevation_sampler [[sampler(3)]]
 ) {
@@ -157,21 +159,29 @@ vertex vs_mainOutput vs_main(
     float w_1 = -(_e31) / ray.z;
     metal::float4 _e37 = frame.eye;
     metal::float2 p_3 = _e37.xy + (ray.xy * w_1);
-    float _e44 = height_at(p_3, frame, elevation_tex, elevation_sampler);
-    o.world = metal::float3(p_3, _e44);
-    metal::float4x4 _e49 = frame.view_proj;
-    metal::float3 _e51 = o.world;
-    o.pos = _e49 * metal::float4(_e51, 1.0);
-    o.uv = metal::float3((grid * 0.5) + metal::float2(0.5), 1.0) * w_1;
-    VOut _e64 = o;
-    const auto _tmp = _e64;
-    return vs_mainOutput { _tmp.pos, _tmp.uv, _tmp.world };
+    metal::float4x4 _e46 = frame.view_proj;
+    float _e47 = height_at(p_3, frame, elevation_tex, elevation_sampler);
+    o.pos = _e46 * metal::float4(p_3, _e47, 1.0);
+    float _e56 = height_at(p_3 + metal::float2(6.0, 0.0), frame, elevation_tex, elevation_sampler);
+    float _e60 = height_at(p_3 - metal::float2(6.0, 0.0), frame, elevation_tex, elevation_sampler);
+    float _e65 = height_at(p_3 + metal::float2(0.0, 6.0), frame, elevation_tex, elevation_sampler);
+    float _e69 = height_at(p_3 - metal::float2(0.0, 6.0), frame, elevation_tex, elevation_sampler);
+    o.slope = metal::float2(_e56 - _e60, _e65 - _e69) / metal::float2(2.0 * 6.0);
+    metal::float3 on = metal::float3(p_3, 1.0);
+    metal::float4 _e80 = draw.origin;
+    metal::float4 _e85 = draw.size;
+    metal::float4 _e90 = draw.misc;
+    metal::float3 sheet = metal::float3(metal::dot(_e80.xyz, on), metal::dot(_e85.xyz, on), metal::dot(_e90.xyz, on));
+    o.uv = metal::float3((sheet.xy + metal::float2(sheet.z)) * 0.5, sheet.z);
+    VOut _e103 = o;
+    const auto _tmp = _e103;
+    return vs_mainOutput { _tmp.pos, _tmp.uv, _tmp.slope };
 }
 
 
 struct fs_mainInput {
     metal::float3 uv [[user(loc0), center_perspective]];
-    metal::float3 world [[user(loc1), center_perspective]];
+    metal::float2 slope [[user(loc1), center_perspective]];
 };
 struct fs_mainOutput {
     metal::float4 member_1 [[color(0)]];
@@ -183,14 +193,11 @@ fragment fs_mainOutput fs_main(
 , metal::texture2d<float, metal::access::sample> map_tex [[texture(0)]]
 , metal::sampler map_sampler [[sampler(0)]]
 ) {
-    const VOut i = { pos, varyings_1.uv, varyings_1.world };
+    const VOut i = { pos, varyings_1.uv, varyings_1.slope };
     metal::float4 base = map_tex.sample(map_sampler, i.uv.xy / metal::float2(i.uv.z));
-    metal::float3 _e11 = metal::dfdx(i.world);
-    metal::float3 _e13 = metal::dfdy(i.world);
-    metal::float3 n = metal::normalize(metal::cross(_e11, _e13));
-    metal::float3 normal = (n.z > 0.0) ? n : -(n);
-    metal::float4 _e23 = frame.sun_dir;
-    float _e29 = frame.sun_dir.z;
-    float key = metal::dot(normal, _e23.xyz) - _e29;
+    metal::float3 normal = metal::normalize(metal::float3(-(i.slope), 1.0));
+    metal::float4 _e17 = frame.sun_dir;
+    float _e23 = frame.sun_dir.z;
+    float key = metal::dot(normal, _e17.xyz) - _e23;
     return fs_mainOutput { metal::float4(base.xyz * (1.0 + metal::clamp(key * 0.32, -0.23, 0.1)), 1.0) };
 }

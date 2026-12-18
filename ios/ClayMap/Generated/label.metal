@@ -130,11 +130,14 @@ vertex vs_mainOutput vs_main(
     o.pos = metal::float4(((pos.x / _e8) * 2.0) - 1.0, 1.0 - ((pos.y / _e18) * 2.0), 0.0, 1.0);
     metal::float4 _e29 = o.pos;
     float _e34 = frame.viewport.w;
-    metal::float4 _e39 = o.pos;
-    o.pos = metal::float4(_e29.xy * metal::min(1.0, _e34), _e39.zw);
+    float _e41 = frame.rise.y;
+    float _e50 = frame.rise.z;
+    float _e53 = o.pos.y;
+    float _e57 = frame.rise.w;
+    o.pos = metal::float4((_e29.xy * metal::min(1.0, _e34)) * metal::float2(1.0 + _e41, 1.0), _e50 + (_e53 * _e57), 1.0);
     o.uv = uv;
-    VOut _e43 = o;
-    const auto _tmp = _e43;
+    VOut _e63 = o;
+    const auto _tmp = _e63;
     return vs_mainOutput { _tmp.pos, _tmp.uv };
 }
 
