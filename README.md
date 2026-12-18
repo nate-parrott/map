@@ -11,6 +11,8 @@ New York is at `/` and `/nyc`, San Francisco at `/sf`.
 
 `fetch`, `enrich` and `bake` work on New York unless told otherwise: `npm run bake -- sf` (about a minute).
 `npm run deploy` publishes both cities, so both need to be baked.
+The site's address is in `public/CNAME` and in the link previews in `index.html`; merging a change to `public/CNAME` publishes
+it by itself (`.github/workflows/domain.yml`), with the tiles that are already up.
 
 Press K to copy the debug id of whatever is under the mouse (`bay@40.674786,-73.964745`, `station:…`, `train:…`).
 

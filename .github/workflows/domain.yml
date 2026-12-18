@@ -1,0 +1,49 @@
+# Moves the live site when public/CNAME changes on main. Tiles aren't in git, so they stay as last published
+# and only the page around them is built again. Everything else is still published with `npm run deploy`.
+name: Domain
+on:
+  push:
+    branches: [main]
+    paths: [public/CNAME]
+  # a rehearsal: everything but the push
+  pull_request:
+    paths: [public/CNAME, .github/workflows/domain.yml]
+permissions:
+  contents: write
+  pages: read
+concurrency: domain
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx vite build
+      - uses: actions/checkout@v7
+        with: { ref: gh-pages, path: site }
+      - name: Put the new page around the published tiles
+        run: |
+          find site -mindepth 1 -maxdepth 1 ! -name .git ! -name tiles -exec rm -rf {} +
+          cp -R dist/. site/
+          for f in CNAME index.html sf/index.html tiles/nyc/map.json tiles/sf/map.json terrain; do test -e "site/$f" || { echo "missing $f"; exit 1; }; done
+          cd site
+          git add -A
+          git status --short
+      - name: Publish
+        if: github.event_name == 'push'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          domain=$(cat public/CNAME)
+          cd site
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "Deploy ${GITHUB_SHA::7} at $domain"
+          git push origin HEAD:gh-pages
+          for i in $(seq 30); do
+            test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .cname)" = "$domain" && { echo "GitHub Pages now answers for $domain"; exit 0; }
+            sleep 10
+          done
+          echo "::error::Published, but GitHub Pages didn't pick up $domain. Enter it under Settings, Pages, Custom domain."
+          exit 1
