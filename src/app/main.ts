@@ -8,22 +8,26 @@ import { latToY, lonToX, xToLon, yToLat } from '../shared/geo.ts';
 import { cityAt } from '../shared/cities.ts';
 import { loadElevation } from './elevation.ts';
 import { Input } from './input.ts';
+import { Loading } from './loading.ts';
 import { Perf, Resolution } from './perf.ts';
 import { LiveFeeds } from './live.ts';
 import { Settings } from './settings.ts';
-import { Skies, type TimeMode, type WeatherMode } from './sky.ts';
+import { Skies, sunAltitude, type TimeMode, type WeatherMode } from './sky.ts';
 import { configureText, rasterizeText } from './text.ts';
 import { Ui } from './ui.ts';
 
-const city = cityAt(location.pathname), tiles = `/tiles/${city.id}`;
+const city = cityAt(location.pathname), tiles = `${import.meta.env.BASE_URL}tiles/${city.id}`;
 document.title = `${city.name} · Clay Map`;
 const canvas = document.querySelector<HTMLCanvasElement>('#map')!;
 const compass = document.querySelector<HTMLButtonElement>('#compass')!;
 const pill = document.querySelector<HTMLButtonElement>('#debug')!;
 const params = new URLSearchParams(location.search);
+const loading = new Loading();
 const mobile = matchMedia('(pointer: coarse)').matches;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || params.has('still');
 
+// a guess at the light the first frame will have, for the page around the map
+document.documentElement.dataset.theme = (params.has('time') ? params.get('time') === 'night' : sunAltitude(city.center) < -0.04) ? 'night' : 'day';
 await document.fonts.load('600 16px "Fredoka Variable"');
 const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply());
@@ -35,7 +39,7 @@ device.onLost = () => {
   document.addEventListener('visibilitychange', again); again();
 };
 const hills = city.hills && !params.has('flat') ? loadElevation().catch((e) => { console.warn('no terrain', e); return undefined; }) : undefined;
-const renderer = await Renderer.create(device, tiles, rasterizeText, Math.min(3, native), perf.s, city);
+const renderer = await Renderer.create(device, tiles, rasterizeText, Math.min(3, native), perf.s, city, (p) => loading.at(0.1 + 0.6 * p));
 
 const cam = new Camera();
 cam.towers = renderer.towers;
@@ -111,6 +115,7 @@ function frame(t: number) {
   const t0 = performance.now();
   busy = renderer.render(cam, dpr, dt) || busy;
   const cpu = performance.now() - t0;
+  loading.tiles(renderer.tiles.missing);
   show('theme', nightness(env) > 0.5 ? 'night' : 'day', (v) => { document.documentElement.dataset.theme = v; });
   show('compass', Math.abs(cam.bearing) > 0.5 || Math.abs(cam.tilt) > 0.5 ? 'grid' : 'none', (v) => { compass.style.display = v; });
   show('bearing', `${-cam.bearing}deg`, (v) => compass.style.setProperty('--b', v));

@@ -453,7 +453,7 @@ export class Ui {
     const button = $('#citybtn'), row = (c: City) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#city-${c.id}"/></svg><b>${esc(c.name)}</b>`;
     button.innerHTML = `${row(this.city)}<svg class="more" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>`;
     button.onclick = () => this.openPanel('cities');
-    $('#cities').innerHTML = Object.values(CITIES).map((c) => `<a href="${c.path}"${c === this.city ? ' aria-current="page"' : ''}>${row(c)}</a>`).join('');
+    $('#cities').innerHTML = Object.values(CITIES).map((c) => `<a href="${import.meta.env.BASE_URL}${c.path}"${c === this.city ? ' aria-current="page"' : ''}>${row(c)}</a>`).join('');
     $('#cities').onclick = (e) => { if ((e.target as HTMLElement).closest('[aria-current]')) { e.preventDefault(); this.openPanel(null); } };
     $('#credits').innerHTML = this.city.credits.map((c) => ` · ${typeof c === 'string' ? esc(c) : `<a href="${c[1]}">${esc(c[0])}</a>`}`).join('');
   }

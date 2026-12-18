@@ -10,6 +10,13 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #56b8c8; overscroll-behavior: none; font-family: var(--font); font-weight: calc(500 + var(--dw)); font-size: calc(14px * var(--fs)); line-height: 1.45; letter-spacing: var(--track); color: var(--ink); }
+/* the map and its controls appear once the first view is complete; a canvas nobody has drawn on is black */
+:root[data-loading] #map { visibility: hidden; } :root[data-loading] #bar, :root[data-loading] #attribution { display: none; }
+#loading { position: fixed; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; width: 232px; padding: 15px 20px 18px; border-radius: 22px; background: var(--face); box-shadow: var(--shade); text-align: center; pointer-events: none; }
+#loading p { margin: 0 0 10px; font-size: calc(16px * var(--fs)); font-weight: calc(600 + var(--dw)); }
+#loading div { height: 12px; padding: 2px; border-radius: 6px; background: var(--line); box-shadow: var(--well); }
+#loading i { display: block; height: 100%; width: var(--part, 5%); min-width: 8px; border-radius: 4px; background: var(--mark); }
+#loading button { pointer-events: auto; border: 0; border-radius: 12px; padding: 8px 16px; cursor: pointer; background: var(--accent); color: var(--paper); }
 :root[data-theme='night'] body { background: #0e1d31; }
 #map { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; cursor: grab; user-select: none; -webkit-user-select: none; }
 #map:active { cursor: grabbing; }

@@ -13,7 +13,7 @@ const PRESET: Record<Exclude<WeatherMode, 'auto'>, Omit<Sky, 'sun'>> = {
 };
 type Place = { lon: number; lat: number };
 /** Sine of the sun's altitude. */
-function sunAltitude(at: Place, d = new Date()) {
+export function sunAltitude(at: Place, d = new Date()) {
   const rad = Math.PI / 180, days = d.getTime() / 86400000 + 2440587.5 - 2451545;
   const g = (357.529 + 0.98560028 * days) * rad, L = (280.459 + 0.98564736 * days + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, e = 23.439 * rad;
   const dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));

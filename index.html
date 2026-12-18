@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-loading>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -10,8 +10,8 @@
 <meta property="og:site_name" content="Clay Map">
 <meta property="og:title" content="Clay Map">
 <meta property="og:description" content="A little clay city with its real trains, buses, ferries, planes and weather.">
-<meta property="og:url" content="https://map.nateparrott.com/">
-<meta property="og:image" content="https://map.nateparrott.com/og-nyc.jpg">
+<meta property="og:url" content="https://nate-parrott.github.io/map/">
+<meta property="og:image" content="https://nate-parrott.github.io/map/og-nyc.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A clay model of the city, photographed so close that its edges blur">
@@ -23,6 +23,7 @@
   <symbol id="city-nyc" viewBox="0 0 24 24"><path d="M11.4 1h1.2v4h1.1v2.6h1.7v3.6h1.9v5H20V23H4v-6.8h2.7v-5h1.9V7.6h1.7V5h1.1z" fill="#4f86a8"/><path d="M10.3 10h1v9h-1zM12.7 10h1v9h-1zM7.6 14h1v6h-1zM15.4 14h1v6h-1z" fill="#ffe3a3"/></symbol>
   <symbol id="city-sf" viewBox="0 0 24 24"><path d="M1 8.5C3.5 7.8 5 6 6.2 3.2 8 10 10 14 12 14s4-4 5.8-10.8C19 6 20.5 7.8 23 8.5" fill="none" stroke="#d9694f" stroke-width="1.5"/><path d="M4.9 2h2.6v21H4.9zM16.5 2h2.6v21h-2.6zM1 15.5h22v2.8H1z" fill="#c9432c"/></symbol>
 </svg>
+<div id="loading"><p>Loading the city…</p><div role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100"><i></i></div><button hidden>Try again</button></div>
 <div id="bar">
   <button id="citybtn" aria-label="Choose a city" aria-controls="cities" aria-expanded="false"></button>
   <div id="search">

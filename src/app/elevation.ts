@@ -7,7 +7,7 @@ export async function loadElevation() {
   const ctx = canvas.getContext('2d')!;
   await Promise.all(COLUMNS.flatMap((x, i) => ROWS.map(async (y, j) => {
     const image = new Image();
-    image.src = `/terrain/${x}-${y}.png`;
+    image.src = `${import.meta.env.BASE_URL}terrain/${x}-${y}.png`;
     await image.decode();
     ctx.drawImage(image, i * 256, j * 256);
   })));

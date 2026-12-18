@@ -5,7 +5,7 @@ import type { StationKind } from './format.ts';
 export type CityId = 'nyc' | 'sf';
 export type City = {
   id: CityId; name: string;
-  /** its address on the site */
+  /** its address, from the top of the site */
   path: string;
   /** where the map opens, and at what zoom on a computer and on a phone */
   center: { lon: number; lat: number }; zoom: [desk: number, phone: number];
@@ -30,7 +30,7 @@ export type City = {
 };
 export const CITIES: Record<CityId, City> = {
   nyc: {
-    id: 'nyc', name: 'New York', path: '/',
+    id: 'nyc', name: 'New York', path: '',
     center: { lon: -73.9795, lat: 40.6695 }, zoom: [15, 14.6],
     detail: { west: -74.265, south: 40.49, east: -73.69, north: 40.925 },
     blurb: 'New York as a little clay model, with its real trains, buses, ferries, planes and weather.',
@@ -41,7 +41,7 @@ export const CITIES: Record<CityId, City> = {
     locality: (borough, lon, lat) => /jersey/i.test(borough) || (lon < -74.03 && lat > 40.66) ? 'NJ' : `${/manhattan/i.test(borough) ? 'New York' : borough}, NY`,
   },
   sf: {
-    id: 'sf', name: 'San Francisco', path: '/sf',
+    id: 'sf', name: 'San Francisco', path: 'sf',
     center: { lon: -122.422, lat: 37.776 }, zoom: [12.7, 13],
     detail: { west: -122.525, south: 37.702, east: -122.35, north: 37.838 },
     blurb: 'San Francisco as a little clay model, with its real hills, Muni and BART lines, and weather.',
@@ -53,4 +53,4 @@ export const CITIES: Record<CityId, City> = {
   },
 };
 /** Which city an address shows: /sf is San Francisco, anything else (/, /nyc) New York. */
-export const cityAt = (path: string) => CITIES[/^\/sf(\/|$)/.test(path) ? 'sf' : 'nyc'];
+export const cityAt = (path: string) => CITIES[/\/sf(\/|$)/.test(path) ? 'sf' : 'nyc'];

@@ -125,9 +125,10 @@ export class Renderer {
   /** camera of the last frame */
   private stood = '';
 
-  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City) {
+  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void) {
     const manifest: MapManifest = await (await fetch(`${base}/map.json`)).json();
-    const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`);
+    progress(0.35);
+    const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`, (p) => progress(0.35 + 0.65 * p));
     return new Renderer(device, base, manifest, models, raster, scale, q, city);
   }
 

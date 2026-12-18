@@ -21,10 +21,14 @@ const MAX_READY = 150, PARALLEL = 10;
 /** How far past the edge of the screen tiles are fetched (1 = not at all), and how many of those at a time. */
 const AHEAD = 1.75, PARALLEL_AHEAD = 5, AHEAD_PRIORITY = 200;
 
-export async function fetchGzip(url: string): Promise<ArrayBuffer> {
+/** `progress` hears how much of it has arrived, 0–1 */
+export async function fetchGzip(url: string, progress?: (part: number) => void): Promise<ArrayBuffer> {
   const r = await fetch(url);
   if (!r.ok || !r.body) throw new Error(`${url}: ${r.status}`);
-  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const size = Number(r.headers.get('Content-Length'));
+  let got = 0, body = r.body;
+  if (progress && size) body = body.pipeThrough(new TransformStream({ transform(chunk, out) { got += chunk.byteLength; progress(Math.min(1, got / size)); out.enqueue(chunk); } }));
+  return new Response(body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
 export class TileSet {
@@ -33,6 +37,8 @@ export class TileSet {
   /** every tile on screen, and which parts of each to draw: together they cover every place once */
   visible: Tile[] = [];
   parts: Part[] = [];
+  /** how many tiles this view is still waiting for */
+  missing = 0;
   private frame = 0;
   private loading = 0;
   /** every loaded tile, so eviction never walks the whole city */
@@ -59,6 +65,7 @@ export class TileSet {
     this.visible = [];
     this.parts = [];
     this.wanted = [];
+    this.missing = 0;
     const s = cam.worldSize;
     const dist0 = cam.distance, eye = cam.eye();
     const inView = (t: Tile, fx = 0, fy = 0, f = 1, slack = 1.12) => {
@@ -104,6 +111,7 @@ export class TileSet {
       const finer = wantsChildren(t);
       // the coarser tiles above stand in during fast pans and zoom-outs; one about to take over is needed now
       want(t, finer === 2 ? priority + 100 - t.z : priority);
+      if (finer !== 2 && !priority && t.state !== 'ready' && t.state !== 'failed') this.missing++;
       if (finer) for (const c of t.children) fetch(c, slack, priority);
     };
     for (const t of this.roots) { fill(t, null, 2); fetch(t, 1.12, 0); }
