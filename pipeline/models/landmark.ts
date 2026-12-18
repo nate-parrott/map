@@ -62,9 +62,9 @@ export function bridge(l: Omit<Landmark, 'clay' | 'lo' | 'front' | 'scale' | 'un
   const n = 40;
   c.anchor('f', 0, 0);
   const ribbon = (lo: number, hi: number, w: number) => {
-    const up: V2[] = [], down: V2[] = [];
-    for (let i = 0; i <= n; i++) { const x = -1 + (2 * i) / n; down.push([x * H, deckAt(x) + lo]); up.unshift([x * H, deckAt(x) + hi]); }
-    c.slab([...down, ...up], w, { bevel: 0 });
+    // piece by piece, so that it can bend where its ends climb a hill
+    const at = (i: number) => -1 + (2 * i) / n;
+    for (let i = 0; i < n; i++) { const [a, b] = [at(i), at(i + 1)]; c.slab([[a * H, deckAt(a) + lo], [b * H, deckAt(b) + lo], [b * H, deckAt(b) + hi], [a * H, deckAt(a) + hi]], w, { bevel: 0 }); }
   };
   c.color(s.deck); ribbon(-0.3, 0.22, s.width);
   c.color('#e0bf8a'); ribbon(0.15, 0.3, s.width * 0.7);

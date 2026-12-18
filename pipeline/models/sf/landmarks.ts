@@ -20,7 +20,7 @@ add({ id: 'salesforce', name: 'Salesforce Tower', lon: -122.3969, lat: 37.7897, 
   for (let i=1; i<19; i++) c.color(P.steel).cyl(2.36 - Math.max(0,i-9)*0.055,i,0.09);
   c.color(P.white).cyl(1.66,19,1.8);
 });
-bridge({ id: 'golden-gate', name: 'Golden Gate Bridge', rank: 1, span: { road: 'Golden Gate Bridge', main: 1280, total: 2050, ends: [[-122.475, 37.8106], [-122.479, 37.829]] } }, { tower: '#cf472a', deck: '#b84227', cable: '#ed643b', towerH: 12, width: 3 });
+bridge({ id: 'golden-gate', name: 'Golden Gate Bridge', rank: 1, span: { road: 'Golden Gate Bridge', main: 1280, total: 2050, ends: [[-122.4775, 37.8107], [-122.47966, 37.8291]] } }, { tower: '#cf472a', deck: '#b84227', cable: '#ed643b', towerH: 12, width: 3 });
 
 add({ id: 'ferry', name: 'Ferry Building', lon: -122.3933, lat: 37.7955, rank: 2, front: 239, scale: 1.15, unitMeters: 10, snap: false }, c => {
 

@@ -14,7 +14,11 @@ window.rig = async (W, H, dpr) => {
   const smooth = (t) => t * t * (3 - 2 * t), Y = (lat) => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2;
   const place = (cam, u) => { const e = .55 * smooth(u) + .45 * u, [a, b] = cam, k = (i) => a[i] + (b[i] - a[i]) * e;
     c.zoom = k(1); c.x = (k(3) + 180) / 360; c.y = Y(k(2)); c.bearing = k(4); c.tilt = k(5); };
-  let lead = null, off = [0, 0];
+  let lead = null, heard = clock;
+  const crowd = r.life.crowd, step = crowd.step.bind(crowd);
+  crowd.step = (list, w, l, dt, _, pairs) => step(list, w, l, dt, lead, pairs); // the train being followed never makes way
+  /** Planes only know the next half minute: start each shot from where they were last heard. */
+  const planes = () => { for (const v of m.live.data.vehicles.values()) if (v.kind === 'plane') { v.t0 += clock - heard; v.t1 += clock - heard; } heard = clock; m.live.data.planes = Infinity; };
   const trains = () => r.life.drawn.filter((v) => v.kind === 'train').map((v) => ({ id: v.id, x: c.x + v.x / c.worldSize, y: c.y - v.y / c.worldSize }));
   /** Runs the clock on until a train is at the given place. */
   const wait = async (s) => { const [lat, lon, reach] = s.wait, X = (lon + 180) / 360, Yt = Y(lat);
@@ -26,7 +30,7 @@ window.rig = async (W, H, dpr) => {
   const caption = (text, a, y = 985, size = 76) => { x.save(); x.globalAlpha = a; x.font = `600 ${size}px "Fredoka Variable"`; x.textAlign = 'center'; x.fillStyle = '#fffaf0'; x.shadowColor = 'rgba(40,20,10,.55)'; x.shadowBlur = 26; x.shadowOffsetY = 3; x.fillText(text, OW / 2, y); x.shadowBlur = 5; x.fillText(text, OW / 2, y); x.restore(); };
   /** `t`: seconds into the shot; `phone`: a picture of the page on a phone */
   window.draw = async (s, e, u, i, warm, phone) => {
-    if (warm) { for (const v of [0, .15, .3, .45, .6, .75, .9, 1, 0]) { place(s.cam, v); for (let k = 0; k < 4; k++) { r.render(c, dpr, 50); await sleep(15); await settle(); } } if (s.wait) await wait(s); else lead = null; for (let k = 0; k < 45; k++) { clock += s.rate / 30; r.env.time += 1 / 30; Object.assign(r.env, e); r.render(c, dpr, 33); if (s.follow) follow(); } await settle(); }
+    if (warm) { for (const v of [0, .15, .3, .45, .6, .75, .9, 1, 0]) { place(s.cam, v); for (let k = 0; k < 4; k++) { r.render(c, dpr, 50); await sleep(15); await settle(); } } if (s.wait) await wait(s); else lead = null; planes(); for (let k = 0; k < 45; k++) { clock += s.rate / 30; r.env.time += 1 / 30; Object.assign(r.env, e); r.render(c, dpr, 33); if (s.follow) follow(); } await settle(); }
     clock += s.rate / 30; r.env.time += 1 / 30; Object.assign(r.env, e); const held = [c.x, c.y]; place(s.cam, u); if (s.follow && lead) [c.x, c.y] = held;
     if (s.follow && lead) { r.render(c, dpr, 0); follow(); }
     r.render(c, dpr, 33); if (r.tiles.loading) { await settle(); r.render(c, dpr, 1); }
@@ -39,7 +43,7 @@ window.rig = async (W, H, dpr) => {
       x.save(); x.beginPath(); x.roundRect(px, py, w, h, R); x.clip(); x.drawImage(img, px, py, w, h); x.restore();
       const a = s.text ? 1 : 0; x.save(); x.translate(wide ? -310 : -245, -400); caption(s.text, Math.min(1, Math.max(0, (u - .06) / .08)) * a, 985, wide ? 104 : 88); x.restore();
     } else if (s.text) { const [p, q] = s.at, f = .4 / s.secs; caption(s.text, s.hold ? (s.id === 'f1' ? Math.min(1, u / .35) : s.id === 'f3' ? Math.min(1, (1 - u) / .12) : 1) : Math.min(1, Math.max(0, (u - p) / f)) * Math.min(1, Math.max(0, (q - u) / (f * .6)))); }
-    if (s.end) { const a = smooth(Math.min(1, Math.max(0, (u - .38) / .16))); x.fillStyle = `rgba(12,16,34,${.4 * a})`; x.fillRect(0, 0, OW, OH); caption('Clay Map', a, 540, wide ? 190 : 200); caption('map.nateparrott.com', a, 650, 62); caption('Map data © OpenStreetMap contributors · Transit data MTA', a * .8, 1030, 26); }
+    if (s.end) { const a = smooth(Math.min(1, Math.max(0, (u - .38) / .16))); x.fillStyle = `rgba(12,16,34,${.4 * a})`; x.fillRect(0, 0, OW, OH); caption('Clay Map', a, 540, wide ? 190 : 200); caption('map.nateparrott.com', a, 650, 62); caption('Map data © OpenStreetMap contributors · Transit MTA · Planes adsb.lol', a * .8, 1030, 26); }
     return out.toDataURL('image/jpeg', .93).split(',')[1];
   };
   return 'ok ' + m.live.data.trips.length + ' trains';
