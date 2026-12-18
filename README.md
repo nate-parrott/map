@@ -100,5 +100,6 @@ Data © OpenStreetMap contributors (ODbL), Protomaps, MTA, SFMTA, BART. Terrain:
 - Put `DEVELOPMENT_TEAM = …` in `ios/Local.xcconfig` (not checked in).
 - `Engine/Motion.swift`, `Engine/MapEngine.swift` and `Views/MapTouches.swift` hold the touch physics. Debug builds replay multi-finger scripts (`-motion lift -motionlog YES`); `ios/motion-check.py` reads the log.
 
-`tools/reel` films the map frame by frame: `SIZE=720x720 node film.mjs film` for the reel, `SIZE=1200x630 node film.mjs stills nyc,sf`
+`tools/reel` films the map frame by frame: `node phone.mjs`, then `SIZE=720x720 node film.mjs film` for the reel (`music.py` makes its
+marimba track), `SIZE=1200x630 node film.mjs stills nyc,sf`
 for the pictures links show (`public/og-*.jpg`). Run it in that folder with the dev server up.
