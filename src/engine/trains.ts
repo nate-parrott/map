@@ -1,6 +1,6 @@
 // How trains move and make room. The feed changes its mind every few seconds; here that becomes a
 // train running a little faster or slower, never a jump and hardly ever a halt. Trains that would
-// run through each other lean apart, car by car.
+// run through each other lean apart, car by car; where there is no room for that, one makes way.
 import type { Trip, TransitNet, TripStop } from './transit.ts';
 
 /** `v`: stops per second */
@@ -118,5 +118,52 @@ export class Passing {
       }
     }
     for (const id of this.eased.keys()) if (!seen.has(id)) this.eased.delete(id);
+  }
+}
+
+/**
+ * Which trains to show where there is no room for all. Up close (`pairs`) two can lean apart, but
+ * not three, and not where lines cross. Whoever has been showing stays; the others go down until there is room again.
+ */
+export class Crowd {
+  /** `size`: 0..1 as drawn */
+  private known = new Map<string, { on: boolean; size: number }>();
+  sunk(id: string) { return !this.known.get(id)?.on; }
+  /** How big to draw each train. `W`, `L` = car width and length, px. */
+  step(trains: Cars[], W: number, L: number, dt: number, first: string | null, pairs: boolean): Map<string, number> {
+    const rank = (t: Cars) => (t.id === first ? 0 : this.known.get(t.id)?.on ? 1 : 2), order = [...trains].sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1));
+    const up: { t: Cars; pals: number }[] = [], sizes = new Map<string, number>();
+    for (const t of order) {
+      // coming back up takes some more room than staying
+      const was = this.known.get(t.id), slack = was && !was.on ? 1.45 : 1.15;
+      let pal: { t: Cars; pals: number } | null = null, fits = true;
+      for (const q of up) {
+        const m = this.meet(t, q.t, W * slack, L * slack);
+        if (!m) continue;
+        if (!pairs || m === 'cross' || pal || q.pals) { fits = false; break; }
+        pal = q;
+      }
+      const on = fits || t.id === first;
+      if (on) { up.push({ t, pals: pal ? 1 : 0 }); if (pal) pal.pals++; }
+      const size = was ? Math.max(0, Math.min(1, was.size + ((on ? 1 : -1) * dt) / 260)) : on ? 1 : 0;
+      this.known.set(t.id, { on, size });
+      sizes.set(t.id, size * size * (3 - 2 * size));
+    }
+    for (const id of this.known.keys()) if (!sizes.has(id)) this.known.delete(id);
+    return sizes;
+  }
+  /** Whether two trains, each on its own track, would run through one another, and how. */
+  private meet(A: Cars, B: Cars, W: number, L: number): 'pass' | 'cross' | null {
+    const far = L * (A.n + B.n);
+    if (Math.abs(A.x[0] - B.x[0]) > far || Math.abs(A.y[0] - B.y[0]) > far) return null;
+    let met: 'pass' | null = null;
+    for (let i = 0; i < A.n; i++) for (let j = 0; j < B.n; j++) {
+      const dx = A.x[i] - B.x[j], dy = A.y[i] - B.y[j], c = Math.abs(A.tx[i] * B.tx[j] + A.ty[i] * B.ty[j]), s = Math.sqrt(Math.max(0, 1 - c * c));
+      const along = Math.abs(dx * A.tx[i] + dy * A.ty[i]), across = Math.abs(dx * A.ty[i] - dy * A.tx[i]);
+      if (along > L * (0.5 + 0.5 * c) + W * 0.5 * s || across > W * (0.5 + 0.5 * c) + L * 0.5 * s) continue;
+      if (c < 0.8) return 'cross';
+      met = 'pass';
+    }
+    return met;
   }
 }

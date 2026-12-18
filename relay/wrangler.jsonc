@@ -4,6 +4,10 @@
   "main": "worker.ts",
   "compatibility_date": "2026-12-17",
   "routes": [{ "pattern": "map-feeds.nateparrott.com", "custom_domain": true }],
+  "durable_objects": { "bindings": [{ "name": "SKY", "class_name": "Sky" }] },
+  "migrations": [{ "tag": "sky", "new_sqlite_classes": ["Sky"] }],
+  // the key for adsb.lol: wrangler secret put ADSBLOL_KEY -c relay/wrangler.jsonc
+  "secrets": { "required": ["ADSBLOL_KEY"] },
   "workers_dev": false,
   "preview_urls": false
 }

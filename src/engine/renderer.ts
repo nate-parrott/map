@@ -23,7 +23,7 @@ const MAX_DYN = 6144;
 const DRAW_STRIDE = 256;     // bytes; matches the strictest uniform alignment
 const MAX_DRAWS = 384;
 /** Miniature: the widest blur, in screen heights; how much of the way to the edge is sharp; pixels per css pixel of what is blurred. */
-const BLUR = 0.016, IN_FOCUS = 0.2, BLUR_DPR = 1.25;
+const BLUR = 0.0125, IN_FOCUS = 0.24, BLUR_DPR = 1.25;
 /** zooms from which trains and stations say which routes they are */
 const TRAIN_SIGNS = 14.6, STATION_ROUTES = 14;
 /** Objects grow and shrink this much behind the zoom: time constant in ms, and zoom levels at most. */
@@ -40,6 +40,7 @@ const FILL_LAYOUT: VertexLayout[] = [{ stride: 8, step: 'vertex', attributes: [{
 const EDGE_LAYOUT: VertexLayout[] = [{ stride: 12, step: 'vertex', attributes: [{ location: 0, format: 'sint16x2', offset: 0 }, { location: 1, format: 'snorm8x4', offset: 4 }, { location: 2, format: 'uint8x4', offset: 8 }] }];
 const LINE_LAYOUT: VertexLayout[] = [{ stride: 16, step: 'vertex', attributes: [{ location: 0, format: 'sint16x2', offset: 0 }, { location: 1, format: 'snorm8x4', offset: 4 }, { location: 2, format: 'uint8x4', offset: 8 }, { location: 3, format: 'uint16x2', offset: 12 }] }];
 const ROUTE_LAYOUT: VertexLayout[] = [{ stride: 40, step: 'vertex', attributes: [{ location: 0, format: 'float32x2', offset: 0 }, { location: 1, format: 'float32x2', offset: 8 }, { location: 2, format: 'float32x2', offset: 16 }, { location: 3, format: 'float32x3', offset: 24 }, { location: 4, format: 'unorm8x4', offset: 36 }] }];
+const BERTH_LAYOUT: VertexLayout[] = [{ stride: 28, step: 'vertex', attributes: [{ location: 0, format: 'float32x2', offset: 0 }, { location: 1, format: 'float32x2', offset: 8 }, { location: 2, format: 'float32x2', offset: 16 }, { location: 3, format: 'unorm8x4', offset: 24 }] }];
 const LABEL_LAYOUT: VertexLayout[] = [{ stride: 16, step: 'vertex', attributes: [{ location: 0, format: 'float32x2', offset: 0 }, { location: 1, format: 'float32x2', offset: 8 }] }];
 
 /** Everything that trades looks for speed. Safe to change between frames via `setQuality`. */
@@ -74,7 +75,7 @@ export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
 export class Renderer {
   readonly tiles: TileSet;
   private labels: LabelLayer;
-  private pipes: Record<'terrain' | 'fill' | 'edge' | 'line' | 'ground' | 'model' | 'rising' | 'shadow' | 'occl' | 'blur' | 'label' | 'lettering' | 'route' | 'weather' | 'lensIn' | 'lensBlur' | 'lensOut', Pipeline>;
+  private pipes: Record<'terrain' | 'fill' | 'edge' | 'line' | 'ground' | 'model' | 'rising' | 'shadow' | 'occl' | 'blur' | 'label' | 'lettering' | 'route' | 'berth' | 'weather' | 'lensIn' | 'lensBlur' | 'lensOut', Pipeline>;
   // Hills: the flat map is drawn into `surface` first, which then covers a grid bent to the terrain.
   private elevationTex: Texture;
   private hills: { v?: Buffer; i?: Buffer; count: number; frame: Buffer; size: string } | null = null;
@@ -92,6 +93,7 @@ export class Renderer {
   private dynBuf: Buffer;
   private dynData = new ArrayBuffer(MAX_DYN * INSTANCE_STRIDE);
   private dyn: Dyn[] = [];
+  private berthV: Buffer | null = null; private berthI: Buffer | null = null; private berthRoom = 0; private berthCount = 0;
   private routeV: Buffer | null = null; private routeI: Buffer | null = null; private routeCount = 0;
   readonly scene: Scene;
   readonly net: TransitNet;
@@ -153,6 +155,7 @@ export class Renderer {
       occl: pipe('occlusion', 'model_occl', MODEL_LAYOUT, 'none', 'test-write', 'back'),
       blur: pipe('blur', 'blur', [], 'none', 'off', 'none'),
       route: pipe('route', 'route', ROUTE_LAYOUT, 'alpha', 'test', 'none', UNDER),
+      berth: pipe('berth', 'berth', BERTH_LAYOUT, 'alpha', 'test', 'none', UNDER),
       weather: pipe('weather', 'weather', [], 'alpha', 'off', 'none'),
       label: pipe('label', 'label', LABEL_LAYOUT, 'alpha', 'off', 'none'),
       lensIn: pipe('lens in', 'lens_in', [], 'none', 'off', 'none'),
@@ -470,6 +473,7 @@ export class Renderer {
         p.setPipeline(this.pipes.route); p.setVertexBuffer(0, this.routeV); p.setIndexBuffer(this.routeI!, 'uint32');
         for (const d of [routeGlow, routeCore]) { this.bind(p, d); p.drawIndexed(this.routeCount); }
       }
+      if (this.berthCount) { p.setPipeline(this.pipes.berth); this.bind(p, 0); p.setVertexBuffer(0, this.berthV!); p.setIndexBuffer(this.berthI!, 'uint32'); p.drawIndexed(this.berthCount); }
     };
     if (paintSheet) {
       this.painting = true;
@@ -587,6 +591,7 @@ export class Renderer {
     }
     this.life.step(cam, env, dt, put, near, this.tiles.visible);
 
+    this.layBerths();
     dyn.sort((a, b) => Number(a.airborne) - Number(b.airborne) || a.model - b.model || Number(a.shadow) - Number(b.shadow));
     const draw = this.pushDraw([0, 0, 1, 0, 1, ppm, 1, 1, z, z, 0, 0]), dv = new DataView(this.dynData);
     for (let i = 0; i < dyn.length; i++) {
@@ -602,6 +607,38 @@ export class Renderer {
       else this.batches.push({ model: q.model, coarse: q.unit < (this.trains.has(q.model) ? 3.3 : 1.4), airborne: q.airborne, shadow: q.shadow, buffer: this.dynBuf, offset: o, count: 1, draw, full: false });
     }
     if (dyn.length) this.device.writeBuffer(this.dynBuf, 0, new Uint8Array(this.dynData, 0, dyn.length * INSTANCE_STRIDE));
+  }
+  /** Ribbons for the stretches of line that trains are on. */
+  private layBerths() {
+    const list = this.life.berths, points = list.reduce((n, b) => n + b.x.length + 2, 0);
+    this.berthCount = 0;
+    if (!points) return;
+    if (points > this.berthRoom) {
+      this.berthV?.destroy(); this.berthI?.destroy();
+      this.berthRoom = points * 2;
+      this.berthV = this.device.createBuffer('vertex', this.berthRoom * 56); this.berthI = this.device.createBuffer('index', this.berthRoom * 24);
+    }
+    const buf = new ArrayBuffer(points * 56), f = new Float32Array(buf), u = new Uint8Array(buf), index = new Uint32Array(points * 6);
+    let v = 0;
+    for (const { x, y, width, tint, hidden } of list) {
+      const n = x.length, half = width / 2, first = Math.hypot(x[0] - x[1], y[0] - y[1]) / 2;
+      let along = 0;
+      // each end reaches half a step past the last point
+      for (let i = -1; i <= n; i++) {
+        const k = Math.max(0, Math.min(n - 1, i)), a = Math.max(0, k - 1), b = Math.min(n - 1, k + 1), tx = x[b] - x[a], ty = y[b] - y[a], l = Math.hypot(tx, ty) || 1, out = i < 0 ? -first / l : i === n ? first / l : 0;
+        if (i >= 0) along += i === 0 || i === n ? first : Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]);
+        for (const side of [-1, 1]) {
+          const o = v * 7;
+          f[o] = x[k] + tx * out - (ty / l) * half * side; f[o + 1] = y[k] + ty * out + (tx / l) * half * side; f[o + 2] = half * side; f[o + 3] = along; f[o + 5] = half;
+          for (let c = 0; c < 3; c++) u[o * 4 + 24 + c] = tint[c] * 255;
+          u[o * 4 + 27] = hidden * 255;
+          v++;
+        }
+        if (i >= 0) { index.set([v - 4, v - 3, v - 2, v - 3, v - 1, v - 2], this.berthCount); this.berthCount += 6; }
+      }
+      for (let k = v - (n + 2) * 2; k < v; k++) f[k * 7 + 4] = along;
+    }
+    this.device.writeBuffer(this.berthV!, 0, u); this.device.writeBuffer(this.berthI!, 0, index);
   }
   private tint(h: string) { let c = this.tints.get(h); if (!c) this.tints.set(h, (c = hexToRgb(h))); return c; }
   /** Street names, painted along the carriageway. */
@@ -635,7 +672,7 @@ export class Renderer {
     const z = cam.zoom, W = cam.width, H = cam.height, out: Placed[] = [];
     this.labels.setTheme(theme);
     this.layoutStreets(cam, vp);
-    if (z > TRAIN_SIGNS) for (const v of this.life.drawn) if (v.kind === 'train' && this.net.routes.has(v.route)) {
+    if (z > TRAIN_SIGNS) for (const v of this.life.drawn) if (v.kind === 'train' && !v.sunk && this.net.routes.has(v.route)) {
       let l = this.signs.get(v.route);
       if (!l) this.signs.set(v.route, (l = { text: v.route, x: 0, y: 0, kind: 'train', min: 0, max: 24, rank: 0, routes: [v.route] }));
       const [x, y] = project(vp, v.x, v.y, cam.heightAt(v.x, v.y) + v.top, W, H);

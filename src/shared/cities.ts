@@ -12,9 +12,11 @@ export type City = {
   /** z15 tiles in here feed individual buildings and trees */
   detail: { west: number; south: number; east: number; north: number };
   timeZone: string;
+  /** what a link to it says; its picture is public/og-{id}.jpg */
+  blurb: string;
   stations: Record<StationKind, string>;
   /** whose data it is, besides OpenStreetMap, Protomaps and Open-Meteo */
-  credits: string[];
+  credits: (string | [name: string, url: string])[];
   /** live arrivals, buses and boats; without them stations show timetable travel times */
   live: boolean;
   /** real terrain, exaggerated (see engine/elevation.ts) */
@@ -31,7 +33,8 @@ export const CITIES: Record<CityId, City> = {
     id: 'nyc', name: 'New York', path: '/',
     center: { lon: -73.9795, lat: 40.6695 }, zoom: [15, 14.6],
     detail: { west: -74.265, south: 40.49, east: -73.69, north: 40.925 },
-    timeZone: 'America/New_York', credits: ['MTA', 'NYC Ferry'],
+    blurb: 'New York as a little clay model, with its real trains, buses, ferries, planes and weather.',
+    timeZone: 'America/New_York', credits: ['MTA', 'NYC Ferry', ['adsb.lol', 'https://www.adsb.lol']],
     stations: { under: 'Subway station', elevated: 'Elevated station', cut: 'Open-cut station', ferry: 'Ferry landing' },
     live: true, hills: false, rise: false,
     runway: [[-74.18, 40.6777], [-74.1665, 40.705]],
@@ -41,6 +44,7 @@ export const CITIES: Record<CityId, City> = {
     id: 'sf', name: 'San Francisco', path: '/sf',
     center: { lon: -122.422, lat: 37.776 }, zoom: [12.7, 13],
     detail: { west: -122.525, south: 37.702, east: -122.35, north: 37.838 },
+    blurb: 'San Francisco as a little clay model, with its real hills, Muni and BART lines, and weather.',
     timeZone: 'America/Los_Angeles', credits: ['SFMTA', 'BART', 'AWS Terrain Tiles'],
     stations: { under: 'Underground station', elevated: 'Elevated station', cut: 'Street stop', ferry: 'Ferry landing' },
     live: false, hills: true, rise: true,

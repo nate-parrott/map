@@ -73,9 +73,14 @@ New York only; San Francisco's travel times come from the Muni and BART timetabl
 Subway trips come straight from the MTA and are placed along the baked line geometry from their arrival times. Buses and
 NYC Ferry report positions, but their feeds lack CORS headers, so the page reads them through `relay/`, a
 Cloudflare Worker at map-feeds.nateparrott.com (`npm run deploy:relay`). The Staten Island Ferry has no feed and runs on a
-half-hourly timetable. Weather is Open-Meteo. Planes are real in development
-(adsb.fi, proxied by Vite; it blocks Workers) and simulated on the public site. Sailboats and birds are simulated. Useful URL params:
+half-hourly timetable. Weather is Open-Meteo. Planes come from [adsb.lol](https://www.adsb.lol) (ODbL) through the
+same relay, for New York only: one Durable Object asks at most every 30 s and stays within the key's 1,000 requests a day
+(`wrangler secret put ADSBLOL_KEY -c relay/wrangler.jsonc`). Without an answer, and in San Francisco, planes are made up,
+as sailboats and birds always are. Useful URL params:
 `time=day|golden|night`, `weather=clear|cloudy|rain|snow|fog`, `nolive`, `still`.
+
+Zoomed out, trains are drawn far larger than life. Where they would run into each other only one shows; the others leave a
+dark slot on their line (`Crowd` in `src/engine/trains.ts`, `berth.wgsl`), which can be tapped like the train.
 
 `npx tsx tools/coplanar.ts` finds z-fighting in the models.
 
@@ -94,3 +99,6 @@ Data © OpenStreetMap contributors (ODbL), Protomaps, MTA, SFMTA, BART. Terrain:
 - `npm run ios` copies shaders, style tables and tiles into the app and regenerates the Xcode project (needs `xcodegen`). Run it after every bake: tiles and style table must come from the same run. `npx tsx tools/ios.ts --near` bundles only the wide views and the centre; the rest streams from `TileServer` (`ios/project.yml`).
 - Put `DEVELOPMENT_TEAM = …` in `ios/Local.xcconfig` (not checked in).
 - `Engine/Motion.swift`, `Engine/MapEngine.swift` and `Views/MapTouches.swift` hold the touch physics. Debug builds replay multi-finger scripts (`-motion lift -motionlog YES`); `ios/motion-check.py` reads the log.
+
+`tools/reel` films the map frame by frame: `SIZE=720x720 node film.mjs film` for the reel, `SIZE=1200x630 node film.mjs stills nyc,sf`
+for the pictures links show (`public/og-*.jpg`). Run it in that folder with the dev server up.

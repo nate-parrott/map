@@ -1,7 +1,7 @@
 // Realtime feeds → plain data for the engine. Subway comes straight from the MTA (it allows
-// cross-origin reads); buses, NYC Ferry and planes don't, so those go through /feed (see vite.config.ts).
+// cross-origin reads); buses, NYC Ferry and planes don't, so those go through relay/worker.ts.
 import { PbfReader } from 'pbf';
-import type { Live, Vehicle } from '../engine/life.ts';
+import { flown, type Live, type Vehicle } from '../engine/life.ts';
 import type { City } from '../shared/cities.ts';
 import type { FerryTrips } from '../shared/format.ts';
 import type { Trip, TripStop } from '../engine/transit.ts';
@@ -25,7 +25,9 @@ function carry(t: Trip, old: Trip | undefined): Trip {
 }
 const AIRLINES: Record<string, string> = { AAL: 'American', DAL: 'Delta', UAL: 'United', JBU: 'JetBlue', SWA: 'Southwest', ASA: 'Alaska', NKS: 'Spirit', FFT: 'Frontier', RPA: 'Republic', EDV: 'Endeavor', ENY: 'Envoy', JIA: 'PSA', GJS: 'GoJet', FDX: 'FedEx', UPS: 'UPS', BAW: 'British Airways', VIR: 'Virgin Atlantic', AFR: 'Air France', DLH: 'Lufthansa', KLM: 'KLM', EIN: 'Aer Lingus', IBE: 'Iberia', TAP: 'TAP', SWR: 'Swiss', ACA: 'Air Canada', UAE: 'Emirates', QTR: 'Qatar Airways', THY: 'Turkish', ELY: 'El Al', SIA: 'Singapore Airlines', JAL: 'Japan Airlines', ANA: 'ANA', KAL: 'Korean Air', AVA: 'Avianca', CMP: 'Copa', EJA: 'NetJets' };
 const flightName = (c: string) => { const m = /^([A-Z]{3})(\d.*)$/.exec(c); return m && AIRLINES[m[1]] ? `${AIRLINES[m[1]]} ${m[2]}` : c; };
-/** relay/worker.ts: the bus and ferry feeds don't allow cross-origin reads */
+/** what the commonest type codes stand for */
+const PLANE_TYPES: Record<string, string> = { B737: 'Boeing 737-700', B738: 'Boeing 737-800', B739: 'Boeing 737-900', B38M: 'Boeing 737 MAX 8', B39M: 'Boeing 737 MAX 9', B752: 'Boeing 757-200', B753: 'Boeing 757-300', B763: 'Boeing 767-300', B764: 'Boeing 767-400', B772: 'Boeing 777-200', B77W: 'Boeing 777-300ER', B77L: 'Boeing 777-200LR', B788: 'Boeing 787-8', B789: 'Boeing 787-9', B78X: 'Boeing 787-10', B748: 'Boeing 747-8', B744: 'Boeing 747-400', A319: 'Airbus A319', A320: 'Airbus A320', A321: 'Airbus A321', A20N: 'Airbus A320neo', A21N: 'Airbus A321neo', A332: 'Airbus A330-200', A333: 'Airbus A330-300', A339: 'Airbus A330-900', A343: 'Airbus A340-300', A346: 'Airbus A340-600', A359: 'Airbus A350-900', A35K: 'Airbus A350-1000', A388: 'Airbus A380', BCS1: 'Airbus A220-100', BCS3: 'Airbus A220-300', E170: 'Embraer 170', E75L: 'Embraer 175', E75S: 'Embraer 175', E190: 'Embraer 190', CRJ2: 'CRJ200', CRJ7: 'CRJ700', CRJ9: 'CRJ900', C172: 'Cessna 172', PC12: 'Pilatus PC-12' };
+/** relay/worker.ts: these feeds don't allow cross-origin reads */
 const RELAY = 'https://map-feeds.nateparrott.com';
 /** One call a vehicle still has to make. */
 export type Call = { name: string; /** unix seconds */ t: number; stop?: string };
@@ -41,7 +43,8 @@ export class LiveFeeds {
     every(20000, async () => { await Promise.allSettled(SUBWAY.map((u) => this.subway(u))); this.data.trips = [...this.perFeed.values()].flatMap((m) => [...m.values()]); });
     every(30000, () => this.vehicles('bus', `${RELAY}/bus`));
     every(15000, () => this.vehicles('ferry', `${RELAY}/ferry`));
-    if (import.meta.env.DEV) every(10000, () => this.planes());
+    this.data.planes = this.data.now(); // no made up ones while the real ones are on their way
+    every(30000, () => this.planes());
   }
   private async get(url: string) {
     const r = await fetch(url);
@@ -100,20 +103,20 @@ export class LiveFeeds {
   /** What each plane is, as far as it says. */
   readonly planeInfo = new Map<string, { type: string; knots: number; track: number }>();
   private async planes() {
-    const r = await fetch('/feed/planes');
-    if (!r.ok) throw new Error(`/feed/planes: ${r.status}`);
-    const { ac } = await r.json() as { ac: { hex: string; flight?: string; r?: string; t?: string; desc?: string; category?: string; alt_baro?: number | 'ground'; gs?: number; track?: number; true_heading?: number; lat?: number; lon?: number; seen_pos?: number }[] }, now = this.data.now(), seen = new Set<string>(), span = 10;
+    const r = await fetch(`${RELAY}/planes`);
+    if (!r.ok) throw new Error(`planes: ${r.status}`);
+    /** `age`: seconds since these were the positions */
+    const { ac, age } = await r.json() as { age: number; ac: { hex: string; flight?: string; r?: string; t?: string; desc?: string | null; category?: string; alt_baro?: number | 'ground'; gs?: number; track?: number; true_heading?: number; lat?: number; lon?: number; seen_pos?: number }[] }, now = this.data.now(), seen = new Set<string>(), span = 32;
     for (const a of ac) {
       // helicopters have no model yet; C is trucks on the airfield
       if (a.lat === undefined || a.lon === undefined || (a.seen_pos ?? 0) > 40 || a.category === 'A7' || a.category?.startsWith('C')) continue;
       const id = `plane:${a.hex}`, up = typeof a.alt_baro === 'number' ? Math.max(1, a.alt_baro) : 0, track = a.track ?? a.true_heading ?? 45, rad = (track * Math.PI) / 180, hx = Math.sin(rad), hy = -Math.cos(rad);
       // aim for where it will be at the next report, so it is drawn about where it really is
-      const ahead = ((a.gs ?? 0) * 0.5144) / metersPerWorld(latToY(a.lat)), late = ahead * (a.seen_pos ?? 0), x0 = lonToX(a.lon) + hx * late, y0 = latToY(a.lat) + hy * late, x = x0 + hx * ahead * span, y = y0 + hy * ahead * span;
-      const label = flightName(a.flight?.trim() || a.r || a.hex), o = this.data.vehicles.get(id), f = o ? Math.max(0, Math.min(2.5, (now - o.t0) / (o.t1 - o.t0))) : 0;
-      let fx = o ? o.fx + (o.x - o.fx) * f : x0, fy = o ? o.fy + (o.y - o.fy) * f : y0;
-      if (Math.hypot(fx - x0, fy - y0) > 5e-5) { fx = x0; fy = y0; }
-      this.data.vehicles.set(id, { id, kind: 'plane', label, route: '', trip: '', stop: '', up, x, y, fx, fy, t0: now, t1: now + span, hx, hy });
-      this.planeInfo.set(id, { type: (a.desc ?? a.t ?? '').replace(/[A-Z]{4,}/g, (w) => w[0] + w.slice(1).toLowerCase()), knots: a.gs ?? 0, track });
+      // (not on a taxiway: it would cut the corners)
+      const ahead = up || (a.gs ?? 0) > 45 ? ((a.gs ?? 0) * 0.5144) / metersPerWorld(latToY(a.lat)) : 0, late = ahead * ((a.seen_pos ?? 0) + age), x0 = lonToX(a.lon) + hx * late, y0 = latToY(a.lat) + hy * late, x = x0 + hx * ahead * span, y = y0 + hy * ahead * span;
+      const label = flightName(a.flight?.trim() || a.r || a.hex), o = this.data.vehicles.get(id), vx1 = hx * ahead, vy1 = hy * ahead, there = o && flown(o, now), was = there && Math.hypot(there.x - x0, there.y - y0) < 1.5e-4 ? there : { x: x0, y: y0, vx: vx1, vy: vy1, up };
+      this.data.vehicles.set(id, { id, kind: 'plane', label, route: '', trip: '', stop: '', up, x, y, fx: was.x, fy: was.y, t0: now, t1: now + span, hx, hy, course: { vx0: was.vx, vy0: was.vy, vx1, vy1, up0: was.up } });
+      this.planeInfo.set(id, { type: (a.desc ?? PLANE_TYPES[a.t ?? ''] ?? a.t ?? '').replace(/[A-Z]{4,}/g, (w) => w[0] + w.slice(1).toLowerCase()), knots: a.gs ?? 0, track });
       seen.add(id);
     }
     for (const [k, v] of this.data.vehicles) if (v.kind === 'plane' && !seen.has(k)) { this.data.vehicles.delete(k); this.planeInfo.delete(k); }

@@ -318,7 +318,7 @@ export class Ui {
         const p = this.live.data.vehicles.get(v.id), i = this.live.planeInfo.get(v.id);
         if (!p || !i) return '<p class="note">This plane has flown out of range.</p>';
         const way = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(i.track / 45) % 8];
-        return `<p class="status">${p.up ? `<b>${(Math.round(p.up / 100) * 100).toLocaleString('en-US')} ft</b> up, heading ${way} at ${Math.round(i.knots * 1.15078)} mph` : 'On the ground'}</p>${i.type ? `<p>${esc(i.type)}</p>` : ''}<p class="note">Live from <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a></p>`;
+        return `<p class="status">${p.up ? `<b>${(Math.round(p.up / 100) * 100).toLocaleString('en-US')} ft</b> up, heading ${way} at ${Math.round(i.knots * 1.15078)} mph` : 'On the ground'}</p>${i.type ? `<p>${esc(i.type)}</p>` : ''}<p class="note">Live from <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a></p>`;
       };
       open('Plane', v.label, this.ticking());
     } else if (v.kind === 'train') {
@@ -455,7 +455,7 @@ export class Ui {
     button.onclick = () => this.openPanel('cities');
     $('#cities').innerHTML = Object.values(CITIES).map((c) => `<a href="${c.path}"${c === this.city ? ' aria-current="page"' : ''}>${row(c)}</a>`).join('');
     $('#cities').onclick = (e) => { if ((e.target as HTMLElement).closest('[aria-current]')) { e.preventDefault(); this.openPanel(null); } };
-    $('#credits').textContent = this.city.credits.map((c) => ` · ${c}`).join('');
+    $('#credits').innerHTML = this.city.credits.map((c) => ` · ${typeof c === 'string' ? esc(c) : `<a href="${c[1]}">${esc(c[0])}</a>`}`).join('');
   }
   /** Opens one of the panels below the bar, or shuts it if it was open; null shuts them all. */
   private openPanel(which: 'sky' | 'settings' | 'cities' | null) {

@@ -7,18 +7,27 @@ import { latToY, lonToX } from '../shared/geo.ts';
 import type { Camera } from './camera.ts';
 import { type Env, nightness } from './env.ts';
 import type { Tile } from './tiles.ts';
-import { type Cars, Pacer, Passing } from './trains.ts';
+import { type Cars, Crowd, Pacer, Passing } from './trains.ts';
 import type { Spot, TransitNet, Trip } from './transit.ts';
 
 /** `up`: feet above the sea, planes only */
-export type Vehicle = { id: string; up?: number; kind: 'bus' | 'ferry' | 'plane'; label: string; route: string; trip: string; stop: string; x: number; y: number; fx: number; fy: number; t0: number; t1: number; hx: number; hy: number };
+export type Vehicle = { id: string; up?: number; kind: 'bus' | 'ferry' | 'plane'; label: string; route: string; trip: string; stop: string; x: number; y: number; fx: number; fy: number; t0: number; t1: number; hx: number; hy: number; /** planes: mercator units a second at t0 and t1, and feet up at t0 */ course?: { vx0: number; vy0: number; vx1: number; vy1: number; up0: number } };
 export type Live = { trips: Trip[]; vehicles: Map<string, Vehicle>; /** when planes were last heard from */ planes: number; now(): number };
+/** Where a plane is by now, and its speed: a smooth bend from how it was flying to how it was last heard to. */
+export function flown(v: Vehicle, now: number) {
+  const c = v.course!, T = v.t1 - v.t0, s = now - v.t0;
+  if (s >= T) return { x: v.x + c.vx1 * (s - T), y: v.y + c.vy1 * (s - T), vx: c.vx1, vy: c.vy1, up: v.up! };
+  const u = Math.max(0, s / T), u2 = u * u, u3 = u2 * u, a = 2 * u3 - 3 * u2 + 1, b = u3 - 2 * u2 + u, d = u3 - u2, da = (6 * u2 - 6 * u) / T, db = 3 * u2 - 4 * u + 1, dd = 3 * u2 - 2 * u;
+  return { x: a * v.fx + b * T * c.vx0 + (1 - a) * v.x + d * T * c.vx1, y: a * v.fy + b * T * c.vy0 + (1 - a) * v.y + d * T * c.vy1, vx: da * (v.fx - v.x) + db * c.vx0 + dd * c.vx1, vy: da * (v.fy - v.y) + db * c.vy0 + dd * c.vy1, up: c.up0 + (v.up! - c.up0) * u };
+}
 /** model, world px x/y, rotation, px per unit, height px, anim, tint, casts ground shade? */
 export type Put = (model: number, x: number, y: number, rot: number, unit: number, o?: { lift?: number; anim?: number; tint?: [number, number, number]; airborne?: boolean; mark?: number; /** depth bias, see model.wgsl */ front?: number; shadow?: boolean }) => void;
 
 type Flock = { x: number; y: number; a: number; n: number; seed: number; on: boolean };
 /** Something moving that can be pointed at; x, y in world px, top = px above ground. */
-export type Mover = { id: string; kind: 'train' | 'bus' | 'ferry' | 'plane'; label: string; route: string; x: number; y: number; /** px off the ground */ up?: number; top: number; reach: number; /** world px of each car, flattened */ cars: number[] };
+export type Mover = { id: string; kind: 'train' | 'bus' | 'ferry' | 'plane'; label: string; route: string; x: number; y: number; /** px off the ground */ up?: number; top: number; reach: number; /** world px of each car, flattened */ cars: number[]; /** made way for others: only its berth is drawn */ sunk?: boolean };
+/** The stretch of line under a train, in world px, front first; `hidden`: how much of the train is not there. */
+export type Berth = { x: number[]; y: number[]; width: number; tint: [number, number, number]; hidden: number };
 const SAILS: [number, number, number][] = [[0.84, 0.28, 0.24], [0.18, 0.44, 0.62], [0.96, 0.92, 0.82], [0.25, 0.62, 0.58]];
 const frac = (v: number) => v - Math.floor(v);
 const rnd = (i: number) => frac(Math.sin(i * 127.1 + 3.7) * 43758.547);
@@ -29,6 +38,7 @@ export class Life {
   private spots: Spot[] = [];
   private pacer: Pacer;
   private passing = new Passing();
+  private crowd = new Crowd();
   private known: Trip[] = [];
   /** metres along each drive, worked out when first seen */
   private runs = new WeakMap<number[], Float64Array>();
@@ -36,6 +46,7 @@ export class Life {
   live: Live = { trips: [], vehicles: new Map(), planes: 0, now: () => Date.now() / 1000 };
   /** what was drawn, for hover, tap and train signs */
   drawn: Mover[] = [];
+  berths: Berth[] = [];
   show = { vehicles: true, wildlife: true, clouds: true };
   /** id of the vehicle whose card is open */
   selected: string | null = null;
@@ -51,7 +62,7 @@ export class Life {
 
   step(cam: Camera, env: Env, dt: number, put: Put, visible: (x: number, y: number, r: number) => boolean, tiles: Tile[]) {
     const t = env.time, z = cam.zoom, ws = cam.worldSize, mpw = this.mpw, night = nightness(env);
-    this.drawn = [];
+    this.drawn = []; this.berths = [];
     const place = (x: number, y: number) => cam.toWorld(x, y);
     const heading = (hx: number, hy: number) => Math.atan2(-hy, hx);
 
@@ -65,27 +76,35 @@ export class Life {
     if (this.live.trips !== this.known) { this.known = this.live.trips; this.pacer.forget(new Set(this.known.map((q) => q.id))); }
     if (z > 12 && this.show.vehicles) {
       const grow = Math.min(1, (z - 12) / 0.4), u = trainUnit(z) * grow, cars = z < 13.6 ? 2 : z < 15.6 ? 3 : 4, width = stops(TRANSIT_WIDTH, z) * 1.02, len = (CAR * u) / ws;
-      const out: (Cars & { trip: Trip })[] = [];
+      const out: (Cars & { trip: Trip; berth: Berth })[] = [];
       for (const trip of this.live.trips) {
         const at = this.pacer.step(trip, now);
         if (at === null || !this.net.locate(trip, at, cars, len, this.spots)) continue;
         const [hx, hy] = place(this.spots[0].x, this.spots[0].y);
         if (!visible(hx, hy, CAR * u * cars)) continue;
-        const c = { trip, id: trip.id, n: cars, x: new Float64Array(cars), y: new Float64Array(cars), tx: new Float64Array(cars), ty: new Float64Array(cars), off: new Float64Array(cars), up: new Float64Array(cars) };
+        const tint = hex(this.net.routes.get(this.net.canon(trip.route))?.color ?? '#9a9ea3'), berth: Berth = { x: [], y: [], width: Math.max(width * 1.35, 1.45 * u), tint, hidden: 0 };
+        const c = { trip, berth, id: trip.id, n: cars, x: new Float64Array(cars), y: new Float64Array(cars), tx: new Float64Array(cars), ty: new Float64Array(cars), off: new Float64Array(cars), up: new Float64Array(cars) };
         this.spots.forEach((s, i) => { const [x, y] = place(s.x, s.y); c.x[i] = x + s.ox * width; c.y[i] = y - s.oy * width; c.tx[i] = s.hx; c.ty[i] = -s.hy; });
+        const bits = cars * 3;
+        this.net.locate(trip, at, bits, (len * cars) / bits, this.spots);
+        for (const s of this.spots) { const [x, y] = place(s.x, s.y); berth.x.push(x + s.ox * width); berth.y.push(y - s.oy * width); }
+        this.berths.push(berth);
         out.push(c);
       }
-      this.passing.step(out, 2.5 * u, CAR * u, dt);
+      const shown = this.crowd.step(out, 2.5 * u, CAR * u, dt, this.selected, z > 15.4), above = out.filter((c) => shown.get(c.id)! > 0);
+      this.passing.step(above, 2.5 * u, CAR * u, dt);
       for (const c of out) {
-        const r = this.net.routes.get(this.net.canon(c.trip.route)), tint = hex(r?.color ?? '#9a9ea3'), at: number[] = [];
+        const size = u * shown.get(c.id)!;
+        c.berth.hidden = 1 - shown.get(c.id)!;
+        const r = this.net.routes.get(this.net.canon(c.trip.route)), tint = c.berth.tint, sunk = this.crowd.sunk(c.id), at: number[] = [];
         for (let i = 0; i < cars; i++) at.push(c.x[i] + c.ty[i] * c.off[i], c.y[i] - c.tx[i] * c.off[i]);
         const look = pick(c.id, at[0], at[1], CAR * u * 0.8);
         for (let i = 0; i < cars; i++) {
           // each car turns with the bend it makes around the other train
           const end = i === cars - 1, lean = Math.atan2(c.off[Math.max(0, i - 1)] - c.off[Math.min(cars - 1, i + 1)], CAR * u * (i === 0 || end ? 1 : 2));
-          put(this.ids[z < 13.4 ? 'train-far' : i === 0 || end ? 'train-cab' : 'train-car'], at[i * 2], at[i * 2 + 1], Math.atan2(c.ty[i], c.tx[i]) - lean + (end ? Math.PI : 0), u, { tint, lift: 0.8 + c.up[i], front: 253, ...look });
+          put(this.ids[z < 13.4 ? 'train-far' : i === 0 || end ? 'train-cab' : 'train-car'], at[i * 2], at[i * 2 + 1], Math.atan2(c.ty[i], c.tx[i]) - lean + (end ? Math.PI : 0), size, { tint, lift: 0.8 + c.up[i], front: 253, ...look });
         }
-        this.drawn.push({ id: c.id, kind: 'train', label: `${r?.name ?? c.trip.route} train`, route: r?.id ?? '', x: at[0], y: at[1], top: 3.6 * u + c.up[0], reach: CAR * u * 0.6, cars: at });
+        this.drawn.push({ id: c.id, kind: 'train', label: `${r?.name ?? c.trip.route} train`, route: r?.id ?? '', x: at[0], y: at[1], top: 3.6 * size + c.up[0], reach: CAR * u * (sunk ? 0.4 : 0.6), cars: at, sunk });
       }
     }
     // ---- a few cars, once you are down among the streets
@@ -147,13 +166,13 @@ export class Life {
       }
     }
     // ---- planes: the real ones where the feed can be had, otherwise made up ones using the real runways
-    const real = now - this.live.planes < 60;
+    const real = now - this.live.planes < 90;
     if (real && this.show.vehicles && z > 10.9) for (const v of this.live.vehicles.values()) {
       if (v.kind !== 'plane') continue;
-      const f = Math.max(0, Math.min(2.5, (now - v.t0) / (v.t1 - v.t0))), [x, y] = place(v.fx + (v.x - v.fx) * f, v.fy + (v.y - v.fy) * f), up = 1 + 150 * (1 - Math.exp(-v.up! / 7000));
+      const p = flown(v, now), [x, y] = place(p.x, p.y), up = 1 + 150 * (1 - Math.exp(-p.up / 7000)), taxi = Math.hypot(p.vx, p.vy) * mpw < 12;
       if (!visible(x, y, 180)) continue;
       const u = Math.max(1.5, pxPerMeter(z, mpw) * 4.5);
-      put(this.ids.plane, x, y, heading(v.hx, v.hy), u, { lift: up, airborne: v.up! > 0, mark: v.id === this.selected ? 0.2 : 0 });
+      put(this.ids.plane, x, y, taxi ? heading(v.hx, v.hy) : heading(p.vx, p.vy), u, { lift: up, airborne: p.up > 0, mark: v.id === this.selected ? 0.2 : 0 });
       this.drawn.push({ id: v.id, kind: 'plane', label: v.label, route: '', x, y, up, top: 0, reach: 3.5 * u, cars: [x, y] });
     }
     if (!real && this.show.wildlife && z > 10.9) this.strips.forEach((s, i) => {
