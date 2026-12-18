@@ -1,0 +1,189 @@
+// language: metal2.4
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using metal::uint;
+
+struct type_3 {
+    metal::float4 inner[32];
+};
+struct type_4 {
+    metal::float4 inner[4];
+};
+struct Frame {
+    metal::float4x4 view_proj;
+    metal::float4x4 light_view_proj;
+    metal::float4x4 light_uv;
+    metal::float4x4 occl_view_proj;
+    metal::float4x4 occl_uv;
+    metal::float4 eye;
+    metal::float4 sun_dir;
+    metal::float4 sun_color;
+    metal::float4 sky_color;
+    metal::float4 bounce_color;
+    metal::float4 params;
+    metal::float4 grain_a;
+    metal::float4 grain_b;
+    metal::float4 ground_rect;
+    metal::float4 viewport;
+    metal::float4 env;
+    metal::float4 sky;
+    metal::float4 fall;
+    metal::float4 cloud_a;
+    metal::float4 cloud_b;
+    type_3 fill_color;
+    type_3 fill_style;
+    type_3 line_color;
+    type_3 line_casing;
+    type_4 zoom_history;
+    metal::float4 rise;
+};
+struct Draw {
+    metal::float4 origin;
+    metal::float4 size;
+    metal::float4 misc;
+};
+struct VOut {
+    metal::float4 pos;
+    metal::float2 uv;
+    char _pad2[8];
+    metal::float3 ray;
+};
+
+metal::float2 tile_to_world(
+    metal::float2 p,
+    constant Draw& draw
+) {
+    float _e4 = draw.origin.x;
+    float _e9 = draw.origin.z;
+    float _e15 = draw.origin.y;
+    float _e20 = draw.origin.z;
+    return metal::float2(_e4 + (p.x * _e9), _e15 - (p.y * _e20));
+}
+
+bool in_part(
+    metal::float2 p_1,
+    constant Draw& draw
+) {
+    bool local = {};
+    bool local_1 = {};
+    bool local_2 = {};
+    float code = draw.misc.w;
+    if (code <= 0.0) {
+        return true;
+    }
+    float row = metal::floor(code / 16384.0);
+    float col = metal::floor((code - (row * 16384.0)) / 128.0);
+    metal::float2 q = (p_1 * ((code - (row * 16384.0)) - (col * 128.0))) - metal::float2(col, row);
+    if (q.x >= 0.0) {
+        local = q.y >= 0.0;
+    } else {
+        local = false;
+    }
+    bool _e35 = local;
+    if (_e35) {
+        local_1 = q.x < 1.0;
+    } else {
+        local_1 = false;
+    }
+    bool _e42 = local_1;
+    if (_e42) {
+        local_2 = q.y < 1.0;
+    } else {
+        local_2 = false;
+    }
+    bool _e49 = local_2;
+    return _e49;
+}
+
+bool world_in_part(
+    metal::float2 w,
+    constant Draw& draw
+) {
+    float _e5 = draw.origin.x;
+    float _e10 = draw.origin.y;
+    float _e17 = draw.origin.z;
+    bool _e20 = in_part(metal::float2(w.x - _e5, _e10 - w.y) / metal::float2(_e17), draw);
+    return _e20;
+}
+
+float defocus(
+    metal::float3 ray,
+    float depth,
+    constant Frame& frame,
+    constant Draw& draw
+) {
+    float _e5 = draw.size.x;
+    float _e9 = draw.size.y;
+    float _e14 = draw.size.y;
+    float _e18 = draw.size.y;
+    float _e22 = draw.size.x;
+    float _e30 = frame.eye.z;
+    float away = (depth >= 1.0) ? (-(_e30) / metal::min(ray.z, -0.05)) : ((_e5 * _e9) / (_e14 - (depth * (_e18 - _e22))));
+    metal::float4 _e41 = frame.eye;
+    metal::float4 _e48 = draw.size;
+    float along = metal::dot(_e41.xy + (ray.xy * away), _e48.zw);
+    float _e55 = draw.misc.x;
+    float _e59 = draw.misc.y;
+    float t = metal::abs(along) * ((along > 0.0) ? _e59 : _e55);
+    float _e68 = draw.misc.z;
+    float _e75 = draw.origin.w;
+    return (metal::sign(along) * metal::smoothstep(_e68, 1.0, t)) * _e75;
+}
+
+struct vs_mainInput {
+};
+struct vs_mainOutput {
+    metal::float4 pos [[position]];
+    metal::float2 uv [[user(loc0), center_perspective]];
+    metal::float3 ray [[user(loc1), center_perspective]];
+};
+vertex vs_mainOutput vs_main(
+  uint id [[vertex_id]]
+, constant Frame& frame [[buffer(8)]]
+, constant Draw& draw [[buffer(9)]]
+) {
+    VOut o = {};
+    metal::float2 c = metal::float2(static_cast<float>((id << 1u) & 2u), static_cast<float>(id & 2u));
+    metal::float2 q_1 = (c * 2.0) - metal::float2(1.0);
+    o.pos = metal::float4(q_1, 0.0, 1.0);
+    float _e29 = draw.misc.w;
+    o.uv = metal::float2(c.x, metal::mix(c.y, 1.0 - c.y, _e29));
+    metal::float4x4 _e34 = frame.view_proj;
+    metal::float4x4 rows = metal::transpose(_e34);
+    o.ray = (rows[3].xyz + ((q_1.x * rows[0].xyz) / metal::float3(metal::dot(rows[0].xyz, rows[0].xyz)))) + ((q_1.y * rows[1].xyz) / metal::float3(metal::dot(rows[1].xyz, rows[1].xyz)));
+    VOut _e63 = o;
+    const auto _tmp = _e63;
+    return vs_mainOutput { _tmp.pos, _tmp.uv, _tmp.ray };
+}
+
+
+struct fs_mainInput {
+    metal::float2 uv [[user(loc0), center_perspective]];
+    metal::float3 ray_1 [[user(loc1), center_perspective]];
+};
+struct fs_mainOutput {
+    metal::float4 member_1 [[color(0)]];
+};
+fragment fs_mainOutput fs_main(
+  fs_mainInput varyings_1 [[stage_in]]
+, metal::float4 pos [[position]]
+, constant Frame& frame [[buffer(8)]]
+, constant Draw& draw [[buffer(9)]]
+, metal::texture2d<float, metal::access::sample> src_tex [[texture(0)]]
+, metal::sampler src_smp [[sampler(0)]]
+, metal::texture2d<float, metal::access::sample> depth_tex [[texture(1)]]
+, metal::sampler depth_smp [[sampler(1)]]
+) {
+    const VOut i = { pos, varyings_1.uv, {}, varyings_1.ray_1 };
+    metal::float4 _e3 = draw.origin;
+    metal::float2 d = _e3.xy * 0.25;
+    metal::float4 _e12 = src_tex.sample(src_smp, i.uv + d, metal::level(0.0));
+    metal::float4 _e19 = src_tex.sample(src_smp, i.uv - d, metal::level(0.0));
+    metal::float4 _e31 = src_tex.sample(src_smp, i.uv + metal::float2(d.x, -(d.y)), metal::level(0.0));
+    metal::float4 _e43 = src_tex.sample(src_smp, i.uv + metal::float2(-(d.x), d.y), metal::level(0.0));
+    metal::float3 c_1 = ((_e12.xyz + _e19.xyz) + _e31.xyz) + _e43.xyz;
+    metal::float4 _e53 = depth_tex.sample(depth_smp, i.uv, metal::level(0.0));
+    float _e55 = defocus(i.ray, _e53.x, frame, draw);
+    return fs_mainOutput { metal::float4(c_1 * 0.25, 0.5 + (0.5 * _e55)) };
+}

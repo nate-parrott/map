@@ -7,7 +7,6 @@ export type Settings = Quality & {
   resolution: number; auto: boolean;
   /** frames per second when nothing is being touched (0 = once a second) */
   idle: number;
-  msaa: boolean;
 };
 type Frame = { t: number; gap: number; cpu: number; gpu: number | null; acting: boolean; text: () => string };
 const KEY = 'clay-map-perf';
@@ -45,7 +44,7 @@ export class Perf {
   private last = 0; private frames = 0; private cpu = 0; private active = 0; private slowest = 0;
 
   constructor(q: Quality, private native: number, private changed: () => void) {
-    this.base = { ...q, resolution: 0, auto: true, idle: 30, msaa: true };
+    this.base = { ...q, resolution: 0, auto: true, idle: 30 };
     this.presets = {
       Fast: { ...this.base, resolution: 1, shadow: 1024, shadowSoft: 1, shadeEvery: 4, hold: 0.5, mesh: 0.7, grain: false, idle: 15 },
       Balanced: { ...this.base, resolution: 1.5, shadow: Math.min(1536, q.shadow), shadowSoft: 1, shadeEvery: 4, mesh: 0.7 },

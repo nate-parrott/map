@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 
 const SRC = 'src/shaders', OUT = `${SRC}/generated`, TMP = 'data/shader-tmp';
 const naga = existsSync('tools/bin/naga-cli/bin/naga') ? 'tools/bin/naga-cli/bin/naga' : 'naga';
-const PARTIAL = new Set(['common', 'lighting', 'model_vertex', 'elevation']);
+const PARTIAL = new Set(['common', 'lighting', 'model_vertex', 'elevation', 'lens']);
 mkdirSync(OUT, { recursive: true });
 mkdirSync(TMP, { recursive: true });
 

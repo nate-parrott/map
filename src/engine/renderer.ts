@@ -22,6 +22,8 @@ const FRAME_FLOATS = RISE + 4;
 const MAX_DYN = 6144;
 const DRAW_STRIDE = 256;     // bytes; matches the strictest uniform alignment
 const MAX_DRAWS = 384;
+/** Miniature: the widest blur, in screen heights; how much of the way to the edge is sharp; pixels per css pixel of what is blurred. */
+const BLUR = 0.016, IN_FOCUS = 0.2, BLUR_DPR = 1.25;
 /** zooms from which trains and stations say which routes they are */
 const TRAIN_SIGNS = 14.6, STATION_ROUTES = 14;
 /** Objects grow and shrink this much behind the zoom: time constant in ms, and zoom levels at most. */
@@ -42,6 +44,8 @@ const LABEL_LAYOUT: VertexLayout[] = [{ stride: 16, step: 'vertex', attributes: 
 
 /** Everything that trades looks for speed. Safe to change between frames via `setQuality`. */
 export type Quality = {
+  /** smooth edges */
+  msaa: boolean;
   /** shadow map size (0 = none), samples per pixel (1 few, 2 full), contact shading on/off */
   shadow: number; shadowSoft: 1 | 2; occlusion: boolean;
   /** a still view redraws its shade every nth frame */
@@ -50,7 +54,7 @@ export type Quality = {
   hold: number; mesh: number;
   trees: boolean; grain: boolean; weather: boolean; streets: boolean; vehicles: boolean; wildlife: boolean; clouds: boolean;
 };
-export const FULL_QUALITY: Quality = { shadow: 2048, shadowSoft: 2, occlusion: true, shadeEvery: 2, hold: 0, mesh: 1, trees: true, grain: true, weather: true, streets: true, vehicles: true, wildlife: true, clouds: true };
+export const FULL_QUALITY: Quality = { msaa: true, shadow: 2048, shadowSoft: 2, occlusion: true, shadeEvery: 2, hold: 0, mesh: 1, trees: true, grain: true, weather: true, streets: true, vehicles: true, wildlife: true, clouds: true };
 const OCCL = 384;
 /** how far the ground gives way to models in the depth test */
 const UNDER = { constant: 8, slope: 4 };
@@ -70,7 +74,7 @@ export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
 export class Renderer {
   readonly tiles: TileSet;
   private labels: LabelLayer;
-  private pipes: Record<'terrain' | 'fill' | 'edge' | 'line' | 'ground' | 'model' | 'rising' | 'shadow' | 'occl' | 'blur' | 'label' | 'lettering' | 'route' | 'weather', Pipeline>;
+  private pipes: Record<'terrain' | 'fill' | 'edge' | 'line' | 'ground' | 'model' | 'rising' | 'shadow' | 'occl' | 'blur' | 'label' | 'lettering' | 'route' | 'weather' | 'lensIn' | 'lensBlur' | 'lensOut', Pipeline>;
   // Hills: the flat map is drawn into `surface` first, which then covers a grid bent to the terrain.
   private elevationTex: Texture;
   private hills: { v?: Buffer; i?: Buffer; count: number; frame: Buffer; size: string } | null = null;
@@ -93,6 +97,9 @@ export class Renderer {
   readonly net: TransitNet;
   readonly life: Life;
   env: Env = clearDay();
+  /** Blurred but for a strip across the middle, as on a photo of a model. */
+  miniature = false;
+  private photo: { sharp: Texture; depth: Texture; small: Texture; blurred: Texture } | null = null;
   private halo: number; private entrance: number;
   private mpw: number;
   private batches: ModelBatch[] = [];
@@ -148,6 +155,9 @@ export class Renderer {
       route: pipe('route', 'route', ROUTE_LAYOUT, 'alpha', 'test', 'none', UNDER),
       weather: pipe('weather', 'weather', [], 'alpha', 'off', 'none'),
       label: pipe('label', 'label', LABEL_LAYOUT, 'alpha', 'off', 'none'),
+      lensIn: pipe('lens in', 'lens_in', [], 'none', 'off', 'none'),
+      lensBlur: pipe('lens blur', 'lens_blur', [], 'none', 'off', 'none'),
+      lensOut: pipe('lens out', 'lens_out', [], 'none', 'off', 'none'),
       lettering: pipe('lettering', 'label', LABEL_LAYOUT, 'alpha', 'test', 'none', UNDER),
     };
     this.elevationTex = device.createTexture(1, 1, 'rgba8', 'linear-clamp');
@@ -187,6 +197,15 @@ export class Renderer {
     h.count = indices.length; h.size = size;
     return h;
   }
+  /** What the map is drawn into to be blurred, and the smaller copies that are. */
+  private film(cam: Camera, dpr: number) {
+    const w = Math.round(cam.width * dpr), h = Math.round(cam.height * dpr), p = this.photo;
+    if (p && p.sharp.width === w && p.sharp.height === h) return p;
+    this.develop();
+    const k = Math.min(1, BLUR_DPR / dpr), make = (k: number, format: 'rgba8' | 'depth24') => this.device.createTexture(Math.round(w * k), Math.round(h * k), format, 'linear-clamp');
+    return (this.photo = { sharp: make(1, 'rgba8'), depth: make(1, 'depth24'), small: make(k, 'rgba8'), blurred: make(k, 'rgba8') });
+  }
+  private develop() { if (this.photo) for (const t of Object.values(this.photo)) t.destroy(); this.photo = null; }
   /** 0..1: how much of the city around a place is towers. */
   towers = (x: number, y: number) => {
     const t = this.manifest.tall, u = (x - t.x) / t.cell - 0.5, v = (y - t.y) / t.cell - 0.5, i = Math.floor(u), j = Math.floor(v);
@@ -385,6 +404,11 @@ export class Renderer {
     const [ox, oy] = cam.toWorld(this.manifest.center[0], this.manifest.center[1]), tw = stops(TRANSIT_WIDTH, cam.zoom) * 1.15;
     const routeGlow = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 1, 0]), routeCore = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 0, 0]);
 
+    const film = this.miniature ? this.film(cam, dpr) : null;
+    if (!film) this.develop();
+    const reach = (sy: number) => { const [x, y] = cam.plane(cam.width / 2, sy); return Math.abs(x * fwd2[0] + y * fwd2[1]); };
+    const lens = film ? this.pushDraw([1 / film.small.width, 1 / film.small.height, BLUR * film.small.height, 1, ...cam.depths, fwd2[0], fwd2[1], 1 / reach(cam.height), 1 / reach(0), IN_FOCUS, flip]) : 0;
+
     // The flat sheet under the hills likewise; its turn comes on frames that don't draw shade.
     let paintSheet = false, sheetDraw = 0;
     if (hills) {
@@ -425,6 +449,7 @@ export class Renderer {
     }
 
     const water = grade(FILLS[0].color, env, 'water');
+    const names = (p: RenderPass) => { p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.draw(p); };
     const paint = (p: RenderPass) => {
       p.setTexture(2, this.grainTex);
       p.setPipeline(this.pipes.fill);
@@ -451,7 +476,8 @@ export class Renderer {
       dev.pass({label:'surface', target:{color:this.surface!}, clearColor:[...water,1]}, paint);
       this.painting = false;
     }
-    dev.pass({ label: 'main', clearColor: [...water, 1], clearDepth: true }, (p) => {
+    // (at 3 pixels to a point edges need less smoothing, and a phone has less room)
+    dev.pass({ label: 'main', target: film ? { color: film.sharp, depth: film.depth, samples: this.q.msaa ? (dpr > 2 ? 2 : 4) : 1 } : undefined, clearColor: [...water, 1], clearDepth: true }, (p) => {
       p.setTexture(3, this.elevationTex);
       if (hills) {
         p.setPipeline(this.pipes.terrain);
@@ -466,8 +492,14 @@ export class Renderer {
       p.setPipeline(rising || this.dyn.some((q) => (q.show ?? 1) < 1) ? this.pipes.rising : this.pipes.model); this.drawModels(p, false);
       if (!hills) paint(p);
       if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); }
-      p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.draw(p);
+      if (!film) names(p);
     });
+    if (film) {
+      const full = (p: RenderPass, pipe: Pipeline, ...from: Texture[]) => { p.setPipeline(pipe); this.bind(p, lens); from.forEach((t, i) => p.setTexture(i, t)); p.draw(3); };
+      dev.pass({ label: 'lens in', target: { color: film.small } }, (p) => full(p, this.pipes.lensIn, film.sharp, film.depth));
+      dev.pass({ label: 'lens blur', target: { color: film.blurred } }, (p) => full(p, this.pipes.lensBlur, film.small));
+      dev.pass({ label: 'lens out' }, (p) => { full(p, this.pipes.lensOut, film.sharp, film.depth, film.blurred); names(p); });
+    }
     dev.endFrame();
     // (what was moved along is drawn once more where the map comes to rest)
     return busy || this.labels.starved || from(this.shade) > 0 || (!!hills && from(this.sheet) > 0);
@@ -574,14 +606,16 @@ export class Renderer {
   private tint(h: string) { let c = this.tints.get(h); if (!c) this.tints.set(h, (c = hexToRgb(h))); return c; }
   /** Street names, painted along the carriageway. */
   private layoutStreets(cam: Camera, vp: Mat4) {
-    const words: Parameters<LabelLayer['layoutGround']>[0] = [], z = cam.zoom, ppm = pxPerMeter(z, this.mpw), W = cam.width, H = cam.height, { right } = cam.basis();
+    const words: Parameters<LabelLayer['layoutGround']>[0] = [], z = cam.zoom, ppm = pxPerMeter(z, this.mpw), W = cam.width, H = cam.height, { right, fwd2 } = cam.basis();
+    // blurred lettering is only scribble
+    const [lo, hi] = [H, 0].map((sy) => { const [x, y] = cam.plane(W / 2, sy); return x * fwd2[0] + y * fwd2[1]; }), legible = (x: number, y: number) => { const a = x * fwd2[0] + y * fwd2[1]; return a > lo * 0.42 && a < hi * 0.42; };
     if (z > 16 && this.q.streets) for (const t of this.tiles.visible) {
       const k = 1 / 2 ** t.z;
       for (const [name, tx, ty, angle, len, cls] of t.head!.streets) {
         const w = lineWidth(cls, z);
         if (w < 12.5) continue;
         const [x, y] = cam.toWorld((t.x + tx) * k, (t.y + ty) * k);
-        if (!this.near(vp, cam, x, y, 40)) continue;
+        if (!this.near(vp, cam, x, y, 40) || (this.miniature && !legible(x, y))) continue;
         let label = this.words.get(name);
         if (!label) this.words.set(name, (label = { text: name, x: 0, y: 0, kind: 'street', min: 16, max: 24, rank: 9 }));
         let c = Math.cos(angle), s = Math.sin(angle);

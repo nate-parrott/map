@@ -51,6 +51,12 @@ instead of growing with the zoom (`growth.ts`). `hills`: the ground has height, 
 camera and the vertex shaders alike (`elevation.ts`, `elevation.wgsl`), and exaggerated further out. `?flat` turns the hills off.
 `npx tsx tools/check-growth.ts` and `tools/check-terrain.ts` test them.
 
+## Handling and miniature blur
+
+- The view stays facing north. Twisting with two fingers and orbiting with a right-drag work only once "Turn and tilt the map" is on in Settings.
+- Dragging up or down from within 20 px of the right edge zooms in or out around the middle of the screen (`edge` in `app/input.ts`).
+- "Miniature blur" in Settings, or `?miniature`, draws the map as a photo of a model. The main pass goes to textures, then `lens_in` shrinks it, `lens_blur` spreads each point to a disc and `lens_out` puts the sharp strip back. Blur goes by the ground something stands on, worked out from depth, so a tower is as sharp at its top as at its foot. Labels are drawn afterwards.
+
 ## Keeping it quick
 
 - The page draws at the screen's own resolution (up to 3×). If moving the map runs below 50 fps it tries 2×, then 1.5×, while moving only, and goes back if that didn't help (`Resolution` in `app/perf.ts`).

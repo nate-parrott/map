@@ -1,10 +1,14 @@
 import type { Camera } from '../engine/camera.ts';
 import { clamp } from '../engine/math.ts';
 
+/** px from the right edge, and px of drag there per zoom level */
+const EDGE = 20, EDGE_ZOOM = 100;
+
 /**
  * Direct-manipulation gestures. Everything is anchored: the ground point under a
  * finger or cursor stays under it. Two fingers pan, pinching zooms, dragging pans; a
- * notched mouse wheel zooms. Taps are reported, never acted on here.
+ * notched mouse wheel zooms. Dragging up or down along the right edge zooms too, for a
+ * thumb. The view keeps facing north unless `turning`. Taps are reported, never acted on here.
  */
 export class Input {
   private pointers = new Map<number, { x: number; y: number }>();
@@ -22,6 +26,10 @@ export class Input {
   private pressed = { t: 0, x: 0, y: 0, moved: false, button: 0 };
   private flight: { x: number; y: number; z: number; x0: number; y0: number; z0: number; t: number; ms: number } | null = null;
   private gesture: { zoom: number; bearing: number; rotating: boolean } | null = null;
+  /** Two fingers may twist the map, and a right-drag may orbit it. */
+  turning = false;
+  /** a drag that began on the right edge: where, and undecided until it has gone up or down rather than across */
+  private edge: { y: number; zoom: number; zooming: boolean } | null = null;
   onTap: (x: number, y: number) => void = () => {};
   onDoubleTap: () => void = () => {};
   onHover: (x: number, y: number, type: string) => void = () => {};
@@ -42,7 +50,7 @@ export class Input {
       if (!g) return;
       const m = this.cam.toMercator(ev.clientX, ev.clientY);
       this.cam.zoom = clamp(g.zoom + Math.log2(ev.scale), this.cam.minZoom, this.cam.maxZoom);
-      if (Math.abs(ev.rotation) > 10) g.rotating = true;
+      if (this.turning && Math.abs(ev.rotation) > 10) g.rotating = true;
       if (g.rotating) this.cam.bearing = g.bearing - ev.rotation;
       this.cam.anchor(m, ev.clientX, ev.clientY);
       this.dirty();
@@ -71,13 +79,14 @@ export class Input {
     this.pressed = { t: performance.now(), x: e.clientX, y: e.clientY, moved: this.pointers.size > 0, button: e.button };
     this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (this.pointers.size === 1) {
-      if (e.button === 2 || e.ctrlKey || (e.button === 0 && e.altKey)) { this.orbit = { x: e.clientX, y: e.clientY, bearing: this.cam.bearing, tilt: this.cam.tilt }; return; }
+      if (this.turning && (e.button === 2 || e.ctrlKey || (e.button === 0 && e.altKey))) { this.orbit = { x: e.clientX, y: e.clientY, bearing: this.cam.bearing, tilt: this.cam.tilt }; return; }
       const now = performance.now();
+      this.edge = e.button === 0 && e.clientX >= this.cam.width - EDGE ? { y: e.clientY, zoom: this.cam.zoom, zooming: false } : null;
       if (e.pointerType === 'touch' && now - this.lastTap.t < 300 && Math.hypot(e.clientX - this.lastTap.x, e.clientY - this.lastTap.y) < 40)
         this.tapZoom = { y: e.clientY, zoom: this.cam.zoom, x0: e.clientX, y0: e.clientY, moved: false };
       this.grab = this.cam.toMercator(e.clientX, e.clientY);
       this.trail = [{ t: now, x: e.clientX, y: e.clientY }];
-    } else if (this.pointers.size === 2) { this.tapZoom = null; this.startPinch(); }
+    } else if (this.pointers.size === 2) { this.tapZoom = this.edge = null; this.startPinch(); }
   };
   private two() { const [a, b] = [...this.pointers.values()]; return { cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, dist: Math.hypot(a.x - b.x, a.y - b.y), angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI }; }
   private startPinch() {
@@ -97,15 +106,21 @@ export class Input {
     } else if (this.pinch && this.pointers.size >= 2) {
       const t = this.two(), g = this.pinch;
       let da = ((t.angle - g.angle + 540) % 360) - 180;
-      if (!g.rotating && Math.abs(da) > 12) { g.rotating = true; g.angle += Math.sign(da) * 12; da -= Math.sign(da) * 12; }
+      if (this.turning && !g.rotating && Math.abs(da) > 12) { g.rotating = true; g.angle += Math.sign(da) * 12; da -= Math.sign(da) * 12; }
       cam.zoom = clamp(g.zoom + Math.log2(t.dist / g.dist), cam.minZoom, cam.maxZoom);
       if (g.rotating) cam.bearing = g.bearing - da;
       cam.anchor(g.m, t.cx, t.cy);
+    } else if (this.edge?.zooming || (this.edge && this.pressed.moved && Math.abs(e.clientY - this.edge.y) > Math.abs(e.clientX - this.pressed.x))) {
+      const z = this.edge;
+      // (from where it got going, so nothing jumps)
+      if (!z.zooming) { z.zooming = true; z.y = e.clientY; this.tapZoom = null; }
+      cam.zoom = clamp(z.zoom + (z.y - e.clientY) / EDGE_ZOOM, cam.minZoom, cam.maxZoom);
     } else if (this.tapZoom) {
       const z = this.tapZoom;
       if (Math.abs(e.clientY - z.y) > 6) z.moved = true;
       if (z.moved) cam.zoomAt(z.zoom + (e.clientY - z.y) / 110, z.x0, z.y0);
     } else if (this.grab && this.pressed.moved) {
+      this.edge = null;
       cam.anchor(this.grab, e.clientX, e.clientY);
       const now = performance.now();
       this.trail.push({ t: now, x: e.clientX, y: e.clientY });
@@ -129,6 +144,8 @@ export class Input {
       this.tapZoom = null; this.grab = null; this.lastTap.t = 0;
       return;
     }
+    if (this.edge?.zooming) { this.edge = null; this.grab = null; this.lastTap.t = 0; return; }
+    this.edge = null;
     const now = performance.now(), a = this.trail[0], b = this.trail[this.trail.length - 1];
     if (this.grab && a && b && now - b.t < 50 && b.t - a.t > 12) {
       this.vel.x = (b.x - a.x) / (b.t - a.t); this.vel.y = (b.y - a.y) / (b.t - a.t);

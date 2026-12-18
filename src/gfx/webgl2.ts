@@ -98,6 +98,9 @@ export class WebGL2Device implements Device {
       for (const [key, fbo] of this.fbos) if (key.split('/').includes(String(id))) {
         gl.deleteFramebuffer(fbo);
         this.fbos.delete(key);
+        for (const r of this.smooth.get(key)?.buffers ?? []) gl.deleteRenderbuffer(r);
+        if (this.smooth.has(key)) gl.deleteFramebuffer(this.smooth.get(key)!.fbo);
+        this.smooth.delete(key);
       }
     });
     gl.activeTexture(gl.TEXTURE0);
@@ -193,12 +196,12 @@ export class WebGL2Device implements Device {
   }
 
   pass(desc: RenderPassDesc, encode: (p: RenderPass) => void) {
-    const gl = this.gl;
+    const gl = this.gl, color = desc.target?.color as GLTexture | undefined, depth = desc.target?.depth as GLTexture | undefined, smooth = color && depth && desc.target!.samples! > 1;
     let w = this.canvas.width, h = this.canvas.height;
     if (desc.target) {
-      const t = (desc.target.color ?? desc.target.depth) as GLTexture;
+      const t = (color ?? depth)!;
       w = t.width; h = t.height;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer(desc.target.color as GLTexture, desc.target.depth as GLTexture));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, smooth ? this.smoothed(color, depth, desc.target.samples!) : this.framebuffer(color, depth));
     } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, w, h);
     let mask = 0;
@@ -207,6 +210,12 @@ export class WebGL2Device implements Device {
     if (mask) gl.clear(mask);
     const p = new GLRenderPass(this);
     encode(p);
+    if (smooth) {
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.framebuffer(color, depth));
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+      gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
+      return;
+    }
     if (desc.target && !desc.target.color) return;
     if (desc.target?.depth && desc.target.color) gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]);
   }
@@ -222,6 +231,25 @@ export class WebGL2Device implements Device {
     if (depth) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth.handle, 0);
     this.fbos.set(key, f);
     return f;
+  }
+
+  /** Several samples per pixel to draw into, for a pair of textures. */
+  private smooth = new Map<string, { fbo: WebGLFramebuffer; buffers: WebGLRenderbuffer[] }>();
+  private smoothed(color: GLTexture, depth: GLTexture, samples: number) {
+    const gl = this.gl, key = `${color.id}/${depth.id}`, have = this.smooth.get(key);
+    if (have) return have.fbo;
+    this.framebuffer(color, depth); // (both go when either texture does)
+    const fbo = gl.createFramebuffer()!, most = gl.getParameter(gl.MAX_SAMPLES);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    const buffers = ([[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]] as const).map(([format, at]) => {
+      const r = gl.createRenderbuffer()!;
+      gl.bindRenderbuffer(gl.RENDERBUFFER, r);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(samples, most), format, color.width, color.height);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r);
+      return r;
+    });
+    this.smooth.set(key, { fbo, buffers });
+    return fbo;
   }
 
   bindVao(layouts: VertexLayout[], buffers: (GLBuffer | undefined)[], offsets: number[], index: GLBuffer | undefined) {

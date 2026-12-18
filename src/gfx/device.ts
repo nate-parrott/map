@@ -36,8 +36,8 @@ export type PipelineDesc = {
 
 export type RenderPassDesc = {
   label: string;
-  /** Absent: render to the swapchain. */
-  target?: { color?: Texture; depth?: Texture };
+  /** Absent: render to the swapchain. With `samples` > 1 the edges are smoothed on the way into the textures, depth too. */
+  target?: { color?: Texture; depth?: Texture; samples?: number };
   clearColor?: [number, number, number, number];
   clearDepth?: boolean;
 };

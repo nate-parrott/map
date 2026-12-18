@@ -43,6 +43,9 @@ export class Camera {
   }
   get distance() { return this.height / 2 / Math.tan(FOV / 2); }
 
+  /** The nearest and farthest that is drawn. */
+  get depths(): [near: number, far: number] { return [this.distance * 0.25, this.distance * 3]; }
+
   basis() {
     const b = this.bearing * RAD, p = this.pitch;
     const right: Vec3 = [Math.cos(b), -Math.sin(b), 0];
@@ -53,8 +56,8 @@ export class Camera {
   eye(): Vec3 { const { back } = this.basis(), d = this.distance; return [back[0] * d, back[1] * d, back[2] * d]; }
 
   viewProj(zeroToOne: boolean): Mat4 {
-    const { right, up, back } = this.basis(), d = this.distance;
-    return mul(perspective(FOV, this.width / this.height, d * 0.25, d * 3, zeroToOne), view(right, up, back, this.eye()));
+    const { right, up, back } = this.basis();
+    return mul(perspective(FOV, this.width / this.height, ...this.depths, zeroToOne), view(right, up, back, this.eye()));
   }
   /** What a screen point looks along, from the eye, in world px. */
   ray(sx: number, sy: number): { from: Vec3; dir: Vec3 } {
