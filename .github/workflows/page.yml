@@ -1,17 +1,17 @@
-# Moves the live site when public/CNAME changes on main. Tiles aren't in git, so they stay as last published
+# Publishes the page when the cities' addresses change on main. Tiles aren't in git, so they stay as last published
 # and only the page around them is built again. Everything else is still published with `npm run deploy`.
-name: Domain
+name: Page
 on:
   push:
     branches: [main]
-    paths: [public/CNAME]
+    paths: [src/shared/cities.ts]
   # a rehearsal: everything but the push
   pull_request:
-    paths: [public/CNAME, .github/workflows/domain.yml]
+    paths: [src/shared/cities.ts, .github/workflows/page.yml]
 permissions:
   contents: write
   pages: read
-concurrency: domain
+concurrency: page
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -27,7 +27,7 @@ jobs:
         run: |
           find site -mindepth 1 -maxdepth 1 ! -name .git ! -name tiles -exec rm -rf {} +
           cp -R dist/. site/
-          for f in CNAME index.html sf/index.html tiles/nyc/map.json tiles/sf/map.json terrain; do test -e "site/$f" || { echo "missing $f"; exit 1; }; done
+          for f in CNAME 404.html nyc/index.html sf/index.html tiles/nyc/map.json tiles/sf/map.json terrain; do test -e "site/$f" || { echo "missing $f"; exit 1; }; done
           cd site
           git add -A
           git status --short

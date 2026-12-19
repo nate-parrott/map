@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build and publish every city to GitHub Pages, served at https://map.nateparrott.com (public/CNAME, and og:url in index.html):
-# New York at / and /nyc, San Francisco at /sf.
+# each city at its `path` in src/shared/cities.ts, and a 404 (404.html) anywhere else.
 # Tiles aren't in git, so this has to run on a machine that has baked them. gh-pages is replaced
 # with a single commit each time: keeping history would add ~400 MB to the repo per bake.
 set -e

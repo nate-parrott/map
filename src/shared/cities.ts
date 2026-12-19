@@ -5,7 +5,7 @@ import type { StationKind } from './format.ts';
 export type CityId = 'nyc' | 'sf';
 export type City = {
   id: CityId; name: string;
-  /** its address, from the top of the site */
+  /** Its address, from the top of the site; '' is the front page. Without a city there, the front page is a 404. */
   path: string;
   /** where the map opens, and at what zoom on a computer and on a phone */
   center: { lon: number; lat: number }; zoom: [desk: number, phone: number];
@@ -30,7 +30,7 @@ export type City = {
 };
 export const CITIES: Record<CityId, City> = {
   nyc: {
-    id: 'nyc', name: 'New York', path: '',
+    id: 'nyc', name: 'New York', path: 'nyc',
     center: { lon: -73.9795, lat: 40.6695 }, zoom: [15, 14.6],
     detail: { west: -74.265, south: 40.49, east: -73.69, north: 40.925 },
     blurb: 'New York as a little clay model, with its real trains, buses, ferries, planes and weather.',
