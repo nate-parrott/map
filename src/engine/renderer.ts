@@ -495,7 +495,12 @@ export class Renderer {
       }
       p.setTexture(0, this.shadowTex); p.setTexture(1, this.occlTex);
       p.setTexture(2, this.grainTex);
-      p.setPipeline(rising || this.dyn.some((q) => (q.show ?? 1) < 1) ? this.pipes.rising : this.pipes.model); this.drawModels(p, false);
+      const fading = rising || this.dyn.some((q) => (q.show ?? 1) < 1);
+      // What fades in is see-through, so lay the land's colours down first: otherwise it would fade in
+      // over the water colour the frame was cleared to. The flat map is drawn again over it after the
+      // models, as always, and that covers what reaches below ground.
+      if (fading && !hills) { p.setPipeline(this.pipes.fill); for (const { t, d } of tileDraws) if (t.fillV) { this.bind(p, d); p.setVertexBuffer(0, t.fillV); p.setIndexBuffer(t.fillI!, 'uint32'); p.drawIndexed(t.head!.fillCount); } }
+      p.setPipeline(fading ? this.pipes.rising : this.pipes.model); this.drawModels(p, false);
       if (!hills) paint(p);
       if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); }
       if (!film) names(p);
