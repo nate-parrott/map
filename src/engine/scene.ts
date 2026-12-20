@@ -29,6 +29,8 @@ export class Scene {
   readonly dropped: number;
   /** `rise`: things are out or not, and take a moment to get there; otherwise they grow with the zoom. `overrides`: births set by hand, and gaps filled (density.ts). */
   constructor(readonly manifest: MapManifest, private rise: boolean, overrides?: Overrides, mpw = 0) {
+    // a garden is grounds, not a building: a pin on the grass, as the next bake also makes it
+    for (const d of manifest.nodes) if (d.kind === 'venue' && d.venue === 'garden' && d.base !== undefined) Object.assign(d, { base: undefined, tint: undefined, scale: 1.1, height: manifest.models[d.model].height });
     if (overrides) settle(manifest.nodes, manifest.labels, overrides, mpw);
     this.dropped = this.modelIndex('pin-drop');
     this.nodes = manifest.nodes.map((n) => new SceneNode(n));
@@ -51,7 +53,7 @@ export class Scene {
   }
   private adopted = new Map<string, SceneNode[]>();
   /** Brings in the small businesses of the tiles on screen and lets go of the rest. */
-  shops(tiles: { key: string; z: number; x: number; y: number; head?: TileHeader }[], zoom: number) {
+  shops(tiles: { key: string; z: number; x: number; y: number; head?: TileHeader; outdoors?: boolean[] }[], zoom: number) {
     const want = new Set(zoom > 16.1 ? tiles.filter((t) => t.head?.pois.length).map((t) => t.key) : []);
     for (const [key, nodes] of this.adopted) if (!want.has(key)) {
       // anything marked or open stays, as if it had been searched for
@@ -61,11 +63,13 @@ export class Scene {
     for (const t of tiles) {
       if (!want.has(t.key) || this.adopted.has(t.key)) continue;
       const k = 1 / 2 ** t.z;
-      this.adopted.set(t.key, t.head!.pois.map(([id, name, venue, x, y, rot, base, tint, birth, website, address]) => {
+      this.adopted.set(t.key, t.head!.pois.map(([id, name, venue, x, y, rot, base, tint, birth, website, address], i) => {
         const c = parseInt(tint.slice(1), 16), b = this.manifest.bases[base];
         const n = this.add(id, name, `pin-${venue}`, (t.x + x) * k, (t.y + y) * k);
         n.temporary = false; n.local = true;
         Object.assign(n.data, { venue, x: (t.x + x) * k, y: (t.y + y) * k, rot, base, tint: [(c >> 16) & 255, (c >> 8) & 255, c & 255], birth, rank: 4, scale: POI_SCALE, height: b.top + 3.5, website, address });
+        // in a park it is a stall or a kiosk: a pin on the grass, not a building
+        if (t.outdoors?.[i]) Object.assign(n.data, { base: undefined, tint: undefined, scale: 0.9, height: this.manifest.models[n.data.model].height });
         n.labels = [{ text: name, x: n.data.x, y: n.data.y, kind: 'venue', min: birth + 0.35, max: 24, rank: 4 }];
         return n;
       }));

@@ -42,6 +42,34 @@ add({ id: 'bk-museum', name: 'Brooklyn Museum', lon: -73.96363, lat: 40.67121, r
   // glass entry pavilion fans out in front
   c.color(P.glass).at(0, -3.2, 0, () => { c.prism(ngon(24, 3.1).filter(([, y]) => y < 0.01), 0, 0.8, { bevel: 0.1 }); c.prism(ngon(24, 2.2).filter(([, y]) => y < 0.01), 0.7, 0.6, { bevel: 0.1 }); });
 });
+// the Japanese Hill-and-Pond Garden's red torii out in its pond, the cherry esplanade, and the Palm House
+add({ id: 'bbg', name: 'Brooklyn Botanic Garden', lon: -73.96255, lat: 40.66935, rank: 2, front: 180, snap: false, scale: 0.95, unitMeters: 11 }, (c) => {
+  c.color('#9ccb74').cyl(6.4, 0, 0.3, { seg: 32, bevel: 0.12 });
+  // the pond, its little island, and the torii standing in the water
+  c.color('#56b8c8').at(-2.6, -1.4, 0.22, () => c.prism(ellipse(2.5, 1.7, 28), 0, 0.12, { bevel: 0.05 }));
+  c.color('#8fbf62').blob(-3.4, -0.9, 0.35, 0.55, { squash: 0.5, lump: 0.1 });
+  c.color('#d5473c').at(-2.2, -2.3, 0.3, () => {
+    for (const x of [-0.75, 0.75]) c.at(x, 0, 0, () => c.cyl(0.13, 0, 2.0, { seg: 8, bevel: 0.02 }));
+    c.box(1.9, 0.26, 1.55, 0.18, { bevel: 0.04 });
+    c.color('#2f2e38').tube([[-1.35, 0, 2.05], [-0.6, 0, 1.98], [0, 0, 1.96], [0.6, 0, 1.98], [1.35, 0, 2.05]], 0.14, 6);
+  });
+  // a stone lantern and a little red bridge to the island
+  c.color('#b9b1a7').at(-0.9, -0.3, 0.3, () => { c.cyl(0.18, 0, 0.6, { seg: 6 }); c.box(0.6, 0.6, 0.6, 0.35, { bevel: 0.05 }); c.cone(0.55, 0.95, 0.35, 6); });
+  c.color('#d5473c').tube([[-4.3, -0.2, 0.32], [-3.95, -0.45, 0.62], [-3.6, -0.7, 0.32]], 0.12, 5);
+  // the Palm House: white, with a glass vault down its middle
+  c.at(1.6, 2.4, 0.3, () => {
+    c.color('#fbf5e8').box(6.2, 2.2, 0, 1.5, { bevel: 0.1, win: [1.0, 1.0] });
+    c.with(() => { c.rotZ(90); c.color('#c5e6e2').slab(ellipse(1.05, 1.0, 20).filter(([, z]) => z > -0.01), 5.6, { bevel: 0.06 }); });
+    c.color('#fbf5e8').at(0, 0, 1.45, () => c.with(() => { c.rotZ(90); for (const y of [-2.2, -1.1, 0, 1.1, 2.2]) c.at(0, y, 0, () => c.tube(Array.from({ length: 9 }, (_, q) => [Math.cos((q / 8) * Math.PI) * 1.07, 0, Math.sin((q / 8) * Math.PI) * 1.02] as V3), 0.06, 4)); }));
+    c.color('#fbf5e8').at(0, -1.25, 0, () => { c.box(1.6, 0.5, 0, 2.3, { bevel: 0.08 }); pediment(c, 1.7, 0, 2.3, 0.6, 0.55); });
+  });
+  // the cherry esplanade in bloom
+  for (const [x, y] of [[2.0, -1.0], [3.4, -1.2], [4.6, -0.4], [2.6, -2.6], [4.0, -2.7], [5.0, -1.8]] as const) c.at(x, y, 0.3, () => {
+    c.color('#7a5138').cyl(0.16, 0, 0.8, { seg: 6, bevel: 0 });
+    c.color('#f3b6c8').blob(0, 0, 1.3, 0.85, { squash: 0.75, seed: x * 3 + y, seg: 8 });
+  });
+  tree(c, -4.6, 2.4, 0.75, 0.3); tree(c, -2.6, 3.4, 0.7, 0.3); c.color('#2f6b3f').blob(-4.8, 0.9, 0.9, 0.7, { squash: 0.8, lump: 0.15 });
+});
 add({ id: 'barclays', name: 'Barclays Center', lon: -73.97535, lat: 40.68265, rank: 2, front: 196, snap: false, scale: 1.0, unitMeters: 14 }, (c) => {
   const oval = (k: number, n = 44): V2[] => ngon(n, 1).map(([x, y]) => [x * 6.4 * k * (x < 0 ? 1.06 : 1), y * 4.9 * k]);
   c.color('#e6dccd').prism(oval(1.12), 0, 0.2, { bevel: 0.08 });

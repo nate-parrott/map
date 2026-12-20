@@ -46,7 +46,7 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
     const at = near ?? home;
     if (!at) { console.warn(`  no location for ${v.name} (${v.address})`); continue; }
     if (near) matched++; else coded++;
-    venues.push({ id, name: v.name, kind: v.kind as VenueKind, x: at.x, y: at.y, rank: Math.max(1, Math.min(3, v.rank)), open: !!v.open });
+    venues.push({ id, name: v.name, kind: v.kind as VenueKind, x: at.x, y: at.y, rank: Math.max(1, Math.min(3, v.rank)), open: !!v.open || v.kind === 'garden' });
     cards[id] = { blurb: v.blurb, hood: v.neighborhood, address: v.address.replace(/,? NY(,? USA)?$/, ''), tags: v.tags, links: v.links ?? [], work: v.work };
   }
   // A venue that *is* a landmark lends its reporting to the landmark's card.
