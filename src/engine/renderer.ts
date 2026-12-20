@@ -3,6 +3,7 @@ import { INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest } from 
 import { metersPerWorld, xToLon, yToLat } from '../shared/geo.ts';
 import { buildingSize, cutMeters, BUILDING_BASE, effectiveMeters, FILLS, GROW_ZOOMS, hexToRgb, leafZoom, LINE_CLASSES, lineWidth, pxPerMeter, SIDEWALK, snug, stops, streetness, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../shared/style.ts';
 import type { City } from '../shared/cities.ts';
+import { OVERRIDES } from '../shared/overrides.ts';
 import { type Camera, project } from './camera.ts';
 import { density, type Elevation, HEIGHT, originX, originY, WIDTH } from './elevation.ts';
 import { clearDay, type Env, grade, light as lightOf } from './env.ts';
@@ -136,7 +137,7 @@ export class Renderer {
     this.mpw = metersPerWorld(manifest.center[1]);
     manifest.models.forEach((m, i) => { if (/^(tree|conifer|bush|graves|umbrella|headstone|obelisk)/.test(m.name)) this.foliage.add(i); if (this.foliage.has(i) || /^(mausoleum|sailboat)$/.test(m.name)) this.props.add(i); if (m.name.startsWith('train')) this.trains.add(i); });
     this.tiles = new TileSet(device, base, manifest);
-    this.scene = new Scene(manifest, city.rise);
+    this.scene = new Scene(manifest, city.rise, OVERRIDES[city.id], this.mpw);
     this.net = new TransitNet(manifest);
     this.life = new Life(manifest, this.net, this.mpw, city.runway);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');

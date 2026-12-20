@@ -1,6 +1,8 @@
 // Everything tappable: what is showing, how big, and in what state.
 import type { LabelData, MapManifest, NodeData, TileHeader } from '../shared/format.ts';
+import type { Overrides } from '../shared/overrides.ts';
 import { GROW_ZOOMS, landmarkUnit, pinUnit, POI_SCALE, pxPerMeter, venueUnit } from '../shared/style.ts';
+import { settle } from './density.ts';
 
 export class SceneNode {
   labels: LabelData[] = [];
@@ -25,8 +27,9 @@ export class Scene {
   searching = false;
   /** the model of a dropped pin */
   readonly dropped: number;
-  /** `rise`: things are out or not, and take a moment to get there; otherwise they grow with the zoom */
-  constructor(readonly manifest: MapManifest, private rise: boolean) {
+  /** `rise`: things are out or not, and take a moment to get there; otherwise they grow with the zoom. `overrides`: births set by hand, and gaps filled (density.ts). */
+  constructor(readonly manifest: MapManifest, private rise: boolean, overrides?: Overrides, mpw = 0) {
+    if (overrides) settle(manifest.nodes, manifest.labels, overrides, mpw);
     this.dropped = this.modelIndex('pin-drop');
     this.nodes = manifest.nodes.map((n) => new SceneNode(n));
     for (const n of this.nodes) this.byId.set(n.data.id, n);
