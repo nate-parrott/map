@@ -95,14 +95,17 @@ export class TileSet {
     };
     const want = (t: Tile, priority: number) => { if (t.state === 'idle' && t.lastUsed !== this.frame) { t.priority = priority; this.wanted.push(t); } t.lastUsed = this.frame; };
     const draw = (t: Tile, n = 1, x = 0, y = 0) => { if (t.lastDrawn !== this.frame) this.visible.push(t); t.lastUsed = t.lastDrawn = this.frame; this.parts.push({ t, n, x, y }); };
-    /** Anything loaded that belongs on screen here? Looks `depth` levels past the tiles that are wanted. */
-    const some = (t: Tile, depth: number): boolean => inView(t) && (wantsChildren(t) ? t.children.some((c) => some(c, depth)) : t.state === 'ready' || (depth > 0 && t.children.some((c) => some(c, depth - 1))));
-    // What is on screen stays: a tile still loading leaves only its own square to the coarser tile `under` it.
+    /**
+     * Anything loaded that belongs on screen here, this tile included? Looks `depth` levels past the tiles that are wanted.
+     * (A tile that is ready counts even when finer ones are wanted: zooming in, it stands in for them rather than its own parent.)
+     */
+    const some = (t: Tile, depth: number): boolean => inView(t) && (t.state === 'ready' || (wantsChildren(t) ? t.children.some((c) => some(c, depth)) : depth > 0 && t.children.some((c) => some(c, depth - 1))));
+    // What is on screen stays: a tile still loading leaves only its own square to the nearest coarser tile `under` it that is ready.
     const fill = (t: Tile, under: Tile | null, depth: number) => {
       if (!inView(t)) return;
-      const finer = wantsChildren(t);
+      const finer = wantsChildren(t), next = finer ? depth : depth - 1;
       if (!finer && t.state === 'ready') draw(t);
-      else if ((finer || depth > 0) && some(t, depth)) { const u = t.state === 'ready' ? t : under; for (const c of t.children) fill(c, u, finer ? depth : depth - 1); }
+      else if ((finer || depth > 0) && t.children.some((c) => some(c, next))) { const u = t.state === 'ready' ? t : under; for (const c of t.children) fill(c, u, next); }
       else if (t.state === 'ready') draw(t);
       else if (under) { const n = 2 ** (t.z - under.z); draw(under, n, t.x - under.x * n, t.y - under.y * n); }
     };

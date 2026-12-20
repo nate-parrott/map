@@ -50,7 +50,8 @@ without a bake: `src/shared/overrides.ts` sets a place's zoom by its id (press K
 where nothing stands within `room` px, a place may come up to `ahead` zoom levels early, small at first (`engine/density.ts`).
 A change to that file on `main` publishes the page by itself, like one to `cities.ts`. `npx tsx tools/check-density.ts` tests it. Nothing stands before z12.5: the widest views belong to the landmarks. From there to z14 the gaps are filled
 with small cover: ordinary buildings at about half size, which reach full size by z15.6. Streets only the next level has fade in
-before the swap.
+before the swap. While finer tiles are on their way, the finest ones already loaded stand in for them, square by square
+(`fill` in `engine/tiles.ts`; `npx tsx tools/check-tiles.ts` tests it).
 
 San Francisco differs in two ways, both switches in `src/shared/cities.ts`. `rise`: buildings come up out of the ground over a moment
 instead of growing with the zoom (`growth.ts`). `hills`: the ground has height, read from the terrain tiles in `public/terrain` by the
