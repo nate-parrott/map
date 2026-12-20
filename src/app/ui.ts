@@ -314,11 +314,20 @@ export class Ui {
       return last;
     };
     if (v.kind === 'plane') {
+      // where it flies from and to, once the lookup answers (the live feed doesn't say)
+      let route = '';
+      const call = this.live.planeInfo.get(v.id)?.call ?? '';
+      void this.live.route(call).then((f) => {
+        if (!f || this.r.life.selected !== v.id) return;
+        const end = (e: { place: string; code: string }) => `<b>${esc(e.place)}</b>${e.code && e.code !== e.place ? ` (${esc(e.code)})` : ''}`;
+        route = `<p class="status">From ${end(f.from)} to ${end(f.to)}</p>`;
+        this.tick();
+      }).catch(() => {});
       this.ticking = () => {
         const p = this.live.data.vehicles.get(v.id), i = this.live.planeInfo.get(v.id);
         if (!p || !i) return '<p class="note">This plane has flown out of range.</p>';
         const way = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(i.track / 45) % 8];
-        return `<p class="status">${p.up ? `<b>${(Math.round(p.up / 100) * 100).toLocaleString('en-US')} ft</b> up, heading ${way} at ${Math.round(i.knots * 1.15078)} mph` : 'On the ground'}</p>${i.type ? `<p>${esc(i.type)}</p>` : ''}<p class="note">Live from <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a></p>`;
+        return `${route}<p class="status">${p.up ? `<b>${(Math.round(p.up / 100) * 100).toLocaleString('en-US')} ft</b> up, heading ${way} at ${Math.round(i.knots * 1.15078)} mph` : 'On the ground'}</p>${i.type ? `<p>${esc(i.type)}</p>` : ''}<p class="note">Live from <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>${route ? '. Route is the usual one for this flight number, from <a href="https://www.adsbdb.com" target="_blank" rel="noopener">adsbdb</a>' : ''}</p>`;
       };
       open('Plane', v.label, this.ticking());
     } else if (v.kind === 'train') {

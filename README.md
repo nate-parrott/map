@@ -83,11 +83,13 @@ Cloudflare Worker at map-feeds.nateparrott.com (`npm run deploy:relay`). The Sta
 half-hourly timetable. Weather is Open-Meteo. Planes come from [adsb.lol](https://www.adsb.lol) (ODbL) through the
 same relay, for New York only: one Durable Object asks at most every 30 s and stays within the key's 1,000 requests a day
 (`wrangler secret put ADSBLOL_KEY -c relay/wrangler.jsonc`). Without an answer, and in San Francisco, planes are made up,
-as sailboats and birds always are. Useful URL params:
+as sailboats and birds always are. A tapped plane's card asks [adsbdb](https://www.adsbdb.com) (free, no key, open to any
+page) where its flight number usually flies from and to (`route` in `src/app/live.ts`). Useful URL params:
 `time=day|golden|night`, `weather=clear|cloudy|rain|snow|fog`, `nolive`, `still`.
 
 Zoomed out, trains are drawn far larger than life. Where they would run into each other only one shows; the others leave a
-dark slot on their line (`Crowd` in `src/engine/trains.ts`, `berth.wgsl`), which can be tapped like the train.
+dark slot on their line (`Crowd` in `src/engine/trains.ts`, `berth.wgsl`), which can be tapped like the train. Wider out
+than z12 only two trains show, out where no place is drawn near them (`pickFew` in `src/engine/life.ts`).
 
 `npx tsx tools/coplanar.ts` finds z-fighting in the models.
 
