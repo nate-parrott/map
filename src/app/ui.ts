@@ -274,7 +274,8 @@ export class Ui {
   private showArea(l: LabelData) { this.deselect(); this.show(l.kind === 'park' ? 'Park' : 'Neighborhood', l.text, this.around(l.x, l.y), null, null); this.dirty(); }
 
   private show(kicker: string, title: string, body: string, n: SceneNode | null, from: [number, number] | null) {
-    this.sheet.show(`<div class="titles"><small>${esc(kicker)}</small><h2>${esc(title)}</h2></div>${n ? `<label class="mark"><input type="checkbox" ${n.marked ? 'checked' : ''}><span></span>Mark</label>` : ''}<button class="x" aria-label="Close">×</button>`, body, from);
+    // the Mark switch scrolls with the rest, so a long card can push it out of the way
+    this.sheet.show(`<div class="titles"><small>${esc(kicker)}</small><h2>${esc(title)}</h2></div><button class="x" aria-label="Close">×</button>`, `${n ? `<label class="mark"><input type="checkbox" ${n.marked ? 'checked' : ''}><span></span>Mark</label>` : ''}${body}`, from);
     const box = this.sheet.el.querySelector<HTMLInputElement>('.mark input');
     if (box && n) box.onchange = () => { n.marked = box.checked; this.saveMarks(); this.dirty(); };
   }
