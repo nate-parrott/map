@@ -36,7 +36,7 @@ export const CITIES: Record<CityId, City> = {
     blurb: 'New York as a little clay model, with its real trains, buses, ferries, planes and weather.',
     timeZone: 'America/New_York', credits: ['MTA', 'NYC Ferry', ['adsb.lol', 'https://www.adsb.lol']],
     stations: { under: 'Subway station', elevated: 'Elevated station', cut: 'Open-cut station', ferry: 'Ferry landing' },
-    live: true, hills: false, rise: false,
+    live: true, hills: false, rise: true,
     runway: [[-74.18, 40.6777], [-74.1665, 40.705]],
     locality: (borough, lon, lat) => /jersey/i.test(borough) || (lon < -74.03 && lat > 40.66) ? 'NJ' : `${/manhattan/i.test(borough) ? 'New York' : borough}, NY`,
   },

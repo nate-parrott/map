@@ -53,8 +53,8 @@ with small cover: ordinary buildings at about half size, which reach full size b
 before the swap. While finer tiles are on their way, the finest ones already loaded stand in for them, square by square
 (`fill` in `engine/tiles.ts`; `npx tsx tools/check-tiles.ts` tests it).
 
-San Francisco differs in two ways, both switches in `src/shared/cities.ts`. `rise`: buildings come up out of the ground over a moment
-instead of growing with the zoom (`growth.ts`). `hills`: the ground has height, read from the terrain tiles in `public/terrain` by the
+Two switches in `src/shared/cities.ts` set how a city behaves. `rise` (both cities): buildings come up out of the ground and fade in over
+a moment instead of growing with the zoom (`growth.ts`). `hills` (San Francisco): the ground has height, read from the terrain tiles in `public/terrain` by the
 camera and the vertex shaders alike (`elevation.ts`, `elevation.wgsl`), and exaggerated further out. `?flat` turns the hills off.
 `npx tsx tools/check-growth.ts` and `tools/check-terrain.ts` test them.
 
