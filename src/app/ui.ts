@@ -459,9 +459,13 @@ export class Ui {
   // --------------------------------------------------------------------- city
   private cityPanel() {
     const button = $('#citybtn'), row = (c: City) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#city-${c.id}"/></svg><b>${esc(c.name)}</b>`;
-    button.innerHTML = `${row(this.city)}<svg class="more" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>`;
-    button.onclick = () => this.openPanel('cities');
-    $('#cities').innerHTML = Object.values(CITIES).map((c) => `<a href="${import.meta.env.BASE_URL}${c.path}"${c === this.city ? ' aria-current="page"' : ''}>${row(c)}</a>`).join('');
+    // a city that isn't listed is left out of the menu, unless it is the one showing; with nowhere else to go there is no menu
+    const shown = Object.values(CITIES).filter((c) => c.listed || c === this.city), menu = shown.length > 1;
+    button.innerHTML = `${row(this.city)}${menu ? '<svg class="more" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>' : ''}`;
+    button.onclick = menu ? () => this.openPanel('cities') : null;
+    button.classList.toggle('alone', !menu);
+    if (!menu) { button.removeAttribute('aria-controls'); button.removeAttribute('aria-expanded'); button.setAttribute('aria-label', this.city.name); }
+    $('#cities').innerHTML = shown.map((c) => `<a href="${import.meta.env.BASE_URL}${c.path}"${c === this.city ? ' aria-current="page"' : ''}>${row(c)}</a>`).join('');
     $('#cities').onclick = (e) => { if ((e.target as HTMLElement).closest('[aria-current]')) { e.preventDefault(); this.openPanel(null); } };
     $('#credits').innerHTML = this.city.credits.map((c) => ` · ${typeof c === 'string' ? esc(c) : `<a href="${c[1]}">${esc(c[0])}</a>`}`).join('');
   }

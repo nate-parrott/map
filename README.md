@@ -1,7 +1,7 @@
 # Clay Map
 
 An illustrated, clay-style 3D map of New York and San Francisco, baked from OpenStreetMap and drawn by a small custom engine.
-New York is at `/` and `/nyc`, San Francisco at `/sf`.
+New York is at `/` and `/nyc`, San Francisco at `/sf`. San Francisco is left out of the city menu (`listed` in `src/shared/cities.ts`), so only its address opens it.
 
     npm install
     npm run fetch    # OSM vector tiles (Protomaps, ~180 MB), borough outlines, MTA + NYC Ferry GTFS → data/
