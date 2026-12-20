@@ -561,6 +561,8 @@ export class Renderer {
     dyn.length = 0;
     const near = (x: number, y: number, r: number) => this.near(vp, cam, x, y, r);
     const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true }); };
+    // where places stand this frame, world px, so the few trains shown wide out keep clear of them
+    const busy: number[] = [];
     for (const n of this.scene.nodes) {
       const d = n.data;
       n.seen = false;
@@ -586,12 +588,14 @@ export class Renderer {
       for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
       const [sx, sy] = project(vp, x, y, cam.heightAt(x, y), cam.width, cam.height), [, top] = project(vp, x, y, cam.heightAt(x, y) + d.height * unit * rise + n.lift, cam.width, cam.height);
       n.seen = true; n.sx = sx; n.sy = sy; n.top = top; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.85);
+      if (!d.span && n.show > 0.5) busy.push(x, y);
     }
     if (z > 16.2) for (const [mx, my, rot] of this.manifest.entrances) {
       const [x, y] = cam.toWorld(mx, my);
       if (near(x, y, 30)) put(this.entrance, x, y, rot, Math.max(2.6, ppm * 1.4) * Math.min(1, (z - 16.2) / 0.4));
     }
-    this.life.step(cam, env, dt, put, near, this.tiles.visible);
+    const clear = (x: number, y: number, r: number) => { for (let i = 0; i < busy.length; i += 2) if (Math.abs(busy[i] - x) < r && Math.abs(busy[i + 1] - y) < r && Math.hypot(busy[i] - x, busy[i + 1] - y) < r) return false; return true; };
+    this.life.step(cam, env, dt, put, near, this.tiles.visible, clear);
 
     this.layBerths();
     dyn.sort((a, b) => Number(a.airborne) - Number(b.airborne) || a.model - b.model || Number(a.shadow) - Number(b.shadow));
