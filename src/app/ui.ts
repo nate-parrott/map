@@ -8,7 +8,7 @@ import { CITIES, type City } from '../shared/cities.ts';
 import type { HoodData, LabelData, NodeData } from '../shared/format.ts';
 import { metersPerWorld, TILE_PX, xToLon, yToLat } from '../shared/geo.ts';
 import type { Input } from './input.ts';
-import type { Call, LiveFeeds } from './live.ts';
+import { routeFits, type Call, type FlightRoute, type LiveFeeds, type RouteEnd } from './live.ts';
 import { type Hit, Search } from './search.ts';
 import { pinFor } from '../shared/trades.ts';
 import { Sheet } from './sheet.ts';
@@ -315,17 +315,15 @@ export class Ui {
     };
     if (v.kind === 'plane') {
       // where it flies from and to, once the lookup answers (the live feed doesn't say)
-      let route = '';
+      // shown only while the plane is where that flight would be (see routeFits)
+      let flight: FlightRoute | null = null;
       const call = this.live.planeInfo.get(v.id)?.call ?? '';
-      void this.live.route(call).then((f) => {
-        if (!f || this.r.life.selected !== v.id) return;
-        const end = (e: { place: string; code: string }) => `<b>${esc(e.place)}</b>${e.code && e.code !== e.place ? ` (${esc(e.code)})` : ''}`;
-        route = `<p class="status">From ${end(f.from)} to ${end(f.to)}</p>`;
-        this.tick();
-      }).catch(() => {});
+      void this.live.route(call).then((f) => { if (f && this.r.life.selected === v.id) { flight = f; this.tick(); } }).catch(() => {});
       this.ticking = () => {
         const p = this.live.data.vehicles.get(v.id), i = this.live.planeInfo.get(v.id);
         if (!p || !i) return '<p class="note">This plane has flown out of range.</p>';
+        const end = (e: RouteEnd) => `<b>${esc(e.place)}</b>${e.code && e.code !== e.place ? ` (${esc(e.code)})` : ''}`;
+        const route = flight && routeFits(flight, i.at) ? `<p class="status">From ${end(flight.from)} to ${end(flight.to)}</p>` : '';
         const way = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(i.track / 45) % 8];
         return `${route}<p class="status">${p.up ? `<b>${(Math.round(p.up / 100) * 100).toLocaleString('en-US')} ft</b> up, heading ${way} at ${Math.round(i.knots * 1.15078)} mph` : 'On the ground'}</p>${i.type ? `<p>${esc(i.type)}</p>` : ''}<p class="note">Live from <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>${route ? '. Route is the usual one for this flight number, from <a href="https://www.adsbdb.com" target="_blank" rel="noopener">adsbdb</a>' : ''}</p>`;
       };

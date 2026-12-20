@@ -84,7 +84,8 @@ half-hourly timetable. Weather is Open-Meteo. Planes come from [adsb.lol](https:
 same relay, for New York only: one Durable Object asks at most every 30 s and stays within the key's 1,000 requests a day
 (`wrangler secret put ADSBLOL_KEY -c relay/wrangler.jsonc`). Without an answer, and in San Francisco, planes are made up,
 as sailboats and birds always are. A tapped plane's card asks [adsbdb](https://www.adsbdb.com) (free, no key, open to any
-page) where its flight number usually flies from and to (`route` in `src/app/live.ts`). Useful URL params:
+page) where its flight number usually flies from and to (`route` in `src/app/live.ts`). Flight numbers get reused, so the route
+shows only while the plane is where that flight would be (`routeFits`; `npx tsx tools/check-routes.ts` tests it). Useful URL params:
 `time=day|golden|night`, `weather=clear|cloudy|rain|snow|fog`, `nolive`, `still`.
 
 Zoomed out, trains are drawn far larger than life. Where they would run into each other only one shows; the others leave a
