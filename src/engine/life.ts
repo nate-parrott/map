@@ -30,6 +30,8 @@ export type Mover = { id: string; kind: 'train' | 'bus' | 'ferry' | 'plane'; lab
 export type Berth = { x: number[]; y: number[]; width: number; tint: [number, number, number]; hidden: number };
 const SAILS: [number, number, number][] = [[0.84, 0.28, 0.24], [0.18, 0.44, 0.62], [0.96, 0.92, 0.82], [0.25, 0.62, 0.58]];
 const frac = (v: number) => v - Math.floor(v);
+/** a little larger than trains, so they read from up high */
+const planeUnit = (z: number, mpw: number) => 1.2 * Math.max(1.5, pxPerMeter(z, mpw) * 4.5);
 const rnd = (i: number) => frac(Math.sin(i * 127.1 + 3.7) * 43758.547);
 
 export class Life {
@@ -180,7 +182,7 @@ export class Life {
       if (v.kind !== 'plane') continue;
       const p = flown(v, now), [x, y] = place(p.x, p.y), up = 1 + 150 * (1 - Math.exp(-p.up / 7000)), taxi = Math.hypot(p.vx, p.vy) * mpw < 12;
       if (!visible(x, y, 180)) continue;
-      const u = Math.max(1.5, pxPerMeter(z, mpw) * 4.5);
+      const u = planeUnit(z, mpw);
       put(this.ids.plane, x, y, taxi ? heading(v.hx, v.hy) : heading(p.vx, p.vy), u, { lift: up, airborne: p.up > 0, mark: v.id === this.selected ? 0.2 : 0 });
       this.drawn.push({ id: v.id, kind: 'plane', label: v.label, route: '', x, y, up, top: 0, reach: 3.5 * u, cars: [x, y] });
     }
@@ -194,7 +196,7 @@ export class Life {
         const [x, y] = place(ox + ux * dir * d, oy + uy * dir * d);
         if (!visible(x, y, 150)) continue;
         const fade = Math.min(1, (1 - q) * 6, 0.25 + q * 20);
-        put(this.ids.plane, x, y, heading(ux, uy), Math.max(1.5, pxPerMeter(z, mpw) * 4.5) * fade, { lift: 1 + Math.min(150, climb * 260), airborne: climb > 0.02 });
+        put(this.ids.plane, x, y, heading(ux, uy), planeUnit(z, mpw) * fade, { lift: 1 + Math.min(150, climb * 260), airborne: climb > 0.02 });
       }
     });
     // ---- clouds: each has its own place over the city and only drifts with the wind, so
