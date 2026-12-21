@@ -41,7 +41,7 @@ window.rig = async (W, H, dpr) => {
       const h = 930, w = h * img.width / img.height, px = wide ? 1180 : 590, py = 75, R = 58;
       x.save(); x.shadowColor = 'rgba(30,14,6,.6)'; x.shadowBlur = 70; x.shadowOffsetY = 26; x.fillStyle = '#17120f'; x.beginPath(); x.roundRect(px - 15, py - 15, w + 30, h + 30, R + 14); x.fill(); x.restore();
       x.save(); x.beginPath(); x.roundRect(px, py, w, h, R); x.clip(); x.drawImage(img, px, py, w, h); x.restore();
-      const a = s.text ? 1 : 0; x.save(); x.translate(wide ? -310 : -245, -400); caption(s.text, Math.min(1, Math.max(0, (u - .06) / .08)) * a, 985, wide ? 104 : 88); x.restore();
+      const a = s.text ? 1 : 0; x.save(); x.translate(wide ? -310 : -245, -400); const size = wide ? 104 : 88, lines = s.text.split('\n'); lines.forEach((t, k) => caption(t, Math.min(1, Math.max(0, (u - .06) / .08)) * a, 985 + (k - (lines.length - 1) / 2) * size * 1.12, size)); x.restore();
     } else if (s.text) { const [p, q] = s.at, f = .4 / s.secs; caption(s.text, s.hold ? (s.id === 'f1' ? Math.min(1, u / .35) : s.id === 'f3' ? Math.min(1, (1 - u) / .12) : 1) : Math.min(1, Math.max(0, (u - p) / f)) * Math.min(1, Math.max(0, (q - u) / (f * .6)))); }
     if (s.end) { const a = smooth(Math.min(1, Math.max(0, (u - .38) / .16))); x.fillStyle = `rgba(12,16,34,${.4 * a})`; x.fillRect(0, 0, OW, OH); caption('Clay Map', a, 540, wide ? 190 : 200); caption('map.nateparrott.com', a, 650, 62); caption('Map data © OpenStreetMap contributors · Transit MTA · Planes adsb.lol', a * .8, 1030, 26); }
     return out.toDataURL('image/jpeg', .93).split(',')[1];

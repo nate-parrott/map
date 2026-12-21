@@ -66,7 +66,7 @@ for s in np.arange(8, 16, .5):
     for n in ('Bb2', 'F3', 'D4'): marimba(at(10, s), n, .13 * np.sin(np.pi * (s - 7.5) / 9), 0, .7)
 for s, n in [(0, 'C7'), (3, 'G6'), (6, 'A6'), (10, 'E6'), (13, 'G6')]: toy(at(11, s), n, .15, rng.uniform(-.5, .5), .9)
 marimba(at(11), 'C3', .32, 0, .5); marimba(at(11, 8), 'G3', .24, 0, .5)
-# one thumb: up the whole keyboard with the zoom
+# on the go: up the whole keyboard with the zoom
 SCALE = [f'{n}{o}' for o in range(3, 7) for n in ('C', 'D', 'F', 'G', 'A')]; run = [(12, s) for s in range(0, 16, 2)] + [(13, s) for s in range(0, 12)]
 for i, (bar, s) in enumerate(run): marimba(at(bar, s), SCALE[min(i, len(SCALE) - 1)], .26 + i * .006, -.5 + i * .05)
 for s in (12, 14): toy(at(13, s), 'C7', .2)
