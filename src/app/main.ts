@@ -54,7 +54,7 @@ cam.bounds = {
 function readHash() {
   const h = location.hash.slice(1).split('/').map(Number);
   if (h.length >= 3 && h.every(Number.isFinite)) { cam.zoom = h[0]; cam.y = latToY(h[1]); cam.x = lonToX(h[2]); cam.bearing = h[3] ?? 0; cam.tilt = h[4] ?? 0; }
-  else { cam.x = lonToX(city.center.lon); cam.y = latToY(city.center.lat); cam.zoom = city.zoom[mobile ? 1 : 0]; }
+  else { cam.x = lonToX(city.opens.lon); cam.y = latToY(city.opens.lat); cam.zoom = city.opens.zoom[mobile ? 1 : 0]; }
   cam.clampCenter();
 }
 readHash();

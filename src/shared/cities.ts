@@ -9,8 +9,10 @@ export type City = {
   path: string;
   /** offered in the city menu; one that isn't still opens at its address */
   listed: boolean;
+  /** its middle: distances are measured there, and the baker works outward from it */
+  center: { lon: number; lat: number };
   /** where the map opens, and at what zoom on a computer and on a phone */
-  center: { lon: number; lat: number }; zoom: [desk: number, phone: number];
+  opens: { lon: number; lat: number; zoom: [desk: number, phone: number] };
   /** z15 tiles in here feed individual buildings and trees */
   detail: { west: number; south: number; east: number; north: number };
   timeZone: string;
@@ -33,7 +35,7 @@ export type City = {
 export const CITIES: Record<CityId, City> = {
   nyc: {
     id: 'nyc', name: 'New York', path: '', listed: true,
-    center: { lon: -73.9795, lat: 40.6695 }, zoom: [15, 14.6],
+    center: { lon: -73.9795, lat: 40.6695 }, opens: { lon: -73.9905, lat: 40.7071, zoom: [13, 13] }, // the Manhattan Bridge
     detail: { west: -74.265, south: 40.49, east: -73.69, north: 40.925 },
     blurb: 'New York as a little clay model, with its real trains, buses, ferries, planes and weather.',
     timeZone: 'America/New_York', credits: ['MTA', 'NYC Ferry', ['adsb.lol', 'https://www.adsb.lol']],
@@ -44,7 +46,7 @@ export const CITIES: Record<CityId, City> = {
   },
   sf: {
     id: 'sf', name: 'San Francisco', path: 'sf', listed: false,
-    center: { lon: -122.422, lat: 37.776 }, zoom: [12.7, 13],
+    center: { lon: -122.422, lat: 37.776 }, opens: { lon: -122.422, lat: 37.776, zoom: [12.7, 13] },
     detail: { west: -122.525, south: 37.702, east: -122.35, north: 37.838 },
     blurb: 'San Francisco as a little clay model, with its real hills, Muni and BART lines, and weather.',
     timeZone: 'America/Los_Angeles', credits: ['SFMTA', 'BART', 'AWS Terrain Tiles'],
