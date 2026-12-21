@@ -32,7 +32,7 @@ export type City = {
 };
 export const CITIES: Record<CityId, City> = {
   nyc: {
-    id: 'nyc', name: 'New York', path: 'nyc', listed: true,
+    id: 'nyc', name: 'New York', path: '', listed: true,
     center: { lon: -73.9795, lat: 40.6695 }, zoom: [15, 14.6],
     detail: { west: -74.265, south: 40.49, east: -73.69, north: 40.925 },
     blurb: 'New York as a little clay model, with its real trains, buses, ferries, planes and weather.',
