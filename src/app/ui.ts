@@ -146,7 +146,7 @@ export class Ui {
     const r = this.r.net.routes.get(id);
     if (!r) return '';
     const n = parseInt(r.color.slice(1), 16), lum = ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11;
-    return `<em class="${r.mode}" style="background:${r.color};color:${lum > 178 ? '#26252c' : '#fff'}">${esc(r.name)}</em>`;
+    return `<em class="${r.mode}" style="background:${r.color};color:${lum > 178 ? '#26252c' : '#fff'}"><span>${esc(r.name)}</span></em>`;
   }
 
   // ---------------------------------------------------------------- selection

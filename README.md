@@ -96,6 +96,12 @@ page) where its flight number usually flies from and to (`route` in `src/app/liv
 shows only while the plane is where that flight would be (`routeFits`; `npx tsx tools/check-routes.ts` tests it). Useful URL params:
 `time=day|golden|night`, `weather=clear|cloudy|rain|snow|fog`, `nolive`, `still`.
 
+Labels never pop: one that wins its place fades in, and one that loses it (crowded out, or out of its zoom range) fades out
+where the map puts it (`LabelLayer.layout`; `npx tsx tools/check-labels.ts` tests it). How far a label is from opaque rides on
+its u coordinate in whole steps of 2, which `label.wgsl` takes off again, so the vertex layout and the iOS app are unchanged.
+A route's letter is centred in its disc by the glyphs' measured ink, leaning a little towards their balance point (`inkCentre`
+in `src/app/text.ts`); in the side panel, CSS `text-box` trims each letter to its capitals.
+
 Zoomed out, trains are drawn far larger than life. Where they would run into each other only one shows; the others leave a
 dark slot on their line (`Crowd` in `src/engine/trains.ts`, `berth.wgsl`), which can be tapped like the train. Wider out
 than z12 only two trains show, out where no place is drawn near them (`pickFew` in `src/engine/life.ts`).

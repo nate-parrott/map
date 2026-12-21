@@ -428,7 +428,7 @@ export class Renderer {
       sheetDraw = this.pushDraw([m[0], m[4], m[12], 0, m[1], m[5], m[13], 0, m[3], m[7], m[15], 0]);
     }
 
-    this.layoutLabels(cam, vp, lit.night > 0.5 ? 'night' : 'day');
+    this.layoutLabels(cam, vp, lit.night > 0.5 ? 'night' : 'day', dt);
     // how deep the ground lies at the bottom and top of the screen, for the lettering on it
     const deep = (sy: number) => { const [x, y] = cam.plane(0, sy); return (vp[2] * x + vp[6] * y + vp[14]) / (vp[3] * x + vp[7] * y + vp[15]); }, low = deep(cam.height), high = deep(0);
     f[RISE + 2] = hills ? 0 : (low + high) / 2; f[RISE + 3] = hills ? 0 : (high - low) / 2;
@@ -515,7 +515,7 @@ export class Renderer {
     }
     dev.endFrame();
     // (what was moved along is drawn once more where the map comes to rest)
-    return busy || this.labels.starved || from(this.shade) > 0 || (!!hills && from(this.sheet) > 0);
+    return busy || this.labels.starved || this.labels.fading || from(this.shade) > 0 || (!!hills && from(this.sheet) > 0);
   }
 
   private bind(p: RenderPass, draw: number) {
@@ -700,7 +700,7 @@ export class Renderer {
     }
     this.labels.layoutGround(words);
   }
-  private layoutLabels(cam: Camera, vp: Mat4, theme: 'day' | 'night') {
+  private layoutLabels(cam: Camera, vp: Mat4, theme: 'day' | 'night', dt: number) {
     const z = cam.zoom, W = cam.width, H = cam.height, out: Placed[] = [];
     this.labels.setTheme(theme);
     this.layoutStreets(cam, vp);
@@ -710,13 +710,16 @@ export class Renderer {
       const [x, y] = project(vp, v.x, v.y, cam.heightAt(v.x, v.y) + v.top, W, H);
       if (x > -20 && y > -20 && x < W + 20 && y < H + 20) out.push({ label: l, x, y: y - 4, rank: 0 });
     }
+    // names that just left their zoom range still say where they are while they fade
+    const leaving: Placed[] = [], gone = (l: LabelData) => (z < l.min || z > l.max) && this.labels.has(l);
     for (const l of this.scene.labels) {
-      if (z < l.min || z > l.max) continue;
+      const away = gone(l);
+      if (!away && (z < l.min || z > l.max)) continue;
       const [wx, wy] = cam.toWorld(l.x, l.y);
       if (Math.abs(wx) > W * 1.6 || Math.abs(wy) > H * 2.2) continue;
       const [sx, sy] = project(vp, wx, wy, cam.heightAt(wx, wy), W, H);
       if (sx < -120 || sy < -30 || sx > W + 120 || sy > H + 30) continue;
-      out.push({ label: l, x: sx, y: sy, rank: l.rank });
+      (away ? leaving : out).push({ label: l, x: sx, y: sy, rank: l.rank });
     }
     const focus = this.env.focus > 0.5;
     for (const n of this.scene.nodes) {
@@ -725,16 +728,17 @@ export class Renderer {
       // a forced node always names itself: prefer its sign / name over bullets
       const pick = strong ? n.labels.find((l) => l.kind !== 'bullets') : undefined;
       for (const l of pick ? [pick] : n.labels) {
-        if (!pick && (z < l.min || z > l.max || (l.kind === 'bullets' && z < STATION_ROUTES))) continue;
+        const away = !pick && (z < l.min || z > l.max || (l.kind === 'bullets' && z < STATION_ROUTES));
+        if (away && !this.labels.has(l)) continue;
         const foot = d.span ? 3 * unit : d.host || (d.base !== undefined && this.manifest.bases[d.base].lot) ? 3.3 * unit : Math.min(d.radius, 7) * 0.72 * unit;
-        out.push({ label: l, x: n.sx, y: n.sy + foot * Math.cos(cam.pitch) + (l.kind === 'sign' || l.kind === 'bullets' ? 10 : 11), rank: strong ? -2 : focus && d.station === undefined ? 9 : l.rank });
+        (away ? leaving : out).push({ label: l, x: n.sx, y: n.sy + foot * Math.cos(cam.pitch) + (l.kind === 'sign' || l.kind === 'bullets' ? 10 : 11), rank: strong ? -2 : focus && d.station === undefined ? 9 : l.rank });
       }
     }
     const clear = z < 13.5 ? this.scene.nodes.filter((n) => n.seen && n.data.kind === 'landmark' && !n.data.span && n.show > 0.5).map((n) => [n.sx - n.half * 0.7, n.top, n.sx + n.half * 0.7, n.sy] as [number, number, number, number]) : [];
     const stood = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt}`;
     // close in, a name doesn't cover somebody else's sign
     const signs = z > REAL ? this.scene.nodes.filter((n) => n.seen && n.show > 0.5 && n.data.venue).map((n) => [n.sx - n.half * 0.55, n.top + (n.sy - n.top) * 0.3, n.sx + n.half * 0.55, n.sy] as [number, number, number, number]) : [];
-    this.labels.layout(out, W, H, clear, stood !== this.stood, signs);
+    this.labels.layout(out, W, H, clear, stood !== this.stood, dt, leaving, signs);
     this.stood = stood;
   }
 }

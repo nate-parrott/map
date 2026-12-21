@@ -116,6 +116,10 @@ button { color: inherit; }
 .bullets i { color: var(--soft); font-style: normal; }
 em.subway, em.ferry { font-style: normal; font-weight: calc(700 + var(--dw)); display: inline-grid; place-items: center; height: 20px; min-width: 20px; padding: 0 4px; border-radius: 10px; font-size: calc(12.5px * var(--fs)); line-height: 1; }
 em.ferry { border-radius: 6px; padding: 0 7px; }
+/* the letter sits in the middle of its disc by its capitals, not by the font's line box */
+em.subway span, em.ferry span { display: block; letter-spacing: 0; }
+@supports (text-box: trim-both cap alphabetic) { em.subway span, em.ferry span { text-box: trim-both cap alphabetic; } }
+@supports not (text-box: trim-both cap alphabetic) { em.subway span, em.ferry span { position: relative; top: -0.03em; } }
 .big em { height: 28px; min-width: 28px; border-radius: 14px; font-size: calc(16px * var(--fs)); }
 .big em.ferry { border-radius: 8px; font-size: calc(14px * var(--fs)); }
 #sheet table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: calc(13.5px * var(--fs)); }

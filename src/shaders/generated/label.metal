@@ -4,10 +4,10 @@
 
 using metal::uint;
 
-struct type_2 {
+struct type_3 {
     metal::float4 inner[32];
 };
-struct type_3 {
+struct type_4 {
     metal::float4 inner[4];
 };
 struct Frame {
@@ -31,11 +31,11 @@ struct Frame {
     metal::float4 fall;
     metal::float4 cloud_a;
     metal::float4 cloud_b;
-    type_2 fill_color;
-    type_2 fill_style;
-    type_2 line_color;
-    type_2 line_casing;
-    type_3 zoom_history;
+    type_3 fill_color;
+    type_3 fill_style;
+    type_3 line_color;
+    type_3 line_casing;
+    type_4 zoom_history;
     metal::float4 rise;
     metal::float4 lamp_a;
     metal::float4 lamp_b;
@@ -52,7 +52,8 @@ struct Draw {
 struct VOut {
     metal::float4 pos;
     metal::float2 uv;
-    char _pad2[8];
+    float alpha;
+    char _pad3[4];
 };
 
 metal::float2 tile_to_world(
@@ -119,6 +120,7 @@ struct vs_mainInput {
 struct vs_mainOutput {
     metal::float4 pos [[position]];
     metal::float2 uv [[user(loc0), center_perspective]];
+    float alpha [[user(loc1), center_perspective]];
 };
 vertex vs_mainOutput vs_main(
   vs_mainInput varyings [[stage_in]]
@@ -137,15 +139,18 @@ vertex vs_mainOutput vs_main(
     float _e53 = o.pos.y;
     float _e57 = frame.rise.w;
     o.pos = metal::float4((_e29.xy * metal::min(1.0, _e34)) * metal::float2(1.0 + _e41, 1.0), _e50 + (_e53 * _e57), 1.0);
-    o.uv = uv;
-    VOut _e63 = o;
-    const auto _tmp = _e63;
-    return vs_mainOutput { _tmp.pos, _tmp.uv };
+    float steps = metal::floor(uv.x * 0.5);
+    o.uv = metal::float2(uv.x - (steps * 2.0), uv.y);
+    o.alpha = 1.0 - (steps / 255.0);
+    VOut _e78 = o;
+    const auto _tmp = _e78;
+    return vs_mainOutput { _tmp.pos, _tmp.uv, _tmp.alpha };
 }
 
 
 struct fs_mainInput {
     metal::float2 uv_1 [[user(loc0), center_perspective]];
+    float alpha [[user(loc1), center_perspective]];
 };
 struct fs_mainOutput {
     metal::float4 member_1 [[color(0)]];
@@ -156,7 +161,7 @@ fragment fs_mainOutput fs_main(
 , metal::texture2d<float, metal::access::sample> atlas_tex [[texture(0)]]
 , metal::sampler atlas_smp [[sampler(0)]]
 ) {
-    const VOut i = { pos_1, varyings_1.uv_1 };
+    const VOut i = { pos_1, varyings_1.uv_1, varyings_1.alpha };
     metal::float4 _e4 = atlas_tex.sample(atlas_smp, i.uv);
-    return fs_mainOutput { _e4 };
+    return fs_mainOutput { _e4 * i.alpha };
 }

@@ -8,6 +8,8 @@ export type Placed = { label: LabelData; x: number; y: number; rank: number };
 
 const ATLAS = 2048, ATLAS_H = 4096;
 const MAX = 256, MAX_GROUND = 128;
+/** ms to fade a label in / out */
+const FADE_IN = 160, FADE_OUT = 130;
 type Glyph = { u: number; v: number; w: number; h: number };
 
 export class LabelLayer {
@@ -22,6 +24,10 @@ export class LabelLayer {
   /** rasterising text is the one slow thing here, so new words are spread over frames */
   private budget = 0;
   starved = false;
+  /** some label is part way through fading in or out: draw another frame */
+  fading = false;
+  /** every label on screen or fading out: how opaque (0..1) and where it last stood */
+  private fades = new Map<LabelData, { a: number; x: number; y: number }>();
   private theme: Theme = 'day';
   private boxes: { label: LabelData; x0: number; y0: number; x1: number; y1: number }[] = [];
   private verts = new Float32Array(MAX * 16);
@@ -51,6 +57,8 @@ export class LabelLayer {
   }
   /** Forget every rasterised label (theme change, a font arrived). */
   clear() { this.glyphs.clear(); this.shelf = { x: 0, y: 0, h: 0 }; }
+  /** on screen, or still fading out */
+  has(l: LabelData) { return this.fades.has(l); }
   pick(x: number, y: number): LabelData | null { const b = this.boxes.find((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1); return b?.label ?? null; }
   /** Lettering painted on the ground. `place` turns the word's size (css px) into four screen corners, or declines. */
   layoutGround(words: { label: LabelData; place: (w: number, h: number) => number[] | null }[]) {
@@ -79,20 +87,28 @@ export class LabelLayer {
    * Greedy placement by rank. Labels already on screen win ties and put up with a tighter squeeze than
    * new ones, so nothing blinks while panning. `moving`: the map is, and lettering goes with it
    * smoothly; at rest it sits on whole pixels, which is sharper.
+   *
+   * Nothing pops: a label that wins its place fades in, and one that loses it (crowded out, or out of
+   * its zoom range) fades out where it last stood. `leaving` are such labels' places this frame, so a
+   * name fading out goes on moving with the map; they never take part in placement. `dt`: ms since
+   * the last layout.
    */
-  layout(candidates: Placed[], width: number, height: number, landmarks: [number, number, number, number][] = [], moving = false, signs: [number, number, number, number][] = []) {
+  layout(candidates: Placed[], width: number, height: number, landmarks: [number, number, number, number][] = [], moving = false, dt = 16, leaving: Placed[] = [], signs: [number, number, number, number][] = []) {
     candidates.sort((a, b) => score(a) - score(b) - (this.shown.has(a.label) ? 0.3 : 0) + (this.shown.has(b.label) ? 0.3 : 0));
     const boxes: [number, number, number, number][] = [];
-    const next = new Set<LabelData>();
-    let n = 0;
+    const next = new Set<LabelData>(), at = new Map<LabelData, Placed>();
+    for (const c of leaving) at.set(c.label, c);
+    const placed: { label: LabelData; g: Glyph; x: number; y: number }[] = [];
     this.boxes = [];
+    const snapper = (rides: boolean) => (v: number) => (moving || rides ? v : Math.round(v * this.scale) / this.scale);
     for (const c of candidates) {
-      if (n >= MAX) break;
+      at.set(c.label, c);
+      if (placed.length >= MAX) continue;
       const g = this.glyph(c.label);
       if (!g) continue;
       const w = g.w / this.scale, h = g.h / this.scale;
       const rides = c.label.kind === 'train'; // moves with its train: never collides, never blocks
-      const snap = (v: number) => (moving || rides ? v : Math.round(v * this.scale) / this.scale), x = snap(c.x - w / 2), y = snap(c.y - h / 2);
+      const snap = snapper(rides), x = snap(c.x - w / 2), y = snap(c.y - h / 2);
       if (x > width || y > height || x + w < 0 || y + h < 0) continue;
       const here = this.shown.has(c.label), pad = (c.label.kind === 'hood' ? 9 : c.label.kind === 'bullets' ? 2 : 5) - (here ? 8 : 0), give = here ? 14 : 6;
       if (!rides && boxes.some((b) => x - pad < b[2] && x + w + pad > b[0] && y - pad * 0.5 < b[3] && y + h + pad * 0.5 > b[1])) continue;
@@ -102,7 +118,33 @@ export class LabelLayer {
       if (!rides) boxes.push([x, y, x + w, y + h]);
       next.add(c.label);
       if (!rides) this.boxes.push({ label: c.label, x0: x, y0: y, x1: x + w, y1: y + h });
-      const u0 = g.u / ATLAS, v0 = g.v / ATLAS_H, u1 = (g.u + g.w) / ATLAS, v1 = (g.v + g.h) / ATLAS_H;
+      placed.push({ label: c.label, g, x, y });
+    }
+    // opacity: placed labels rise towards 1, the rest sink towards 0 and are forgotten there
+    const up = dt / FADE_IN, down = dt / FADE_OUT, going: typeof placed = [];
+    this.fading = false;
+    for (const q of placed) {
+      const f = this.fades.get(q.label);
+      if (f) { f.a = Math.min(1, f.a + up); f.x = q.x; f.y = q.y; } else this.fades.set(q.label, { a: Math.min(1, up), x: q.x, y: q.y });
+    }
+    for (const [label, f] of this.fades) {
+      if (next.has(label)) { if (f.a < 1) this.fading = true; continue; }
+      f.a -= down;
+      const g = this.glyphs.get(label), c = at.get(label);
+      // a train's sign goes with its train
+      if (f.a <= 0 || !g || (label.kind === 'train' && !c)) { this.fades.delete(label); continue; }
+      if (c) { const snap = snapper(label.kind === 'train'); f.x = snap(c.x - g.w / this.scale / 2); f.y = snap(c.y - g.h / this.scale / 2); }
+      this.fading = true;
+      going.push({ label, g, x: f.x, y: f.y });
+    }
+    // what is leaving goes underneath what is arriving
+    let n = 0;
+    for (const q of [...going, ...placed]) {
+      if (n >= MAX) break;
+      const { g, x, y } = q, w = g.w / this.scale, h = g.h / this.scale, a = this.fades.get(q.label)!.a;
+      // how far from opaque, in 255ths, rides on u in whole steps of 2 (label.wgsl takes it off again)
+      const k = 2 * Math.round((1 - a * a * (3 - 2 * a)) * 255);
+      const u0 = g.u / ATLAS + k, v0 = g.v / ATLAS_H, u1 = (g.u + g.w) / ATLAS + k, v1 = (g.v + g.h) / ATLAS_H;
       this.verts.set([x, y, u0, v0, x + w, y, u1, v0, x, y + h, u0, v1, x + w, y + h, u1, v1], n * 16);
       n++;
     }
