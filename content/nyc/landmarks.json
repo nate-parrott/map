@@ -2974,5 +2974,392 @@
    "by": "Masayuki Sono",
    "year": "2004"
   }
+ },
+ "city-hall": {
+  "built": "1812",
+  "blurb": "The oldest city hall in America still doing the job it was built for. Two architects won it in an 1802 competition with a $350 prize, then had the marble trimmed back to save money. Inside, a double staircase floats up under the dome.",
+  "links": [
+   {
+    "title": "10 Fun Architectural Facts About NYC City Hall",
+    "source": "Untapped New York",
+    "url": "https://untappedcities.com/10-fun-architectural-facts-about-nyc-city-hall"
+   },
+   {
+    "title": "The 1812 City Hall Building",
+    "source": "Daytonian in Manhattan",
+    "url": "https://daytoninmanhattan.blogspot.com/2023/04/the-1812-city-hall-building-city-hall.html"
+   },
+   {
+    "title": "New York City Hall",
+    "source": "Open House New York",
+    "url": "https://ohny.org/place/new-york-city-hall/"
+   }
+  ]
+ },
+ "municipal-building": {
+  "built": "1914",
+  "blurb": "The first skyscraper by McKim, Mead & White, put up when the city had just swallowed four boroughs and needed desks. The gilded figure on top is Civic Fame. When her restoration was done in 1991 she went back up by helicopter.",
+  "links": [
+   {
+    "title": "The Fascinating History of the Manhattan Municipal Building",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/?p=146181"
+   },
+   {
+    "title": "Adolph Weinman’s Colossal “Civic Fame”",
+    "source": "Daytonian in Manhattan",
+    "url": "https://daytoninmanhattan.blogspot.com/2012/04/adolph-weinmans-colossal-civic-fame.html?m=1"
+   }
+  ]
+ },
+ "trinity-church": {
+  "built": "1846",
+  "blurb": "The third Trinity on this spot: snow undid the second. When Richard Upjohn’s spire went up it was the tallest thing in the city, looking down Wall Street over everything. Alexander and Elizabeth Hamilton are buried in the yard, with Robert Fulton close by.",
+  "links": [
+   {
+    "title": "10 Fast Facts about Trinity Church",
+    "source": "Trinity Church Wall Street",
+    "url": "https://trinitychurchnyc.org/stories-news/top-ten-things-know-about-trinity-church-nyc"
+   },
+   {
+    "title": "Trinity Church",
+    "source": "The Cultural Landscape Foundation",
+    "url": "https://www.tclf.org/trinity-church-ny"
+   },
+   {
+    "title": "From Alexander Hamilton to 9/11: Trinity Church’s enduring legacy",
+    "source": "ABC7 New York",
+    "url": "https://abc7ny.com/post/alexander-hamilton-trinity-church-lower-manhattan-celebrate-america-250/19065306/"
+   }
+  ]
+ },
+ "56-leonard": {
+  "built": "2017",
+  "blurb": "Everyone calls it the Jenga building. Herzog & de Meuron called it houses stacked in the sky: 57 stories, with floors sliding out of line and glass boxes hanging off the edges, more of them the higher you go.",
+  "links": [
+   {
+    "title": "Jenga-like 56 Leonard skyscraper by Herzog & de Meuron",
+    "source": "Dezeen",
+    "url": "https://www.dezeen.com/2017/02/01/jenga-like-56-leonard-skyscraper-tribeca-new-york-herzog-de-meuron-photographs-hufton-crow/amp/"
+   },
+   {
+    "title": "56 Leonard Street by Herzog & de Meuron",
+    "source": "Architectural Record",
+    "url": "https://www.architecturalrecord.com/articles/12677-leonard-street-by-herzog-de-meuron"
+   }
+  ]
+ },
+ "new-museum": {
+  "built": "2007",
+  "blurb": "A stack of silver boxes by SANAA that looks as if somebody bumped the table. In March 2026 it reopened with a faceted glass wing by OMA next door, roughly doubling the galleries.",
+  "links": [
+   {
+    "title": "The new New Museum, now with twice the space",
+    "source": "The Art Newspaper",
+    "url": "https://www.theartnewspaper.com/2026/03/18/the-new-new-museum-now-with-twice-the-space"
+   },
+   {
+    "title": "New Museum opens OMA-designed expansion",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/new-museum-opens-oma-designed-expansion/"
+   }
+  ]
+ },
+ "cooper-union": {
+  "built": "1859",
+  "blurb": "Peter Cooper’s free school for working people. In February 1860 Abraham Lincoln stood up in the Great Hall in its basement and gave the “right makes might” speech. Cooper was so sure somebody would invent a good elevator that he had the building made with a round shaft waiting for one.",
+  "links": [
+   {
+    "title": "The Foundation Building",
+    "source": "The Cooper Union",
+    "url": "https://cooper.edu/about/history/foundation-building"
+   },
+   {
+    "title": "Great Hall History",
+    "source": "The Cooper Union",
+    "url": "https://cooper.edu/about/the-great-hall"
+   }
+  ]
+ },
+ "carnegie-hall": {
+  "built": "1891",
+  "blurb": "Tchaikovsky conducted on opening night. In 1960 it was months from the wrecking ball, with the Philharmonic off to Lincoln Center, until the violinist Isaac Stern led the fight that got the city to buy it. The main auditorium carries Stern’s name.",
+  "links": [
+   {
+    "title": "The Campaign to Save Carnegie Hall",
+    "source": "Carnegie Hall",
+    "url": "https://carnegiehall.org/Explore/Articles/2021/07/13/The-Campaign-to-Save-Carnegie-Hall"
+   },
+   {
+    "title": "The Top 10 Secrets of Carnegie Hall",
+    "source": "Untapped New York",
+    "url": "https://untappedcities.com/2015/06/04/the-top-10-secrets-of-carnegie-hall-in-nyc"
+   },
+   {
+    "title": "A Short History",
+    "source": "Carnegie Hall",
+    "url": "https://carnegiehall.org/About/Press/A-Short-History"
+   }
+  ]
+ },
+ "moma": {
+  "built": "1939",
+  "blurb": "The crisp white front of 1939 is still in there, with half a century of additions either side by Philip Johnson, Cesar Pelli, Yoshio Taniguchi and Diller Scofidio + Renfro. It replaced four brownstones.",
+  "links": [
+   {
+    "title": "AD Classics: The Museum of Modern Art",
+    "source": "ArchDaily",
+    "url": "https://www.archdaily.com/430903/ad-classics-the-museum-of-modern-art"
+   },
+   {
+    "title": "Archives Highlights: 1939",
+    "source": "MoMA",
+    "url": "https://www.moma.org/research/archives/archives-highlights-04-1939"
+   },
+   {
+    "title": "MoMA expansion by Diller Scofidio + Renfro",
+    "source": "Dezeen",
+    "url": "https://www.dezeen.com/2019/10/15/moma-reopens-renovation-gensler-diller-scofidio-renfro/amp/"
+   }
+  ]
+ },
+ "citigroup": {
+  "built": "1977",
+  "blurb": "A 59-story tower on four stilts, placed at the middles of its sides instead of the corners. In 1978 its engineer worked out that a strong enough wind could knock it over. Welders fixed the joints at night, in secret, and the story stayed quiet until 1995.",
+  "links": [
+   {
+    "title": "Structural Integrity",
+    "source": "99% Invisible",
+    "url": "https://99percentinvisible.org/episode/structural-integrity/"
+   },
+   {
+    "title": "A Potentially Disastrous Design Error",
+    "source": "Damn Interesting",
+    "url": "https://www.damninteresting.com/a-potentially-disastrous-design-error/"
+   }
+  ]
+ },
+ "plaza-hotel": {
+  "built": "1907",
+  "blurb": "Henry Hardenbergh’s French château by the park, built because the Plaza before it was too small. It is a National Historic Landmark, and the home, as any six-year-old will tell you, of Eloise.",
+  "links": [
+   {
+    "title": "Timeline: History of The Plaza Hotel",
+    "source": "The Plaza",
+    "url": "https://www.theplazany.com/history/timeline-history-of-the-plaza-hotel/"
+   },
+   {
+    "title": "The Plaza: History",
+    "source": "Historic Hotels of America",
+    "url": "https://historichotels.org/hotels-resorts/the-plaza/history.php"
+   }
+  ]
+ },
+ "edge": {
+  "built": "2020",
+  "blurb": "A three-cornered balcony on the 100th floor of 30 Hudson Yards, eighty feet out from the building with a patch of glass floor to stand on. It opened on March 11, 2020, which was not ideal timing.",
+  "links": [
+   {
+    "title": "Edge / 30 Hudson Yards",
+    "source": "KPF",
+    "url": "https://www.kpf.com/story/edge-30-hudson-yards"
+   },
+   {
+    "title": "The Highest Outdoor Observation Deck in the Western Hemisphere Is Now Open",
+    "source": "AFAR",
+    "url": "https://www.afar.com/magazine/everything-you-need-to-know-about-new-yorks-edge-hudson-yards-observation-deck"
+   }
+  ]
+ },
+ "via-57": {
+  "built": "2016",
+  "blurb": "Bjarke Ingels crossed a European courtyard block with a Manhattan tower and called it a courtscraper. Three corners stay low so the garden in the middle gets the sun and the river; the fourth is pulled up to a point.",
+  "links": [
+   {
+    "title": "BIG’s Via 57 West “courtscraper” in Manhattan",
+    "source": "Dezeen",
+    "url": "https://www.dezeen.com/2016/09/02/big-via-57-west-courtscraper-manhattan-new-york-photographs-montse-zamorano-usa/"
+   },
+   {
+    "title": "VIA 57 West by Bjarke Ingels Group",
+    "source": "Architectural Record",
+    "url": "https://www.architecturalrecord.com/articles/11860-via-57-west-by-bjarke-ingels-group"
+   },
+   {
+    "title": "BIG: The Courtscraper",
+    "source": "Domus",
+    "url": "https://www.domusweb.it/en/architecture/2016/09/09/big_the_courtscraper.html"
+   }
+  ]
+ },
+ "whitney": {
+  "built": "2015",
+  "blurb": "Renzo Piano’s steel ship at the foot of the High Line. The galleries step back as they climb, and outdoor stairs join the terraces, so you can see a whole floor of American art and then the city it came from.",
+  "links": [
+   {
+    "title": "Whitney Museum of American Art",
+    "source": "Architectural Record",
+    "url": "https://architecturalrecord.com/articles/7529-whitney-museum-of-american-art"
+   },
+   {
+    "title": "From the Couches to the Conservation Labs, the Whitney Museum’s New Building",
+    "source": "Hyperallergic",
+    "url": "https://hyperallergic.com/201659/from-the-couches-to-the-conservation-labs-the-whitney-museums-new-building/"
+   },
+   {
+    "title": "The Building",
+    "source": "Whitney Museum",
+    "url": "https://whitney.org/about/our-building"
+   }
+  ]
+ },
+ "riverside-church": {
+  "built": "1930",
+  "blurb": "John D. Rockefeller Jr. paid for a church open to every denomination, with a 392-foot tower that is the tallest of any church in the country. The bells came along from his old congregation. In 1967 Martin Luther King Jr. spoke out here against the war in Vietnam.",
+  "links": [
+   {
+    "title": "Go behind the scenes at Riverside Church and its 400-foot-tall bell tower",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/go-behind-the-scenes-at-morningside-heights-riverside-church-and-its-400-foot-tall-bell-tower/"
+   },
+   {
+    "title": "Carillon Profile: Riverside Church",
+    "source": "The Diapason",
+    "url": "https://www.thediapason.com/content/carillon-profile-riverside-church-new-york-city"
+   }
+  ]
+ },
+ "castle-williams": {
+  "built": "1811",
+  "blurb": "A round fort of red sandstone, there to stop enemy ships in the harbor. It held Confederate prisoners in the Civil War and was a military jail until 1965. When the Coast Guard took the island over a year later, Washington wanted it knocked down.",
+  "links": [
+   {
+    "title": "Castle Williams",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/places/castle-williams.htm"
+   },
+   {
+    "title": "Castle Williams",
+    "source": "Atlas Obscura",
+    "url": "https://atlasobscura.com/places/castle-williams"
+   }
+  ]
+ },
+ "bbg": {
+  "built": "1910",
+  "blurb": "Fifty-two acres of cherries, roses and a Japanese hill-and-pond garden, wedged between a museum and a parkway. Late April is blossom madness. In winter the paths are rewired for Lightscape, an evening walk through illuminated trees.",
+  "links": [
+   {
+    "title": "Brooklyn Botanic Garden shakes off the winter blues with blooms and blossoms this spring",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/brooklyn-botanic-garden-blooms-spring-2026/"
+   },
+   {
+    "title": "Lightscape, Brooklyn Botanic Garden's dazzling holiday display, returns Nov. 20",
+    "source": "Brooklyn Paper",
+    "url": "https://www.brooklynpaper.com/lightscape-brooklyn-botanic-garden-returns-2026/"
+   }
+  ]
+ },
+ "janes-carousel": {
+  "built": "1922",
+  "blurb": "Forty-eight wooden horses from an amusement park in Youngstown, Ohio. Jane and David Walentas bought the lot at auction in 1984, and Jane Walentas scraped off decades of paint by hand to find the colors of 1922. Jean Nouvel drew the clear box it spins in.",
+  "links": [
+   {
+    "title": "Our History",
+    "source": "Jane’s Carousel",
+    "url": "https://janescarousel.com/history/"
+   },
+   {
+    "title": "Jane’s Carousel",
+    "source": "Brooklyn Bridge Park",
+    "url": "https://brooklynbridgepark.org/places-to-see/janes-carousel/"
+   },
+   {
+    "title": "The Ultimate Guide to Dumbo",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/the-ultimate-guide-to-dumbo-a-neighborhood-that-led-the-way-to-brooklyns-21st-century/"
+   }
+  ]
+ },
+ "transfiguration": {
+  "built": "1922",
+  "blurb": "Five copper domes at the edge of McCarren Park, designed by Louis Allmendinger for a parish founded in 1908. Seinfeld fans know it as the Latvian Orthodox church where George converts.",
+  "links": [
+   {
+    "title": "Building of the Day: 228 North 12th Street",
+    "source": "Brownstoner",
+    "url": "https://www.brownstoner.com/architecture/building-of-the-day-228-north-12th-street"
+   },
+   {
+    "title": "Russian Orthodox Cathedral of the Transfiguration",
+    "source": "Historic Districts Council",
+    "url": "https://hdc.org/buildings/russian-orthodox-cathedral-of-the-transfiguration/"
+   }
+  ]
+ },
+ "ps1": {
+  "built": "1892",
+  "blurb": "Long Island City’s first public school, empty since 1963 when Alanna Heiss, who had a habit of filling abandoned buildings with artists, got the keys. It opened as an art space in 1976 and still feels like you are skipping class.",
+  "links": [
+   {
+    "title": "MoMA PS1 History",
+    "source": "MoMA",
+    "url": "https://research.moma.org/MoMA-PS1-History"
+   },
+   {
+    "title": "The Artist in Place: The First Ten Years of MoMA PS1",
+    "source": "MoMA",
+    "url": "https://www.moma.org/interactives/exhibitions/2012/artistinplace/"
+   }
+  ]
+ },
+ "moving-image": {
+  "built": "1988",
+  "blurb": "Part of the 1920 Astoria Studios, where Paramount made pictures before everyone left for California. Now it is a museum of film, television and games, with a permanent Jim Henson exhibition. Sesame Street is made next door.",
+  "links": [
+   {
+    "title": "Guide to the Museum of the Moving Image",
+    "source": "NYC Tourism",
+    "url": "https://www.nyctourism.com/articles/guide-to-the-museum-of-the-moving-image/"
+   },
+   {
+    "title": "Museum of the Moving Image announces record attendance",
+    "source": "I Love NY",
+    "url": "https://www.iloveny.com/thebeat/post/museum-of-the-moving-image-announces-record-attendance/"
+   }
+  ]
+ },
+ "ashe-stadium": {
+  "built": "1997",
+  "blurb": "The biggest tennis stadium in the world, 23,771 seats, and home court of the US Open. It opened without a roof, and rain kept winning. Since 2016 two fabric panels can shut the sky out in about seven minutes.",
+  "links": [
+   {
+    "title": "Arthur Ashe Stadium Retractable Roof",
+    "source": "Architizer",
+    "url": "https://architizer.com/projects/arthur-ashe-stadium-retractable-roof"
+   },
+   {
+    "title": "$800M renovation and expansion underway at world’s largest tennis stadium",
+    "source": "Engineering News-Record",
+    "url": "https://www.enr.com/articles/60770-800m-renovation-and-expansion-underway-at-worlds-largest-tennis-stadium"
+   }
+  ]
+ },
+ "armstrong-house": {
+  "built": "1910",
+  "blurb": "Lucille Armstrong bought this house in 1943 while Louis was on the road, and kept it a secret for months. They could have lived anywhere. They stayed in Corona for the rest of their lives, and the rooms are as they left them.",
+  "links": [
+   {
+    "title": "75 Years Since Lucille’s Big Buy",
+    "source": "Louis Armstrong House Museum",
+    "url": "https://www.louisarmstronghouse.org/west-end-blog/75-years-since-lucilles-big-buy/"
+   },
+   {
+    "title": "Louis Armstrong’s dazzling archive has a new home: his",
+    "source": "NPR",
+    "url": "https://www.npr.org/2023/07/06/1186099303/louis-armstrongs-dazzling-archive-has-a-new-home-his"
+   }
+  ]
  }
 }

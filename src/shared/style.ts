@@ -62,6 +62,14 @@ export const effectiveMeters = (d: number, pow: number) => BUILDING_BASE * (d / 
 // ---------------------------------------------------------------- landmarks
 // Pixels per model unit. Models are authored ~10 units across.
 const LANDMARK_PX: Stops = [[11, 2.6], [12, 3.6], [13, 4.8], [14, 6.2], [15, 7.8], [16, 10.5], [17, 15], [18, 24], [19, 44]];
+/** Height in px that buildings end at, before each varies it a little; 0 = they don't. */
+export function cutPx(zoom: number, metersPerWorld: number, sized = zoom) { const m = cutMeters(zoom), bs = buildingSize(sized, metersPerWorld); return m < 700 ? effectiveMeters(m, bs.pow) * bs.unit * bs.heightBoost : 0; }
+/** px a building's front is wide, and its roof is up, as drawn (see model_vertex.wgsl). */
+export function drawnFront(b: { w: number; h: number; seed: number; fit: number; early: boolean }, zoom: number, metersPerWorld: number, sized = zoom): { wide: number; roof: number } {
+  const bs = buildingSize(sized, metersPerWorld), k = bs.unit * snug(b.fit, zoom, b.early), vary = b.seed * 0.381966, cut = cutPx(zoom, metersPerWorld, sized) * (0.82 + 0.36 * (vary - Math.floor(vary)));
+  const high = effectiveMeters(b.h, bs.pow) * k * bs.heightBoost;
+  return { wide: effectiveMeters(b.w, bs.pow) * k, roof: cut ? Math.min(high, cut) : high };
+}
 /** `unitMeters` is the true size of one model unit; landmarks never shrink below ~real size. */
 export const landmarkUnit = (zoom: number, unitMeters: number, scale: number, metersPerWorld: number) =>
   Math.max(stops(LANDMARK_PX, zoom) * scale, pxPerMeter(zoom, metersPerWorld) * unitMeters);
@@ -78,9 +86,19 @@ const VEHICLE_PX: Stops = [[11, 0.95], [13, 1.35], [14.5, 1.9], [16, 2.5], [17, 
 const TRAIN_PX: Stops = [[11, 1.5], [12, 2.1], [13, 3.1], [14, 3.7], [15, 4.1], [16, 4.6], [17, 5.4], [18, 6.6], [19, 9]];
 export const trainUnit = (zoom: number) => stops(TRAIN_PX, zoom);
 export const vehicleUnit = (zoom: number, unitMeters: number, metersPerWorld: number) => Math.max(stops(VEHICLE_PX, zoom), pxPerMeter(zoom, metersPerWorld) * unitMeters);
-/** Small businesses are the street's own buildings, a little larger than life. */
+/** From this zoom on buildings stand where OSM has them, at their true size, whatever they touch, and venues move into theirs. */
+export const REAL = 17.4;
+/** Small businesses' signs, against a venue's. */
 export const POI_SCALE = 0.74;
-export const poiGap = (zoom: number) => stops([[16.2, 84], [16.8, 56], [17.4, 34], [18, 27]], zoom);
+/** Signs on a building stand this far (model units) behind its front, at the edge of the roof. */
+export const SIGN_BACK = 2.9;
+/** px a model unit of a storefront on a wall `wide` px across takes: 6.4 units, no smaller than life, and never wider than the wall */
+export const frontUnit = (zoom: number, scale: number, wide: number, metersPerWorld: number) => Math.min(Math.max(pinUnit(zoom) * scale, pxPerMeter(zoom, metersPerWorld)), wide / 6.9);
+/** A filling station and the like, on a lot of its own: px per model unit, about life size. */
+export const lotUnit = (zoom: number, metersPerWorld: number) => Math.max(pinUnit(zoom) * 0.6, pxPerMeter(zoom, metersPerWorld) * 2.2);
+/** px from the middle of the wall a storefront stands, for one that is `along` metres from it */
+export const shiftAlong = (along: number, w: number, wide: number, unit: number) => { const room = Math.max(0, wide / 2 - 3.4 * unit); return Math.max(-room, Math.min(room, (along * wide) / w)); };
+export const poiGap = (zoom: number) => stops([[16.2, 84], [16.8, 60], [17.4, 42], [18, 37], [19, 47]], zoom);
 /** Pins keep this many px between each other while zoomed out; by street zoom everything shows. */
 export const pinGap = (zoom: number) => stops([[11, 96], [13, 80], [14.5, 64], [16, 50], [17, 24], [17.5, 0]], zoom);
 

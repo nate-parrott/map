@@ -80,7 +80,7 @@ export class LabelLayer {
    * new ones, so nothing blinks while panning. `moving`: the map is, and lettering goes with it
    * smoothly; at rest it sits on whole pixels, which is sharper.
    */
-  layout(candidates: Placed[], width: number, height: number, landmarks: [number, number, number, number][] = [], moving = false) {
+  layout(candidates: Placed[], width: number, height: number, landmarks: [number, number, number, number][] = [], moving = false, signs: [number, number, number, number][] = []) {
     candidates.sort((a, b) => score(a) - score(b) - (this.shown.has(a.label) ? 0.3 : 0) + (this.shown.has(b.label) ? 0.3 : 0));
     const boxes: [number, number, number, number][] = [];
     const next = new Set<LabelData>();
@@ -98,6 +98,7 @@ export class LabelLayer {
       if (!rides && boxes.some((b) => x - pad < b[2] && x + w + pad > b[0] && y - pad * 0.5 < b[3] && y + h + pad * 0.5 > b[1])) continue;
       // neighbourhood names make way for landmarks in the wide view
       if (c.label.kind === 'hood' && landmarks.some((b) => x + give < b[2] && x + w - give > b[0] && y + give < b[3] && y + h - give > b[1])) continue;
+      if (c.label.kind === 'venue' && c.rank > -2 && signs.some((b) => x + give / 2 < b[2] && x + w - give / 2 > b[0] && y + give / 2 < b[3] && y + h - give / 2 > b[1])) continue;
       if (!rides) boxes.push([x, y, x + w, y + h]);
       next.add(c.label);
       if (!rides) this.boxes.push({ label: c.label, x0: x, y0: y, x1: x + w, y1: y + h });

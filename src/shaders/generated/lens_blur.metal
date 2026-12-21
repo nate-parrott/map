@@ -37,6 +37,12 @@ struct Frame {
     type_3 line_casing;
     type_4 zoom_history;
     metal::float4 rise;
+    metal::float4 lamp_a;
+    metal::float4 lamp_b;
+    metal::float4 street;
+    metal::float4 near;
+    metal::float4 far;
+    metal::float4 signs;
 };
 struct Draw {
     metal::float4 origin;

@@ -31,7 +31,7 @@ or a binary at `tools/bin/naga-cli/bin/naga`). Output in `src/shaders/generated`
 | `pipeline/drives` | Stretches of named street (one-way aware) that cars are drawn along close in |
 | `pipeline/commerce`, `enrich` | Shopping streets, small businesses, websites, link pictures |
 | `pipeline/placement` | Works chunk by chunk. Picks representative buildings, trees and boats; collision-free at exaggerated size at every zoom |
-| `pipeline/clay`, `pipeline/models` | Modelling kit (soft bevels, ray-traced AO), nine-slice buildings, venue pins, stations, vehicles; landmarks in `models/nyc` and `models/sf` |
+| `pipeline/clay`, `pipeline/models` | Modelling kit (soft bevels, ray-traced AO), nine-slice buildings, venue pins (`pins`, and `trades` for the everyday ones: bodega, doctor, gas station…), stations, vehicles; landmarks in `models/nyc` and `models/sf` |
 | `pipeline/content`, `content/{nyc,sf}` | Neighbourhoods, landmark cards and venues (edit the JSON, re-bake); search index |
 | `src/gfx` | GPU abstraction + WebGL2 backend |
 | `src/engine` | Camera, tiles, renderer, labels; `scene` (tappable things), `transit` (routing, train positions), `trains` (smooth pacing between feed updates, trains passing each other), `life` (vehicles, boats, birds, planes, clouds), `env` (light and weather). No DOM and no WebGL. |
@@ -57,6 +57,14 @@ Two switches in `src/shared/cities.ts` set how a city behaves. `rise` (both citi
 a moment instead of growing with the zoom (`growth.ts`). `hills` (San Francisco): the ground has height, read from the terrain tiles in `public/terrain` by the
 camera and the vertex shaders alike (`elevation.ts`, `elevation.wgsl`), and exaggerated further out. `?flat` turns the hills off.
 `npx tsx tools/check-growth.ts` and `tools/check-terrain.ts` test them.
+
+## Businesses and their buildings
+
+Wider out a business stands on a little building of its own. By z17.4 (`REAL` in `shared/style.ts`) real buildings stand at true size, and each
+business moves into the one it is in, its *host*: a sign at the roof edge and an awning on the street front (`hostsOf` in `bake.ts`, `drawnFront` in
+`style.ts`). Signs on one wall keep `poiGap` apart. A business that finds no room gets no sign and is listed under "Also in this building" on its
+neighbours' cards; the most prominent sign says how many (`Joe's +2`). Landmarks list who is inside. Gas stations and car washes have ground of
+their own (`lot-gas`, `lot-wash`). `shared/trades.ts` decides from the OSM tags, and sometimes the name, which trade a business is.
 
 ## Handling and miniature blur
 

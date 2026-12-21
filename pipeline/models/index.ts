@@ -1,6 +1,7 @@
 // Every model the city being baked needs: the shared ones, then its own, which may replace shared ones by name.
 import { CITY } from '../city.ts';
 import './pins.ts';
+import './trades.ts';
 import { indexProtos } from './prototypes.ts';
 await import(`./${CITY.id}/index.ts`);
 indexProtos();

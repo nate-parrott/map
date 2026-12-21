@@ -2,7 +2,6 @@ import type { Buffer, Device } from '../gfx/device.ts';
 import { INSTANCE_STRIDE, TILE_MAGIC, type MapManifest, type TileHeader } from '../shared/format.ts';
 import type { Camera } from './camera.ts';
 import type { Mat4 } from './math.ts';
-import { outdoors } from './outdoors.ts';
 
 export type TileRun = { proto: number; cell: number; offset: number; births: Float32Array };
 export type Tile = {
@@ -14,8 +13,6 @@ export type Tile = {
   fillV?: Buffer; fillI?: Buffer; edgeV?: Buffer; edgeI?: Buffer; lineV?: Buffer; lineI?: Buffer; inst?: Buffer;
   /** what `inst` holds, for pointing at things: 12 floats each, see bake.ts */
   things?: Float32Array;
-  /** for each of head.pois, whether it stands in a park or other green (see outdoors.ts) */
-  outdoors?: boolean[];
 };
 /** A tile to draw, all of it or the square of it that stands in for a finer tile still on its way (`n` squares to a side, this one at `x`, `y`). */
 export type Part = { t: Tile; n: number; x: number; y: number };
@@ -146,7 +143,6 @@ export class TileSet {
     const d = this.device;
     t.head = head;
     if (head.fillCount) { t.fillV = d.createBuffer('vertex', sec('fillV')); t.fillI = d.createBuffer('index', sec('fillI')); }
-    if (head.fillCount && head.pois.length) t.outdoors = outdoors(head.pois.map((q) => [q[3], q[4]]), sec('fillV'), sec('fillI'), head.fillCount);
     if (head.edgeCount) { t.edgeV = d.createBuffer('vertex', sec('edgeV')); t.edgeI = d.createBuffer('index', sec('edgeI')); }
     if (head.sections.lineI[1]) { t.lineV = d.createBuffer('vertex', sec('lineV')); t.lineI = d.createBuffer('index', sec('lineI')); }
     const inst = sec('inst');

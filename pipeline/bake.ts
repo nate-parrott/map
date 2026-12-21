@@ -3,9 +3,9 @@ import { mkdirSync, renameSync, rmSync, writeFileSync, existsSync } from 'node:f
 import { gzipSync } from 'node:zlib';
 import { latToY, lonToX, metersPerWorld as mpwAt } from '../src/shared/geo.ts';
 import { MAX_LEVEL, MAX_SOURCE_LEVEL, MIN_LEVEL, type TileId, tileKey } from '../src/shared/region.ts';
-import { fillKind, isStreet, landmarkUnit, lineClass, pinGap, pinUnit, poiGap, venueUnit } from '../src/shared/style.ts';
-import type { LabelData, MapManifest, MeshRange, Mooring, NodeData, Runway, StationData, TileHeader } from '../src/shared/format.ts';
-import { TILE_MAGIC } from '../src/shared/format.ts';
+import { drawnFront, fillKind, frontUnit, isStreet, landmarkUnit, lineClass, lotUnit, pinGap, pinUnit, POI_SCALE, poiGap, REAL, shiftAlong, SIGN_BACK, venueUnit } from '../src/shared/style.ts';
+import type { Host, LabelData, MapManifest, MeshRange, Mooring, NodeData, Runway, StationData, Tenant, TileHeader } from '../src/shared/format.ts';
+import { NEVER, TILE_MAGIC } from '../src/shared/format.ts';
 import type { Clay } from './clay.ts';
 import { buildFills, buildLines, Bytes, quadrant, type Ribbon } from './geometry.ts';
 import { BASES, LANDMARKS, PROTOS, protoIndex, VENUE_STYLE } from './models/index.ts';
@@ -264,20 +264,17 @@ const BASE_OF: Record<string, string> = { brownstone: 'venue-row', bay: 'venue-r
 const CELL = 100 * M, byCell = new Map<string, Building[]>();
 for (const b of buildings) { const k = `${Math.floor(b.x / CELL)},${Math.floor(b.y / CELL)}`, a = byCell.get(k); if (a) a.push(b); else byCell.set(k, [b]); }
 const tally: Record<string, number> = {};
-/** Where a business goes: in place of a small building, on the front of a big one, or facing the street. */
-function settle(x: number, y: number, around: { b: Building; gap: number }[], reach: number) {
-  const own = around.find((q) => !q.b.done && q.gap < reach && q.b.area < 200)?.b, host = around[0] && around[0].gap < 3 && !around[0].b.done && around[0].b.area >= 200 ? around[0].b : undefined;
-  if (host && (!own || around[0].gap < 0)) {
-    face(host, roads, MPW);
-    const along = ((x - host.fx!) * host.ax - (y - host.fy!) * host.ay) * MPW, room = Math.max(0, host.w / 2 - 4), u = Math.max(-room, Math.min(room, along)) * M, out = 0.6 * M;
-    return { x: host.fx! + host.ax * u + host.ay * out, y: host.fy! - host.ay * u + host.ax * out, rot: Math.atan2(host.ay, host.ax) };
-  }
-  if (own) { face(own, roads, MPW); own.done = true; return { x: own.fx!, y: own.fy!, rot: Math.atan2(own.ay, own.ax) }; }
-  const r = roads.nearest(x, y);
-  let rot = r ? Math.atan2(-r.uy, r.ux) : 0;
-  if (r && Math.sin(rot) * (r.px - x) + Math.cos(rot) * (r.py - y) < 0) rot += Math.PI; // the front looks at the street
-  return { x, y, rot };
+/** How far (m) a spot is from a building's walls, 0 inside it, and where along its front. */
+function beside(b: Building, x: number, y: number) {
+  face(b, roads, MPW);
+  const dx = (x - b.fx!) * MPW, dy = (y - b.fy!) * MPW, along = dx * b.ax - dy * b.ay, behind = -(dx * b.ay + dy * b.ax);
+  return { b, along, gap: Math.hypot(Math.max(0, Math.abs(along) - b.w / 2), Math.max(0, -behind, behind - b.d)) };
 }
+/** The buildings a business there may be in, likeliest first. */
+const hostsOf = (x: number, y: number, reach: number) => { const out: ReturnType<typeof beside>[] = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const b of byCell.get(`${Math.floor(x / CELL) + i},${Math.floor(y / CELL) + j}`) ?? []) { const q = beside(b, x, y); if (q.gap < reach) out.push(q); } return out.sort((p, q) => p.gap - q.gap || p.b.area - q.b.area); };
+const frontAt = (b: Building, along: number) => ({ x: b.fx! + b.ax * along * M, y: b.fy! - b.ay * along * M });
+const within = (b: Building, along: number) => { const room = Math.max(0, b.w / 2 - 3.2); return Math.max(-room, Math.min(room, along)); };
+const hostOfVenue = new Map<string, { b: Building; along: number }>();
 for (const v of content.venues) {
   if (v.open) { const model = protoIndex[`pin-${v.kind}`]; want.push({ id: v.id, kind: 'venue', name: v.name, model, x: v.x, y: v.y, rot: 0, rank: v.rank, height: bounds[model].hi[2], radius: 4, scale: 1.1, unitMeters: 0, span: 0, venue: v.kind, floor: TUNE.venues[v.rank - 1] }); continue; }
   const around: { b: Building; d: number; gap: number }[] = [];
@@ -287,7 +284,19 @@ for (const v of content.venues) {
   for (const { b, d } of around.slice(0, 24)) { face(b, roads, MPW); const k = makeBuilding(b, 16), base = BASE_OF[PROTOS[k.proto].name]; if (!base) continue; votes[base] = (votes[base] ?? 0) + 1 / (12 + d); looks.push({ base, tint: k.tint }); }
   const base = Object.entries(votes).sort((p, q) => q[1] - p[1])[0]?.[0] ?? 'venue-row';
   tally[base] = (tally[base] ?? 0) + 1;
-  const { x, y, rot } = settle(v.x, v.y, around, 12);
+  let x = v.x, y = v.y, rot = 0;
+  const host = hostsOf(v.x, v.y, 12)[0];
+  if (host) {
+    const { b } = host, along = within(b, host.along);
+    ({ x, y } = frontAt(b, along)); rot = Math.atan2(b.ay, b.ax);
+    // its own little building stands for the real one until street zoom; a big one can stand behind it
+    if (b.area < 900 && b.h < 45) b.hold = true;
+    hostOfVenue.set(v.id, { b, along });
+  } else {
+    const r = roads.nearest(x, y);
+    rot = r ? Math.atan2(-r.uy, r.ux) : 0;
+    if (r && Math.sin(rot) * (r.px - x) + Math.cos(rot) * (r.py - y) < 0) rot += Math.PI; // the front looks at the street
+  }
   want.push({ id: v.id, kind: 'venue', name: v.name, model: protoIndex[`pin-${v.kind}`], x, y, rot, rank: v.rank, height: BASES.find((q) => q.name === base)!.top + 3.5, radius: 4, scale: 1, unitMeters: 0, span: 0, venue: v.kind, base: BASES.findIndex((q) => q.name === base), tint: looks.find((q) => q.base === base)?.tint ?? [200, 150, 110], floor: TUNE.venues[v.rank - 1] });
 }
 log(`venue buildings: ${JSON.stringify(tally)}`);
@@ -327,36 +336,33 @@ for (const w of byRank) {
   w.full = Math.max(early + 1, Math.min(13.3, w.birth));
   w.birth = early;
 }
-// ---- small businesses: the most interesting first, each where there is room for it
-const standings = (x: number, y: number) => { const out: { b: Building; d: number; gap: number }[] = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const b of byCell.get(`${Math.floor(x / CELL) + i},${Math.floor(y / CELL) + j}`) ?? []) { const d = Math.hypot(b.x - x, b.y - y) * MPW; if (d < 45) out.push({ b, d, gap: d - Math.sqrt(b.area) / 2 }); } return out.sort((p, q) => p.gap - q.gap); };
-type SmallBusiness = Business & { id: string; rot: number; base: number; tint: [number, number, number]; birth: number };
-const small = new Places<SmallBusiness>(1 / 2 ** 15), claimed = new Places<{ x: number; y: number; birth: number }>(1 / 2 ** 15);
-for (const n of nodes) if (n.kind !== 'landmark') claimed.add({ x: n.x, y: n.y, birth: n.birth });
+// ---- small businesses. The filling stations first, which have ground of their own; the rest hang their signs
+// on the buildings they are in, once those stand (below)
+type Sign = Business & { id: string; rot: number; birth: number; host?: Building; along: number; base: number; more: number };
+const small = new Places<Sign>(1 / 2 ** 15);
 const core = { x: lonToX(CENTER.lon), y: latToY(CENTER.lat) };
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const known = new Places<{ x: number; y: number; name: string }>(1 / 2 ** 15);
 for (const n of nodes) known.add({ x: n.x, y: n.y, name: plain(n.name) });
-for (const b of [...businesses].filter((q) => inCity(q.x, q.y) && !/^(garden|bicycle_rental|post_office|studio)$/.test(q.kind)).sort((p, q) => interest(q) - interest(p))) {
-  if (known.within(b.x - 5e-6, b.y - 5e-6, b.x + 5e-6, b.y + 5e-6).some((q) => q.name === plain(b.name))) continue; // already a venue or landmark
-  const loose = Math.hypot(b.x - core.x, b.y - core.y) * MPW < 2600 ? 1 : 1.6;
-  let birth = 0;
-  for (let z = 16.3; z <= 17.91 && !birth; z += 0.2) {
-    const gap = (poiGap(z) * loose) / (512 * 2 ** z);
-    if (!claimed.within(b.x - gap, b.y - gap, b.x + gap, b.y + gap).some((q) => Math.hypot(q.x - b.x, q.y - b.y) < gap)) birth = z;
-  }
-  if (!birth) continue;
-  const around = standings(b.x, b.y), votes: Record<string, number> = {};
-  let tint: [number, number, number] | null = null;
-  for (const { b: q, d } of around.slice(0, 10)) { face(q, roads, MPW); const k = makeBuilding(q, 16), base = BASE_OF[PROTOS[k.proto].name]; if (!base) continue; votes[base] = (votes[base] ?? 0) + 1 / (8 + d); tint ??= k.tint; }
-  const base = Object.entries(votes).sort((p, q) => q[1] - p[1])[0]?.[0] ?? 'venue-row';
-  if (!around.length) continue;
-  const { x, y, rot } = settle(b.x, b.y, around, 9);
+const local = businesses.filter((q) => inCity(q.x, q.y) && !/^(garden|bicycle_rental|post_office|studio)$/.test(q.kind) && !known.within(q.x - 5e-6, q.y - 5e-6, q.x + 5e-6, q.y + 5e-6).some((k) => k.name === plain(q.name))) // (already a venue or landmark)
+  .map((q) => ({ q, i: interest(q) })).sort((p, q) => q.i - p.i).map(({ q }) => q);
+const pins = new Places<PlacedPin>(1 / 2 ** 14);
+const LOT: Partial<Record<Business['trade'], string>> = { gas: 'lot-gas', carwash: 'lot-wash' };
+for (const b of local) if (LOT[b.trade]) {
+  const r = roads.nearest(b.x, b.y);
+  if (!r) continue;
+  const d = r.d * MPW, side = Math.sign((b.x - r.px) * -r.uy + (b.y - r.py) * r.ux) || 1, nx = -r.uy * side, ny = r.ux * side, off = Math.max(9, d - 6.6) * M;
+  const x = r.px + nx * off, y = r.py + ny * off, mid = { x: x + nx * 6.6 * M, y: y + ny * 6.6 * M }, reach = 26 * M;
+  if (small.within(x - reach, y - reach, x + reach, y + reach).length || placed.some((l) => Math.hypot(l.x - x, l.y - y) < reach * 2)) continue;
+  let birth = 16.3;
+  for (; birth < 18; birth += 0.1) { const gap = (poiGap(birth) * 1.3) / (512 * 2 ** birth); if (nodes.every((n) => n.kind === 'landmark' || n.birth > birth || Math.hypot(n.x - x, n.y - y) > gap) && !small.within(x - gap, y - gap, x + gap, y + gap).some((q) => q.birth <= birth)) break; }
   birth = Math.round(birth * 10) / 10;
-  const at = { x, y, birth };
-  claimed.add(at);
-  small.add({ ...b, id: businessId(b), x, y, rot, base: BASES.findIndex((q) => q.name === base), tint: tint ?? [200, 150, 110], birth });
-}
-log(`${small.size} small businesses on the map`);
+  const rot = Math.atan2(-nx, -ny); // the front looks back at the street
+  for (const h of hostsOf(mid.x, mid.y, 9)) if (h.b.area < 420) h.b.done = true; // its own roof and kiosk
+  small.add({ ...b, id: businessId(b), x, y, rot, birth, along: 0, base: BASES.findIndex((q) => q.name === LOT[b.trade]), more: 0 });
+  pins.add({ x, y, birth, rot, back: true, lot: true });
+} else { const h = hostsOf(b.x, b.y, 9)[0]; if (h) h.b.wanted = true; }
+log(`${small.size} filling stations and car washes`);
 const drives = new Places<Drive>(1 / 2 ** 15);
 for (const d of findDrives(pieces, M)) if (inCity(d.x, d.y)) drives.add(d);
 log(`${drives.size} drives`);
@@ -382,9 +388,7 @@ const tall = (() => {
     b.tall = +tall.digits[Math.max(0, Math.min(tall.rows - 1, Math.floor((b.y - tall.y) / tall.cell))) * tall.cols + Math.max(0, Math.min(tall.cols - 1, Math.floor((b.x - tall.x) / tall.cell)))] / 9;
   }
 }
-const pins = new Places<PlacedPin>(1 / 2 ** 14);
-for (const n of nodes) if (n.kind !== 'landmark') pins.add({ x: n.x, y: n.y, birth: n.birth, rot: n.rot, back: n.base !== undefined, small: false });
-for (const q of small) pins.add({ x: q.x, y: q.y, birth: q.birth, rot: q.rot, back: true, small: true });
+for (const n of nodes) if (n.kind !== 'landmark') pins.add({ x: n.x, y: n.y, birth: n.birth, rot: n.rot, back: n.base !== undefined, hosted: hostOfVenue.has(n.id) });
 log(`${nodes.length} nodes: ${[12, 13, 14, 15, 16, 17].map((z) => `${nodes.filter((n) => n.birth <= z).length} by z${z}`).join(', ')}`);
 
 const instances = new Places<Instance>(1 / 2 ** 16), standing = new Places<Building>(1 / 2 ** 14), moorings: Mooring[] = [];
@@ -404,9 +408,91 @@ for (const [z, tiles] of levels) {
   log(`level ${z}: ${instances.size} objects so far`);
 }
 
+// ------------------------------------------- signs: who hangs one on the building they are in, and from which zoom
+const hostId = (b: Building) => businessId({ name: '', x: b.x, y: b.y }).replace('p-', 'b-');
+const hosts = new Map<Building, Host>();
+const hostOf = (b: Building): Host | undefined => { const i = b.inst; if (!i) return; let h = hosts.get(b); if (!h) hosts.set(b, (h = { id: hostId(b), w: +i.w.toFixed(1), h: +i.h.toFixed(1), seed: i.seed, fit: i.fit ?? 1, early: !!i.early, born: Math.ceil(i.birth * 100) / 100 })); return h; };
+/** where a sign is on screen (px, looking north at the usual tilt), so that they can keep clear of each other */
+type Claim = { x: number; y: number; birth: number; size: number; spot: (z: number) => [number, number] };
+const claims = new Places<Claim>(1 / 2 ** 15), TILT = 0.8, UP = 0.58;
+const onRoof = (b: Building, along: number, scale: number) => (z: number): [number, number] => {
+  const S = 512 * 2 ** z, d = drawnFront(hostOf(b)!, z, MPW), u = shiftAlong(along, b.inst!.w, d.wide, frontUnit(z, scale, d.wide, MPW)), back = SIGN_BACK * pinUnit(z) * scale;
+  return [b.fx! * S + b.ax * u - b.ay * back, (b.fy! * S - b.ay * u - b.ax * back) * TILT - d.roof * UP];
+};
+const onGround = (x: number, y: number, up: (z: number) => number) => (z: number): [number, number] => { const S = 512 * 2 ** z; return [x * S, y * S * TILT - up(z) * UP]; };
+/** does a sign there keep clear of the others from this zoom on? */
+const roomy = (at: { x: number; y: number }, spot: Claim['spot'], z: number, k: number, size = 1) => [z, 17.4, 18.2, 18.9].every((q) => {
+  if (q < z) return true;
+  const gap = poiGap(q) * k, S = 512 * 2 ** q, r = (gap * 1.6 + 170) / S, [X, Y] = spot(q);
+  return !claims.within(at.x - r, at.y - r, at.x + r, at.y + r).some((c) => { if (c.birth > q) return false; const p = c.spot(q); return Math.hypot(p[0] - X, (p[1] - Y) * 0.72) < gap * /* (its name goes under it) */ ((c.size + size) / 2); });
+});
+const extra = new Map<string, number>(), tenants: Record<string, Tenant[]> = {};
+for (const n of nodes) if (n.kind === 'station') claims.add({ x: n.x, y: n.y, birth: n.birth, size: 1.1, spot: onGround(n.x, n.y, (z) => 3 * pinUnit(z)) });
+for (const q of small) claims.add({ x: q.x, y: q.y, birth: q.birth, size: 1.2, spot: onGround(q.x, q.y, (z) => 5 * lotUnit(z, MPW)) });
+let shifted = 0, waits = 0;
+for (const n of nodes.filter((q) => q.kind === 'venue').sort((p, q) => p.rank - q.rank || p.birth - q.birth)) {
+  const at = hostOfVenue.get(n.id), host = at && hostOf(at.b);
+  let spot = onGround(n.x, n.y, (z) => (n.base === undefined ? 0 : BASES[n.base].top * venueUnit(z)));
+  if (at && host) {
+    const tries = [0, 4, -4, 8, -8, 12, -12].map((d) => within(at.b, at.along + d)), along = tries.find((u) => roomy(n, onRoof(at.b, u, 1), REAL, 1, 1.2));
+    if (along !== undefined && along !== at.along) shifted++;
+    const u = along ?? at.along;
+    Object.assign(n, frontAt(at.b, u), { along: +u.toFixed(1), host: { ...host, born: Math.max(REAL, host.born) } });
+    spot = onRoof(at.b, u, 1);
+  }
+  // no room next to a better known one: it waits until there is
+  if (!roomy(n, spot, REAL, 0.8, 1.2) && !n.away && n.birth < REAL) { let z = 17.6; while (z < 18.9 && !roomy(n, spot, z, 0.8, 1.2)) z += 0.1; n.away = [REAL, Math.round(z * 10) / 10]; waits++; }
+  claims.add({ x: n.x, y: n.y, birth: n.away?.[0] === REAL ? n.away[1] : n.birth, size: 1.2, spot });
+}
+log(`venues: ${nodes.filter((n) => n.host).length} on the building they are in, ${shifted} moved along it, ${waits} wait for room`);
+const listed: Sign[] = [], signs = new Map<Building, { along: number; add: () => void }[]>();
+for (const n of nodes) { const at = hostOfVenue.get(n.id); if (n.host && at) { const a = signs.get(at.b) ?? []; a.push({ along: n.along!, add: () => extra.set(n.id, (extra.get(n.id) ?? 0) + 1) }); signs.set(at.b, a); } }
+let ground = 0;
+for (const b of local) {
+  if (LOT[b.trade]) continue;
+  const near = hostsOf(b.x, b.y, 9), in_ = near.find((h) => h.b.inst && h.gap <= near[0].gap + 4), sign: Sign = { ...b, id: businessId(b), rot: 0, birth: NEVER, along: 0, base: -1, more: 0 };
+  const loose = Math.hypot(b.x - core.x, b.y - core.y) * MPW < 2600 ? 0 : 0.6, k = (z: number) => 1 + loose * Math.max(0, Math.min(1, 18 - z));
+  if (!in_) {
+    // in a landmark (which stands in for the building), or out in the open: a stall, a kiosk
+    const l = placed.find((q) => { if (q.span || Math.abs(q.x - b.x) > 3e-5 || Math.abs(q.y - b.y) > 3e-5) return false; const dx = (b.x - q.x) * MPW, dy = (b.y - q.y) * MPW, u = dx * Math.cos(q.rot) - dy * Math.sin(q.rot) - q.cx * q.unitMeters, v = -(dx * Math.sin(q.rot) + dy * Math.cos(q.rot)) - q.cy * q.unitMeters; return Math.abs(u) < q.hw * q.unitMeters + 8 && Math.abs(v) < q.hd * q.unitMeters + 8; });
+    if (l) { (tenants[LANDMARKS[l.landmarkIndex].id] ??= []).push([sign.id, b.name, b.trade, +b.x.toFixed(9), +b.y.toFixed(9), 0, b.website, b.address, 0]); continue; }
+    const spot = onGround(b.x, b.y, () => 0);
+    for (let z = 16.3; z < 18.95 && sign.birth === NEVER; z += 0.1) if (roomy(b, spot, z, k(z))) sign.birth = Math.round(z * 10) / 10;
+    if (sign.birth === NEVER) continue; // (search still finds it)
+    claims.add({ x: b.x, y: b.y, birth: sign.birth, size: 1, spot });
+    small.add(sign); ground++;
+    continue;
+  }
+  const h = in_.b, u = within(h, in_.along), born = hostOf(h)!.born;
+  sign.host = h; sign.rot = Math.atan2(h.ay, h.ax);
+  let along = u;
+  for (let z = Math.max(16.3, Math.ceil(born * 10) / 10); z < 18.95 && sign.birth === NEVER; z += 0.1) for (const d of z < 17.8 ? [0] : [0, 3, -3, 6, -6, 9, -9]) {
+    const at = within(h, u + d);
+    if (d && Math.abs(at - u) < Math.abs(d) - 1) continue; // the wall ends there
+    if (roomy(frontAt(h, at), onRoof(h, at, POI_SCALE), z, k(z))) { sign.birth = Math.round(z * 10) / 10; along = at; break; }
+  }
+  sign.along = +along.toFixed(1);
+  Object.assign(sign, frontAt(h, along));
+  if (sign.birth === NEVER) listed.push(sign);
+  else { claims.add({ x: sign.x, y: sign.y, birth: sign.birth, size: 1, spot: onRoof(h, along, POI_SCALE) }); const a = signs.get(h) ?? []; a.push({ along, add: () => { sign.more++; } }); signs.set(h, a); }
+  small.add(sign);
+}
+for (const q of listed) signs.get(q.host!)?.sort((p, r) => Math.abs(p.along - q.along) - Math.abs(r.along - q.along))[0].add();
+{ // the cards of venues open from far out, before any tile with their neighbours has loaded
+  const of = new Map([...hostOfVenue.values()].map(({ b }) => [b, hostOf(b)?.id]));
+  for (const q of small) { const id = q.host && of.get(q.host); if (id) (tenants[id] ??= []).push([q.id, q.name, q.trade, +q.x.toFixed(9), +q.y.toFixed(9), +q.rot.toFixed(3), q.website, q.address, q.along]); }
+}
+log(`${small.size} small businesses: ${small.size - listed.length} with a sign (${ground} on open ground), ${listed.length} listed on their building's card (${listed.filter((q) => !signs.has(q.host!)).length} where nobody has a sign); ${Object.values(tenants).reduce((n, t) => n + t.length, 0)} tenants in ${Object.keys(tenants).length} venue buildings and landmarks`);
+
 // ------------------------------------------------------------------- write tiles
 if (existsSync(OUT)) rmSync(OUT, { recursive: true });
 const tileIds: string[] = [];
+const shopsOf = (closeUp: boolean, t: TileId): Pick<TileHeader, 'hosts' | 'pois'> => {
+  if (!closeUp) return { hosts: [], pois: [] };
+  const n = 2 ** t.z, list: Building[] = [], index = (b: Building) => { const i = list.indexOf(b); return i < 0 ? list.push(b) - 1 : i; };
+  const pois = small.within(t.x / n, t.y / n, (t.x + 1) / n, (t.y + 1) / n).map((q): TileHeader['pois'][number] => [q.id, q.name, q.trade, +(q.x * n - t.x).toFixed(5), +(q.y * n - t.y).toFixed(5), +q.rot.toFixed(3), q.birth, q.website, q.address, q.host ? index(q.host) : -1, q.along, q.base, q.more]);
+  return { hosts: list.map((b) => { const h = hostOf(b)!; return [h.id, h.w, h.h, h.seed, +h.fit.toFixed(2), h.early ? 1 : 0, h.born]; }), pois };
+};
 let totalBytes = 0;
 for (const [z, tiles] of levels) {
   let levelBytes = 0, levelInst = 0;
@@ -453,7 +539,7 @@ for (const [z, tiles] of levels) {
     }
     levelInst += mine.length;
     const sections: Record<string, Uint8Array> = { fillV: fills.fillV, fillI: fills.fillI, edgeV: fills.edgeV, edgeI: fills.edgeI, lineV: lines.lineV, lineI: lines.lineI, inst: ib.done() };
-    const head: TileHeader = { sections: {} as TileHeader['sections'], fillCount: fills.fillCount, edgeCount: fills.edgeCount, lines: lines.ranges as TileHeader['lines'], cells, runs, pois: z === MAX_LEVEL || (z >= 14 && leafTiles.has(tileKey(t))) ? small.within(t.x / n, t.y / n, (t.x + 1) / n, (t.y + 1) / n).map((q) => [q.id, q.name, q.trade, +(q.x * n - t.x).toFixed(5), +(q.y * n - t.y).toFixed(5), +q.rot.toFixed(3), q.base, `#${q.tint.map((v) => v.toString(16).padStart(2, '0')).join('')}`, q.birth, q.website, q.address]) : [], drives: closeUp ? drives.within(t.x / n, t.y / n, (t.x + 1) / n, (t.y + 1) / n).map((q) => [q.cls, q.oneway ? 1 : 0, q.pts.flatMap((p) => [+(p[0] * n - t.x).toFixed(5), +(p[1] * n - t.y).toFixed(5)])]) : [], streets: closeUp ? streetNames(geo.lines, MPW / n, named, (t.x * MPW) / n, (t.y * MPW) / n) : [] };
+    const head: TileHeader = { sections: {} as TileHeader['sections'], fillCount: fills.fillCount, edgeCount: fills.edgeCount, lines: lines.ranges as TileHeader['lines'], cells, runs, ...shopsOf(closeUp, t), drives: closeUp ? drives.within(t.x / n, t.y / n, (t.x + 1) / n, (t.y + 1) / n).map((q) => [q.cls, q.oneway ? 1 : 0, q.pts.flatMap((p) => [+(p[0] * n - t.x).toFixed(5), +(p[1] * n - t.y).toFixed(5)])]) : [], streets: closeUp ? streetNames(geo.lines, MPW / n, named, (t.x * MPW) / n, (t.y * MPW) / n) : [] };
     let off = 0;
     for (const [k, v] of Object.entries(sections)) { head.sections[k as keyof TileHeader['sections']] = [off, v.byteLength]; off += (v.byteLength + 3) & ~3; }
     // (names aren't all ASCII: lengths are in bytes)
@@ -502,7 +588,11 @@ nodes.forEach((n, node) => {
     if (n.kind === 'station') return;
   }
   if (n.kind === 'landmark') labels.push({ ...base, kind: 'landmark', min: Math.max(n.birth + (n.rank === 1 ? 0.6 : 0.5), (n.full ?? 0) - 0.4), max: n.station !== undefined ? Math.max(n.birth + 0.5, 15.45) : 24 });
-  else labels.push({ ...base, kind: 'venue', min: Math.max(14.6, n.birth + 0.5), max: 24 });
+  else {
+    const min = Math.max(14.6, n.birth + 0.5), more = extra.get(n.id);
+    labels.push({ ...base, kind: 'venue', min, max: more ? REAL : 24 });
+    if (more) labels.push({ ...base, text: `${n.name} +${more}`, kind: 'venue', min: Math.max(min, REAL + 0.001), max: 24 });
+  }
 });
 const taken = new Set(LANDMARKS.map((l) => l.name.toLowerCase()));
 const seen = new Set<string>();
@@ -541,8 +631,8 @@ writeFileSync(`${OUT}/busstops.json`, JSON.stringify(busStops));
 const manifest: MapManifest = {
   version: t0, center: [lonToX(CENTER.lon), latToY(CENTER.lat)], minLevel: MIN_LEVEL, maxLevel: MAX_LEVEL, tiles: tileIds, models, vertexBytes: vOff, nodes, labels,
   transit: { routes: transit.network.routes, stations: stationData, segments: transit.network.segments, before: transit.network.before },
-  bases: BASES.map((q) => ({ model: protoIndex[q.name], top: q.top })), trades: Object.fromEntries(Object.entries(VENUE_STYLE).map(([k, v]) => [k, { color: v.color, front: protoIndex[v.front] }])),
-  moorings, tall, runways: strips, cards: content.cards, hoods: content.hoods.map(({ name, x, y, blurb, facts, borough }) => ({ name, x, y, blurb, facts, borough })), entrances,
+  bases: BASES.map((q) => ({ model: protoIndex[q.name], top: q.top, ...(q.name.startsWith('lot-') ? { lot: true } : {}) })), trades: Object.fromEntries(Object.entries(VENUE_STYLE).map(([k, v]) => [k, { color: v.color, front: protoIndex[v.front] }])),
+  tenants, moorings, tall, runways: strips, cards: content.cards, hoods: content.hoods.map(({ name, x, y, blurb, facts, borough }) => ({ name, x, y, blurb, facts, borough })), entrances,
 };
 writeFileSync(`${OUT}/map.json`, JSON.stringify(manifest));
 // `hold` leaves the new set where it is, to look over or swap in by hand

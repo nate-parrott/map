@@ -84,15 +84,15 @@ fn hash(p: vec2<f32>) -> f32 {
     let h = hash(cell + i.seed * 3.1);
     var glass = mix(vec3<f32>(0.075, 0.13, 0.19), vec3<f32>(0.16, 0.27, 0.36), clamp(q.y + 0.5, 0.0, 1.0));
     glass = mix(glass, vec3<f32>(0.95, 0.60, 0.20), step(0.84, h) * 0.75);
-    let lit = step(select(0.52, 0.66, i.material == 4u), h) * night;
+    let lit = step(1.0 - frame.lamp_a.w * select(1.0, 0.71, i.material == 4u), h) * night;
     if (i.material == 4u) { glass = mix(base * 0.55, vec3<f32>(0.32, 0.55, 0.68), clamp(0.25 + q.y + h * 0.45, 0.0, 1.0)); }
     glass *= 1.0 - 0.45 * smoothstep(0.10, 0.33, q.y);
     let cover = select(0.30, 0.66, i.material == 4u);
     var wall = mix(base, mix(base, vec3<f32>(0.92, 0.86, 0.76), 0.6), frame_band * select(0.8, 0.0, i.material == 4u));
     wall = mix(wall, glass, inside);
     base = mix(mix(base, glass, cover), wall, sharp);
-    let lamp = mix(vec3<f32>(1.0, 0.62, 0.24), vec3<f32>(1.0, 0.80, 0.50), fract(h * 7.3));
-    glow += lamp * mix(night * cover * 0.28, lit * inside * 0.95, sharp);
+    let lamp = mix(frame.lamp_a.rgb, frame.lamp_b.rgb, fract(h * 7.3));
+    glow += lamp * mix(night * cover * 0.29 * frame.lamp_b.w, lit * inside * frame.lamp_b.w, sharp);
     gloss = mix(gloss, 0.55, inside * sharp);
     n = normalize(n + vec3<f32>(0.0, 0.0, 0.10) * inside * sharp);
   }
@@ -149,10 +149,15 @@ fn hash(p: vec2<f32>) -> f32 {
   c += frame.sun_color.rgb * pow(max(dot(n, hv), 0.0), 22.0) * gloss * sh;
   let fres = pow(1.0 - max(dot(n, v), 0.0), 3.5);
   c += frame.sky_color.rgb * fres * 0.16 * ao;
+  // street light climbs the walls, and the moon catches the edges
+  if (!pinned) { c += base * frame.street.rgb * night * exp(-max(i.world.z, 0.0) / mix(24.0, 46.0, frame.params.w)) * (1.0 - 0.7 * abs(n.z)); }
+  c += frame.sun_color.rgb * fres * frame.far.w * night * baked;
+  if (pinned) { c += base * frame.signs.x * night; }
   c += glow;
   // Gentle filmic shoulder, then display encode.
   c = c * (1.0 + c * 0.10) / (1.0 + c * 0.42);
   c = pow(max(c, vec3<f32>(0.0)), vec3<f32>(1.0 / 2.2)) * 1.06;
+  c = max(mix(vec3<f32>(dot(c, vec3<f32>(0.30, 0.59, 0.11))), c, frame.near.w), vec3<f32>(0.0));
   let grey = dot(c, vec3<f32>(0.30, 0.59, 0.11));
   c = mix(c, vec3<f32>(grey) * mix(vec3<f32>(0.92, 0.93, 0.98), vec3<f32>(0.75, 0.8, 0.95), night), frame.sky.w * 0.55 * (1.0 - min(1.0, i.mark.a * 4.0)));
   return vec4<f32>(c, 1.0) * i.opacity;

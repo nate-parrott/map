@@ -1,7 +1,7 @@
 import type { Buffer, Device, Pipeline, RenderPass, Texture, VertexLayout } from '../gfx/device.ts';
 import { INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest } from '../shared/format.ts';
 import { metersPerWorld, xToLon, yToLat } from '../shared/geo.ts';
-import { buildingSize, cutMeters, BUILDING_BASE, effectiveMeters, FILLS, GROW_ZOOMS, hexToRgb, leafZoom, LINE_CLASSES, lineWidth, pxPerMeter, SIDEWALK, snug, stops, streetness, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../shared/style.ts';
+import { buildingSize, BUILDING_BASE, cutPx, drawnFront, effectiveMeters, FILLS, frontUnit, GROW_ZOOMS, hexToRgb, leafZoom, LINE_CLASSES, lineWidth, lotUnit, pxPerMeter, REAL, shiftAlong, SIDEWALK, SIGN_BACK, snug, stops, streetness, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../shared/style.ts';
 import type { City } from '../shared/cities.ts';
 import { OVERRIDES } from '../shared/overrides.ts';
 import { type Camera, project } from './camera.ts';
@@ -19,7 +19,8 @@ const OCCL_HEIGHT = 150;     // px of height the occlusion map can represent
 const FILL_AT = 140, LINE_AT = FILL_AT + 256;
 const HISTORY = FILL_AT + 32 * 4 * 4;
 const RISE = HISTORY + 16;
-const FRAME_FLOATS = RISE + 4;
+const NIGHT = RISE + 4;
+const FRAME_FLOATS = NIGHT + 24;
 const MAX_DYN = 6144;
 const DRAW_STRIDE = 256;     // bytes; matches the strictest uniform alignment
 const MAX_DRAWS = 384;
@@ -297,7 +298,7 @@ export class Renderer {
     return best;
   }
   /** Height in px that buildings end at, 0 = they don't. */
-  private cut(zoom: number) { const m = cutMeters(zoom), bs = buildingSize(this.sized, this.mpw); return m < 700 ? effectiveMeters(m, bs.pow) * bs.unit * bs.heightBoost : 0; }
+  private cut(zoom: number) { return cutPx(zoom, this.mpw, this.sized); }
 
   /** Returns true while an eased state change still needs frames. */
   render(cam: Camera, dpr: number, dt: number): boolean {
@@ -395,6 +396,7 @@ export class Renderer {
     f.set([env.rain, env.snow, this.q.shadow ? this.q.shadowSoft : 0, this.q.grain ? 1 : 0], 128);
     const drift = env.time * 0.0035 * (0.4 + env.wind), cloud = (z: number): [number, number, number] => { const k = (512 * 2 ** z) / 1500; return [frac(cam.x * k - drift), frac(-cam.y * k + drift * 0.4), 2 ** (z - cam.zoom) / 1500]; };
     f.set([...cloud(fz), fr], 132); f.set([...cloud(fz + 1), 0], 136);
+    f.set(lit.lamps, NIGHT);
     FILLS.forEach((k, i) => f.set([...grade(k.color, env, k.name === 'water' ? 'water' : 'land'), k.bevel], FILL_AT + i * 4));
     LINE_CLASSES.forEach((l, i) => {
       const tr = i >= TRANSIT_FIRST_CLASS, o = LINE_AT + i * 4;
@@ -581,17 +583,36 @@ export class Renderer {
       if (!near(x, y, reach)) continue;
       // a dropped pin is its own marker: no glow, no ring
       const plain = d.model === this.scene.dropped, mark = plain ? 0 : n.marked ? 0.42 : n.selected ? 0.22 : n.matched ? 0.14 : n.hovered ? 0.1 : 0, forced = this.scene.forced(n);
-      if (d.venue && d.base !== undefined) {
-        // building, street front, and a roof sign that turns to the viewer
+      const onto = this.scene.hosted(d, this.sized);
+      let raised = 0, tallness = d.height;
+      if (d.venue && d.host && onto > 0) {
+        // on the front of the real building it is in, with its sign at the edge of the roof; a venue gets there from its own little building
+        const trade = this.manifest.trades[d.venue], c = Math.cos(d.rot), s = Math.sin(d.rot), wall = drawnFront(d.host, z, this.mpw, this.sized), front = frontUnit(this.sized, d.scale, wall.wide, this.mpw), u = (shiftAlong(d.along!, d.host.w, wall.wide, front) - d.along! * ppm) * onto, bias = forced ? 255 : 254;
+        x += c * u; y += s * u;
+        if (onto < 1) put(this.manifest.bases[d.base!].model, x, y, d.rot, unit * (1 - onto), { tint: d.tint ? [d.tint[0] / 255, d.tint[1] / 255, d.tint[2] / 255] : WHITE, front: bias });
+        put(trade.front, x, y, d.rot, front * grow, { tint: this.tint(trade.color), front: bias, mark });
+        const top = d.base === undefined ? 0 : this.manifest.bases[d.base].top * unit, back = (3.1 + (SIGN_BACK - 3.1) * onto) * unit;
+        x -= s * back; y += c * back;
+        raised = top + (wall.roof - top) * onto; tallness = 6.2;
+        put(d.model, x, y, face, unit, { lift: n.lift + raised * rise, front: 255, mark, tint: MARK_TINT });
+      } else if (d.venue && d.base !== undefined && this.manifest.bases[d.base].lot) {
+        // a filling station: its forecourt, and a sign over the canopy
+        const base = this.manifest.bases[d.base], lot = lotUnit(this.sized, this.mpw) * grow;
+        put(base.model, x, y, d.rot, lot, { front: forced ? 255 : 254, mark });
+        x -= Math.sin(d.rot) * 1.2 * lot; y += Math.cos(d.rot) * 1.2 * lot;
+        raised = base.top * lot; tallness = 6.2;
+        put(d.model, x, y, face, unit, { lift: n.lift + raised * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
+      } else if (d.venue && d.base !== undefined) {
+        // its own little building, street front, and a roof sign that turns to the viewer
         const base = this.manifest.bases[d.base], trade = this.manifest.trades[d.venue], wall: [number, number, number] = n.marked ? MARK_TINT : d.tint ? [d.tint[0] / 255, d.tint[1] / 255, d.tint[2] / 255] : WHITE, bias = forced ? 255 : 254;
         put(base.model, x, y, d.rot, unit, { tint: wall, mark, lift: n.lift, front: bias });
         put(trade.front, x, y, d.rot, unit, { tint: this.tint(trade.color), lift: n.lift, front: bias });
         x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
         put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
       } else dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1 });
-      if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 });
+      if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, front: raised ? 254 : 1 });
       for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
-      const [sx, sy] = project(vp, x, y, cam.heightAt(x, y), cam.width, cam.height), [, top] = project(vp, x, y, cam.heightAt(x, y) + d.height * unit * rise + n.lift, cam.width, cam.height);
+      const land = cam.heightAt(x, y) + raised * rise, [sx, sy] = project(vp, x, y, land, cam.width, cam.height), [, top] = project(vp, x, y, land + tallness * unit * rise + n.lift, cam.width, cam.height);
       n.seen = true; n.sx = sx; n.sy = sy; n.top = top; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.85);
       if (!d.span && n.show > 0.5) busy.push(x, y);
     }
@@ -705,13 +726,15 @@ export class Renderer {
       const pick = strong ? n.labels.find((l) => l.kind !== 'bullets') : undefined;
       for (const l of pick ? [pick] : n.labels) {
         if (!pick && (z < l.min || z > l.max || (l.kind === 'bullets' && z < STATION_ROUTES))) continue;
-        const foot = d.span ? 3 * unit : Math.min(d.radius, 7) * 0.72 * unit;
+        const foot = d.span ? 3 * unit : d.host || (d.base !== undefined && this.manifest.bases[d.base].lot) ? 3.3 * unit : Math.min(d.radius, 7) * 0.72 * unit;
         out.push({ label: l, x: n.sx, y: n.sy + foot * Math.cos(cam.pitch) + (l.kind === 'sign' || l.kind === 'bullets' ? 10 : 11), rank: strong ? -2 : focus && d.station === undefined ? 9 : l.rank });
       }
     }
     const clear = z < 13.5 ? this.scene.nodes.filter((n) => n.seen && n.data.kind === 'landmark' && !n.data.span && n.show > 0.5).map((n) => [n.sx - n.half * 0.7, n.top, n.sx + n.half * 0.7, n.sy] as [number, number, number, number]) : [];
     const stood = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt}`;
-    this.labels.layout(out, W, H, clear, stood !== this.stood);
+    // close in, a name doesn't cover somebody else's sign
+    const signs = z > REAL ? this.scene.nodes.filter((n) => n.seen && n.show > 0.5 && n.data.venue).map((n) => [n.sx - n.half * 0.55, n.top + (n.sy - n.top) * 0.3, n.sx + n.half * 0.55, n.sy] as [number, number, number, number]) : [];
+    this.labels.layout(out, W, H, clear, stood !== this.stood, signs);
     this.stood = stood;
   }
 }

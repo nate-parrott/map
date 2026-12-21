@@ -27,6 +27,13 @@ struct Frame {
   line_casing: array<vec4<f32>, 32>,  // rgb, profile
   zoom_history: array<vec4<f32>, 4>,  // the last moments' zooms, for rising
   rise: vec4<f32>,          // 1 = objects rise out of the ground and fade in once due, 0 = their size follows the zoom; y: how much less extra is drawn sideways than up and down; zw: depth of the ground at the middle of the screen, and what the top adds
+  // After dark (see NIGHTS in env.ts):
+  lamp_a: vec4<f32>,        // window light, linear rgb; w: how many windows are lit
+  lamp_b: vec4<f32>,        // the other window light; w: how bright
+  street: vec4<f32>,        // light coming up from the street, linear rgb; w: pools under the lamps
+  near: vec4<f32>,          // ground beside buildings, times this; w: strength of colours, all day
+  far: vec4<f32>,           // ground out in the open, times this; w: moonlit edges
+  signs: vec4<f32>,         // glow of pins and signs, of transit lines; how dark shadows on the ground are
 };
 struct Draw {
   origin: vec4<f32>,  // world-px of the tile's north-west corner, z = tile size px

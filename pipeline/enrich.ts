@@ -16,7 +16,7 @@ const cleanUrl = (u: string): string => {
 async function businesses() {
   if (existsSync(BUSINESSES)) return;
   const { south, west, north, east } = CITY.detail, box = [south, west, north, east].join();
-  const q = `[out:json][timeout:300][maxsize:800000000];(nwr["name"]["shop"](${box});nwr["name"]["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|biergarten|cinema|theatre|library|arts_centre|music_venue|nightclub|pharmacy|bank|marketplace|events_venue|veterinary|bicycle_rental|studio|post_office)$"](${box});nwr["name"]["tourism"~"^(museum|gallery|hotel|attraction|zoo|aquarium)$"](${box});nwr["name"]["leisure"~"^(fitness_centre|sports_centre|garden|dance)$"](${box});nwr["name"]["craft"](${box}););out center tags;`;
+  const q = `[out:json][timeout:300][maxsize:800000000];(nwr["name"]["shop"](${box});nwr["name"]["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|biergarten|cinema|theatre|library|arts_centre|music_venue|nightclub|pharmacy|bank|marketplace|events_venue|veterinary|bicycle_rental|studio|post_office|doctors|dentist|clinic|fuel|car_wash)$"](${box});nwr["name"]["tourism"~"^(museum|gallery|hotel|attraction|zoo|aquarium)$"](${box});nwr["name"]["leisure"~"^(fitness_centre|sports_centre|garden|dance)$"](${box});nwr["name"]["craft"](${box}););out center tags;`;
   const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(q)}` });
   if (!r.ok) throw new Error(`Overpass: ${r.status} ${(await r.text()).slice(0, 200)}`);
   const els = (await r.json()).elements as { lat?: number; lon?: number; center?: { lat: number; lon: number }; tags: Record<string, string> }[];

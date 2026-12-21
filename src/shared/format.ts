@@ -14,8 +14,14 @@ export type TileHeader = {
   /** runs per prototype and cell, each sorted by birth zoom */
   runs: { proto: number; cell: number; start: number; count: number }[];
   /** places a street name fits: name, tile x/y, direction (radians ccw from east), length of clear block (m), line class */
-  /** small businesses: x, y tile-local; base indexes manifest.bases; tint is '#rrggbb'; '' when unknown */
-  pois: [id: string, name: string, kind: VenueKind, x: number, y: number, rot: number, base: number, tint: string, birth: number, website: string, address: string][];
+  /** the buildings small businesses are in: see `Host` */
+  hosts: [id: string, w: number, h: number, seed: number, fit: number, early: 0 | 1, born: number][];
+  /**
+   * small businesses: x, y tile-local, on the front of the building they are in; '' when unknown. `host` indexes hosts
+   * (-1: stands by itself), `base` manifest.bases (-1: none). Born at NEVER, one is only listed on its building's card,
+   * and `more` is how many of those a sign speaks for.
+   */
+  pois: [id: string, name: string, kind: VenueKind, x: number, y: number, rot: number, birth: number, website: string, address: string, host: number, along: number, base: number, more: number][];
   streets: [name: string, x: number, y: number, angle: number, length: number, cls: number][];
   /** stretches of road a car can be seen driving along: class, one way?, then x, y, x, y… in the direction of travel */
   drives: [cls: number, oneway: 0 | 1, pts: number[]][];
@@ -32,8 +38,18 @@ export type LabelData = {
   routes?: string[];
 };
 export type StationKind = 'under' | 'elevated' | 'cut' | 'ferry';
-export const VENUE_KINDS = ['restaurant', 'pizza', 'coffee', 'bakery', 'bagel', 'deli', 'taco', 'noodles', 'dumpling', 'burger', 'seafood', 'grill', 'curry', 'icecream', 'bar', 'beer', 'books', 'museum', 'gallery', 'theater', 'music', 'cinema', 'market', 'garden', 'shop', 'art', 'film', 'photo', 'record', 'writing'] as const;
+export const VENUE_KINDS = ['restaurant', 'pizza', 'coffee', 'bakery', 'bagel', 'deli', 'taco', 'noodles', 'dumpling', 'burger', 'seafood', 'grill', 'curry', 'icecream', 'bar', 'beer', 'books', 'museum', 'gallery', 'theater', 'music', 'cinema', 'market', 'garden', 'shop', 'art', 'film', 'photo', 'record', 'writing',
+  'bodega', 'slice', 'boba', 'donut', 'liquor', 'florist', 'clothes', 'jewelry', 'optician', 'hardware', 'phones', 'bikes', 'pets', 'barber', 'salon', 'gym', 'laundry', 'bank', 'hotel', 'pharmacy', 'doctor', 'dentist', 'garage', 'gas', 'carwash'] as const;
 export type VenueKind = (typeof VENUE_KINDS)[number];
+/** The birth of a business that has no sign of its own on the map. */
+export const NEVER = 99;
+/**
+ * The real building a business is in, as the tiles draw it: front width and height (m), what varies its cut, how much of
+ * its size it starts at (see `snug`) and the zoom it stands from.
+ */
+export type Host = { id: string; w: number; h: number; seed: number; fit: number; early: boolean; born: number };
+/** A business listed on the card of a building or landmark. */
+export type Tenant = [id: string, name: string, kind: VenueKind, x: number, y: number, rot: number, website: string, address: string, along: number];
 /** Anything you can tap: landmarks, stations and venues share one list and one renderer. */
 export type NodeData = {
   id: string; kind: 'landmark' | 'station' | 'venue'; name: string; model: number;
@@ -47,6 +63,8 @@ export type NodeData = {
   away?: [number, number];
   /** venues: trade, which building (manifest.bases) and its wall colour; rot faces its street */
   venue?: VenueKind; base?: number; tint?: [number, number, number];
+  /** venues: the building it is in, and how far along its front (m from the middle, to the right as you face out). x, y are on that front. */
+  host?: Host; along?: number;
   /** small businesses, which have no card */
   website?: string; address?: string;
   /** index into transit.stations */
@@ -73,8 +91,10 @@ export type MapManifest = {
   vertexBytes: number; nodes: NodeData[]; labels: LabelData[]; transit: TransitData;
   moorings: Mooring[]; runways: Runway[]; cards: Record<string, Card>; hoods: HoodData[];
   /** venue buildings (model, roof height) and each trade's colour and street front (model) */
-  bases: { model: number; top: number }[];
+  bases: { model: number; top: number; /** has ground of its own: a filling station */ lot?: boolean }[];
   trades: Record<string, { color: string; front: number }>;
+  /** who else is in the building of a venue (by host id) or in a landmark (by its id) */
+  tenants: Record<string, Tenant[]>;
   /** subway entrances, shown at street zoom: x, y, rotation */
   entrances: [number, number, number][];
   /** how built-up with towers each square of the city is: one digit, 0–9, per cell, row by row */

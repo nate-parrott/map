@@ -12,18 +12,22 @@ import { hash2, RoadIndex } from './placement.ts';
 export type Piece = { a: Pt; b: Pt; cls: number; name: string; oneway: boolean; shops: number };
 export type Business = { name: string; kind: string; detail: string; x: number; y: number; website: string; address: string; trade: VenueKind };
 
-const NOT_SHOPS = /^(hotel|garden|library|post_office|attraction|zoo|aquarium|studio|sports_centre|bicycle_rental|vacant|storage_rental|bank)$/;
+const NOT_SHOPS = /^(hotel|garden|library|post_office|attraction|zoo|aquarium|studio|sports_centre|bicycle_rental|vacant|storage_rental|bank|doctors|dentist|clinic|fuel|car_wash)$/;
+/** what the basemap names that nobody would look for */
+export const SKIP = /^(crossing|tree|stop|bench|traffic_signals|street_lamp|bus_stop|bicycle|waste|navigationaid|switch|subway_entrance|post_box|parking|platform|information|vending|motorway|level_crossing|railway|memorial|residential|pitch|buffer|atm|toilets|station|signal|holding|give_way|entrance|construction|vacant)/;
+/** what the Overpass extract may not have, and the basemap does */
+const CARE = /^(doctors|dentist|clinic|fuel|car_wash)$/;
 /** Every named business: Overpass when `npm run enrich` has been run, otherwise the basemap's places. */
 export function loadBusinesses(pois: { name: string; kind: string; detail: string; x: number; y: number }[]): Business[] {
   const raw: Omit<Business, 'trade'>[] = existsSync(BUSINESSES)
-    ? (JSON.parse(readFileSync(BUSINESSES, 'utf8')) as Raw[]).map(({ lon, lat, ...b }) => ({ ...b, x: lonToX(lon), y: latToY(lat) }))
-    : pois.map((p) => ({ ...p, website: '', address: '' }));
+    ? [...(JSON.parse(readFileSync(BUSINESSES, 'utf8')) as Raw[]).map(({ lon, lat, ...b }) => ({ ...b, x: lonToX(lon), y: latToY(lat) })), ...pois.filter((p) => CARE.test(p.kind)).map((p) => ({ ...p, website: '', address: '' }))]
+    : pois.filter((p) => !SKIP.test(p.kind)).map((p) => ({ ...p, website: '', address: '' }));
   const seen = new Set<string>(), out: Business[] = [];
   for (const b of raw) {
     const k = `${b.name.toLowerCase()}:${Math.round(b.x * 1.2e6)}:${Math.round(b.y * 1.2e6)}`; // ~25 m
     if (seen.has(k) || b.kind === 'vacant') continue;
     seen.add(k);
-    out.push({ ...b, trade: pinFor(b.kind, b.detail) });
+    out.push({ ...b, trade: pinFor(b.kind, b.detail, b.name) });
   }
   return out;
 }
@@ -106,5 +110,5 @@ export function markShopping(lines: Line[], toWorld: (p: Pt) => Pt, index: RoadI
   return out;
 }
 
-const WEIGHT: Partial<Record<VenueKind, number>> = { books: 1.2, cinema: 1.4, theater: 1.4, museum: 1.4, music: 1.2, gallery: 0.8, restaurant: 0.6, pizza: 0.8, coffee: 0.8, bakery: 0.8, bagel: 0.9, icecream: 0.8, bar: 0.6, beer: 0.8, market: 0.5, taco: 0.6, noodles: 0.6, dumpling: 0.6, curry: 0.6, shop: 0 };
+const WEIGHT: Partial<Record<VenueKind, number>> = { books: 1.2, cinema: 1.4, theater: 1.4, museum: 1.4, music: 1.2, gallery: 0.8, restaurant: 0.6, pizza: 0.8, coffee: 0.8, bakery: 0.8, bagel: 0.9, icecream: 0.8, bar: 0.6, beer: 0.8, market: 0.5, taco: 0.6, noodles: 0.6, dumpling: 0.6, curry: 0.6, slice: 0.8, bodega: 0.5, boba: 0.8, donut: 0.8, florist: 0.7, liquor: 0.45, bikes: 0.6, pets: 0.5, barber: 0.5, hotel: 0.5, laundry: 0.35, salon: 0.2, clothes: 0.35, bank: 0.1, phones: 0.1, doctor: 0.3, dentist: 0.3, shop: 0 };
 export const interest = (b: Business) => (WEIGHT[b.trade] ?? 0.4) + (b.website ? 0.5 : 0) + hash2(b.x, b.y) * 1.1 + (/\b(citibank|chase|dunkin|starbucks|mcdonald|subway|duane|walgreens|cvs|rite aid|t-mobile|verizon|at&t|metro by|7-eleven|popeyes|domino)/i.test(b.name) ? -1.2 : 0);

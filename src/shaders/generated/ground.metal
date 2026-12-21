@@ -37,6 +37,12 @@ struct Frame {
     type_3 line_casing;
     type_4 zoom_history;
     metal::float4 rise;
+    metal::float4 lamp_a;
+    metal::float4 lamp_b;
+    metal::float4 street;
+    metal::float4 near;
+    metal::float4 far;
+    metal::float4 signs;
 };
 struct Draw {
     metal::float4 origin;
@@ -321,15 +327,18 @@ fragment fs_mainOutput fs_main(
     m = _e50 * metal::mix(metal::float3(1.0), metal::float3(0.82) + (tint * 0.36), metal::smoothstep(0.0, 14.0, _e9.w) * 0.5);
     float spill = metal::smoothstep(0.3, 9.0, _e9.w);
     metal::float3 _e70 = m;
-    float _e88 = frame.env.y;
-    m = metal::mix(_e70, metal::mix(metal::float3(0.8, 0.84, 0.96), metal::float3(1.0, 0.95, 0.84), spill) * (0.86 + (0.14 * s_2)), _e88);
-    metal::float3 _e90 = m;
-    float _e94 = frame.env.z;
-    m = _e90 * (1.0 - (_e94 * 0.14));
-    metal::float4 _e103 = grain(i.world * 2.0, frame, grain_tex, grain_smp);
-    metal::float3 _e104 = m;
-    metal::float4 _e116 = frame.sun_dir;
-    m = _e104 * ((0.985 + (_e103.y * 0.03)) + (metal::dot(_e103.zw - metal::float2(0.5), _e116.xy) * 0.1));
-    metal::float3 _e123 = m;
-    return fs_mainOutput { metal::float4(_e123, 1.0) };
+    metal::float4 _e73 = frame.far;
+    metal::float4 _e77 = frame.near;
+    float _e83 = frame.signs.z;
+    float _e90 = frame.env.y;
+    m = metal::mix(_e70, metal::mix(_e73.xyz, _e77.xyz, spill) * metal::mix(1.0, s_2, _e83), _e90);
+    metal::float3 _e92 = m;
+    float _e96 = frame.env.z;
+    m = _e92 * (1.0 - (_e96 * 0.14));
+    metal::float4 _e105 = grain(i.world * 2.0, frame, grain_tex, grain_smp);
+    metal::float3 _e106 = m;
+    metal::float4 _e118 = frame.sun_dir;
+    m = _e106 * ((0.985 + (_e105.y * 0.03)) + (metal::dot(_e105.zw - metal::float2(0.5), _e118.xy) * 0.1));
+    metal::float3 _e125 = m;
+    return fs_mainOutput { metal::float4(_e125, 1.0) };
 }

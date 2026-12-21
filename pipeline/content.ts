@@ -5,7 +5,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { latToY, lonToX } from '../src/shared/geo.ts';
 import { type Card, type Link, type PoiIndex, VENUE_KINDS, type VenueKind, type Work } from '../src/shared/format.ts';
-import type { Business } from './commerce.ts';
+import { type Business, SKIP } from './commerce.ts';
 import { IMAGES } from './enrich.ts';
 import { CITY, CONTENT } from './city.ts';
 import type { Landmark } from './models/landmark.ts';
@@ -18,7 +18,6 @@ type RawHood = { name: string; borough: string; rank: 1 | 2 | 3; lon: number; la
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/^the /, '').replace(/[^a-z0-9]+/g, '');
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const json = <T>(path: string, fallback: T): T => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : fallback);
-const SKIP = /^(crossing|tree|stop|bench|traffic_signals|street_lamp|bus_stop|bicycle|waste|navigationaid|switch|subway_entrance|post_box|parking|platform|information|vending|motorway|level_crossing|railway|memorial|residential|pitch|buffer|atm|toilets|station|signal|holding|give_way|entrance|construction|vacant)/;
 
 export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses: Business[]) {
   const cards: Record<string, Card> = {}, venues: Venue[] = [];

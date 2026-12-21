@@ -22,7 +22,7 @@ struct VOut { @builtin(position) pos: vec4<f32>, @location(0) world: vec2<f32> }
   m *= mix(vec3<f32>(1.0), vec3<f32>(0.82) + tint * 0.36, smoothstep(0.0, 14.0, oc.a) * 0.5);
   // After dark the only light on the ground is what spills from buildings.
   let spill = smoothstep(0.3, 9.0, oc.a);
-  m = mix(m, mix(vec3<f32>(0.80, 0.84, 0.96), vec3<f32>(1.0, 0.95, 0.84), spill) * (0.86 + 0.14 * s), frame.env.y);
+  m = mix(m, mix(frame.far.rgb, frame.near.rgb, spill) * mix(1.0, s, frame.signs.z), frame.env.y);
   m *= 1.0 - frame.env.z * 0.14;
   let g = grain(i.world * 2.0);
   m *= 0.985 + g.g * 0.03 + dot(g.ba - 0.5, frame.sun_dir.xy) * 0.10;

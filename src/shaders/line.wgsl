@@ -87,6 +87,11 @@ fn stripe(x: f32, half_size: f32) -> f32 { return clamp(half_size + 0.5 - abs(x)
       c *= 1.0 - 0.10 * street * smoothstep(0.72, 1.0, abs(i.cross));
       // curb
       c = mix(c, cas.rgb * 0.80, street * stripe(abs(x) - i.half_width, 0.5 * s + 0.4) * 0.85 * step(i.cap, 0.02));
+      // pools under the street lamps, one side then the other
+      let run = i.along / (34.0 * s);
+      let side = select(-1.0, 1.0, fract(run * 0.5) < 0.5);
+      let from_lamp = vec2<f32>((fract(run) - 0.5) * 34.0 * s, x - side * i.half_width * 0.8);
+      c += frame.street.rgb * frame.street.w * frame.env.y * street * exp(-dot(from_lamp, from_lamp) / (90.0 * s * s)) * step(i.cap, 0.02);
       let dash = stripe((fract(i.along / (22.0 * s)) - 0.5) * 22.0 * s, 5.0 * s);
       if (profile == 5u) { c = mix(c, vec3<f32>(0.93, 0.73, 0.25) * mix(1.0, 0.5, frame.env.y), paint * stripe(abs(x) - 1.5 * s, 0.45 * s) * 0.9); }
       if (profile == 6u) { c = mix(c, vec3<f32>(0.95, 0.94, 0.90) * mix(1.0, 0.5, frame.env.y), paint * dash * stripe(abs(x) - i.half_width * 0.34, 0.5 * s) * 0.8); }
@@ -97,6 +102,7 @@ fn stripe(x: f32, half_size: f32) -> f32 { return clamp(half_size + 0.5 - abs(x)
     let n = vec3<f32>(normalize(i.normal + vec2<f32>(1e-5)) * i.cross, nz);
     let l = dot(normalize(n + vec3<f32>(0.0, 0.0, 0.25)), frame.sun_dir.xyz);
     c = c * (0.62 + 0.48 * max(l, 0.0)) + vec3<f32>(0.22) * pow(max(l, 0.0), 14.0);
+    c *= 1.0 + frame.signs.y * frame.env.y;
   } else if (profile == 2u) {
     // Rails: sleepers across, two rails along.
     let near = smoothstep(1.35, 2.3, i.half_width);

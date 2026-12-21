@@ -37,6 +37,12 @@ struct Frame {
     type_3 line_casing;
     type_4 zoom_history;
     metal::float4 rise;
+    metal::float4 lamp_a;
+    metal::float4 lamp_b;
+    metal::float4 street;
+    metal::float4 near;
+    metal::float4 far;
+    metal::float4 signs;
 };
 struct Draw {
     metal::float4 origin;
@@ -338,28 +344,40 @@ fragment fs_mainOutput fs_main(
                 metal::float3 _e194 = c;
                 float _e205 = stripe(metal::abs(x_1) - i.half_width, (0.5 * s) + 0.4);
                 c = metal::mix(_e194, cas.xyz * 0.8, ((street_1 * _e205) * 0.85) * metal::step(i.cap, 0.02));
-                float _e226 = stripe(((metal::fract(i.along / (22.0 * s)) - 0.5) * 22.0) * s, 5.0 * s);
+                float run = i.along / (34.0 * s);
+                float side = (metal::fract(run * 0.5) < 0.5) ? 1.0 : -1.0;
+                metal::float2 from_lamp = metal::float2(((metal::fract(run) - 0.5) * 34.0) * s, x_1 - ((side * i.half_width) * 0.8));
+                metal::float3 _e238 = c;
+                metal::float4 _e241 = frame.street;
+                float _e246 = frame.street.w;
+                float _e251 = frame.env.y;
+                c = _e238 + (((((_e241.xyz * _e246) * _e251) * street_1) * metal::exp(-(metal::dot(from_lamp, from_lamp)) / ((90.0 * s) * s))) * metal::step(i.cap, 0.02));
+                float _e279 = stripe(((metal::fract(i.along / (22.0 * s)) - 0.5) * 22.0) * s, 5.0 * s);
                 if (profile_1 == 5u) {
-                    metal::float3 _e229 = c;
-                    float _e237 = frame.env.y;
-                    float _e248 = stripe(metal::abs(x_1) - (1.5 * s), 0.45 * s);
-                    c = metal::mix(_e229, metal::float3(0.93, 0.73, 0.25) * metal::mix(1.0, 0.5, _e237), (paint * _e248) * 0.9);
+                    metal::float3 _e282 = c;
+                    float _e290 = frame.env.y;
+                    float _e301 = stripe(metal::abs(x_1) - (1.5 * s), 0.45 * s);
+                    c = metal::mix(_e282, metal::float3(0.93, 0.73, 0.25) * metal::mix(1.0, 0.5, _e290), (paint * _e301) * 0.9);
                 }
                 if (profile_1 == 6u) {
-                    metal::float3 _e255 = c;
-                    float _e263 = frame.env.y;
-                    float _e276 = stripe(metal::abs(x_1) - (i.half_width * 0.34), 0.5 * s);
-                    c = metal::mix(_e255, metal::float3(0.95, 0.94, 0.9) * metal::mix(1.0, 0.5, _e263), ((paint * _e226) * _e276) * 0.8);
+                    metal::float3 _e308 = c;
+                    float _e316 = frame.env.y;
+                    float _e329 = stripe(metal::abs(x_1) - (i.half_width * 0.34), 0.5 * s);
+                    c = metal::mix(_e308, metal::float3(0.95, 0.94, 0.9) * metal::mix(1.0, 0.5, _e316), ((paint * _e279) * _e329) * 0.8);
                 }
             }
         } else {
             if (profile_1 == 1u) {
                 float nz = metal::sqrt(metal::max(0.0, 1.0 - (d * d)));
                 metal::float3 n_1 = metal::float3(metal::normalize(i.normal + metal::float2(0.00001)) * i.cross, nz);
-                metal::float4 _e305 = frame.sun_dir;
-                float l = metal::dot(metal::normalize(n_1 + metal::float3(0.0, 0.0, 0.25)), _e305.xyz);
-                metal::float3 _e308 = c;
-                c = (_e308 * (0.62 + (0.48 * metal::max(l, 0.0)))) + (metal::float3(0.22) * metal::pow(metal::max(l, 0.0), 14.0));
+                metal::float4 _e358 = frame.sun_dir;
+                float l = metal::dot(metal::normalize(n_1 + metal::float3(0.0, 0.0, 0.25)), _e358.xyz);
+                metal::float3 _e361 = c;
+                c = (_e361 * (0.62 + (0.48 * metal::max(l, 0.0)))) + (metal::float3(0.22) * metal::pow(metal::max(l, 0.0), 14.0));
+                metal::float3 _e377 = c;
+                float _e381 = frame.signs.y;
+                float _e385 = frame.env.y;
+                c = _e377 * (1.0 + (_e381 * _e385));
             } else {
                 if (profile_1 == 2u) {
                     float near = metal::smoothstep(1.35, 2.3, i.half_width);
@@ -369,35 +387,35 @@ fragment fs_mainOutput fs_main(
                         float tie = metal::smoothstep(0.35, -0.35, s_1 - (period * 0.2));
                         float rail = metal::smoothstep(0.12, 0.06, metal::abs(metal::abs(i.cross) - 0.5));
                         metal::float3 track = metal::mix(metal::mix(metal::float3(0.8, 0.72, 0.63), metal::float3(0.5, 0.38, 0.3), tie), metal::float3(0.45, 0.43, 0.45), rail);
-                        metal::float3 _e370 = c;
-                        c = metal::mix(_e370, track, near);
+                        metal::float3 _e436 = c;
+                        c = metal::mix(_e436, track, near);
                     }
                 } else {
                     if (profile_1 == 7u) {
                         float n_2 = metal::max(2.0, metal::rint(i.half_width / 3.4));
                         float bar = metal::abs(metal::fract(((i.cross * n_2) * 0.5) + (0.25 * n_2)) - 0.5);
-                        float _e391 = alpha;
-                        alpha = _e391 * (metal::smoothstep(0.3, 0.22, bar) * 0.85);
+                        float _e457 = alpha;
+                        alpha = _e457 * (metal::smoothstep(0.3, 0.22, bar) * 0.85);
                     } else {
-                        float _e403 = frame.env.x;
-                        float s_2 = metal::abs(metal::fract((i.along - (_e403 * 3.0)) / 11.0) - 0.5) * 11.0;
-                        float _e413 = alpha;
-                        alpha = _e413 * (metal::smoothstep(0.5, -0.5, s_2 - 2.6) * 0.5);
+                        float _e469 = frame.env.x;
+                        float s_2 = metal::abs(metal::fract((i.along - (_e469 * 3.0)) / 11.0) - 0.5) * 11.0;
+                        float _e479 = alpha;
+                        alpha = _e479 * (metal::smoothstep(0.5, -0.5, s_2 - 2.6) * 0.5);
                     }
                 }
             }
         }
     }
-    float _e425 = frame.sky.w;
-    if (_e425 > 0.0) {
-        metal::float3 _e428 = c;
-        metal::float3 g = metal::float3(metal::dot(_e428, metal::float3(0.3, 0.59, 0.11)));
-        metal::float3 _e435 = c;
-        float _e447 = frame.sky.w;
-        c = metal::mix(_e435, (profile_1 == 1u) ? ((g * 0.45) + metal::float3(0.42)) : g, _e447 * ((profile_1 == 1u) ? 0.85 : 0.55));
+    float _e491 = frame.sky.w;
+    if (_e491 > 0.0) {
+        metal::float3 _e494 = c;
+        metal::float3 g = metal::float3(metal::dot(_e494, metal::float3(0.3, 0.59, 0.11)));
+        metal::float3 _e501 = c;
+        float _e513 = frame.sky.w;
+        c = metal::mix(_e501, (profile_1 == 1u) ? ((g * 0.45) + metal::float3(0.42)) : g, _e513 * ((profile_1 == 1u) ? 0.85 : 0.55));
     }
-    metal::float3 _e455 = c;
-    float _e456 = alpha;
-    float _e458 = alpha;
-    return fs_mainOutput { metal::float4(_e455 * _e456, _e458) };
+    metal::float3 _e521 = c;
+    float _e522 = alpha;
+    float _e524 = alpha;
+    return fs_mainOutput { metal::float4(_e521 * _e522, _e524) };
 }

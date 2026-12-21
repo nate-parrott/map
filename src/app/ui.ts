@@ -10,7 +10,8 @@ import { metersPerWorld, TILE_PX, xToLon, yToLat } from '../shared/geo.ts';
 import type { Input } from './input.ts';
 import { routeFits, type Call, type FlightRoute, type LiveFeeds, type RouteEnd } from './live.ts';
 import { type Hit, Search } from './search.ts';
-import { pinFor } from '../shared/trades.ts';
+import { tradeName } from '../shared/trades.ts';
+import { drawnFront, SIGN_BACK } from '../shared/style.ts';
 import { Sheet } from './sheet.ts';
 import type { Skies, TimeMode, WeatherMode } from './sky.ts';
 
@@ -18,7 +19,6 @@ type Saved = { id: string; name: string; model?: string; x?: number; y?: number;
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const WORK_NAME: Record<string, string> = { art: 'Art', film: 'Film location', tv: 'TV location', photo: 'Famous photo', record: 'Music history', writing: 'Literary landmark' };
-const PIN_NAME: Record<string, string> = { art: 'Art', film: 'Film location', photo: 'Famous photo', record: 'Music history', writing: 'Literary landmark', grill: 'Grill & barbecue', noodles: 'Noodles', curry: 'Curry & spice', icecream: 'Ice cream', books: 'Books', theater: 'Theater', deli: 'Deli & sandwiches', bar: 'Bar', taco: 'Tacos & Mexican' };
 
 export class Ui {
   private sheet = new Sheet($('#sheet')); private box = $<HTMLInputElement>('#q'); private list = $('#results'); private tip = $('#tip');
@@ -180,7 +180,7 @@ export class Ui {
       if (this.city.live) { this.ticking = () => this.arrivals(at); body += `<div class="live">${this.arrivals(at)}</div>`; }
       body += `<p class="note">${one} stations on a one-seat ride (bright lines), ${half} within 30 minutes. Fainter lines are one change away.${this.city.live ? '' : ' Times come from the timetable.'}<span class="hover"> Point at any stop for travel time.</span></p>`;
     } else if (card?.work) kicker = [card.hood, WORK_NAME[card.work.kind]].filter(Boolean).join(' · ');
-    else kicker = d.kind === 'landmark' ? (card?.built ? `Landmark · ${card.built}` : 'Landmark') : d.id.startsWith('drop-') ? 'Dropped pin' : [card?.hood, PIN_NAME[d.venue ?? ''] ?? (d.venue ? d.venue[0].toUpperCase() + d.venue.slice(1) : '')].filter(Boolean).join(' · ');
+    else kicker = d.kind === 'landmark' ? (card?.built ? `Landmark · ${card.built}` : 'Landmark') : d.id.startsWith('drop-') ? 'Dropped pin' : [card?.hood, d.venue ? tradeName(d.venue) : ''].filter(Boolean).join(' · ');
     if (card) {
       const w = card.work, still = w && card.links[0]?.image ? card.links[0] : null;
       if (still) body += `<a class="still" href="${esc(still.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(still.image!)}" alt="" referrerpolicy="no-referrer"><span>${esc(still.source)}</span></a>`;
@@ -188,15 +188,22 @@ export class Ui {
       body += `<p>${esc(card.blurb)}</p>`;
       if (card.address) body += `<p class="note">${esc(card.address)}</p>`;
       body += this.placeLinks(d, card.address ?? '', card.website ?? '');
+      body += this.lodgers(d);
       if (card.links.length) body += `<ul class="links">${card.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${l.image && l !== still ? `<img src="${esc(l.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<b>${esc(l.title)}</b><span>${esc(l.source)}</span></a></li>`).join('')}</ul>`;
     } else if (d.station === undefined) {
       if (d.id.startsWith('p-')) body += `${d.address ? `<p>${esc(d.address)}</p>` : ''}${this.placeLinks(d, d.address ?? '', d.website ?? '')}<p class="note">Listed in OpenStreetMap.</p>`;
       else body += this.placeLinks(d, '', '');
-      body += this.around(d.x, d.y, d.id);
+      body += this.lodgers(d) + this.around(d.x, d.y, d.id);
     }
     this.show(kicker, d.name, body, n, n.seen ? [n.sx, (n.sy + n.top) / 2] : null);
     requestAnimationFrame(() => this.reveal(d.x, d.y));
     this.dirty();
+  }
+  /** Who else is in the building. */
+  private lodgers(d: NodeData) {
+    const all = this.r.scene.occupants(d), row = ([id, name, kind]: (typeof all)[number]) => `<li data-node="${esc(id)}"><b>${esc(name)}</b><i>${esc(tradeName(kind))}</i></li>`, FEW = 8;
+    if (!all.length) return '';
+    return `<h3>${d.kind === 'landmark' ? 'Inside' : 'Also in this building'}</h3><ul class="near">${all.slice(0, FEW).map(row).join('')}</ul>${all.length > FEW ? `<details><summary>${all.length - FEW} more</summary><ul class="near">${all.slice(FEW).map(row).join('')}</ul></details>` : ''}`;
   }
   /** The place elsewhere: its own site, Google Maps, Apple Maps. */
   private placeLinks(d: NodeData, address: string, website: string) {
@@ -221,8 +228,9 @@ export class Ui {
   private go(mx: number, my: number, zoom: number, n?: SceneNode) {
     const f = this.uncovered(), z = Math.max(this.cam.minZoom, Math.min(this.cam.maxZoom, zoom)), w = f.x1 - f.x0, h = f.y1 - f.y0;
     // the middle of the thing, not of the ground it stands on
-    if (n?.data.base !== undefined) { const back = (3.1 * this.r.scene.unit(n, z, this.mpw)) / (TILE_PX * 2 ** z); mx -= Math.sin(n.data.rot) * back; my -= Math.cos(n.data.rot) * back; }
-    const rise = n && !n.data.span ? Math.min(h * 0.22, (n.data.height * this.r.scene.unit(n, z, this.mpw) * Math.sin(this.cam.pitch)) / 2) : 0;
+    const host = n?.data.host, onto = n ? this.r.scene.hosted(n.data, z) : 0;
+    if (n && (host || n.data.base !== undefined)) { const back = ((onto ? SIGN_BACK : 3.1) * this.r.scene.unit(n, z, this.mpw)) / (TILE_PX * 2 ** z); mx -= Math.sin(n.data.rot) * back; my -= Math.cos(n.data.rot) * back; }
+    const rise = host && onto ? Math.min(h * 0.3, (drawnFront(host, z, this.mpw).roof + 3 * this.r.scene.unit(n!, z, this.mpw)) * Math.sin(this.cam.pitch)) : n && !n.data.span ? Math.min(h * 0.22, (n.data.height * this.r.scene.unit(n, z, this.mpw) * Math.sin(this.cam.pitch)) / 2) : 0;
     const [x, y] = this.cam.centerFor([mx, my], z, f.x0 + w / 2, f.y0 + h / 2 + rise);
     this.input.flyTo(x, y, z);
   }
@@ -267,7 +275,7 @@ export class Ui {
       .filter((q) => q.named || q.d < 900).sort((a, b) => Number(b.named) - Number(a.named) || a.n.data.rank - b.n.data.rank || a.d - b.d).slice(0, 7);
     let body = `<p>${esc(h.blurb)}</p>`;
     for (const f of h.facts) body += `<p class="fact">${esc(f)}</p>`;
-    if (inside.length) body += `<ul class="near">${inside.map((q) => `<li data-node="${esc(q.n.data.id)}"><b>${esc(q.n.data.name)}</b><i>${esc(q.n.data.kind === 'landmark' ? 'Landmark' : PIN_NAME[q.n.data.venue ?? ''] ?? q.n.data.venue ?? '')}</i></li>`).join('')}</ul>`;
+    if (inside.length) body += `<ul class="near">${inside.map((q) => `<li data-node="${esc(q.n.data.id)}"><b>${esc(q.n.data.name)}</b><i>${esc(q.n.data.kind === 'landmark' ? 'Landmark' : q.n.data.venue ? tradeName(q.n.data.venue) : '')}</i></li>`).join('')}</ul>`;
     this.show(`Neighborhood · ${h.borough}`, h.name, body, null, null);
     this.dirty();
   }
@@ -370,13 +378,13 @@ export class Ui {
     const hood = t.closest<HTMLElement>('[data-hood]');
     if (hood) { const h = this.r.manifest.hoods.find((q) => q.name === hood.dataset.hood); if (h) this.showHood(h); return; }
     const li = t.closest<HTMLElement>('[data-node]');
-    if (li) { const n = this.r.scene.byId.get(li.dataset.node!); if (n) { this.select(n); this.go(n.data.x, n.data.y, Math.max(this.cam.zoom, 15.6), n); } }
+    if (li) { const id = li.dataset.node!, of = this.selected?.data, lodger = of && !this.r.scene.byId.has(id) ? this.r.scene.occupants(of).find((t) => t[0] === id) : undefined, n = lodger ? this.r.scene.occupant(lodger, of!) : this.r.scene.byId.get(id); if (n) { this.select(n); this.go(n.data.x, n.data.y, Math.max(this.cam.zoom, 15.6), n); } }
   }
 
   // -------------------------------------------------------------------- marks
   private get marks() { return this.city.id === 'nyc' ? 'clay-map-marks' : `clay-map-marks-${this.city.id}`; }
   private saveMarks() {
-    const out: Saved[] = this.r.scene.nodes.filter((n) => n.marked).map((n) => (n.temporary || n.local ? { id: n.data.id, name: n.data.name, model: this.r.manifest.models[n.data.model].name, x: n.data.x, y: n.data.y, extra: { venue: n.data.venue, base: n.data.base, tint: n.data.tint, rot: n.data.rot, height: n.data.height, website: n.data.website, address: n.data.address } } : { id: n.data.id, name: n.data.name }));
+    const out: Saved[] = this.r.scene.nodes.filter((n) => n.marked).map((n) => (n.temporary || n.local ? { id: n.data.id, name: n.data.name, model: this.r.manifest.models[n.data.model].name, x: n.data.x, y: n.data.y, extra: { venue: n.data.venue, base: n.data.base, tint: n.data.tint, rot: n.data.rot, height: n.data.height, scale: n.data.scale, host: n.data.host, along: n.data.along, website: n.data.website, address: n.data.address } } : { id: n.data.id, name: n.data.name }));
     try { localStorage.setItem(this.marks, JSON.stringify(out)); } catch { /* private window: marks last for this visit */ }
   }
   private restoreMarks() {
@@ -406,7 +414,7 @@ export class Ui {
     if (h.node) return h.node;
     const here = this.r.scene.byId.get(h.key); // already on the street
     if (here) return here;
-    return this.r.scene.add(h.key, h.name, `pin-${h.poi!.pin}`, h.x, h.y, { venue: h.poi!.pin ?? pinFor(h.poi!.kind, h.poi!.detail), website: h.poi!.website, address: h.poi!.address, scale: 0.85, ...this.localLook(h.x, h.y) });
+    return this.r.scene.add(h.key, h.name, `pin-${h.poi!.pin}`, h.x, h.y, { venue: h.poi!.pin, website: h.poi!.website, address: h.poi!.address, scale: 0.85, ...this.localLook(h.x, h.y) });
   }
   /** Search hits are built like the nearest venue we know. */
   private localLook(x: number, y: number) {

@@ -1,7 +1,7 @@
 // Everything tappable: what is showing, how big, and in what state.
-import type { LabelData, MapManifest, NodeData, TileHeader } from '../shared/format.ts';
+import { type Host, type LabelData, type MapManifest, NEVER, type NodeData, type Tenant, type TileHeader } from '../shared/format.ts';
 import type { Overrides } from '../shared/overrides.ts';
-import { GROW_ZOOMS, landmarkUnit, pinUnit, POI_SCALE, pxPerMeter, venueUnit } from '../shared/style.ts';
+import { GROW_ZOOMS, landmarkUnit, pinUnit, POI_SCALE, pxPerMeter, REAL, venueUnit } from '../shared/style.ts';
 import { settle } from './density.ts';
 
 export class SceneNode {
@@ -29,8 +29,6 @@ export class Scene {
   readonly dropped: number;
   /** `rise`: things are out or not, and take a moment to get there; otherwise they grow with the zoom. `overrides`: births set by hand, and gaps filled (density.ts). */
   constructor(readonly manifest: MapManifest, private rise: boolean, overrides?: Overrides, mpw = 0) {
-    // a garden is grounds, not a building: a pin on the grass, as the next bake also makes it
-    for (const d of manifest.nodes) if (d.kind === 'venue' && d.venue === 'garden' && d.base !== undefined) Object.assign(d, { base: undefined, tint: undefined, scale: 1.1, height: manifest.models[d.model].height });
     if (overrides) settle(manifest.nodes, manifest.labels, overrides, mpw);
     this.dropped = this.modelIndex('pin-drop');
     this.nodes = manifest.nodes.map((n) => new SceneNode(n));
@@ -52,35 +50,58 @@ export class Scene {
     return n;
   }
   private adopted = new Map<string, SceneNode[]>();
+  /** businesses without a sign of their own, by the building they are in; and which tile said so */
+  private listed = new Map<string, Tenant[]>(); private toldBy = new Map<string, string[]>();
   /** Brings in the small businesses of the tiles on screen and lets go of the rest. */
-  shops(tiles: { key: string; z: number; x: number; y: number; head?: TileHeader; outdoors?: boolean[] }[], zoom: number) {
+  shops(tiles: { key: string; z: number; x: number; y: number; head?: TileHeader }[], zoom: number) {
     const want = new Set(zoom > 16.1 ? tiles.filter((t) => t.head?.pois.length).map((t) => t.key) : []);
     for (const [key, nodes] of this.adopted) if (!want.has(key)) {
       // anything marked or open stays, as if it had been searched for
       for (const n of nodes) { n.local = false; n.temporary = true; if (!this.forced(n)) this.remove(n); }
-      this.adopted.delete(key);
+      for (const id of this.toldBy.get(key) ?? []) this.listed.delete(id);
+      this.adopted.delete(key); this.toldBy.delete(key);
     }
     for (const t of tiles) {
       if (!want.has(t.key) || this.adopted.has(t.key)) continue;
-      const k = 1 / 2 ** t.z;
-      this.adopted.set(t.key, t.head!.pois.map(([id, name, venue, x, y, rot, base, tint, birth, website, address], i) => {
-        const c = parseInt(tint.slice(1), 16), b = this.manifest.bases[base];
-        const n = this.add(id, name, `pin-${venue}`, (t.x + x) * k, (t.y + y) * k);
+      const k = 1 / 2 ** t.z, nodes: SceneNode[] = [], hosts = t.head!.hosts.map(([id, w, h, seed, fit, early, born]): Host => ({ id, w, h, seed, fit, early: !!early, born })), told: string[] = [];
+      for (const [id, name, venue, tx, ty, rot, birth, website, address, host, along, base, more] of t.head!.pois) {
+        const x = (t.x + tx) * k, y = (t.y + ty) * k, h = hosts[host];
+        if (h) { const own: Tenant = [id, name, venue, x, y, rot, website, address, along], a = this.listed.get(h.id); if (a) a.push(own); else { this.listed.set(h.id, [own]); told.push(h.id); } }
+        if (birth >= NEVER) continue;
+        const n = this.add(id, name, `pin-${venue}`, x, y), at = { x, y, kind: 'venue' as const, max: 24, rank: 4 };
         n.temporary = false; n.local = true;
-        Object.assign(n.data, { venue, x: (t.x + x) * k, y: (t.y + y) * k, rot, base, tint: [(c >> 16) & 255, (c >> 8) & 255, c & 255], birth, rank: 4, scale: POI_SCALE, height: b.top + 3.5, website, address });
-        // in a park it is a stall or a kiosk: a pin on the grass, not a building
-        if (t.outdoors?.[i]) Object.assign(n.data, { base: undefined, tint: undefined, scale: 0.9, height: this.manifest.models[n.data.model].height });
-        n.labels = [{ text: name, x: n.data.x, y: n.data.y, kind: 'venue', min: birth + 0.35, max: 24, rank: 4 }];
-        return n;
-      }));
+        Object.assign(n.data, { venue, x, y, rot, birth, rank: 4, scale: h || base >= 0 ? POI_SCALE : 0.9, host: h, along, base: base < 0 ? undefined : base, website, address });
+        n.labels = [{ ...at, text: name, min: birth + 0.35, max: more ? REAL : 24 }];
+        if (more) n.labels.push({ ...at, text: `${name} +${more}`, min: Math.max(birth + 0.35, REAL + 0.001) });
+        nodes.push(n);
+      }
+      this.adopted.set(t.key, nodes); this.toldBy.set(t.key, told);
     }
+  }
+  /** Everyone else in a place's building, or inside a landmark. */
+  occupants(d: NodeData): Tenant[] {
+    const id = d.host?.id ?? d.id, all = new Map<string, Tenant>();
+    for (const t of [...(this.listed.get(id) ?? []), ...(this.manifest.tenants[id] ?? [])]) all.set(t[0], t);
+    if (d.host) for (const { data: q } of this.nodes) if (q.host?.id === id && q.venue) all.set(q.id, [q.id, q.name, q.venue, q.x, q.y, q.rot, q.website ?? '', q.address ?? '', q.along ?? 0]);
+    all.delete(d.id);
+    return [...all.values()].sort((a, b) => a[1].localeCompare(b[1]));
+  }
+  /** The node of someone in the building of `of`, made if it has no sign. */
+  occupant(t: Tenant, of: NodeData): SceneNode {
+    const [id, name, venue, x, y, rot, website, address, along] = t;
+    return this.add(id, name, `pin-${venue}`, x, y, { venue, rot, website, address, ...(of.host ? { scale: POI_SCALE, host: of.host, along } : { scale: 0.9 }) });
   }
   remove(n: SceneNode) { const i = this.nodes.indexOf(n); if (i >= 0) this.nodes.splice(i, 1); this.byId.delete(n.data.id); }
 
+  /** px per model unit of what stands there: a landmark, or a place's sign and own little building */
   unit(n: SceneNode, zoom: number, mpw: number) {
-    const d = n.data;
-    return this.ease(d, zoom) * (d.kind === 'landmark' ? landmarkUnit(zoom, d.unitMeters, d.scale, mpw) : Math.max((d.base === undefined ? pinUnit : venueUnit)(zoom) * d.scale, d.base === undefined ? 0 : pxPerMeter(zoom, mpw) * (d.scale < 1 ? 1.1 : 1.45))) * (1 + n.pop * 0.42);
+    const d = n.data, lot = d.base !== undefined && this.manifest.bases[d.base].lot;
+    // a sign on a real building keeps its size on screen; a little building is never smaller than life
+    const own = d.kind === 'landmark' ? landmarkUnit(zoom, d.unitMeters, d.scale, mpw) : d.base === undefined || lot || this.hosted(d, zoom) ? pinUnit(zoom) * d.scale : Math.max(venueUnit(zoom) * d.scale, pxPerMeter(zoom, mpw) * 1.45);
+    return this.ease(d, zoom) * own * (1 + n.pop * 0.42);
   }
+  /** 0..1: how far a place has moved from its own little building onto the real one it is in. */
+  hosted(d: NodeData, zoom: number) { return !d.host ? 0 : d.base === undefined ? 1 : Math.max(0, Math.min(1, (zoom - d.host.born) / 0.15)); }
   /** Things that came early are small until their own zoom. */
   private ease(d: NodeData, zoom: number) { return d.full === undefined || zoom >= d.full ? 1 : 0.66 + 0.34 * Math.max(0, (zoom - d.birth) / (d.full - d.birth)) ** 2; }
   /** 0..1: how far grown in at this zoom. */
@@ -93,10 +114,12 @@ export class Scene {
   /** Eases states; returns true while anything is still moving. */
   step(dt: number, zoom: number): boolean {
     let busy = false;
-    const k = 1 - Math.exp(-dt / 70);
+    const k = 1 - Math.exp(-dt / 70), front = this.nodes.filter((n) => n.data.host && this.forced(n)).map((n) => n.data);
     for (let i = this.nodes.length - 1; i >= 0; i--) {
       const n = this.nodes[i], d = n.data;
       let show = this.forced(n) ? 1 : this.due(d, zoom);
+      // whoever is open or marked gets the wall to themselves
+      if (show && d.host && !this.forced(n) && front.some((f) => f.host!.id === d.host!.id && Math.abs(f.along! - d.along!) < 8)) show = 0;
       if (this.searching && d.kind === 'venue' && !this.forced(n)) show = 0;
       // a dropped pin is already a marker, so it just stands there
       const plain = d.model === this.dropped, pop = plain ? 0 : n.selected ? 1 : n.matched ? 0.5 : n.hovered ? 0.35 : 0, lift = plain ? 0 : (n.selected ? 10 : 0) + (n.marked ? 11 : 0) + (n.matched ? 4 : 0);

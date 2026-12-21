@@ -4,12 +4,16 @@ import { archShape, Clay, ngon, rect, type V2, type V3 } from '../clay.ts';
 import { jet } from './landmark.ts';
 import { prop } from './prototypes.ts';
 
-const C = { cream: '#fbf3e2', dark: '#3d3a40', wood: '#a8703f', gold: '#f0bd4f', red: '#d5473c', green: '#6fae4e', teal: '#3f9d95', blue: '#3f78b5', pink: '#f08aa0', brown: '#7a4a32', crust: '#d99b4e', white: '#fffaf0', steel: '#aab6bd', plum: '#7a4f8c' };
+export const C = { cream: '#fbf3e2', dark: '#3d3a40', wood: '#a8703f', gold: '#f0bd4f', red: '#d5473c', green: '#6fae4e', teal: '#3f9d95', blue: '#3f78b5', pink: '#f08aa0', brown: '#7a4a32', crust: '#d99b4e', white: '#fffaf0', steel: '#aab6bd', plum: '#7a4f8c' };
 // A venue is a little building in the local style (a "base"), a street front in its trade's
 // colour, and its trade's icon on a roof sign that turns to face you. Bases stand on y = 0.
 export const VENUE_STYLE: Record<string, { color: string; front: string }> = {};
-const FRONT: Record<string, string> = { theater: 'venue-marquee', cinema: 'venue-marquee', music: 'venue-marquee', museum: 'venue-banner', gallery: 'venue-banner' };
-function pin(kind: string, plate: string, icon: (c: Clay) => void) {
+const FRONT: Record<string, string> = {
+  theater: 'venue-marquee', cinema: 'venue-marquee', music: 'venue-marquee', museum: 'venue-banner', gallery: 'venue-banner',
+  bodega: 'front-bodega', slice: 'front-counter', deli: 'front-counter', taco: 'front-counter', icecream: 'front-scoop', boba: 'front-scoop', donut: 'front-scoop', florist: 'front-flowers', market: 'front-bodega',
+  laundry: 'front-laundry', barber: 'front-barber', doctor: 'front-clinic', dentist: 'front-clinic', pharmacy: 'front-clinic', optician: 'front-clinic', bank: 'front-bank', hotel: 'front-hotel', garage: 'front-garage', bikes: 'front-bikes',
+};
+export function pin(kind: string, plate: string, icon: (c: Clay) => void) {
   VENUE_STYLE[kind] = { color: plate, front: FRONT[kind] ?? 'venue-awning' };
   prop(`pin-${kind}`, (c) => {
     c.color(plate).lathe([[2.5, 0], [3.1, 0.12], [3.3, 0.4], [3.2, 0.7], [2.95, 0.8], [0, 0.8]], 26);
@@ -17,10 +21,10 @@ function pin(kind: string, plate: string, icon: (c: Clay) => void) {
     c.at(0, 0, 0.8, () => { c.scale(0.9); icon(c); });
   }, 4);
 }
-const TINT = '#ffffff';
+export const TINT = '#ffffff';
 /** Roof height of each base: where the sign stands. */
 export const BASES: { name: string; top: number }[] = [];
-function base(name: string, top: number, build: (c: Clay) => void) { BASES.push({ name, top }); prop(name, build, 5); }
+export function base(name: string, top: number, build: (c: Clay) => void) { BASES.push({ name, top }); prop(name, build, 5); }
 const shopfront = (c: Clay, w: number, door = 0.3) => {
   c.color('#fff3dc').at(0, 0.05, 0, () => c.box(w - 0.3, 0.5, 0, 2.5, { bevel: 0.1 }));
   c.color('#39505a').at(-w * 0.16, -0.12, 0, () => c.box(w * 0.5, 0.3, 0.45, 1.6, { bevel: 0.06 }));
@@ -87,13 +91,19 @@ pin('restaurant', '#c9553f', (c) => {
   for (const x of [-0.3, 0, 0.3]) c.at(-2.5 + x, 1.6, 0.15, () => c.box(0.16, 1.1, 0, 0.28, { bevel: 0.05 }));
   c.at(2.5, 1.5, 0.15, () => c.box(0.55, 1.5, 0, 0.26, { bevel: 0.1, r: 0.25 }));
 });
-pin('pizza', '#d5473c', (c) => c.with(() => {
-  c.at(0, -0.3, 0.2).rotX(14);
-  c.color('#f2c65a').prism([[0, -3.0], [2.3, 1.7], [-2.3, 1.7]], 0, 0.55, { bevel: 0.2 });
-  c.color(C.crust).with(() => { c.at(0, 1.9, 0.45).rotZ(90).rotX(90); c.cyl(0.62, -2.5, 5, { seg: 12, bevel: 0.4 }); });
-  c.color('#c23a2c'); for (const [x, y] of [[0, 0.7], [-0.95, 1.0], [0.8, 0.0], [-0.4, -0.7], [0.1, -1.7]]) c.at(x, y, 0.5, () => c.cyl(0.42, 0, 0.2, { seg: 12, bevel: 0.08 }));
-  c.color(C.green); for (const [x, y] of [[0.5, 1.1], [-0.5, 0.2]]) c.blob(x, y, 0.7, 0.2, { squash: 0.5 });
-}));
+pin('pizza', '#d5473c', (c) => {
+  // a whole pie, one slice on its way out
+  const wedge = (a0: number, a1: number, r: number): V2[] => [[0, 0], ...Array.from({ length: 9 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / 8; return [Math.cos(a) * r, Math.sin(a) * r] as V2; })];
+  c.color(C.steel).cyl(2.8, 0.05, 0.22, { seg: 30, bevel: 0.08 });
+  for (let k = 0; k < 6; k++) c.with(() => {
+    const a0 = (k / 6) * 6.283 - 1.05, a1 = a0 + 1.047, mid = (a0 + a1) / 2, out = k === 5 ? 0.55 : 0.05, at = (r: number, a: number): V3 => [Math.cos(a) * r, Math.sin(a) * r, 0];
+    c.at(Math.cos(mid) * out, Math.sin(mid) * out, k === 5 ? 0.75 : 0.25);
+    c.color('#f2c65a').prism(wedge(a0 + 0.02, a1 - 0.02, 2.35), 0, 0.4, { bevel: 0.1 });
+    c.color(C.crust).tube(Array.from({ length: 6 }, (_, i) => { const p = at(2.38, a0 + 0.04 + ((a1 - a0 - 0.08) * i) / 5); return [p[0], p[1], 0.35] as V3; }), 0.32, 8);
+    c.color('#c23a2c'); for (const [r, d] of [[1.6, -0.22], [1.45, 0.25], [0.8, 0.02]]) { const p = at(r, mid + d); c.at(p[0], p[1], 0.38, () => c.cyl(0.3, 0, 0.16, { seg: 10, bevel: 0.06 })); }
+    c.color(C.green); { const p = at(1.12, mid - 0.2); c.blob(p[0], p[1], 0.45, 0.15, { squash: 0.5 }); }
+  });
+});
 pin('coffee', '#8a5a3c', (c) => {
   c.color(C.white).lathe([[0.9, 0.1], [2.5, 0.35], [2.6, 0.5], [0, 0.4]], 22); c.lathe([[0.9, 0.4], [1.5, 0.8], [1.75, 1.7], [1.8, 2.6], [1.6, 2.65], [1.5, 2.3], [0, 2.3]], 22);
   c.color('#5d3724').cyl(1.52, 2.25, 0.2, { seg: 20, bevel: 0.05 }); c.color('#e9c79a').blob(0.1, 0, 2.45, 0.6, { squash: 0.18 });

@@ -2,7 +2,7 @@
 import type { Scene, SceneNode } from '../engine/scene.ts';
 import type { Card, HoodData, PoiIndex, VenueKind } from '../shared/format.ts';
 import type { TransitNet } from '../engine/transit.ts';
-import { pinFor } from '../shared/trades.ts';
+import { pinFor, tradeName } from '../shared/trades.ts';
 
 export type Hit = { key: string; name: string; sub: string; x: number; y: number; score: number; node?: SceneNode; hood?: HoodData; poi?: { kind: string; detail: string; pin: VenueKind; website: string; address: string } };
 export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -11,6 +11,8 @@ export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').re
 const MEANS: Record<string, string[]> = {
   coffee: ['coffee', 'cafe'], cafe: ['cafe', 'coffee'], bookstore: ['books'], bookstores: ['books'], bookshop: ['books'], books: ['books'], drinks: ['bar', 'pub'], cocktails: ['bar', 'cocktail'], beer: ['beer', 'pub', 'brewery', 'biergarten'], breakfast: ['bagel', 'cafe', 'bakery', 'breakfast'], brunch: ['brunch', 'cafe'],
   tacos: ['taco', 'mexican'], taco: ['taco', 'mexican'], noodles: ['noodle', 'ramen', 'pho'], ramen: ['ramen'], sushi: ['sushi', 'japanese'], dumplings: ['dumpling', 'dim sum'], bbq: ['barbecue', 'bbq'], movies: ['cinema'], movie: ['cinema'], theater: ['theatre', 'theater'], theatre: ['theatre', 'theater'], art: ['gallery', 'arts centre', 'art', 'museum'], museums: ['museum'], groceries: ['supermarket', 'greengrocer', 'market', 'grocery'], grocery: ['supermarket', 'greengrocer', 'grocery'], music: ['music', 'jazz', 'concert'], icecream: ['ice cream'], bakeries: ['bakery'], bars: ['bar', 'pub'], restaurants: ['restaurant'], pharmacy: ['pharmacy'], hotels: ['hotel'], bagels: ['bagel'], burgers: ['burger'], parks: ['park'], gardens: ['garden'], galleries: ['gallery'], food: ['restaurant', 'fast food'],
+  bodega: ['bodega', 'convenience'], bodegas: ['bodega', 'convenience'], slice: ['slice', 'pizza'], slices: ['slice', 'pizza'], donuts: ['donut'], boba: ['boba', 'bubble tea'], doctor: ['doctor', 'clinic'], doctors: ['doctor', 'clinic'], dentist: ['dentist'], vet: ['veterinary'], drugstore: ['pharmacy', 'chemist'], gas: ['gas', 'fuel'], mechanic: ['garage', 'car repair'], auto: ['garage', 'car repair', 'car parts'], tires: ['tyres', 'garage'],
+  laundromat: ['laundry'], barber: ['barber'], haircut: ['barber', 'hairdresser'], nails: ['nails', 'beauty'], gym: ['gym', 'fitness'], liquor: ['alcohol', 'wine', 'liquor'], wine: ['wine', 'alcohol'], flowers: ['florist'], glasses: ['optician'], shoes: ['shoes'], clothes: ['clothes'], bank: ['bank'],
 };
 const pretty = (s: string) => { const t = s.replace(/_/g, ' ').replace(/;\s*/g, ', '); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 
@@ -28,13 +30,13 @@ export class Search {
       for (const n of this.scene.nodes) {
         const d = n.data, c = this.cards[d.id];
         if (n.temporary || n.local) continue;
-        const st = d.station === undefined ? null : this.net.stations[d.station], sub = d.kind === 'station' ? `${st!.kind === 'ferry' ? 'Ferry landing' : 'Station'} · ${st!.routes.map((r) => this.net.routes.get(r)?.name ?? r).join(' ')}` : d.kind === 'landmark' ? 'Landmark' : pretty(d.venue ?? '');
+        const st = d.station === undefined ? null : this.net.stations[d.station], sub = d.kind === 'station' ? `${st!.kind === 'ferry' ? 'Ferry landing' : 'Station'} · ${st!.routes.map((r) => this.net.routes.get(r)?.name ?? r).join(' ')}` : d.kind === 'landmark' ? 'Landmark' : d.venue ? tradeName(d.venue) : '';
         this.index.push({ hit: { key: d.id, name: d.name, sub, x: d.x, y: d.y, score: 0, node: n }, name: fold(d.name), what: fold([d.venue ?? '', ...(c?.tags ?? []), c?.hood ?? '', d.kind === 'landmark' ? 'landmark' : ''].join(' ')), boost: d.kind === 'station' ? 0.6 : 1.3 });
       }
       for (const h of this.hoods) this.index.push({ hit: { key: `h-${h.name}`, name: h.name, sub: `Neighborhood · ${h.borough}`, x: h.x, y: h.y, score: 0, hood: h }, name: fold(h.name), what: '', boost: 1.6 });
       poi.items.forEach(([name, k, dt, x, y], i) => {
-        const kind = poi.kinds[k], detail = poi.details[dt];
-        this.index.push({ hit: { key: poi.ids[i], name, sub: pretty(detail || kind), x, y, score: 0, poi: { kind, detail, pin: pinFor(kind, detail), website: poi.sites[i] ?? '', address: poi.addresses[i] ?? '' } }, name: fold(name), what: fold(`${kind} ${detail}`), boost: 0 });
+        const kind = poi.kinds[k], detail = poi.details[dt], pin = pinFor(kind, detail, name);
+        this.index.push({ hit: { key: poi.ids[i], name, sub: detail ? pretty(detail) : pin === 'shop' || pin === 'garden' ? pretty(kind) : tradeName(pin), x, y, score: 0, poi: { kind, detail, pin, website: poi.sites[i] ?? '', address: poi.addresses[i] ?? '' } }, name: fold(name), what: fold(`${kind} ${detail} ${pin} ${tradeName(pin)}`), boost: 0 });
       });
     })());
   }
@@ -47,8 +49,9 @@ export class Search {
     for (const e of this.index) {
       let s = e.boost;
       const isA = sense.every((ms) => ms.some((m) => ` ${e.what} `.includes(` ${m}`)));
-      if (isA) s += 1.2;
-      if (e.name === q) s += 6; else if (`${e.name} `.startsWith(`${q} `)) s += 3; else if (` ${e.name} `.includes(` ${q} `)) s += 2.2; else if (e.name.startsWith(q)) s += 1.4; else if (!isA) {
+      // asked for a kind of place: a near one beats a far one that has the word in its name
+      if (isA) s += 2.6;
+      if (e.name === q) s += isA ? 3 : 6; else if (`${e.name} `.startsWith(`${q} `)) s += 3; else if (` ${e.name} `.includes(` ${q} `)) s += 2.2; else if (e.name.startsWith(q)) s += 1.4; else if (!isA) {
         let ok = true;
         for (let i = 0; i < words.length && ok; i++) {
           if (` ${e.name}`.includes(` ${words[i]}`)) s += 0.9; else if (sense[i].some((m) => ` ${e.what}`.includes(` ${m}`))) s += 1.1; else ok = false;
