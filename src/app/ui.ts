@@ -8,7 +8,7 @@ import { CITIES, type City } from '../shared/cities.ts';
 import type { HoodData, LabelData, NodeData } from '../shared/format.ts';
 import { metersPerWorld, TILE_PX, xToLon, yToLat } from '../shared/geo.ts';
 import type { Input } from './input.ts';
-import type { Call, LiveFeeds } from './live.ts';
+import { routeFits, type Call, type FlightRoute, type LiveFeeds, type RouteEnd } from './live.ts';
 import { type Hit, Search } from './search.ts';
 import { pinFor } from '../shared/trades.ts';
 import { Sheet } from './sheet.ts';
@@ -274,7 +274,8 @@ export class Ui {
   private showArea(l: LabelData) { this.deselect(); this.show(l.kind === 'park' ? 'Park' : 'Neighborhood', l.text, this.around(l.x, l.y), null, null); this.dirty(); }
 
   private show(kicker: string, title: string, body: string, n: SceneNode | null, from: [number, number] | null) {
-    this.sheet.show(`<div class="titles"><small>${esc(kicker)}</small><h2>${esc(title)}</h2></div>${n ? `<label class="mark"><input type="checkbox" ${n.marked ? 'checked' : ''}><span></span>Mark</label>` : ''}<button class="x" aria-label="Close">×</button>`, body, from);
+    // the Mark switch scrolls with the rest, so a long card can push it out of the way
+    this.sheet.show(`<div class="titles"><small>${esc(kicker)}</small><h2>${esc(title)}</h2></div><button class="x" aria-label="Close">×</button>`, `${n ? `<label class="mark"><input type="checkbox" ${n.marked ? 'checked' : ''}><span></span>Mark</label>` : ''}${body}`, from);
     const box = this.sheet.el.querySelector<HTMLInputElement>('.mark input');
     if (box && n) box.onchange = () => { n.marked = box.checked; this.saveMarks(); this.dirty(); };
   }
@@ -314,11 +315,18 @@ export class Ui {
       return last;
     };
     if (v.kind === 'plane') {
+      // where it flies from and to, once the lookup answers (the live feed doesn't say)
+      // shown only while the plane is where that flight would be (see routeFits)
+      let flight: FlightRoute | null = null;
+      const call = this.live.planeInfo.get(v.id)?.call ?? '';
+      void this.live.route(call).then((f) => { if (f && this.r.life.selected === v.id) { flight = f; this.tick(); } }).catch(() => {});
       this.ticking = () => {
         const p = this.live.data.vehicles.get(v.id), i = this.live.planeInfo.get(v.id);
         if (!p || !i) return '<p class="note">This plane has flown out of range.</p>';
+        const end = (e: RouteEnd) => `<b>${esc(e.place)}</b>${e.code && e.code !== e.place ? ` (${esc(e.code)})` : ''}`;
+        const route = flight && routeFits(flight, i.at) ? `<p class="status">From ${end(flight.from)} to ${end(flight.to)}</p>` : '';
         const way = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(i.track / 45) % 8];
-        return `<p class="status">${p.up ? `<b>${(Math.round(p.up / 100) * 100).toLocaleString('en-US')} ft</b> up, heading ${way} at ${Math.round(i.knots * 1.15078)} mph` : 'On the ground'}</p>${i.type ? `<p>${esc(i.type)}</p>` : ''}<p class="note">Live from <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a></p>`;
+        return `${route}<p class="status">${p.up ? `<b>${(Math.round(p.up / 100) * 100).toLocaleString('en-US')} ft</b> up, heading ${way} at ${Math.round(i.knots * 1.15078)} mph` : 'On the ground'}</p>${i.type ? `<p>${esc(i.type)}</p>` : ''}<p class="note">Live from <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>${route ? '. Route is the usual one for this flight number, from <a href="https://www.adsbdb.com" target="_blank" rel="noopener">adsbdb</a>' : ''}</p>`;
       };
       open('Plane', v.label, this.ticking());
     } else if (v.kind === 'train') {
@@ -451,9 +459,13 @@ export class Ui {
   // --------------------------------------------------------------------- city
   private cityPanel() {
     const button = $('#citybtn'), row = (c: City) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#city-${c.id}"/></svg><b>${esc(c.name)}</b>`;
-    button.innerHTML = `${row(this.city)}<svg class="more" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>`;
-    button.onclick = () => this.openPanel('cities');
-    $('#cities').innerHTML = Object.values(CITIES).map((c) => `<a href="${import.meta.env.BASE_URL}${c.path}"${c === this.city ? ' aria-current="page"' : ''}>${row(c)}</a>`).join('');
+    // a city that isn't listed is left out of the menu, unless it is the one showing; with nowhere else to go there is no menu
+    const shown = Object.values(CITIES).filter((c) => c.listed || c === this.city), menu = shown.length > 1;
+    button.innerHTML = `${row(this.city)}${menu ? '<svg class="more" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>' : ''}`;
+    button.onclick = menu ? () => this.openPanel('cities') : null;
+    button.classList.toggle('alone', !menu);
+    if (!menu) { button.removeAttribute('aria-controls'); button.removeAttribute('aria-expanded'); button.setAttribute('aria-label', this.city.name); }
+    $('#cities').innerHTML = shown.map((c) => `<a href="${import.meta.env.BASE_URL}${c.path}"${c === this.city ? ' aria-current="page"' : ''}>${row(c)}</a>`).join('');
     $('#cities').onclick = (e) => { if ((e.target as HTMLElement).closest('[aria-current]')) { e.preventDefault(); this.openPanel(null); } };
     $('#credits').innerHTML = this.city.credits.map((c) => ` · ${typeof c === 'string' ? esc(c) : `<a href="${c[1]}">${esc(c[0])}</a>`}`).join('');
   }

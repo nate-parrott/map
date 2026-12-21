@@ -24,6 +24,53 @@ function carry(t: Trip, old: Trip | undefined): Trip {
   return t;
 }
 const AIRLINES: Record<string, string> = { AAL: 'American', DAL: 'Delta', UAL: 'United', JBU: 'JetBlue', SWA: 'Southwest', ASA: 'Alaska', NKS: 'Spirit', FFT: 'Frontier', RPA: 'Republic', EDV: 'Endeavor', ENY: 'Envoy', JIA: 'PSA', GJS: 'GoJet', FDX: 'FedEx', UPS: 'UPS', BAW: 'British Airways', VIR: 'Virgin Atlantic', AFR: 'Air France', DLH: 'Lufthansa', KLM: 'KLM', EIN: 'Aer Lingus', IBE: 'Iberia', TAP: 'TAP', SWR: 'Swiss', ACA: 'Air Canada', UAE: 'Emirates', QTR: 'Qatar Airways', THY: 'Turkish', ELY: 'El Al', SIA: 'Singapore Airlines', JAL: 'Japan Airlines', ANA: 'ANA', KAL: 'Korean Air', AVA: 'Avianca', CMP: 'Copa', EJA: 'NetJets' };
+type AdsbdbAirport = { iata_code?: string; icao_code?: string; municipality?: string; name?: string; latitude?: number; longitude?: number };
+type AdsbdbRoute = { airline?: { name?: string } | null; origin?: AdsbdbAirport; destination?: AdsbdbAirport };
+/** `place`: the town it serves; `code`: its IATA code, else ICAO */
+export type RouteEnd = { place: string; code: string; lat: number; lon: number };
+export type FlightRoute = { from: RouteEnd; to: RouteEnd; airline: string };
+/** Where a plane is and how it flies. `climb`: feet gained since the report before, null if unknown */
+export type Flying = { lat: number; lon: number; up: number; track: number; climb: number | null };
+
+const R_KM = 6371, rad = (d: number) => (d * Math.PI) / 180;
+const km = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => {
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
+  return 2 * R_KM * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+/** compass bearing from a to b, degrees */
+const bearing = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => {
+  const y = Math.sin(rad(b.lon - a.lon)) * Math.cos(rad(b.lat)), x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lon - a.lon));
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+};
+const turn = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+/**
+ * Whether a looked-up route can be the one this plane is flying. The lookup gives the usual route
+ * for a flight number, and flight numbers get reused, so it is shown only when the plane is where
+ * that flight would be: near the line between the two airports, heading on toward the one it goes
+ * to, not coming down at the one it left or climbing out of the one it is bound for, and not low
+ * near some other airport.
+ */
+export function routeFits(r: FlightRoute, p: Flying): boolean {
+  const { from, to } = r, L = km(from, to), dFrom = km(from, p), dTo = km(to, p);
+  if (!L || !Number.isFinite(L)) return false;
+  // off the line between them: how far, and how far along it (an end stands in past the ends)
+  const d13 = dFrom / R_KM, t13 = rad(bearing(from, p)), t12 = rad(bearing(from, to));
+  const off = Math.abs(Math.asin(Math.max(-1, Math.min(1, Math.sin(d13) * Math.sin(t13 - t12))))) * R_KM;
+  const along = Math.acos(Math.max(-1, Math.min(1, Math.cos(d13) / Math.cos(off / R_KM)))) * R_KM * Math.sign(Math.cos(t13 - t12));
+  const wide = along < 0 ? dFrom : along > L ? dTo : off;
+  if (wide > Math.max(120, L * 0.15)) return false;
+  const low = p.up < 12000, near = 80;
+  // low down, it must be by one of its own airports
+  if (low && dFrom > near && dTo > near) return false;
+  if (p.up > 0 && p.climb !== null) {
+    if (low && dFrom < near && dTo > near && p.climb < -300) return false;   // landing where it took off
+    if (low && dTo < near && dFrom > near && p.climb > 300) return false;    // leaving where it should land
+  }
+  // in the air and well away from both ends, it heads on toward where it is going
+  if (p.up > 0 && dFrom > 60 && dTo > 60 && turn(p.track, bearing(p, to)) > 100) return false;
+  return true;
+}
+
 const flightName = (c: string) => { const m = /^([A-Z]{3})(\d.*)$/.exec(c); return m && AIRLINES[m[1]] ? `${AIRLINES[m[1]]} ${m[2]}` : c; };
 /** what the commonest type codes stand for */
 const PLANE_TYPES: Record<string, string> = { B737: 'Boeing 737-700', B738: 'Boeing 737-800', B739: 'Boeing 737-900', B38M: 'Boeing 737 MAX 8', B39M: 'Boeing 737 MAX 9', B752: 'Boeing 757-200', B753: 'Boeing 757-300', B763: 'Boeing 767-300', B764: 'Boeing 767-400', B772: 'Boeing 777-200', B77W: 'Boeing 777-300ER', B77L: 'Boeing 777-200LR', B788: 'Boeing 787-8', B789: 'Boeing 787-9', B78X: 'Boeing 787-10', B748: 'Boeing 747-8', B744: 'Boeing 747-400', A319: 'Airbus A319', A320: 'Airbus A320', A321: 'Airbus A321', A20N: 'Airbus A320neo', A21N: 'Airbus A321neo', A332: 'Airbus A330-200', A333: 'Airbus A330-300', A339: 'Airbus A330-900', A343: 'Airbus A340-300', A346: 'Airbus A340-600', A359: 'Airbus A350-900', A35K: 'Airbus A350-1000', A388: 'Airbus A380', BCS1: 'Airbus A220-100', BCS3: 'Airbus A220-300', E170: 'Embraer 170', E75L: 'Embraer 175', E75S: 'Embraer 175', E190: 'Embraer 190', CRJ2: 'CRJ200', CRJ7: 'CRJ700', CRJ9: 'CRJ900', C172: 'Cessna 172', PC12: 'Pilatus PC-12' };
@@ -101,7 +148,8 @@ export class LiveFeeds {
   }
 
   /** What each plane is, as far as it says. */
-  readonly planeInfo = new Map<string, { type: string; knots: number; track: number }>();
+  /** `call`: the callsign it broadcasts, like DAL1234 */
+  readonly planeInfo = new Map<string, { type: string; knots: number; track: number; call: string; at: Flying }>();
   private async planes() {
     const r = await fetch(`${RELAY}/planes`);
     if (!r.ok) throw new Error(`planes: ${r.status}`);
@@ -116,11 +164,40 @@ export class LiveFeeds {
       const ahead = up || (a.gs ?? 0) > 45 ? ((a.gs ?? 0) * 0.5144) / metersPerWorld(latToY(a.lat)) : 0, late = ahead * ((a.seen_pos ?? 0) + age), x0 = lonToX(a.lon) + hx * late, y0 = latToY(a.lat) + hy * late, x = x0 + hx * ahead * span, y = y0 + hy * ahead * span;
       const label = flightName(a.flight?.trim() || a.r || a.hex), o = this.data.vehicles.get(id), vx1 = hx * ahead, vy1 = hy * ahead, there = o && flown(o, now), was = there && Math.hypot(there.x - x0, there.y - y0) < 1.5e-4 ? there : { x: x0, y: y0, vx: vx1, vy: vy1, up };
       this.data.vehicles.set(id, { id, kind: 'plane', label, route: '', trip: '', stop: '', up, x, y, fx: was.x, fy: was.y, t0: now, t1: now + span, hx, hy, course: { vx0: was.vx, vy0: was.vy, vx1, vy1, up0: was.up } });
-      this.planeInfo.set(id, { type: (a.desc ?? PLANE_TYPES[a.t ?? ''] ?? a.t ?? '').replace(/[A-Z]{4,}/g, (w) => w[0] + w.slice(1).toLowerCase()), knots: a.gs ?? 0, track });
+      const before = this.planeInfo.get(id);
+      this.planeInfo.set(id, { type: (a.desc ?? PLANE_TYPES[a.t ?? ''] ?? a.t ?? '').replace(/[A-Z]{4,}/g, (w) => w[0] + w.slice(1).toLowerCase()), knots: a.gs ?? 0, track, call: a.flight?.trim().toUpperCase() ?? '', at: { lat: a.lat, lon: a.lon, up, track, climb: before && before.at.up > 0 && up > 0 ? up - before.at.up : null } });
       seen.add(id);
     }
     for (const [k, v] of this.data.vehicles) if (v.kind === 'plane' && !seen.has(k)) { this.data.vehicles.delete(k); this.planeInfo.delete(k); }
     this.data.planes = now;
+  }
+
+  /**
+   * Where a flight is scheduled to fly from and to, looked up by its callsign at adsbdb.com (free,
+   * no key, open to any site). The feed itself doesn't say, and the answer is the usual route for
+   * that flight number, not today's plan. Only airline callsigns (three letters, then a number)
+   * are looked up; an unknown one is remembered as unknown, a failed lookup is tried again later.
+   */
+  private routes = new Map<string, Promise<FlightRoute | null>>();
+  route(call: string): Promise<FlightRoute | null> {
+    if (!/^[A-Z]{3}\d[A-Z0-9]{0,4}$/.test(call)) return Promise.resolve(null);
+    let p = this.routes.get(call);
+    if (!p) {
+      p = fetch(`https://api.adsbdb.com/v0/callsign/${call}`).then(async (r) => {
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error(`route: ${r.status}`);
+        const f = ((await r.json()) as { response?: { flightroute?: AdsbdbRoute } }).response?.flightroute;
+        if (!f?.origin || !f.destination) return null;
+        const end = (a: AdsbdbAirport) => ({ place: a.municipality || a.name || a.iata_code || a.icao_code || '', code: a.iata_code || a.icao_code || '', lat: Number(a.latitude), lon: Number(a.longitude) });
+        const from = end(f.origin), to = end(f.destination);
+        // without the airports' places the route can't be checked against the plane, so it isn't shown
+        if (![from.lat, from.lon, to.lat, to.lon].every(Number.isFinite)) return null;
+        return { from, to, airline: f.airline?.name ?? '' };
+      });
+      p.catch(() => this.routes.delete(call));
+      this.routes.set(call, p);
+    }
+    return p;
   }
 
   // ------------------------------------------------------------ upcoming stops, on demand

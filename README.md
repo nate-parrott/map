@@ -1,7 +1,7 @@
 # Clay Map
 
 An illustrated, clay-style 3D map of New York and San Francisco, baked from OpenStreetMap and drawn by a small custom engine.
-New York is at `/` and `/nyc`, San Francisco at `/sf`.
+New York is at `/` and `/nyc`, San Francisco at `/sf`. San Francisco is left out of the city menu (`listed` in `src/shared/cities.ts`), so only its address opens it.
 
     npm install
     npm run fetch    # OSM vector tiles (Protomaps, ~180 MB), borough outlines, MTA + NYC Ferry GTFS → data/
@@ -45,12 +45,16 @@ tile-level swaps don't pop. Buildings hang off the middle of their street front,
 On screen, sizes follow the zoom with a short lag (`EASE` in `renderer.ts`), which fades out as buildings reach true scale.
 
 How many buildings show is a share that rises with zoom (`share` in `pipeline/city.ts`), raised where a neighbourhood has few,
-large buildings so Midtown doesn't look emptier than Bed-Stuy (`weight` in `placement`). Nothing stands before z12.5: the widest views belong to the landmarks. From there to z14 the gaps are filled
+large buildings so Midtown doesn't look emptier than Bed-Stuy (`weight` in `placement`). Landmarks, venues and stations can be moved
+without a bake: `src/shared/overrides.ts` sets a place's zoom by its id (press K over it to copy the id), hides it, and fills the gaps:
+where nothing stands within `room` px, a place may come up to `ahead` zoom levels early, small at first (`engine/density.ts`).
+A change to that file on `main` publishes the page by itself, like one to `cities.ts`. `npx tsx tools/check-density.ts` tests it. Nothing stands before z12.5: the widest views belong to the landmarks. From there to z14 the gaps are filled
 with small cover: ordinary buildings at about half size, which reach full size by z15.6. Streets only the next level has fade in
-before the swap.
+before the swap. While finer tiles are on their way, the finest ones already loaded stand in for them, square by square
+(`fill` in `engine/tiles.ts`; `npx tsx tools/check-tiles.ts` tests it).
 
-San Francisco differs in two ways, both switches in `src/shared/cities.ts`. `rise`: buildings come up out of the ground over a moment
-instead of growing with the zoom (`growth.ts`). `hills`: the ground has height, read from the terrain tiles in `public/terrain` by the
+Two switches in `src/shared/cities.ts` set how a city behaves. `rise` (both cities): buildings come up out of the ground and fade in over
+a moment instead of growing with the zoom (`growth.ts`). `hills` (San Francisco): the ground has height, read from the terrain tiles in `public/terrain` by the
 camera and the vertex shaders alike (`elevation.ts`, `elevation.wgsl`), and exaggerated further out. `?flat` turns the hills off.
 `npx tsx tools/check-growth.ts` and `tools/check-terrain.ts` test them.
 
@@ -79,11 +83,14 @@ Cloudflare Worker at map-feeds.nateparrott.com (`npm run deploy:relay`). The Sta
 half-hourly timetable. Weather is Open-Meteo. Planes come from [adsb.lol](https://www.adsb.lol) (ODbL) through the
 same relay, for New York only: one Durable Object asks at most every 30 s and stays within the key's 1,000 requests a day
 (`wrangler secret put ADSBLOL_KEY -c relay/wrangler.jsonc`). Without an answer, and in San Francisco, planes are made up,
-as sailboats and birds always are. Useful URL params:
+as sailboats and birds always are. A tapped plane's card asks [adsbdb](https://www.adsbdb.com) (free, no key, open to any
+page) where its flight number usually flies from and to (`route` in `src/app/live.ts`). Flight numbers get reused, so the route
+shows only while the plane is where that flight would be (`routeFits`; `npx tsx tools/check-routes.ts` tests it). Useful URL params:
 `time=day|golden|night`, `weather=clear|cloudy|rain|snow|fog`, `nolive`, `still`.
 
 Zoomed out, trains are drawn far larger than life. Where they would run into each other only one shows; the others leave a
-dark slot on their line (`Crowd` in `src/engine/trains.ts`, `berth.wgsl`), which can be tapped like the train.
+dark slot on their line (`Crowd` in `src/engine/trains.ts`, `berth.wgsl`), which can be tapped like the train. Wider out
+than z12 only two trains show, out where no place is drawn near them (`pickFew` in `src/engine/life.ts`).
 
 `npx tsx tools/coplanar.ts` finds z-fighting in the models.
 

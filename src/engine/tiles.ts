@@ -2,6 +2,7 @@ import type { Buffer, Device } from '../gfx/device.ts';
 import { INSTANCE_STRIDE, TILE_MAGIC, type MapManifest, type TileHeader } from '../shared/format.ts';
 import type { Camera } from './camera.ts';
 import type { Mat4 } from './math.ts';
+import { outdoors } from './outdoors.ts';
 
 export type TileRun = { proto: number; cell: number; offset: number; births: Float32Array };
 export type Tile = {
@@ -13,6 +14,8 @@ export type Tile = {
   fillV?: Buffer; fillI?: Buffer; edgeV?: Buffer; edgeI?: Buffer; lineV?: Buffer; lineI?: Buffer; inst?: Buffer;
   /** what `inst` holds, for pointing at things: 12 floats each, see bake.ts */
   things?: Float32Array;
+  /** for each of head.pois, whether it stands in a park or other green (see outdoors.ts) */
+  outdoors?: boolean[];
 };
 /** A tile to draw, all of it or the square of it that stands in for a finer tile still on its way (`n` squares to a side, this one at `x`, `y`). */
 export type Part = { t: Tile; n: number; x: number; y: number };
@@ -95,14 +98,17 @@ export class TileSet {
     };
     const want = (t: Tile, priority: number) => { if (t.state === 'idle' && t.lastUsed !== this.frame) { t.priority = priority; this.wanted.push(t); } t.lastUsed = this.frame; };
     const draw = (t: Tile, n = 1, x = 0, y = 0) => { if (t.lastDrawn !== this.frame) this.visible.push(t); t.lastUsed = t.lastDrawn = this.frame; this.parts.push({ t, n, x, y }); };
-    /** Anything loaded that belongs on screen here? Looks `depth` levels past the tiles that are wanted. */
-    const some = (t: Tile, depth: number): boolean => inView(t) && (wantsChildren(t) ? t.children.some((c) => some(c, depth)) : t.state === 'ready' || (depth > 0 && t.children.some((c) => some(c, depth - 1))));
-    // What is on screen stays: a tile still loading leaves only its own square to the coarser tile `under` it.
+    /**
+     * Anything loaded that belongs on screen here, this tile included? Looks `depth` levels past the tiles that are wanted.
+     * (A tile that is ready counts even when finer ones are wanted: zooming in, it stands in for them rather than its own parent.)
+     */
+    const some = (t: Tile, depth: number): boolean => inView(t) && (t.state === 'ready' || (wantsChildren(t) ? t.children.some((c) => some(c, depth)) : depth > 0 && t.children.some((c) => some(c, depth - 1))));
+    // What is on screen stays: a tile still loading leaves only its own square to the nearest coarser tile `under` it that is ready.
     const fill = (t: Tile, under: Tile | null, depth: number) => {
       if (!inView(t)) return;
-      const finer = wantsChildren(t);
+      const finer = wantsChildren(t), next = finer ? depth : depth - 1;
       if (!finer && t.state === 'ready') draw(t);
-      else if ((finer || depth > 0) && some(t, depth)) { const u = t.state === 'ready' ? t : under; for (const c of t.children) fill(c, u, finer ? depth : depth - 1); }
+      else if ((finer || depth > 0) && t.children.some((c) => some(c, next))) { const u = t.state === 'ready' ? t : under; for (const c of t.children) fill(c, u, next); }
       else if (t.state === 'ready') draw(t);
       else if (under) { const n = 2 ** (t.z - under.z); draw(under, n, t.x - under.x * n, t.y - under.y * n); }
     };
@@ -140,6 +146,7 @@ export class TileSet {
     const d = this.device;
     t.head = head;
     if (head.fillCount) { t.fillV = d.createBuffer('vertex', sec('fillV')); t.fillI = d.createBuffer('index', sec('fillI')); }
+    if (head.fillCount && head.pois.length) t.outdoors = outdoors(head.pois.map((q) => [q[3], q[4]]), sec('fillV'), sec('fillI'), head.fillCount);
     if (head.edgeCount) { t.edgeV = d.createBuffer('vertex', sec('edgeV')); t.edgeI = d.createBuffer('index', sec('edgeI')); }
     if (head.sections.lineI[1]) { t.lineV = d.createBuffer('vertex', sec('lineV')); t.lineI = d.createBuffer('index', sec('lineI')); }
     const inst = sec('inst');

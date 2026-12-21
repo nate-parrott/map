@@ -3,6 +3,7 @@ import { INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest } from 
 import { metersPerWorld, xToLon, yToLat } from '../shared/geo.ts';
 import { buildingSize, cutMeters, BUILDING_BASE, effectiveMeters, FILLS, GROW_ZOOMS, hexToRgb, leafZoom, LINE_CLASSES, lineWidth, pxPerMeter, SIDEWALK, snug, stops, streetness, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../shared/style.ts';
 import type { City } from '../shared/cities.ts';
+import { OVERRIDES } from '../shared/overrides.ts';
 import { type Camera, project } from './camera.ts';
 import { density, type Elevation, HEIGHT, originX, originY, WIDTH } from './elevation.ts';
 import { clearDay, type Env, grade, light as lightOf } from './env.ts';
@@ -136,7 +137,7 @@ export class Renderer {
     this.mpw = metersPerWorld(manifest.center[1]);
     manifest.models.forEach((m, i) => { if (/^(tree|conifer|bush|graves|umbrella|headstone|obelisk)/.test(m.name)) this.foliage.add(i); if (this.foliage.has(i) || /^(mausoleum|sailboat)$/.test(m.name)) this.props.add(i); if (m.name.startsWith('train')) this.trains.add(i); });
     this.tiles = new TileSet(device, base, manifest);
-    this.scene = new Scene(manifest, city.rise);
+    this.scene = new Scene(manifest, city.rise, OVERRIDES[city.id], this.mpw);
     this.net = new TransitNet(manifest);
     this.life = new Life(manifest, this.net, this.mpw, city.runway);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
@@ -494,7 +495,12 @@ export class Renderer {
       }
       p.setTexture(0, this.shadowTex); p.setTexture(1, this.occlTex);
       p.setTexture(2, this.grainTex);
-      p.setPipeline(rising || this.dyn.some((q) => (q.show ?? 1) < 1) ? this.pipes.rising : this.pipes.model); this.drawModels(p, false);
+      const fading = rising || this.dyn.some((q) => (q.show ?? 1) < 1);
+      // What fades in is see-through, so lay the land's colours down first: otherwise it would fade in
+      // over the water colour the frame was cleared to. The flat map is drawn again over it after the
+      // models, as always, and that covers what reaches below ground.
+      if (fading && !hills) { p.setPipeline(this.pipes.fill); for (const { t, d } of tileDraws) if (t.fillV) { this.bind(p, d); p.setVertexBuffer(0, t.fillV); p.setIndexBuffer(t.fillI!, 'uint32'); p.drawIndexed(t.head!.fillCount); } }
+      p.setPipeline(fading ? this.pipes.rising : this.pipes.model); this.drawModels(p, false);
       if (!hills) paint(p);
       if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); }
       if (!film) names(p);
@@ -560,6 +566,8 @@ export class Renderer {
     dyn.length = 0;
     const near = (x: number, y: number, r: number) => this.near(vp, cam, x, y, r);
     const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true }); };
+    // where places stand this frame, world px, so the few trains shown wide out keep clear of them
+    const busy: number[] = [];
     for (const n of this.scene.nodes) {
       const d = n.data;
       n.seen = false;
@@ -585,12 +593,14 @@ export class Renderer {
       for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
       const [sx, sy] = project(vp, x, y, cam.heightAt(x, y), cam.width, cam.height), [, top] = project(vp, x, y, cam.heightAt(x, y) + d.height * unit * rise + n.lift, cam.width, cam.height);
       n.seen = true; n.sx = sx; n.sy = sy; n.top = top; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.85);
+      if (!d.span && n.show > 0.5) busy.push(x, y);
     }
     if (z > 16.2) for (const [mx, my, rot] of this.manifest.entrances) {
       const [x, y] = cam.toWorld(mx, my);
       if (near(x, y, 30)) put(this.entrance, x, y, rot, Math.max(2.6, ppm * 1.4) * Math.min(1, (z - 16.2) / 0.4));
     }
-    this.life.step(cam, env, dt, put, near, this.tiles.visible);
+    const clear = (x: number, y: number, r: number) => { for (let i = 0; i < busy.length; i += 2) if (Math.abs(busy[i] - x) < r && Math.abs(busy[i + 1] - y) < r && Math.hypot(busy[i] - x, busy[i + 1] - y) < r) return false; return true; };
+    this.life.step(cam, env, dt, put, near, this.tiles.visible, clear);
 
     this.layBerths();
     dyn.sort((a, b) => Number(a.airborne) - Number(b.airborne) || a.model - b.model || Number(a.shadow) - Number(b.shadow));

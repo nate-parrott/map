@@ -30,6 +30,8 @@ export type Mover = { id: string; kind: 'train' | 'bus' | 'ferry' | 'plane'; lab
 export type Berth = { x: number[]; y: number[]; width: number; tint: [number, number, number]; hidden: number };
 const SAILS: [number, number, number][] = [[0.84, 0.28, 0.24], [0.18, 0.44, 0.62], [0.96, 0.92, 0.82], [0.25, 0.62, 0.58]];
 const frac = (v: number) => v - Math.floor(v);
+/** a little larger than trains, so they read from up high */
+const planeUnit = (z: number, mpw: number) => 1.2 * Math.max(1.5, pxPerMeter(z, mpw) * 4.5);
 const rnd = (i: number) => frac(Math.sin(i * 127.1 + 3.7) * 43758.547);
 
 export class Life {
@@ -40,6 +42,9 @@ export class Life {
   private passing = new Passing();
   private crowd = new Crowd();
   private known: Trip[] = [];
+  /** the couple of trains shown wider out than z12, and how far each has faded in (0..1) */
+  private few = new Map<string, number>();
+  private chosen = new Set<string>();
   /** metres along each drive, worked out when first seen */
   private runs = new WeakMap<number[], Float64Array>();
   private strips: { x0: number; y0: number; x1: number; y1: number }[] = [];
@@ -60,7 +65,8 @@ export class Life {
     this.strips = [...by.values(), { x0: lonToX(beyond[0][0]), y0: latToY(beyond[0][1]), x1: lonToX(beyond[1][0]), y1: latToY(beyond[1][1]) }];
   }
 
-  step(cam: Camera, env: Env, dt: number, put: Put, visible: (x: number, y: number, r: number) => boolean, tiles: Tile[]) {
+  /** `clear`: no place is drawn within `r` px of this world px spot */
+  step(cam: Camera, env: Env, dt: number, put: Put, visible: (x: number, y: number, r: number) => boolean, tiles: Tile[], clear: (x: number, y: number, r: number) => boolean = () => true) {
     const t = env.time, z = cam.zoom, ws = cam.worldSize, mpw = this.mpw, night = nightness(env);
     this.drawn = []; this.berths = [];
     const place = (x: number, y: number) => cam.toWorld(x, y);
@@ -74,14 +80,18 @@ export class Life {
     // ---- trains, riding the drawn ribbons
     const now = this.live.now();
     if (this.live.trips !== this.known) { this.known = this.live.trips; this.pacer.forget(new Set(this.known.map((q) => q.id))); }
-    if (z > 12 && this.show.vehicles) {
-      const grow = Math.min(1, (z - 12) / 0.4), u = trainUnit(z) * grow, cars = z < 13.6 ? 2 : z < 15.6 ? 3 : 4, width = stops(TRANSIT_WIDTH, z) * 1.02, len = (CAR * u) / ws;
-      const out: (Cars & { trip: Trip; berth: Berth })[] = [];
+    // Every train from z12; wider out, only a couple, out where no place is drawn (see `few`).
+    if (z > 10.6 && this.show.vehicles) {
+      const grow = Math.max(0, Math.min(1, (z - 12) / 0.4)), u = trainUnit(z), cars = z < 13.6 ? 2 : z < 15.6 ? 3 : 4, width = stops(TRANSIT_WIDTH, z) * 1.02, len = (CAR * u) / ws;
+      const out: (Cars & { trip: Trip; berth: Berth; k: number })[] = [], heads: { id: string; x: number; y: number }[] = [];
       for (const trip of this.live.trips) {
         const at = this.pacer.step(trip, now);
         if (at === null || !this.net.locate(trip, at, cars, len, this.spots)) continue;
         const [hx, hy] = place(this.spots[0].x, this.spots[0].y);
         if (!visible(hx, hy, CAR * u * cars)) continue;
+        heads.push({ id: trip.id, x: hx, y: hy });
+        const k = Math.max(grow, this.few.get(trip.id) ?? 0);
+        if (k <= 0 && grow < 1) continue;
         const tint = hex(this.net.routes.get(this.net.canon(trip.route))?.color ?? '#9a9ea3'), berth: Berth = { x: [], y: [], width: Math.max(width * 1.35, 1.45 * u), tint, hidden: 0 };
         const c = { trip, berth, id: trip.id, n: cars, x: new Float64Array(cars), y: new Float64Array(cars), tx: new Float64Array(cars), ty: new Float64Array(cars), off: new Float64Array(cars), up: new Float64Array(cars) };
         this.spots.forEach((s, i) => { const [x, y] = place(s.x, s.y); c.x[i] = x + s.ox * width; c.y[i] = y - s.oy * width; c.tx[i] = s.hx; c.ty[i] = -s.hy; });
@@ -89,22 +99,23 @@ export class Life {
         this.net.locate(trip, at, bits, (len * cars) / bits, this.spots);
         for (const s of this.spots) { const [x, y] = place(s.x, s.y); berth.x.push(x + s.ox * width); berth.y.push(y - s.oy * width); }
         this.berths.push(berth);
-        out.push(c);
+        out.push({ ...c, k });
       }
+      if (grow < 1) this.pickFew(heads, cam, dt, clear); else { this.few.clear(); this.chosen.clear(); }
       const shown = this.crowd.step(out, 2.5 * u, CAR * u, dt, this.selected, z > 15.4), above = out.filter((c) => shown.get(c.id)! > 0);
       this.passing.step(above, 2.5 * u, CAR * u, dt);
       for (const c of out) {
-        const size = u * shown.get(c.id)!;
-        c.berth.hidden = 1 - shown.get(c.id)!;
+        const size = u * c.k * shown.get(c.id)!;
+        c.berth.hidden = 1 - c.k * shown.get(c.id)!;
         const r = this.net.routes.get(this.net.canon(c.trip.route)), tint = c.berth.tint, sunk = this.crowd.sunk(c.id), at: number[] = [];
         for (let i = 0; i < cars; i++) at.push(c.x[i] + c.ty[i] * c.off[i], c.y[i] - c.tx[i] * c.off[i]);
-        const look = pick(c.id, at[0], at[1], CAR * u * 0.8);
+        const look = pick(c.id, at[0], at[1], CAR * u * c.k * 0.8);
         for (let i = 0; i < cars; i++) {
           // each car turns with the bend it makes around the other train
           const end = i === cars - 1, lean = Math.atan2(c.off[Math.max(0, i - 1)] - c.off[Math.min(cars - 1, i + 1)], CAR * u * (i === 0 || end ? 1 : 2));
           put(this.ids[z < 13.4 ? 'train-far' : i === 0 || end ? 'train-cab' : 'train-car'], at[i * 2], at[i * 2 + 1], Math.atan2(c.ty[i], c.tx[i]) - lean + (end ? Math.PI : 0), size, { tint, lift: 0.8 + c.up[i], front: 253, ...look });
         }
-        this.drawn.push({ id: c.id, kind: 'train', label: `${r?.name ?? c.trip.route} train`, route: r?.id ?? '', x: at[0], y: at[1], top: 3.6 * size + c.up[0], reach: CAR * u * (sunk ? 0.4 : 0.6), cars: at, sunk });
+        this.drawn.push({ id: c.id, kind: 'train', label: `${r?.name ?? c.trip.route} train`, route: r?.id ?? '', x: at[0], y: at[1], top: 3.6 * size + c.up[0], reach: CAR * u * c.k * (sunk ? 0.4 : 0.6), cars: at, sunk });
       }
     }
     // ---- a few cars, once you are down among the streets
@@ -167,15 +178,15 @@ export class Life {
     }
     // ---- planes: the real ones where the feed can be had, otherwise made up ones using the real runways
     const real = now - this.live.planes < 90;
-    if (real && this.show.vehicles && z > 10.9) for (const v of this.live.vehicles.values()) {
+    if (real && this.show.vehicles && z > 10.6) for (const v of this.live.vehicles.values()) {
       if (v.kind !== 'plane') continue;
       const p = flown(v, now), [x, y] = place(p.x, p.y), up = 1 + 150 * (1 - Math.exp(-p.up / 7000)), taxi = Math.hypot(p.vx, p.vy) * mpw < 12;
       if (!visible(x, y, 180)) continue;
-      const u = Math.max(1.5, pxPerMeter(z, mpw) * 4.5);
+      const u = planeUnit(z, mpw);
       put(this.ids.plane, x, y, taxi ? heading(v.hx, v.hy) : heading(p.vx, p.vy), u, { lift: up, airborne: p.up > 0, mark: v.id === this.selected ? 0.2 : 0 });
       this.drawn.push({ id: v.id, kind: 'plane', label: v.label, route: '', x, y, up, top: 0, reach: 3.5 * u, cars: [x, y] });
     }
-    if (!real && this.show.wildlife && z > 10.9) this.strips.forEach((s, i) => {
+    if (!real && this.show.wildlife && z > 10.6) this.strips.forEach((s, i) => {
       const L = Math.hypot(s.x1 - s.x0, s.y1 - s.y0), ux = (s.x1 - s.x0) / L, uy = (s.y1 - s.y0) / L, period = 46;
       for (const k of [0, 0.5]) {
         const p = frac(t / period + i * 0.31 + k), leaving = k === 0;
@@ -185,7 +196,7 @@ export class Life {
         const [x, y] = place(ox + ux * dir * d, oy + uy * dir * d);
         if (!visible(x, y, 150)) continue;
         const fade = Math.min(1, (1 - q) * 6, 0.25 + q * 20);
-        put(this.ids.plane, x, y, heading(ux, uy), Math.max(1.5, pxPerMeter(z, mpw) * 4.5) * fade, { lift: 1 + Math.min(150, climb * 260), airborne: climb > 0.02 });
+        put(this.ids.plane, x, y, heading(ux, uy), planeUnit(z, mpw) * fade, { lift: 1 + Math.min(150, climb * 260), airborne: climb > 0.02 });
       }
     });
     // ---- clouds: each has its own place over the city and only drifts with the wind, so
@@ -200,6 +211,27 @@ export class Life {
         if (!visible(x, y, 220)) continue;
         put(this.ids[rnd(k + 5) < 0.5 ? 'cloud-a' : 'cloud-b'], x, y, rnd(k + 6) * 0.9 - 0.45, 5.4 * big * 2 ** ((z - 12.4) * 0.4) * Math.min(1, show), { lift: 130 + big * 30, airborne: true, shadow: false });
       }
+    }
+  }
+  /**
+   * Wider out than z12 only a couple of trains show, and only where no place is drawn near them:
+   * a train keeps its place while it stays clear, and new ones are picked near the middle of the
+   * view and well apart. Each fades in and out rather than popping.
+   */
+  private pickFew(heads: { id: string; x: number; y: number }[], cam: Camera, dt: number, clear: (x: number, y: number, r: number) => boolean) {
+    const MAX = 2, near = Math.min(cam.width, cam.height) * 0.42, apart = Math.min(cam.width, cam.height) * 0.3;
+    const at = new Map(heads.map((h) => [h.id, h]));
+    for (const id of this.chosen) { const h = at.get(id); if (!h || !clear(h.x, h.y, 60)) this.chosen.delete(id); }
+    if (this.chosen.size < MAX) {
+      const free = heads.filter((h) => !this.chosen.has(h.id) && Math.hypot(h.x, h.y) < near && clear(h.x, h.y, 90)).sort((a, b) => (a.id < b.id ? -1 : 1));
+      for (const h of free) {
+        if (this.chosen.size >= MAX) break;
+        if ([...this.chosen].every((id) => { const o = at.get(id)!; return Math.hypot(o.x - h.x, o.y - h.y) > apart; })) this.chosen.add(h.id);
+      }
+    }
+    for (const id of new Set([...this.few.keys(), ...this.chosen])) {
+      const v = Math.max(0, Math.min(1, (this.few.get(id) ?? 0) + ((this.chosen.has(id) ? 1 : -1) * dt) / 400));
+      if (v <= 0 && !this.chosen.has(id)) this.few.delete(id); else this.few.set(id, v);
     }
   }
   private traffic(z: number, t: number, tiles: Tile[], place: (x: number, y: number) => [number, number], put: Put, visible: (x: number, y: number, r: number) => boolean) {

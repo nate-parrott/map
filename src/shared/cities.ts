@@ -7,6 +7,8 @@ export type City = {
   id: CityId; name: string;
   /** Its address, from the top of the site; '' is the front page. Without a city there, the front page is a 404. */
   path: string;
+  /** offered in the city menu; one that isn't still opens at its address */
+  listed: boolean;
   /** where the map opens, and at what zoom on a computer and on a phone */
   center: { lon: number; lat: number }; zoom: [desk: number, phone: number];
   /** z15 tiles in here feed individual buildings and trees */
@@ -30,18 +32,18 @@ export type City = {
 };
 export const CITIES: Record<CityId, City> = {
   nyc: {
-    id: 'nyc', name: 'New York', path: 'nyc',
+    id: 'nyc', name: 'New York', path: 'nyc', listed: true,
     center: { lon: -73.9795, lat: 40.6695 }, zoom: [15, 14.6],
     detail: { west: -74.265, south: 40.49, east: -73.69, north: 40.925 },
     blurb: 'New York as a little clay model, with its real trains, buses, ferries, planes and weather.',
     timeZone: 'America/New_York', credits: ['MTA', 'NYC Ferry', ['adsb.lol', 'https://www.adsb.lol']],
     stations: { under: 'Subway station', elevated: 'Elevated station', cut: 'Open-cut station', ferry: 'Ferry landing' },
-    live: true, hills: false, rise: false,
+    live: true, hills: false, rise: true,
     runway: [[-74.18, 40.6777], [-74.1665, 40.705]],
     locality: (borough, lon, lat) => /jersey/i.test(borough) || (lon < -74.03 && lat > 40.66) ? 'NJ' : `${/manhattan/i.test(borough) ? 'New York' : borough}, NY`,
   },
   sf: {
-    id: 'sf', name: 'San Francisco', path: 'sf',
+    id: 'sf', name: 'San Francisco', path: 'sf', listed: false,
     center: { lon: -122.422, lat: 37.776 }, zoom: [12.7, 13],
     detail: { west: -122.525, south: 37.702, east: -122.35, north: 37.838 },
     blurb: 'San Francisco as a little clay model, with its real hills, Muni and BART lines, and weather.',
