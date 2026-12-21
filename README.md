@@ -31,7 +31,7 @@ or a binary at `tools/bin/naga-cli/bin/naga`). Output in `src/shaders/generated`
 | `pipeline/drives` | Stretches of named street (one-way aware) that cars are drawn along close in |
 | `pipeline/commerce`, `enrich` | Shopping streets, small businesses, websites, link pictures |
 | `pipeline/placement` | Works chunk by chunk. Picks representative buildings, trees and boats; collision-free at exaggerated size at every zoom |
-| `pipeline/clay`, `pipeline/models` | Modelling kit (soft bevels, ray-traced AO), nine-slice buildings, venue pins (`pins`, and `trades` for the everyday ones: bodega, doctor, gas station…), stations, vehicles; landmarks in `models/nyc` and `models/sf` |
+| `pipeline/clay`, `pipeline/models` | Modelling kit (soft bevels, ray-traced AO), nine-slice buildings, venue pins (`pins`, and `trades` for the everyday ones: bodega, doctor, gas station…), stations, vehicles; landmarks and local building types in `models/nyc` and `models/sf` |
 | `pipeline/content`, `content/{nyc,sf}` | Neighbourhoods, landmark cards and venues (edit the JSON, re-bake); search index |
 | `src/gfx` | GPU abstraction + WebGL2 backend |
 | `src/engine` | Camera, tiles, renderer, labels; `scene` (tappable things), `transit` (routing, train positions), `trains` (smooth pacing between feed updates, trains passing each other), `life` (vehicles, boats, birds, planes, clouds), `env` (light and weather). No DOM and no WebGL. |
@@ -57,6 +57,15 @@ Two switches in `src/shared/cities.ts` set how a city behaves. `rise` (both citi
 a moment instead of growing with the zoom (`growth.ts`). `hills` (San Francisco): the ground has height, read from the terrain tiles in `public/terrain` by the
 camera and the vertex shaders alike (`elevation.ts`, `elevation.wgsl`), and exaggerated further out. `?flat` turns the hills off.
 `npx tsx tools/check-growth.ts` and `tools/check-terrain.ts` test them.
+
+## Which building stands where
+
+In New York each building is matched to its tax lot in the city's records (PLUTO, `data/nyc/lots.csv`, from `npm run fetch`): what it is, when it was
+built, whether it touches its neighbours. `survey` in `pipeline/stock.ts` does the matching, `dress` picks a model and its colours: capes, colonials,
+Tudors and porch-front Victorians; federal, brownstone, bow-front and wooden rows; tenements and court walk-ups; prewar and Art Deco apartment houses;
+white-brick slabs and public housing; new infill, condos and towers; cast iron, lofts, workshops, depots (`models/nyc/buildings.ts`). Which ones stand
+first in the wide views is dealt out kind by kind, so every area shows its true mix. San Francisco, New Jersey and lots without a record go by size
+(`makeBuilding`).
 
 ## Businesses and their buildings
 

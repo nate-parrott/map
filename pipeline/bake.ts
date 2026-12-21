@@ -16,6 +16,7 @@ import { detailTiles, inCity, levelTiles } from './coverage.ts';
 import { type Drive, findDrives } from './drives.ts';
 import { loadTile, type Pt, signedArea, type SourceTile } from './osm.ts';
 import { type Building, face, hash2, makeBuilding, type Instance, placeLevel, type PlacedLandmark, Places, type PlacedPin, RoadIndex, USE } from './placement.ts';
+import { survey } from './stock.ts';
 import { arriving, crossings, streetNames } from './streets.ts';
 import { csv, loadTransit } from './transit.ts';
 
@@ -87,6 +88,7 @@ for (const { x: tx, y: ty } of detailTiles()) {
     buildings.push(b);
   }
 }
+if (CITY.id === 'nyc') log(`${survey(buildings, MPW)} of ${buildings.length} buildings found in the city's records`);
 // The walls around Times Square wear lit signs: everything that looks onto Broadway or Seventh from 42nd Street to 49th.
 if (CITY.id === 'nyc') {
   const a: Pt = [lonToX(-73.98685), latToY(40.7557)], b: Pt = [lonToX(-73.9841), latToY(40.7607)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
@@ -260,7 +262,10 @@ transit.stations.forEach((s, station) => {
   want.push({ id: s.id, kind: 'station', name: s.name, model, x: s.p[0], y: s.p[1], rot, rank, height: bounds[model].hi[2], radius: 4, scale: TUNE.stationSize[s.kind], unitMeters: 0, span: 0, station, floor: (s.kind === 'cut' && TUNE.cuts) || TUNE.stations[rank - 1] });
 });
 // A venue takes over the real building it is in, dressed in whatever that block is built of.
-const BASE_OF: Record<string, string> = { brownstone: 'venue-row', bay: 'venue-row', shop: 'venue-brick', shopRow1: 'venue-row', shopRow2: 'venue-row', shopRow3: 'venue-row', shopBrick1: 'venue-brick', shopBrick2: 'venue-brick', shopBrick3: 'venue-brick', shopMid1: 'venue-stone', shopMid2: 'venue-stone', lowrise: 'venue-brick', midrise: 'venue-stone', slabTower: 'venue-brick', stoneTower: 'venue-stone', glassTower: 'venue-tower', houseRed: 'venue-house', houseBlue: 'venue-house', houseBrown: 'venue-house', warehouse: 'venue-ware', factory: 'venue-ware', stripmall: 'venue-ware' };
+const BASE_OF: Record<string, string> = { brownstone: 'venue-row', bay: 'venue-row', shop: 'venue-brick', shopRow1: 'venue-row', shopRow2: 'venue-row', shopRow3: 'venue-row', shopBrick1: 'venue-brick', shopBrick2: 'venue-brick', shopBrick3: 'venue-brick', shopMid1: 'venue-stone', shopMid2: 'venue-stone', lowrise: 'venue-brick', midrise: 'venue-stone', slabTower: 'venue-brick', stoneTower: 'venue-stone', glassTower: 'venue-tower', houseRed: 'venue-house', houseBlue: 'venue-house', houseBrown: 'venue-house', warehouse: 'venue-ware', factory: 'venue-ware', stripmall: 'venue-ware',
+  cape: 'venue-house', capeRed: 'venue-house', colonial: 'venue-house', colonialGreen: 'venue-house', tudor: 'venue-house', victorian: 'venue-house', victorianRed: 'venue-house', victorianBlue: 'venue-house', bungalow: 'venue-house', semi: 'venue-row', twin: 'venue-house', twinBlue: 'venue-house', federal: 'venue-row', rowBrick: 'venue-row', woodRow: 'venue-row',
+  tenement: 'venue-brick', tenementShop1: 'venue-brick', tenementShop2: 'venue-brick', walkup: 'venue-brick', walkupShop: 'venue-brick', prewar: 'venue-brick', prewarShop: 'venue-brick', deco: 'venue-stone', prewarTower: 'venue-stone', whiteBrick: 'venue-brick', projects: 'venue-brick', gardenApts: 'venue-brick',
+  infill: 'venue-brick', infillShop: 'venue-brick', condo: 'venue-tower', condoTower: 'venue-tower', castIron: 'venue-stone', castIronShop: 'venue-stone', loft: 'venue-ware', loftShop: 'venue-ware', workshop: 'venue-ware', workshopBlue: 'venue-ware', depot: 'venue-ware' };
 const CELL = 100 * M, byCell = new Map<string, Building[]>();
 for (const b of buildings) { const k = `${Math.floor(b.x / CELL)},${Math.floor(b.y / CELL)}`, a = byCell.get(k); if (a) a.push(b); else byCell.set(k, [b]); }
 const tally: Record<string, number> = {};

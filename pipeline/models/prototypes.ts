@@ -22,14 +22,14 @@ export const body = (c: Clay, w: number, d: number, h: number, bevel = 0.4, glas
   c.box(w, d, 0, h, { bevel, glass });
   c.slice = false;
 };
-const waterTower = (c: Clay, x: number, y: number, z: number, s = 1) => c.at(x, y, z, () => {
+export const waterTower = (c: Clay, x: number, y: number, z: number, s = 1) => c.at(x, y, z, () => {
   c.scale(s);
   c.color('#6b4a38');
   for (const [a, b] of [[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]]) c.at(a, b, 0, () => c.cyl(0.16, 0, 1.6, { seg: 5, bevel: 0 }));
   c.color('#b07a4e').cyl(1.35, 1.4, 2.4, { seg: 14, bevel: 0.2 });
   c.color('#7a5540').cone(1.5, 3.7, 1.2, 14);
 });
-const parapet = (c: Clay, w: number, d: number, h: number, color: string, tint = 0.0, z = 1) => {
+export const parapet = (c: Clay, w: number, d: number, h: number, color: string, tint = 0.0, z = 1) => {
   // thin rim that reads as a flat roof with an edge
   c.anchor('s', 's', z).color(color, tint);
   const t = 0.55;
@@ -102,7 +102,7 @@ building('shop', [9, 14, 11], (c, w, d, h) => {
 });
 
 // ---- the same buildings on a shopping street: a lit shopfront, a sign and an awning at street level
-const storefront = (c: Clay, w: number, d: number, awning: string, sign: string, o: { h: number; tall?: boolean }) => {
+export const storefront = (c: Clay, w: number, d: number, awning: string, sign: string, o: { h: number; tall?: boolean }) => {
   const h = o.h;
   c.color('#4a3f3c').anchor('s', -1, 0).at(0, -d / 2 - 0.05, 0, () => c.box(w + 0.1, 0.5, 0, h + 1.2, { bevel: 0.08 }));
   c.glow(true).color('#ffe2a6').anchor('s', -1, 0).at(0, -d / 2 - 0.32, 0, () => c.box(w - 1.3, 0.2, 0.6, h - 1.2, { bevel: 0.05 })); c.glow(false);

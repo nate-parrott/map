@@ -13,6 +13,7 @@ import { protoIndex } from './models/prototypes.ts';
 import { Grid } from './raster.ts';
 import type { Line, Pt, SourceTile } from './osm.ts';
 import type { Mooring } from '../src/shared/format.ts';
+import { dress, type Lot } from './stock.ts';
 import type { TransitLine } from './transit.ts';
 
 export type Instance = {
@@ -28,7 +29,7 @@ export type Instance = {
 };
 /** Stations and venues: tall, narrow, and never built over. */
 export type PlacedPin = { x: number; y: number; birth: number; rot: number; /** stands behind its point, like a building */ back: boolean; /** a filling station's lot: ground of its own */ lot?: boolean; /** from street zoom on it is a sign on the building it is in, and takes no ground */ hosted?: boolean };
-export type Building = { x: number; y: number; ax: number; ay: number; w: number; d: number; h: number; area: number; pri: number; use: number; done: boolean; rank: number; notable: boolean; /** on Times Square: wears lit signs */ signs?: boolean; /** how much likelier it is to stand than one in a row of brownstones: where buildings are few and large, each has to do more of the talking */ weight: number; /** 0..1: how much of the city around it is towers */ tall: number; /** set by `face`: class of the street it fronts, and the middle of that front */ cls?: number; fx?: number; fy?: number; /** a venue is in it, whose own little building stands here until street zoom */ hold?: boolean; /** businesses hang their signs on it, so it had better be there */ wanted?: boolean; /** how it stands on the map, once it does */ inst?: Instance };
+export type Building = { x: number; y: number; ax: number; ay: number; w: number; d: number; h: number; area: number; pri: number; use: number; done: boolean; rank: number; notable: boolean; /** on Times Square: wears lit signs */ signs?: boolean; /** how much likelier it is to stand than one in a row of brownstones: where buildings are few and large, each has to do more of the talking */ weight: number; /** 0..1: how much of the city around it is towers */ tall: number; /** set by `face`: class of the street it fronts, and the middle of that front */ cls?: number; fx?: number; fy?: number; /** a venue is in it, whose own little building stands here until street zoom */ hold?: boolean; /** businesses hang their signs on it, so it had better be there */ wanted?: boolean; /** how it stands on the map, once it does */ inst?: Instance; /** what the city's records say about it */ lot?: Lot };
 export const USE = { none: 0, church: 1, temple: 2, school: 3, industrial: 4 };
 export type PlacedLandmark = { x: number; y: number; rot: number; hw: number; hd: number; cx: number; cy: number; rank: number; scale: number; unitMeters: number; birth: number; /** zoom at which it reaches full size */ full: number; span?: number; landmarkIndex: number };
 
@@ -401,10 +402,12 @@ export function makeBuilding(b: Building, s: number): Instance {
   const r = hash2(b.x, b.y), r2 = hash2(b.y * 1.3, b.x * 0.7), hood = hash2(Math.floor(b.x * 9e4), Math.floor(b.y * 9e4));
   const h = b.h, a = b.area;
   let proto: string, tints = TINTS.brick;
+  const known = b.signs || b.use === USE.church || b.use === USE.temple || b.use === USE.school ? null : dress(b, r, r2, hood);
   if (b.signs) { proto = h >= 30 ? (Math.max(w, d) > 44 && h < Math.max(w, d) * 1.6 ? `signBlock${1 + Math.floor(r * 2)}` : `signTower${1 + Math.floor(r * 3)}`) : `signLow${1 + Math.floor(r * 2)}`; tints = TINTS.square; }
   else if (b.use === USE.church) { proto = 'church'; tints = TINTS.church; }
   else if (b.use === USE.temple) { proto = 'temple'; tints = TINTS.stone; }
   else if (b.use === USE.school) { proto = 'school'; tints = TINTS.brick; }
+  else if (known) { proto = known.proto; tints = known.tints; }
   else if (h >= 70) { if (r < 0.5) { proto = 'glassTower'; tints = TINTS.glass; } else { proto = 'stoneTower'; tints = TINTS.stone; } }
   else if (h >= 36) { proto = r < 0.3 ? 'slabTower' : r < 0.5 ? 'stoneTower' : r < 0.62 ? 'glassTower' : 'midrise'; tints = proto === 'glassTower' ? TINTS.glass : proto === 'stoneTower' ? TINTS.stone : TINTS.brick; }
   else if (b.use === USE.industrial || (a > 1100 && h < 14)) { proto = r < 0.28 && a > 300 ? 'factory' : 'warehouse'; tints = TINTS.ware; if (a < 220) proto = 'lowrise'; }
@@ -417,7 +420,7 @@ export function makeBuilding(b: Building, s: number): Instance {
   else if (a < 260 && h < 11) { proto = pick(['houseRed', 'houseBlue', 'houseBrown'], (r + hood) / 2); tints = TINTS.house; }
   else if (h < 7) { proto = 'stripmall'; tints = TINTS.stone; }
   else { proto = 'lowrise'; tints = r2 < 0.35 ? TINTS.stone : TINTS.brick; }
-  if (isShopping(cls) && !b.signs) {
+  if (isShopping(cls) && !b.signs && !known) {
     if (/^(lowrise|stripmall|house)/.test(proto)) { proto = a < 170 ? `shopRow${1 + Math.floor(r * 3)}` : `shopBrick${1 + Math.floor(r * 3)}`; if (tints === TINTS.house || tints === TINTS.stone) tints = r2 < 0.4 ? TINTS.stone : TINTS.brick; }
     else if (/^(midrise|slabTower)/.test(proto)) proto = `shopMid${1 + Math.floor(r * 2)}`;
   }
@@ -428,7 +431,7 @@ export function makeBuilding(b: Building, s: number): Instance {
   return {
     x: b.fx!, y: b.fy!, rot: Math.atan2(ay, ax), birth: s - r * 0.2, proto: protoIndex[proto],
     w: Math.min(w, 150) * 0.985, d: Math.min(d, 150) * 0.985, h: Math.max(h, 5) * (0.965 + r2 * 0.07), scale: 1, tint: t.map((c) => Math.min(255, Math.round(c * v))) as [number, number, number],
-    cols: cl(Math.round(w / (tall ? 4.5 : 2.7)), 2, 9), colsD: cl(Math.round(d / (tall ? 4.5 : 3.4)), 2, 9), rows: cl(Math.round(h / (tall ? 7 : 3.7)), 1, 16),
+    cols: known?.cols ?? cl(Math.round(w / (tall ? 4.5 : 2.7)), 2, 9), colsD: cl(Math.round(d / (tall ? 4.5 : 3.4)), 2, 9), rows: known?.rows ?? cl(Math.round(h / (tall ? 7 : 3.7)), 1, 16),
     seed: Math.floor(r * 255), r: 0, anim: 0,
   };
 }

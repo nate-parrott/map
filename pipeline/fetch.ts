@@ -6,6 +6,7 @@ import { dirname } from 'node:path';
 import { PMTiles } from 'pmtiles';
 import { MAX_SOURCE_LEVEL, type TileId, tileKey } from '../src/shared/region.ts';
 import { CITY } from './city.ts';
+import { LOTS } from './stock.ts';
 import { detailTiles, levelTiles, OUTLINE } from './coverage.ts';
 
 const BUILD = process.argv.find((a) => /^\d{8}$/.test(a)) ?? '20261214';
@@ -65,5 +66,13 @@ if (CITY.id === 'sf') {
     if (!res.ok) throw new Error(`stations: ${res.status}`);
     writeFileSync('data/stations.csv', await res.text());
     console.log('MTA station list downloaded');
+  }
+  if (!existsSync(LOTS)) {
+    // every tax lot (PLUTO): what kind of building is on it, how old, how tall
+    const fields = 'latitude,longitude,lotarea,bldgclass,yearbuilt,numfloors,unitsres,proxcode,starts_with(ownername,"NYC HOUSING AUTH") as nycha';
+    const res = await fetch(`https://data.cityofnewyork.us/resource/64uk-42ks.csv?$limit=2000000&$order=bbl&$where=${encodeURIComponent('latitude is not null and yearbuilt is not null')}&$select=${encodeURIComponent(fields)}`);
+    if (!res.ok) throw new Error(`lots: ${res.status}`);
+    writeFileSync(LOTS, await res.text());
+    console.log('tax lots downloaded');
   }
 }
