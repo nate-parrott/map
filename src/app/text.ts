@@ -36,7 +36,7 @@ const wrap = (text: string, max: number) => {
 const prep = (font: string, spacing: number) => { ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; if ('letterSpacing' in ctx) ctx.letterSpacing = `${spacing}px`; };
 let face = '"Fredoka Variable", ui-rounded, system-ui, sans-serif', size = 1, heavier = 0;
 /** What the map is lettered in: font family, size multiplier, added weight. */
-export function setLettering(f: string, s: number, w: number) { face = f; size = s; heavier = w; }
+export function setLettering(f: string, s: number, w: number) { face = f; size = s; heavier = w; centres.clear(); }
 const weight = (w: number) => Math.max(200, Math.min(900, w + heavier));
 
 export const rasterizeText: TextRasterizer = (label, density, theme) => {
@@ -67,11 +67,43 @@ function bullet(id: string, x: number, y: number, r: number, draw: boolean) {
     ctx.beginPath(); ctx.roundRect(x, y - r, w, r * 2, ferry ? r * 0.6 : r); ctx.fill();
     const n = parseInt((route?.color ?? '#888888').slice(1), 16), lum = ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11;
     ctx.fillStyle = lum > 178 ? '#26252c' : '#fff';
-    ctx.font = `${weight(700)} ${r * (name.length > 1 ? 1.05 : 1.42)}px ${face}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(name, x + w / 2, y + r * 0.07);
+    ctx.font = `${weight(700)} ${r * (name.length > 1 ? 1.05 : 1.42)}px ${face}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    const c = inkCentre(name);
+    ctx.fillText(name, x + w / 2 - c.x, y - c.y);
   }
   return w;
 }
+/**
+ * Where a word's ink sits, from the pen position (left end of the baseline): its height is
+ * centred on the drawn glyphs, not the font's em box, and its width leans a little towards
+ * where the ink actually is, so an L or a J doesn't look pushed to one side of its disc.
+ */
+const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+const centres = new Map<string, { x: number; y: number }>();
+function inkCentre(text: string) {
+  const key = `${ctx.font}|${text}`;
+  let c = centres.get(key);
+  if (c) return c;
+  const m = ctx.measureText(text), left = -m.actualBoundingBoxLeft, right = m.actualBoundingBoxRight, top = -m.actualBoundingBoxAscent, bottom = m.actualBoundingBoxDescent;
+  c = { x: (left + right) / 2, y: (top + bottom) / 2 };
+  // the ink's own balance point, found by drawing the word once
+  const pad = 2, w = Math.ceil(right - left) + pad * 2, h = Math.ceil(bottom - top) + pad * 2;
+  if (w > pad * 2 && h > pad * 2 && w < 400 && h < 400) {
+    probe.canvas.width = w; probe.canvas.height = h;
+    probe.font = ctx.font; probe.textAlign = 'left'; probe.textBaseline = 'alphabetic'; probe.fillStyle = '#000';
+    if ('letterSpacing' in probe) probe.letterSpacing = '0px';
+    probe.fillText(text, pad - left, pad - top);
+    const d = probe.getImageData(0, 0, w, h).data;
+    let sum = 0, sx = 0;
+    for (let i = 3, k = 0; i < d.length; i += 4, k++) { sum += d[i]; sx += d[i] * (k % w); }
+    if (sum > 0) c.x += (sx / sum + 0.5 - pad + left - c.x) * OPTICAL;
+  }
+  centres.set(key, c);
+  return c;
+}
+/** How far the ink's balance point pulls a letter off its box's centre (0: box centre, 1: balance point). */
+const OPTICAL = 0.3;
 /** The disc a train carries on its roof. */
 function trainSign(label: LabelData, scale: number) {
   const r = 7.2 * scale, m = 2.5 * scale, w = bullet(label.routes![0], 0, 0, r, false);
