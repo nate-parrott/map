@@ -12,7 +12,11 @@ export class Haunt {
   /** Called every frame with the map of today. */
   look(r: Renderer, zoom: number) {
     if (this.set) { r.haunt(this.set); return; }
-    if (this.asked || zoom < GHOSTS_FROM - 0.4) return;
+    if (zoom >= GHOSTS_FROM - 0.4) this.fetch();
+  }
+  /** Also for a search, which should find them from anywhere. */
+  fetch() {
+    if (this.asked) return;
     this.asked = true;
     void (async () => {
       const set: GhostSet = await (await fetch(`${this.base}.json`)).json();

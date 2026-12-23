@@ -40,14 +40,14 @@ export class Ui {
   /** 1 while a station is in focus; main eases env.focus toward it */
   focus = 0;
 
-  constructor(private city: City, tiles: string, private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void, private travel: (to: Era | null, open?: string) => void) {
+  constructor(private city: City, tiles: string, private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void, private travel: (to: Era | null, open?: string) => void, private searching: () => void) {
     this.mpw = metersPerWorld(r.manifest.center[1]);
     this.search = this.enter(r, tiles);
     input.onTap = (x, y) => this.tap(x, y);
     input.onDoubleTap = () => clearTimeout(this.pending);
     input.onHover = (x, y, type) => { if (type === 'mouse') this.hover(x, y); };
     $('#map').addEventListener('pointerleave', () => { this.tip.hidden = true; this.mouse = null; });
-    this.box.onfocus = () => { void this.search.load().then(() => this.query()); };
+    this.box.onfocus = () => { this.searching(); void this.search.load().then(() => this.query()); };
     this.box.oninput = () => this.query();
     this.box.onkeydown = (e) => { if (e.key === 'Enter' && this.hits[0]) { this.open(this.hits[0]); this.box.blur(); } if (e.key === 'Escape') this.clearSearch(); };
     $('#clear').onclick = () => this.clearSearch();
@@ -449,7 +449,7 @@ export class Ui {
     if (h.hood) { this.showHood(h.hood); this.go(h.x, h.y, 14.8); return; }
     const n = this.nodeFor(h);
     this.select(n);
-    this.go(h.x, h.y, Math.max(this.cam.zoom, 15.8), n);
+    this.go(h.x, h.y, Math.max(this.cam.zoom, 15.8, n.data.kind === 'ghost' ? n.data.birth + 0.4 : 0), n);
   }
   private asked = '';
   /** The search box names the place in view: a neighbourhood up close, then its borough, then the city. Call once a frame. */

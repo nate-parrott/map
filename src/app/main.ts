@@ -84,7 +84,7 @@ const settings = new Settings(() => { renderer.relabel(); invalidate(); }, (v) =
   invalidate();
 });
 await settings.apply();
-const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to, open) => void travel(to, open));
+const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to, open) => void travel(to, open), () => { if (settings.view.ghosts && !renderer.era) haunt?.fetch(); });
 enter();
 /** What the renderer and the rest of the page need of each other, whichever year is showing. */
 function enter(before?: Env) {
@@ -101,7 +101,7 @@ function enter(before?: Env) {
 }
 let trip = 0;
 /** the year being fetched; the one giving way to another, and how; where to after that */
-let coming: Renderer | null = null, passing: { was: Renderer; passage: Passage } | null = null, onward: Era | null | undefined;
+let coming: Renderer | null = null, passing: { was: Renderer; passage: Passage } | null = null, onward: Era | null | undefined, opening: string | undefined;
 const years = new Years();
 /** To another year, or back to today: the map on screen stays until the other can take its place. */
 async function travel(to: Era | null, open?: string) {
@@ -133,7 +133,8 @@ async function travel(to: Era | null, open?: string) {
   enter(calm ? undefined : was.env);
   renderer.env.time = was.env.time;
   ui.enter(renderer, tilesOf(to));
-  if (open) ui.openId(open);
+  opening = calm ? undefined : open;
+  if (calm && open) ui.openId(open);
   named(to);
   if (to) params.set('year', to.id); else params.delete('year');
   history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
@@ -157,6 +158,8 @@ function pass(dt: number) {
   was.dispose();
   passing = null;
   years.land(renderer.era, city.name);
+  if (opening && onward === undefined) ui.openId(opening);
+  opening = undefined;
   if (onward !== undefined) { const to = onward; onward = undefined; void travel(to); }
   return false;
 }
