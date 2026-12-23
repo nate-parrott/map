@@ -1,7 +1,9 @@
 import '@fontsource-variable/fredoka';
 import './style.css';
 import { Camera } from '../engine/camera.ts';
-import { nightness } from '../engine/env.ts';
+import { type Env, nightness } from '../engine/env.ts';
+import { lerp, smoothstep } from '../engine/math.ts';
+import { Passage } from '../engine/passage.ts';
 import { FULL_QUALITY, Renderer } from '../engine/renderer.ts';
 import { WebGL2Device } from '../gfx/webgl2.ts';
 import { latToY, lonToX, xToLon, yToLat } from '../shared/geo.ts';
@@ -16,6 +18,7 @@ import { Settings } from './settings.ts';
 import { Skies, sunAltitude, type TimeMode, type WeatherMode } from './sky.ts';
 import { configureText, rasterizeText } from './text.ts';
 import { Ui } from './ui.ts';
+import { Years } from './years.ts';
 
 const city = cityAt(location.pathname), tilesOf = (era: Era | null) => `${import.meta.env.BASE_URL}tiles/${city.id}${era ? `-${era.id}` : ''}`;
 const named = (era: Era | null) => { document.title = `${city.name}${era ? ` in ${era.year}` : ''} · Clay Map`; };
@@ -80,49 +83,90 @@ await settings.apply();
 const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to) => void travel(to));
 enter();
 /** What the renderer and the rest of the page need of each other, whichever year is showing. */
-function enter() {
+function enter(before?: Env) {
   const { era } = renderer;
   cam.towers = renderer.towers;
   renderer.tiles.onLoad = invalidate;
   configureText(renderer.net.routes);
   skies.still = !!era;
-  Object.assign(renderer.env, skies.target());
+  if (before) { const { look, ...sky } = before; Object.assign(renderer.env, sky); } // the light goes on from there
+  else Object.assign(renderer.env, skies.target());
   live.stop();
   if (era) renderer.life.show.cars = era.year > 1920;
   else { renderer.life.live = live.data; if (city.live && !params.has('nolive')) live.start(); }
 }
 let trip = 0;
+/** the year being fetched; the one giving way to another, and how; where to after that */
+let coming: Renderer | null = null, passing: { was: Renderer; passage: Passage } | null = null, onward: Era | null | undefined;
+const years = new Years();
 /** To another year, or back to today: the map on screen stays until the other can take its place. */
 async function travel(to: Era | null) {
+  if (passing) { onward = to; passing.passage.hurry(); ui.year(to); return; }
   const mine = ++trip;
-  if (to === renderer.era) { ui.year(); return; }
+  coming?.dispose(); coming = null;
+  if (to === renderer.era) { ui.year(); years.stay(); return; }
   ui.year(to);
-  let next: Renderer | null = null;
+  const forward = (to?.year ?? Infinity) > (renderer.era?.year ?? Infinity);
+  if (!calm) years.set(renderer.era, to);
+  let next: Renderer;
   try {
     next = await build(to, () => {});
+    if (mine !== trip) { next.dispose(); return; }
+    coming = next;
     for (let i = 0; i < 160 && mine === trip && (next.prepare(cam) || !i); i++) await new Promise((r) => setTimeout(r, 50));
   } catch (e) {
     console.warn(e);
-    if (mine === trip) { ui.year(); ui.toast(`${to?.year ?? 'Today'} didn’t load. Try again in a moment.`); }
+    if (mine === trip) { coming = null; ui.year(); years.stay(); ui.toast(`${to?.year ?? 'Today'} didn’t load. Try again in a moment.`); }
     return;
   }
-  if (mine !== trip) { next.dispose(); return; }
-  const before = renderer;
-  next.miniature = before.miniature;
-  next.env.time = before.env.time;
+  if (mine !== trip) return;
+  coming = null;
+  const was = renderer;
+  next.miniature = was.miniature;
+  if (calm) dissolve();
   renderer = next;
   renderer.setQuality(perf.s);
-  enter();
+  enter(calm ? undefined : was.env);
+  renderer.env.time = was.env.time;
   ui.enter(renderer, tilesOf(to));
-  before.dispose();
   named(to);
   if (to) params.set('year', to.id); else params.delete('year');
   history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
+  if (calm) was.dispose();
+  else {
+    renderer.warm(cam, dpr);
+    passing = { was, passage: new Passage(was, renderer, cam.x, cam.y, forward) };
+    skies.race(renderer.env, 2300, forward ? 1 : -1);
+  }
   invalidate();
+}
+/** The next frame of a year giving way to another; false when the old one is gone. */
+function pass(dt: number) {
+  const { was, passage } = passing!, { env } = renderer, { look, focus } = was.env;
+  Object.assign(was.env, env, { look, focus: focus * 0.9 });
+  years.at(passage.part);
+  const more = passage.step(cam, dt), k = smoothstep(0, 1, passage.part);
+  cam.towers = (x, y) => lerp(was.towers(x, y), renderer.towers(x, y), k);
+  if (more) return true;
+  cam.towers = renderer.towers;
+  was.dispose();
+  passing = null;
+  years.land(renderer.era, city.name);
+  if (onward !== undefined) { const to = onward; onward = undefined; void travel(to); }
+  return false;
+}
+/** For those who would rather not see things move: the old picture fades off the new one. */
+function dissolve() {
+  renderer.render(cam, dpr, 0);
+  const old = document.createElement('canvas');
+  old.width = canvas.width; old.height = canvas.height; old.className = 'was';
+  old.getContext('2d')!.drawImage(canvas, 0, 0);
+  canvas.after(old);
+  old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 60, fill: 'both' }).onfinish = () => old.remove();
 }
 
 function apply() {
-  renderer.setQuality(perf.s);
+  renderer.setQuality(perf.s); passing?.was.setQuality(perf.s);
   dpr = perf.ratio; resolution = new Resolution(dpr, perf.s.auto);
   resize();
 }
@@ -143,7 +187,7 @@ function frame(t: number) {
   const env = renderer.env;
   if (!calm) env.time += dt / 1000;
   let busy = input.step(dt);
-  busy = skies.step(env, dt) || busy;
+  busy = skies.step(env, dt, calm) || busy;
   const df = ui.focus - env.focus;
   if (Math.abs(df) > 0.004) { env.focus += df * (1 - Math.exp(-dt / 90)); busy = true; } else env.focus = ui.focus;
   const stands = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt}`, moves = stands !== stood;
@@ -152,8 +196,8 @@ function frame(t: number) {
   const ratio = resolution.next(gap, moves && moved, t - movedAt);
   moved = moves;
   if (ratio !== dpr) { dpr = ratio; resize(); }
-  const t0 = performance.now();
-  busy = renderer.render(cam, dpr, dt) || busy;
+  const t0 = performance.now(), was = passing && pass(dt) ? passing!.was : null;
+  busy = renderer.render(cam, dpr, dt, was) || busy;
   const cpu = performance.now() - t0;
   loading.tiles(renderer.tiles.missing);
   show('theme', nightness(env) > 0.5 ? 'night' : 'day', (v) => { document.documentElement.dataset.theme = v; });
@@ -185,4 +229,4 @@ addEventListener('hashchange', () => { readHash(); invalidate(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; invalidate(); } });
 apply();
 if (params.has('debug')) perf.toggle(true);
-Object.assign(window, { map: { get renderer() { return renderer; }, travel: (id: string) => travel(eraOf(id)), cam, invalidate, ui, live, skies, input, perf } });
+Object.assign(window, { map: { get renderer() { return renderer; }, get passing() { return !!passing; }, travel: (id: string) => travel(eraOf(id)), cam, invalidate, ui, live, skies, input, perf } });

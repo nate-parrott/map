@@ -233,10 +233,10 @@ metal::float2 standing(
     float _e32 = since_front(_e31, frame);
     float _e36 = frame.tide.x;
     if (_e36 == 1.0) {
-        float u_1 = metal::clamp(((_e32 + 1.5) - (0.6 * late)) / 0.9, 0.0, 1.0);
+        float u_1 = metal::clamp(((_e32 + 1.35) - (0.7 * late)) / 0.85, 0.0, 1.0);
         return metal::float2(1.0 - (u_1 * u_1), 1.0 - (0.1 * metal::sin(u_1 * 3.14159)));
     }
-    float u_2 = metal::clamp((_e32 - (0.7 * late)) / 1.3, 0.0, 1.0);
+    float u_2 = metal::clamp(((_e32 + 0.3) - (0.75 * late)) / 1.25, 0.0, 1.0);
     float w_2 = 1.0 - u_2;
     return metal::float2(1.0 - ((w_2 * w_2) * w_2), 1.0 + ((0.26 * metal::sin(u_2 * 9.42478)) * w_2));
 }

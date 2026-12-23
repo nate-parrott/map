@@ -46,11 +46,13 @@ const NIGHT: Night = {
 const DULL: Look = { key: [0.56, 0.57, 0.60], sky: [0.66, 0.70, 0.77], bounce: [0.42, 0.40, 0.40] };
 
 export function nightness(e: Env) { return 1 - step(-0.14, 0.06, e.sun); }
+/** while the sun goes down or comes up in a hurry, the minutes in between turn rose instead of grey */
+const rose = (e: Env, night: number) => e.dim * Math.min(1, night * (1 - night) * 5);
 export function light(e: Env) {
   const night = nightness(e), gold = step(0.42, 0.08, e.sun) * (1 - night), dull = Math.min(1, e.cloud * 0.75 + e.fog * 0.6) * (1 - night);
   const pick = (k: keyof Look) => mix(mix(mix(DAY[k], GOLD[k], gold), DULL[k], dull), NIGHT[k], night);
-  const N = NIGHT, by = (c: C3, k?: C3): C3 => (k ? [c[0] * k[0], c[1] * k[1], c[2] * k[2]] : c), vivid = e.look?.vivid ?? DAY.vivid, lamps = [...N.lamps[0], N.lit, ...N.lamps[1], N.glow, ...N.street, N.pools, ...N.near, vivid + (N.vivid - vivid) * night, ...N.far, N.edges, N.signs, N.lines, N.shadow, e.dim];
-  return { key: by(pick('key'), e.look?.key), sky: by(pick('sky'), e.look?.sky), bounce: by(pick('bounce'), e.look?.bounce), night, gold, lamps };
+  const N = NIGHT, r = rose(e, night), by = (c: C3, k?: C3): C3 => (k ? [c[0] * k[0], c[1] * k[1], c[2] * k[2]] : c), vivid = e.look?.vivid ?? DAY.vivid, lamps = [...N.lamps[0], N.lit, ...N.lamps[1], N.glow, ...N.street, N.pools, ...N.near, vivid + (N.vivid - vivid) * night, ...N.far, N.edges, N.signs, N.lines, N.shadow, e.dim];
+  return { key: by(pick('key'), e.look?.key), sky: by(by(pick('sky'), e.look?.sky), [1 + 0.3 * r, 1 - 0.04 * r, 1 + 0.28 * r]), bounce: by(pick('bounce'), e.look?.bounce), night, gold, lamps };
 }
 /** Ground colours shift with the light too: moonlit blue, golden hour, snow cover. */
 export function grade(hex: string, e: Env, kind: 'water' | 'land' | 'road' | 'casing' | 'transit' | 'paving'): C3 {
@@ -70,6 +72,8 @@ export function grade(hex: string, e: Env, kind: 'water' | 'land' | 'road' | 'ca
     const n: C3 = kind === 'water' ? NIGHT.water : kind === 'casing' ? NIGHT.casing : kind === 'road' ? by(road) : kind === 'paving' ? by(paving) : [soft[0] * under[0], soft[1] * under[1], soft[2] * under[2]];
     if (kind === 'paving' && c[0] > c[2] * 1.14) { n[0] *= 1.22; n[1] *= 1.08; n[2] *= 0.9; } // shop windows spill onto the pavement
     c = mix(c, n, night);
+    const r = rose(e, night);
+    c = mix(c, [c[0] * 1.12, c[1] * 0.87, c[2] * 1.1], r);
   }
   return c;
 }

@@ -37,10 +37,10 @@ fn standing(v: VIn) -> vec2<f32> {
   let late = fract(f32(v.iparams.w) * 0.618034 + v.ipos.z * 3.7);
   let t = since_front(tile_to_world(v.ipos.xy));
   if (frame.tide.x == 1.0) {
-    let u = clamp((t + 1.5 - 0.6 * late) / 0.9, 0.0, 1.0);
+    let u = clamp((t + 1.35 - 0.7 * late) / 0.85, 0.0, 1.0);
     return vec2<f32>(1.0 - u * u, 1.0 - 0.10 * sin(u * 3.14159));
   }
-  let u = clamp((t - 0.7 * late) / 1.3, 0.0, 1.0);
+  let u = clamp((t + 0.3 - 0.75 * late) / 1.25, 0.0, 1.0);
   let w = 1.0 - u;
   return vec2<f32>(1.0 - w * w * w, 1.0 + 0.26 * sin(u * 9.42478) * w);
 }

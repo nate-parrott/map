@@ -1,5 +1,6 @@
 // What the sky is doing: the city's real sun and weather, or whatever you picked.
 import type { Env } from '../engine/env.ts';
+import { clamp, smoothstep } from '../engine/math.ts';
 
 export type TimeMode = 'auto' | 'day' | 'golden' | 'night';
 export type WeatherMode = 'auto' | 'clear' | 'cloudy' | 'rain' | 'snow' | 'fog';
@@ -20,6 +21,15 @@ export function sunAltitude(at: Place, d = new Date()) {
   const sidereal = (280.46062 + 360.98564737 * days + at.lon) * rad, ha = sidereal - ra, lat = at.lat * rad;
   return Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha);
 }
+/** The hours between noon (0) and midnight (1), and how high the sun stands: dusk gets the most time, as there is the most to see. */
+const HOURS = [[0, 0.8], [0.12, 0.42], [0.3, 0.11], [0.37, 0.06], [0.93, -0.14], [1, -0.5]];
+const along = (v: number, a: 0 | 1) => {
+  const b = 1 - a, n = HOURS.findIndex((h) => (a ? v >= h[a] : v <= h[a])), i = n < 0 ? HOURS.length - 1 : Math.max(1, n), [p, q] = [HOURS[i - 1], HOURS[i]];
+  return p[b] + (q[b] - p[b]) * clamp((v - p[a]) / (q[a] - p[a]), 0, 1);
+};
+const TURN = Math.PI * 2;
+/** The sun on its way from one hour to another, there by the time `t` is `lasts` (ms). */
+type Run = { t: number; lasts: number; from: number; turn: number; to: number; dim: number; dusk: boolean };
 export class Skies {
   /** a clear day, whatever the time and weather: how past years are shown */
   still = false;
@@ -27,6 +37,8 @@ export class Skies {
   weather: WeatherMode = 'auto';
   private real: Omit<Sky, 'sun'> = PRESET.clear;
   realName = 'Clear';
+  private run: Run | null = null;
+  private last = '';
   constructor(private at: Place, private onChange: () => void) {
     const go = () => { if (!document.hidden) this.fetch().catch((e) => console.info('weather', e.message)); };
     go();
@@ -48,11 +60,33 @@ export class Skies {
     const sun = { auto: sunAltitude(this.at), day: 0.8, golden: 0.11, night: -0.5 }[this.time];
     return { sun, ...(this.weather === 'auto' ? this.real : PRESET[this.weather]) };
   }
-  /** Eases the engine's env toward the target; true while still changing. */
-  step(env: Env, dt: number): boolean {
-    const t = this.target(), k = 1 - Math.exp(-dt / 420);
+  /** Lets the hours run to the one that is wanted now, once round by way of the shadows if `round` (1: with the clock, -1: against it). */
+  race(env: Env, lasts: number, round = 0) {
+    const from = along(env.sun, 1), to = along(this.target().sun, 1), dusk = Math.max(from, to) > 0.6 && Math.abs(from - to) > 0.2, dir = round || (dusk ? 1 : 0);
+    // the shadows end where they always lie; from halfway round it is not worth another turn
+    const whole = dir ? dir * Math.ceil((dir * env.turn) / TURN + 0.4) : Math.round(env.turn / TURN);
+    this.run = { t: 0, lasts, from, turn: env.turn, to: whole * TURN, dim: env.dim, dusk };
+  }
+  /** Eases the engine's env toward the target; true while still changing. `calm`: without the sun racing round. */
+  step(env: Env, dt: number, calm = false): boolean {
+    const t = this.target(), k = 1 - Math.exp(-dt / 420), now = `${this.time}`;
+    if (this.last && now !== this.last && !this.still && !calm) this.race(env, Math.abs(along(env.sun, 1) - along(t.sun, 1)) > 0.5 ? 2600 : 1500);
+    this.last = now;
     let busy = false;
+    const { run } = this;
+    if (run) {
+      run.t += dt;
+      const p = Math.min(1, run.t / run.lasts), e = 0.4 * p + 0.6 * p * p * (3 - 2 * p), to = along(t.sun, 1), hour = run.from + (to - run.from) * e;
+      env.sun = p < 1 ? along(hour, 0) : t.sun;
+      // the sun hurries while nobody sees it: below the horizon
+      const w = !run.dusk ? e : to > run.from ? e ** 1.8 : 1 - (1 - e) ** 1.8;
+      env.turn = p < 1 ? run.turn + (run.to - run.turn) * w : 0;
+      env.dim = run.dim * (1 - e) + (run.dusk ? smoothstep(0.3, 0.56, hour) * (1 - smoothstep(0.68, 0.97, hour)) : 0);
+      if (p >= 1) { this.run = null; env.dim = 0; }
+      busy = true;
+    }
     for (const key of ['sun', 'cloud', 'rain', 'snow', 'ground', 'fog', 'wet', 'wind'] as const) {
+      if (key === 'sun' && run) continue;
       const d = t[key] - env[key];
       if (Math.abs(d) < 0.002) env[key] = t[key]; else { env[key] += d * k; busy = true; }
     }

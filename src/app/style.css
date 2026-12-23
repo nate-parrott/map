@@ -47,6 +47,20 @@ button { color: inherit; }
 #years b { font-weight: calc(600 + var(--dw)); font-size: calc(17px * var(--fs)); font-variant-numeric: tabular-nums; }
 #years span { color: var(--soft); font-size: calc(13px * var(--fs)); line-height: 1.35; } #years strong { display: block; color: var(--ink, inherit); font-size: calc(15px * var(--fs)); font-weight: calc(600 + var(--dw)); }
 #years p { margin: 4px 12px 6px; color: var(--soft); font-size: calc(12px * var(--fs)); }
+/* the years going by, on wheels */
+#when { position: fixed; z-index: 1; left: 50%; bottom: max(44px, calc(env(safe-area-inset-bottom) + 30px)); translate: -50% 0; padding: 12px; border-radius: 26px; background: var(--face); box-shadow: var(--shade); pointer-events: none; text-align: center; transition: opacity .3s, scale .3s; animation: come .35s cubic-bezier(.2, 1.4, .4, 1); }
+#when.gone { opacity: 0; scale: .94; }
+#when div { display: flex; gap: 6px; }
+#when span { position: relative; width: 52px; height: 70px; overflow: hidden; border-radius: 15px; background: var(--line); box-shadow: var(--well); }
+/* the wheels curve away at the top and bottom */
+#when span::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--well); background: linear-gradient(rgba(110, 66, 30, .34), rgba(110, 66, 30, 0) 30%, rgba(110, 66, 30, 0) 70%, rgba(110, 66, 30, .34)); }
+#when i { position: absolute; inset: 0 0 auto; display: block; will-change: translate; font-style: normal; }
+#when b { display: grid; place-items: center; height: 70px; font-size: 50px; line-height: 1; font-weight: calc(600 + var(--dw)); color: var(--accent); }
+#when p { margin: 0; height: 0; overflow: hidden; opacity: 0; font-size: calc(17px * var(--fs)); font-weight: calc(600 + var(--dw)); transition: height .3s cubic-bezier(.2, 1.3, .4, 1), opacity .3s; white-space: nowrap; }
+#when.there p { height: 32px; line-height: 38px; opacity: 1; }
+@keyframes come { from { opacity: 0; scale: .86; } }
+/* the map as it was, fading off the new one */
+.was { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* search and the controls: one row, centred */
 #bar { position: fixed; z-index: 2; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); }
 /* what they open hangs from the row */
