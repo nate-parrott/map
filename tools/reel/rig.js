@@ -9,7 +9,7 @@ window.rig = async (W, H, dpr) => {
   const real = window.fetch; window.fetch = (u, o) => (/mta|feed|relay|map-feeds|open-meteo/.test(String(u)) ? Promise.reject(new Error('reel')) : real(u, o));
   let clock = Date.now() / 1000; m.live.data.now = () => clock; r.life.live.now = () => clock;
   r.layoutLabels = function (cam, vp, theme) { this.labels.setTheme(theme); this.labels.layoutGround([]); this.labels.layout([], cam.width, cam.height, [], true); };
-  r.miniature = true; r.setQuality({ ...m.perf.s, shadow: 4096, mesh: 2.5, shadeEvery: 1 });
+  r.miniature = 'always'; r.setQuality({ ...m.perf.s, shadow: 4096, mesh: 2.5, shadeEvery: 1 });
   c.width = W; c.height = H; r.device.resize(W * dpr, H * dpr);
   const smooth = (t) => t * t * (3 - 2 * t), Y = (lat) => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2;
   const place = (cam, u) => { const e = .55 * smooth(u) + .45 * u, [a, b] = cam, k = (i) => a[i] + (b[i] - a[i]) * e;

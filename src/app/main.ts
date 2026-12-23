@@ -73,7 +73,7 @@ if (params.has('time')) skies.time = params.get('time') as TimeMode;
 if (params.has('weather')) skies.weather = params.get('weather') as WeatherMode;
 const settings = new Settings(() => { renderer.relabel(); invalidate(); }, (v) => {
   if (input.turning && !v.turning) { cam.bearing = 0; cam.tilt = 0; }
-  input.turning = v.turning; renderer.miniature = v.miniature || params.has('miniature');
+  input.turning = v.turning; renderer.miniature = params.has('miniature') ? 'always' : v.miniature;
   invalidate();
 });
 await settings.apply();

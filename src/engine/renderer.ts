@@ -27,6 +27,8 @@ const DRAW_STRIDE = 256;     // bytes; matches the strictest uniform alignment
 const MAX_DRAWS = 384;
 /** Miniature: the widest blur, in screen heights; how much of the way to the edge is sharp; pixels per css pixel of what is blurred. */
 const BLUR = 0.0125, IN_FOCUS = 0.24, BLUR_DPR = 1.25;
+/** and the zooms between which it comes in: further out one looks for the way, not at a model */
+const BLUR_FROM = 16.4, BLUR_FULL = 17.6;
 /** zooms from which trains and stations say which routes they are */
 const TRAIN_SIGNS = 14.6, STATION_ROUTES = 14;
 /** Objects grow and shrink this much behind the zoom: time constant in ms, and zoom levels at most. */
@@ -136,8 +138,8 @@ export class Renderer {
   readonly net: TransitNet;
   readonly life: Life;
   env: Env = clearDay();
-  /** Blurred but for a strip across the middle, as on a photo of a model. */
-  miniature = false;
+  /** Blurred but for a strip across the middle, as on a photo of a model: close in, or at every zoom. */
+  miniature: boolean | 'always' = false;
   private photo: { sharp: Texture; depth: Texture; small: Texture; blurred: Texture } | null = null;
   private halo: number; private entrance: number;
   private mpw: number;
@@ -234,6 +236,8 @@ export class Renderer {
     const k = Math.min(1, BLUR_DPR / dpr), make = (k: number, format: 'rgba8' | 'depth24') => this.device.createTexture(Math.round(w * k), Math.round(h * k), format, 'linear-clamp');
     return (this.photo = { sharp: make(1, 'rgba8'), depth: make(1, 'depth24'), small: make(k, 'rgba8'), blurred: make(k, 'rgba8') });
   }
+  /** 0..1: how much of the miniature blur there is at a zoom. */
+  private blurred(zoom: number) { return this.miniature === 'always' ? 1 : this.miniature ? smoothstep(BLUR_FROM, BLUR_FULL, zoom) : 0; }
   private develop() { if (this.photo) for (const t of Object.values(this.photo)) t.destroy(); this.photo = null; }
   /** 0..1: how much of the city around a place is towers. */
   towers = (x: number, y: number) => {
@@ -444,10 +448,10 @@ export class Renderer {
     const [ox, oy] = cam.toWorld(this.manifest.center[0], this.manifest.center[1]), tw = stops(TRANSIT_WIDTH, cam.zoom) * 1.15;
     const routeGlow = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 1, 0]), routeCore = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 0, 0]);
 
-    const film = this.miniature ? this.film(cam, dpr) : null;
+    const blurred = this.blurred(cam.zoom), film = blurred > 0 ? this.film(cam, dpr) : null;
     if (!film) this.develop();
     const reach = (sy: number) => { const [x, y] = cam.plane(cam.width / 2, sy); return Math.abs(x * fwd2[0] + y * fwd2[1]); };
-    const lens = film ? this.pushDraw([1 / film.small.width, 1 / film.small.height, BLUR * film.small.height, 1, ...cam.depths, fwd2[0], fwd2[1], 1 / reach(cam.height), 1 / reach(0), IN_FOCUS, flip]) : 0;
+    const lens = film ? this.pushDraw([1 / film.small.width, 1 / film.small.height, BLUR * film.small.height, blurred, ...cam.depths, fwd2[0], fwd2[1], 1 / reach(cam.height), 1 / reach(0), IN_FOCUS, flip]) : 0;
 
     // The flat sheet under the hills likewise; its turn comes on frames that don't draw shade.
     let paintSheet = false, sheetDraw = 0;
@@ -728,7 +732,7 @@ export class Renderer {
         const w = lineWidth(cls, z);
         if (w < 12.5) continue;
         const [x, y] = cam.toWorld((t.x + tx) * k, (t.y + ty) * k);
-        if (!this.near(vp, cam, x, y, 40) || (this.miniature && !legible(x, y))) continue;
+        if (!this.near(vp, cam, x, y, 40) || (this.blurred(z) > 0.5 && !legible(x, y))) continue;
         let label = this.words.get(name);
         if (!label) this.words.set(name, (label = { text: name, x: 0, y: 0, kind: 'street', min: 16, max: 24, rank: 9 }));
         let c = Math.cos(angle), s = Math.sin(angle);

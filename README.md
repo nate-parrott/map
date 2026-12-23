@@ -86,7 +86,7 @@ their own (`lot-gas`, `lot-wash`). `shared/trades.ts` decides from the OSM tags,
 
 - The view stays facing north. Twisting with two fingers and orbiting with a right-drag work only once "Turn and tilt the map" is on in Settings.
 - Dragging up or down from within 20 px of the right edge zooms in or out around the middle of the screen (`edge` in `app/input.ts`).
-- "Miniature blur" in Settings, or `?miniature`, draws the map as a photo of a model. The main pass goes to textures, then `lens_in` shrinks it, `lens_blur` spreads each point to a disc and `lens_out` puts the sharp strip back. Blur goes by the ground something stands on, worked out from depth, so a tower is as sharp at its top as at its foot. Labels are drawn afterwards.
+- "Miniature blur up close" in Settings (on unless switched off) draws the map as a photo of a model from about z17 in (`BLUR_FROM` in `renderer.ts`); `?miniature` does so at every zoom. The main pass goes to textures, then `lens_in` shrinks it, `lens_blur` spreads each point to a disc and `lens_out` puts the sharp strip back. Blur goes by the ground something stands on, worked out from depth, so a tower is as sharp at its top as at its foot. Labels are drawn afterwards.
 
 ## Keeping it quick
 

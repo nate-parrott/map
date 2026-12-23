@@ -17,10 +17,10 @@ const FACES: Record<string, string> = {
   Rounded: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif',
   Serif: 'ui-serif, "New York", Georgia, serif',
 };
-/** `turning`: two fingers twist the map, a right-drag orbits it. `miniature`: only the middle is in focus, as on a photo of a model. */
+/** `turning`: two fingers twist the map, a right-drag orbits it. `miniature`: close in, only the middle is in focus, as on a photo of a model. */
 export type View = { turning: boolean; miniature: boolean };
-const VIEW: View = { turning: false, miniature: false };
-const KEY = 'clay-map-type', VIEW_KEY = 'clay-map-view';
+const VIEW: View = { turning: false, miniature: true };
+const KEY = 'clay-map-type', VIEW_KEY = 'clay-map-view-2'; // (the first one kept the blur off for whoever had touched any switch)
 type Slider = { key: 'size' | 'weight' | 'spacing' | 'mapSize'; label: string; min: number; max: number; step: number; show: (v: number) => string };
 const signed = (v: number) => (v > 0 ? `+${v}` : String(v));
 const UI_SLIDERS: Slider[] = [
@@ -47,7 +47,7 @@ export class Settings {
     } catch { /* private window or nothing saved */ }
     const slider = (s: Slider) => `<div class="row"><label for="ty-${s.key}">${s.label}</label><input type="range" id="ty-${s.key}" data-k="${s.key}" min="${s.min}" max="${s.max}" step="${s.step}"><output></output></div>`;
     const mark = (k: keyof View, label: string) => `<div class="row"><label for="vw-${k}">${label}</label><label class="mark"><input type="checkbox" id="vw-${k}" data-v="${k}"><span></span></label></div>`;
-    this.el.innerHTML = `<h3>Settings<button class="reset">Reset</button></h3><h4>View</h4>${mark('miniature', 'Miniature blur')}${mark('turning', 'Turn and tilt the map')}<h4>Interface font</h4><div class="faces">${Object.entries(FACES).map(([k, f]) => `<button data-face="${k}" style="font-family:${f.replace(/"/g, "'")}">${k}</button>`).join('')}</div>${UI_SLIDERS.map(slider).join('')}
+    this.el.innerHTML = `<h3>Settings<button class="reset">Reset</button></h3><h4>View</h4>${mark('miniature', 'Miniature blur up close')}${mark('turning', 'Turn and tilt the map')}<h4>Interface font</h4><div class="faces">${Object.entries(FACES).map(([k, f]) => `<button data-face="${k}" style="font-family:${f.replace(/"/g, "'")}">${k}</button>`).join('')}</div>${UI_SLIDERS.map(slider).join('')}
       <h4>Map labels</h4><div class="row"><label for="ty-onMap">Use the interface font</label><label class="mark"><input type="checkbox" id="ty-onMap"><span></span></label></div>${MAP_SLIDERS.map(slider).join('')}`;
     this.el.oninput = (e) => { const i = e.target as HTMLInputElement, k = i.dataset.k as Slider['key'], v = i.dataset.v as keyof View; if (v) this.see({ [v]: i.checked }); else if (k) this.set({ [k]: +i.value }); else if (i.id === 'ty-onMap') this.set({ onMap: i.checked }); };
     this.el.onclick = (e) => { const t = e.target as HTMLElement, face = t.closest<HTMLElement>('[data-face]'); if (face) this.set({ face: face.dataset.face! }); if (t.closest('.reset')) { this.set(DEFAULTS); this.see(VIEW); } };
