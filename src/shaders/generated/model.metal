@@ -93,9 +93,9 @@ bool in_part(
     metal::float2 p_1,
     constant Draw& draw
 ) {
-    bool local_8 = {};
-    bool local_9 = {};
     bool local_10 = {};
+    bool local_11 = {};
+    bool local_12 = {};
     float code = draw.misc.w;
     if (code <= 0.0) {
         return true;
@@ -104,23 +104,23 @@ bool in_part(
     float col = metal::floor((code - (row * 16384.0)) / 128.0);
     metal::float2 q_1 = (p_1 * ((code - (row * 16384.0)) - (col * 128.0))) - metal::float2(col, row);
     if (q_1.x >= 0.0) {
-        local_8 = q_1.y >= 0.0;
-    } else {
-        local_8 = false;
-    }
-    bool _e35 = local_8;
-    if (_e35) {
-        local_9 = q_1.x < 1.0;
-    } else {
-        local_9 = false;
-    }
-    bool _e42 = local_9;
-    if (_e42) {
-        local_10 = q_1.y < 1.0;
+        local_10 = q_1.y >= 0.0;
     } else {
         local_10 = false;
     }
-    bool _e49 = local_10;
+    bool _e35 = local_10;
+    if (_e35) {
+        local_11 = q_1.x < 1.0;
+    } else {
+        local_11 = false;
+    }
+    bool _e42 = local_11;
+    if (_e42) {
+        local_12 = q_1.y < 1.0;
+    } else {
+        local_12 = false;
+    }
+    bool _e49 = local_12;
     return _e49;
 }
 
@@ -350,7 +350,7 @@ metal::float3 model_whole(
     constant Frame& frame,
     constant Draw& draw
 ) {
-    bool local_11 = {};
+    bool local_13 = {};
     metal::float3 p_3 = {};
     metal::float2 xy_3 = {};
     bool _e3 = in_part(v_1.ipos.xy, draw);
@@ -361,11 +361,11 @@ metal::float3 model_whole(
     bool late = metal::floor(v_1.iextra.y) == 5.0;
     float _e29 = frame.params.x;
     if (!(late)) {
-        local_11 = metal::floor(v_1.iextra.y) == 6.0;
+        local_13 = metal::floor(v_1.iextra.y) == 6.0;
     } else {
-        local_11 = true;
+        local_13 = true;
     }
-    bool _e42 = local_11;
+    bool _e42 = local_13;
     float fit = _e42 ? metal::mix(metal::fract(v_1.iextra.y), 1.0, metal::smoothstep(late ? 17.0 : 14.0, late ? 18.0 : 15.6, _e29)) : 1.0;
     float _e53 = draw.size.z;
     float _e60 = draw.size.y;
@@ -428,14 +428,14 @@ float cut_height(
     VIn v_2,
     constant Frame& frame
 ) {
-    bool local_12 = {};
+    bool local_14 = {};
     float _e4 = frame.viewport.z;
     if (!((_e4 <= 0.0))) {
-        local_12 = v_2.idims.z <= 0.0;
+        local_14 = v_2.idims.z <= 0.0;
     } else {
-        local_12 = true;
+        local_14 = true;
     }
-    bool _e15 = local_12;
+    bool _e15 = local_14;
     if (_e15) {
         return 1000000.0;
     }
@@ -461,11 +461,53 @@ metal::float3 model_normal(
     return metal::float3((v_4.normal.x * c_2) - (v_4.normal.y * s_3), (v_4.normal.x * s_3) + (v_4.normal.y * c_2), v_4.normal.z);
 }
 
-metal::float3 model_color(
+bool is_leafy(
     VIn v_5
 ) {
-    metal::float3 c_3 = v_5.color.xyz * metal::mix(metal::float3(1.0), v_5.itint.xyz, v_5.color.w);
-    return ((c_3 * c_3) * ((c_3 * 0.305306) + metal::float3(0.682171))) + (c_3 * 0.012523);
+    bool local_15 = {};
+    bool local_16 = {};
+    bool local_17 = {};
+    bool local_18 = {};
+    bool local_19 = {};
+    metal::float3 c_3 = v_5.color.xyz;
+    if (!((metal::floor(v_5.iextra.y) == 1.0))) {
+        if (v_5.idims.z <= 0.0) {
+            local_16 = v_5.anchor.w < 0.004;
+        } else {
+            local_16 = false;
+        }
+        bool _e22 = local_16;
+        if (_e22) {
+            local_17 = v_5.color.w < 0.5;
+        } else {
+            local_17 = false;
+        }
+        bool _e30 = local_17;
+        if (_e30) {
+            local_18 = c_3.y > (c_3.x * 1.12);
+        } else {
+            local_18 = false;
+        }
+        bool _e39 = local_18;
+        if (_e39) {
+            local_19 = c_3.y > (c_3.z * 1.35);
+        } else {
+            local_19 = false;
+        }
+        bool _e48 = local_19;
+        local_15 = _e48;
+    } else {
+        local_15 = true;
+    }
+    bool _e50 = local_15;
+    return _e50;
+}
+
+metal::float3 model_color(
+    VIn v_6
+) {
+    metal::float3 c_4 = v_6.color.xyz * metal::mix(metal::float3(1.0), v_6.itint.xyz, v_6.color.w);
+    return ((c_4 * c_4) * ((c_4 * 0.305306) + metal::float3(0.682171))) + (c_4 * 0.012523);
 }
 
 float height_at(
@@ -540,6 +582,7 @@ vertex vs_mainOutput vs_main(
     bool local = {};
     bool local_1 = {};
     bool local_2 = {};
+    bool local_3 = {};
     metal::float3 _e2 = model_whole(v, frame, draw);
     float _e6 = grow_factor(v.ipos.w, frame, draw);
     float _e13 = frame.rise.x;
@@ -604,25 +647,36 @@ vertex vs_mainOutput vs_main(
     if (_e153) {
         o.material = 4u;
     }
+    uint _e157 = o.material;
+    if (_e157 == 0u) {
+        bool _e162 = is_leafy(v);
+        local_3 = _e162;
+    } else {
+        local_3 = false;
+    }
+    bool _e164 = local_3;
+    if (_e164) {
+        o.material = 9u;
+    }
     o.mark = metal::float4(v.itint.xyz, 1.0 - v.itint.w);
-    metal::float2 _e165 = uv;
-    o.uv = _e165;
+    metal::float2 _e176 = uv;
+    o.uv = _e176;
     o.seed = static_cast<float>(v.iparams.w);
     if (v.iparams.x >= 253u) {
         if (v.iparams.x == 255u) {
             o.seed = -1.0;
         } else {
-            float _e181 = o.seed;
-            o.seed = _e181 + 1000.0;
+            float _e192 = o.seed;
+            o.seed = _e192 + 1000.0;
         }
-        metal::float4x4 _e186 = frame.view_proj;
-        metal::float4 _e189 = frame.eye;
-        metal::float4 toward = _e186 * metal::float4(raised + (metal::normalize(_e189.xyz - raised) * ((v.iparams.x == 255u) ? 110.0 : ((v.iparams.x == 254u) ? 46.0 : 4.0))), 1.0);
-        float _e218 = o.pos.w;
-        o.pos.z = (toward.z / toward.w) * _e218;
+        metal::float4x4 _e197 = frame.view_proj;
+        metal::float4 _e200 = frame.eye;
+        metal::float4 toward = _e197 * metal::float4(raised + (metal::normalize(_e200.xyz - raised) * ((v.iparams.x == 255u) ? 110.0 : ((v.iparams.x == 254u) ? 46.0 : 4.0))), 1.0);
+        float _e229 = o.pos.w;
+        o.pos.z = (toward.z / toward.w) * _e229;
     }
-    VOut _e220 = o;
-    const auto _tmp = _e220;
+    VOut _e231 = o;
+    const auto _tmp = _e231;
     return vs_mainOutput { _tmp.pos, _tmp.world, _tmp.normal, _tmp.color, _tmp.uv, _tmp.material, _tmp.seed, _tmp.mark, _tmp.opacity, _tmp.cut };
 }
 
@@ -655,30 +709,31 @@ fragment fs_mainOutput fs_main(
     const VOut i = { pos, varyings_1.world_2, varyings_1.normal, varyings_1.color, varyings_1.uv_1, varyings_1.material, varyings_1.seed, varyings_1.mark, varyings_1.opacity, {}, varyings_1.cut };
     metal::float3 n = {};
     metal::float3 base = {};
-    bool local_3 = {};
+    bool local_4 = {};
     float gloss = 0.1;
     metal::float3 glow = metal::float3(0.0);
-    bool local_4 = {};
     bool local_5 = {};
+    bool local_6 = {};
     metal::float2 q = {};
     metal::float2 half_size = metal::float2(0.27, 0.31);
     metal::float3 glass = {};
     metal::float3 wall = {};
     metal::float3 cc = {};
-    bool local_6 = {};
     bool local_7 = {};
+    bool local_8 = {};
     float sh = 1.0;
     metal::float3 c = {};
+    bool local_9 = {};
     n = metal::normalize(i.normal);
     metal::float4 _e6 = frame.eye;
-    metal::float3 v_6 = metal::normalize(_e6.xyz - i.world);
+    metal::float3 v_7 = metal::normalize(_e6.xyz - i.world);
     base = i.color.xyz;
     if (i.cut.x > 0.999) {
-        local_3 = i.cut.y < 0.02;
+        local_4 = i.cut.y < 0.02;
     } else {
-        local_3 = false;
+        local_4 = false;
     }
-    bool sliced = local_3;
+    bool sliced = local_4;
     if (sliced) {
         n = metal::float3(0.0, 0.0, 1.0);
         base = metal::mix(i.mark.xyz * i.mark.xyz, metal::float3(0.66, 0.52, 0.38), 0.62);
@@ -687,17 +742,17 @@ fragment fs_mainOutput fs_main(
     float night = frame.env.y;
     metal::float2 fw = metal::fwidth(i.uv);
     if (i.material >= 1u) {
-        local_4 = i.material <= 4u;
-    } else {
-        local_4 = false;
-    }
-    bool _e65 = local_4;
-    if (_e65) {
-        local_5 = !(sliced);
+        local_5 = i.material <= 4u;
     } else {
         local_5 = false;
     }
-    bool _e70 = local_5;
+    bool _e65 = local_5;
+    if (_e65) {
+        local_6 = !(sliced);
+    } else {
+        local_6 = false;
+    }
+    bool _e70 = local_6;
     if (_e70) {
         metal::float2 cell = metal::floor(i.uv);
         q = metal::fract(i.uv) - metal::float2(0.5, 0.48);
@@ -755,7 +810,7 @@ fragment fs_mainOutput fs_main(
         metal::float4 _e293 = frame.sun_dir;
         float soft = 0.5 + (0.5 * metal::dot(_e290, metal::normalize(_e293.xyz + metal::float3(0.0, 0.0, 0.25))));
         metal::float3 _e306 = n;
-        float rim = metal::pow(1.0 - metal::max(metal::dot(_e306, v_6), 0.0), 2.5);
+        float rim = metal::pow(1.0 - metal::max(metal::dot(_e306, v_7), 0.0), 2.5);
         metal::float3 lo = metal::mix(metal::float3(0.7, 0.74, 0.86), metal::float3(0.16, 0.19, 0.32), night);
         metal::float3 hi = metal::mix(metal::float3(1.0, 0.99, 0.965), metal::float3(0.42, 0.46, 0.62), night);
         metal::float4 _e349 = frame.sun_color;
@@ -767,11 +822,11 @@ fragment fs_mainOutput fs_main(
         return fs_mainOutput { metal::float4(_e371, 1.0) * i.opacity };
     }
     if (i.cut.x > 0.0) {
-        local_6 = !(sliced);
+        local_7 = !(sliced);
     } else {
-        local_6 = false;
+        local_7 = false;
     }
-    bool _e384 = local_6;
+    bool _e384 = local_7;
     if (_e384) {
         float _e390 = frame.viewport.z;
         float fade = i.cut.x * metal::smoothstep(_e390 * 0.45, 0.0, i.cut.y);
@@ -812,11 +867,11 @@ fragment fs_mainOutput fs_main(
     metal::float3 _e533 = n;
     float nl = metal::dot(_e533, l);
     if (!((i.seed < 0.0))) {
-        local_7 = i.seed >= 1000.0;
+        local_8 = i.seed >= 1000.0;
     } else {
-        local_7 = true;
+        local_8 = true;
     }
-    bool pinned = local_7;
+    bool pinned = local_8;
     if (!(pinned)) {
         metal::float3 _e550 = n;
         float _e554 = shadow_narrow(i.world + (_e550 * 2.4), frame, shadow_tex, shadow_smp);
@@ -838,58 +893,65 @@ fragment fs_mainOutput fs_main(
     metal::float4 _e610 = frame.sky_color;
     float _e613 = n.z;
     metal::float3 sky = metal::mix(_e606.xyz, _e610.xyz, (_e613 * 0.5) + 0.5);
-    metal::float3 bounce = (_e589.xyz * (1.0 - (baked * 0.4))) * 0.5;
-    metal::float3 _e627 = base;
-    metal::float4 _e630 = frame.sun_color;
-    c = _e627 * ((_e630.xyz * (metal::float3(key) + (term * metal::float3(1.0, 0.45, 0.25)))) + ((sky + (bounce * sky)) * ao));
-    metal::float3 hv = metal::normalize(l + v_6);
-    metal::float3 _e648 = c;
-    metal::float4 _e651 = frame.sun_color;
-    metal::float3 _e653 = n;
-    float _e660 = gloss;
-    float _e662 = sh;
-    c = _e648 + (((_e651.xyz * metal::pow(metal::max(metal::dot(_e653, hv), 0.0), 22.0)) * _e660) * _e662);
-    metal::float3 _e665 = n;
-    float fres = metal::pow(1.0 - metal::max(metal::dot(_e665, v_6), 0.0), 3.5);
-    metal::float3 _e673 = c;
-    metal::float4 _e676 = frame.sky_color;
-    c = _e673 + (((_e676.xyz * fres) * 0.16) * ao);
+    metal::float3 bounce = ((_e589.xyz * (1.0 - (baked * 0.4))) * 0.5) * ((i.material == 9u) ? (1.0 - night) : 1.0);
+    metal::float3 _e635 = base;
+    metal::float4 _e638 = frame.sun_color;
+    c = _e635 * ((_e638.xyz * (metal::float3(key) + (term * metal::float3(1.0, 0.45, 0.25)))) + ((sky + (bounce * sky)) * ao));
+    metal::float3 hv = metal::normalize(l + v_7);
+    metal::float3 _e656 = c;
+    metal::float4 _e659 = frame.sun_color;
+    metal::float3 _e661 = n;
+    float _e668 = gloss;
+    float _e670 = sh;
+    c = _e656 + (((_e659.xyz * metal::pow(metal::max(metal::dot(_e661, hv), 0.0), 22.0)) * _e668) * _e670);
+    metal::float3 _e673 = n;
+    float fres = metal::pow(1.0 - metal::max(metal::dot(_e673, v_7), 0.0), 3.5);
+    metal::float3 _e681 = c;
+    metal::float4 _e684 = frame.sky_color;
+    c = _e681 + (((_e684.xyz * fres) * 0.16) * ao);
+    bool leafy = i.material == 9u;
     if (!(pinned)) {
-        metal::float3 _e684 = c;
-        metal::float3 _e685 = base;
-        metal::float4 _e688 = frame.street;
-        float _e700 = frame.params.w;
-        float _e708 = n.z;
-        c = _e684 + ((((_e685 * _e688.xyz) * night) * metal::exp(-(metal::max(i.world.z, 0.0)) / metal::mix(24.0, 46.0, _e700))) * (1.0 - (0.7 * metal::abs(_e708))));
+        local_9 = !(leafy);
+    } else {
+        local_9 = false;
     }
-    metal::float3 _e716 = c;
-    metal::float4 _e719 = frame.sun_color;
-    float _e725 = frame.far.w;
-    c = _e716 + ((((_e719.xyz * fres) * _e725) * night) * baked);
+    bool _e699 = local_9;
+    if (_e699) {
+        metal::float3 _e700 = c;
+        metal::float3 _e701 = base;
+        metal::float4 _e704 = frame.street;
+        float _e716 = frame.params.w;
+        float _e724 = n.z;
+        c = _e700 + ((((_e701 * _e704.xyz) * night) * metal::exp(-(metal::max(i.world.z, 0.0)) / metal::mix(24.0, 46.0, _e716))) * (1.0 - (0.7 * metal::abs(_e724))));
+    }
+    metal::float3 _e732 = c;
+    metal::float4 _e735 = frame.sun_color;
+    float _e741 = frame.far.w;
+    c = _e732 + (((((_e735.xyz * fres) * _e741) * night) * baked) * (leafy ? 0.25 : 1.0));
     if (pinned) {
-        metal::float3 _e730 = c;
-        metal::float3 _e731 = base;
-        float _e735 = frame.signs.x;
-        c = _e730 + ((_e731 * _e735) * night);
+        metal::float3 _e750 = c;
+        metal::float3 _e751 = base;
+        float _e755 = frame.signs.x;
+        c = _e750 + ((_e751 * _e755) * night);
     }
-    metal::float3 _e739 = c;
-    metal::float3 _e740 = glow;
-    c = _e739 + _e740;
-    metal::float3 _e742 = c;
-    metal::float3 _e743 = c;
-    metal::float3 _e750 = c;
-    c = (_e742 * (metal::float3(1.0) + (_e743 * 0.1))) / (metal::float3(1.0) + (_e750 * 0.42));
-    metal::float3 _e757 = c;
-    c = metal::pow(metal::max(_e757, metal::float3(0.0)), metal::float3(0.45454547)) * 1.06;
-    metal::float3 _e766 = c;
-    metal::float3 _e773 = c;
-    float _e777 = frame.near.w;
-    c = metal::max(metal::mix(metal::float3(metal::dot(_e766, metal::float3(0.3, 0.59, 0.11))), _e773, _e777), metal::float3(0.0));
-    metal::float3 _e782 = c;
-    float grey = metal::dot(_e782, metal::float3(0.3, 0.59, 0.11));
-    metal::float3 _e788 = c;
-    float _e803 = frame.sky.w;
-    c = metal::mix(_e788, metal::float3(grey) * metal::mix(metal::float3(0.92, 0.93, 0.98), metal::float3(0.75, 0.8, 0.95), night), (_e803 * 0.55) * (1.0 - metal::min(1.0, i.mark.w * 4.0)));
-    metal::float3 _e816 = c;
-    return fs_mainOutput { metal::float4(_e816, 1.0) * i.opacity };
+    metal::float3 _e759 = c;
+    metal::float3 _e760 = glow;
+    c = _e759 + _e760;
+    metal::float3 _e762 = c;
+    metal::float3 _e763 = c;
+    metal::float3 _e770 = c;
+    c = (_e762 * (metal::float3(1.0) + (_e763 * 0.1))) / (metal::float3(1.0) + (_e770 * 0.42));
+    metal::float3 _e777 = c;
+    c = metal::pow(metal::max(_e777, metal::float3(0.0)), metal::float3(0.45454547)) * 1.06;
+    metal::float3 _e786 = c;
+    metal::float3 _e793 = c;
+    float _e797 = frame.near.w;
+    c = metal::max(metal::mix(metal::float3(metal::dot(_e786, metal::float3(0.3, 0.59, 0.11))), _e793, _e797), metal::float3(0.0));
+    metal::float3 _e802 = c;
+    float grey = metal::dot(_e802, metal::float3(0.3, 0.59, 0.11));
+    metal::float3 _e808 = c;
+    float _e823 = frame.sky.w;
+    c = metal::mix(_e808, metal::float3(grey) * metal::mix(metal::float3(0.92, 0.93, 0.98), metal::float3(0.75, 0.8, 0.95), night), (_e823 * 0.55) * (1.0 - metal::min(1.0, i.mark.w * 4.0)));
+    metal::float3 _e836 = c;
+    return fs_mainOutput { metal::float4(_e836, 1.0) * i.opacity };
 }

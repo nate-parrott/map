@@ -4,6 +4,7 @@ import { VectorTile, type VectorTileFeature } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { fillKind, lineClass } from '../src/shared/style.ts';
 import { type TileId, tileKey } from '../src/shared/region.ts';
+import { historic } from './era/index.ts';
 
 export type Pt = [number, number];
 /** Coordinates are tile-local, 0..1, y down. Rings keep MVT winding (exterior positive). */
@@ -47,16 +48,18 @@ const cache = new Map<string, SourceTile | null>(), KEEP = 400;
 export function loadTile(id: TileId, buildings = false): SourceTile | null {
   const key = tileKey(id);
   if (!buildings && cache.has(key)) { const t = cache.get(key)!; cache.delete(key); cache.set(key, t); return t; }
-  const path = `data/osm/${key}.mvt`;
-  let out: SourceTile | null = null;
-  if (existsSync(path)) {
-    const buf = readFileSync(path);
-    if (buf.length) out = parse(id, buf, buildings);
-  }
+  const now = readTile(id, buildings), out = now && historic(now);
   if (!buildings) { cache.set(key, out); if (cache.size > KEEP) cache.delete(cache.keys().next().value!); }
   return out;
 }
 
+/** The tile as OSM has it, today. */
+export function readTile(id: TileId, buildings = false): SourceTile | null {
+  const path = `data/osm/${tileKey(id)}.mvt`;
+  if (!existsSync(path)) return null;
+  const buf = readFileSync(path);
+  return buf.length ? parse(id, buf, buildings) : null;
+}
 function parse(id: TileId, buf: Uint8Array, buildings: boolean): SourceTile {
   const vt = new VectorTile(new PbfReader(buf) as never);
   const out: SourceTile = { id, fills: [], lines: [], pois: [], places: [], buildings: [] };

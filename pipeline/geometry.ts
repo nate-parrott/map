@@ -1,4 +1,5 @@
 // Vector tile layers → GPU-ready vertex data (fills, bevel edges, ribbons).
+import { ERA } from './city.ts';
 import earcut from 'earcut';
 import { FILLS, fillKind, lineClass, lineWidth } from '../src/shared/style.ts';
 import { TILE_PX } from '../src/shared/geo.ts';
@@ -79,6 +80,9 @@ export function buildFills(fills: Fill[]) {
   // sides is not a shore, so it gets no foam or lip.
   const R = 640, PAD = 0.04, wet = new Grid(-PAD, -PAD, 1 + PAD * 2, R);
   for (const f of fills) if (f.kind === fillKind.water) wet.poly(f.rings, 1);
+  // A past year is painted over today's ground, whose edges must not show through: what is on top, in paint order.
+  let top: Grid | null = null;
+  if (ERA) { top = new Grid(-PAD, -PAD, 1 + PAD * 2, R); for (const f of fills) top.poly(f.rings, f.kind + 1); }
   const v = new Bytes(), idx = new Bytes(), e = new Bytes(), ei = new Bytes();
   let nv = 0, ne = 0, ni = 0, nei = 0;
   const minPx = 5 / TILE_PX;
@@ -135,6 +139,10 @@ export function buildFills(fills: Fill[]) {
         const j = (i + 1) % n, seg = clipSeg(r[i], r[j]);
         // skip edges that only exist because the source tile was cut
         if (!seg || onCut(r[i], r[j])) { open = -1; continue; }
+        if (top) {
+          const o = inN(r[i], r[j]), d = 2.2 / R, on = top.at((r[i][0] + r[j][0]) / 2 + o[0] * d, (r[i][1] + r[j][1]) / 2 + o[1] * d) - 1;
+          if (water ? on >= 0 && on !== kind : on === fillKind.water) { open = -1; continue; }
+        }
         if (water) {
           const o = inN(r[i], r[j]), d = 2.6 / R, mx = (r[i][0] + r[j][0]) / 2, my = (r[i][1] + r[j][1]) / 2;
           if (wet.at(mx - o[0] * d, my - o[1] * d) === 1) { open = -1; continue; }

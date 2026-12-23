@@ -1,5 +1,6 @@
 import type { Buffer, Device } from '../gfx/device.ts';
 import { INSTANCE_STRIDE, TILE_MAGIC, type MapManifest, type TileHeader } from '../shared/format.ts';
+import { fillKind } from '../shared/style.ts';
 import type { Camera } from './camera.ts';
 import type { Mat4 } from './math.ts';
 
@@ -13,6 +14,8 @@ export type Tile = {
   fillV?: Buffer; fillI?: Buffer; edgeV?: Buffer; edgeI?: Buffer; lineV?: Buffer; lineI?: Buffer; inst?: Buffer;
   /** what `inst` holds, for pointing at things: 12 floats each, see bake.ts */
   things?: Float32Array;
+  /** which of its cells × cells have water in them */
+  wet?: Uint8Array;
 };
 /** A tile to draw, all of it or the square of it that stands in for a finer tile still on its way (`n` squares to a side, this one at `x`, `y`). */
 export type Part = { t: Tile; n: number; x: number; y: number };
@@ -20,6 +23,30 @@ export const within = (p: Part, u: number, v: number) => u * p.n >= p.x && u * p
 const MAX_READY = 150, PARALLEL = 10;
 /** How far past the edge of the screen tiles are fetched (1 = not at all), and how many of those at a time. */
 const AHEAD = 1.75, PARALLEL_AHEAD = 5, AHEAD_PRIORITY = 200;
+
+/** The cells of a tile that a triangle of water touches. A tile with only a fountain or a pool in it has none. */
+function wetCells(cells: number, buf: ArrayBuffer, vertices: number, indices: number, count: number): Uint8Array {
+  const wet = new Uint8Array(cells * cells);
+  if (!count) return wet.fill(1);
+  const water = fillKind.water, p = new Int16Array(buf, vertices), kind = new Uint8Array(buf, vertices), idx = new Uint32Array(buf, indices, count), k = cells / 8192;
+  let area = 0;
+  for (let i = 0; i < count; i += 3) {
+    if (kind[idx[i] * 8 + 4] !== water) continue;
+    const x = [0, 1, 2].map((q) => p[idx[i + q] * 4] * k), y = [0, 1, 2].map((q) => p[idx[i + q] * 4 + 1] * k), clamp = (v: number) => Math.max(0, Math.min(cells - 1, Math.floor(v)));
+    area += Math.abs((x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0])) / 2;
+    for (let cy = clamp(Math.min(...y)); cy <= clamp(Math.max(...y)); cy++) for (let cx = clamp(Math.min(...x)); cx <= clamp(Math.max(...x)); cx++) {
+      if (wet[cy * cells + cx]) continue;
+      // apart if some side of the triangle has the whole cell beyond it
+      let apart = false;
+      for (let q = 0; q < 3 && !apart; q++) {
+        const a = q, b = (q + 1) % 3, c = (q + 2) % 3, nx = y[a] - y[b], ny = x[b] - x[a], s = Math.sign(nx * (x[c] - x[a]) + ny * (y[c] - y[a]));
+        apart = [0, 1, 2, 3].every((m) => s * (nx * (cx + (m & 1) - x[a]) + ny * (cy + (m >> 1) - y[a])) <= 0);
+      }
+      if (!apart) wet[cy * cells + cx] = 1;
+    }
+  }
+  return area < cells * cells * 0.004 ? wet.fill(0) : wet;
+}
 
 /** `progress` hears how much of it has arrived, 0–1 */
 export async function fetchGzip(url: string, progress?: (part: number) => void): Promise<ArrayBuffer> {
@@ -131,7 +158,7 @@ export class TileSet {
       if (t.priority >= AHEAD_PRIORITY && this.loading >= PARALLEL_AHEAD) break;
       t.state = 'loading';
       this.loading++;
-      fetchGzip(`${this.base}/${t.key}.clay?v=${this.manifest.version}`).then((buf) => this.upload(t, buf)).catch((e) => { console.warn(e); t.state = 'failed'; }).finally(() => { this.loading--; this.onLoad(); });
+      fetchGzip(`${this.base}/${t.key}.clay?v=${this.manifest.version}`).then((buf) => { if (!this.gone) this.upload(t, buf); }).catch((e) => { console.warn(e); t.state = 'failed'; }).finally(() => { this.loading--; this.onLoad(); });
     }
   }
   private upload(t: Tile, buf: ArrayBuffer) {
@@ -142,6 +169,7 @@ export class TileSet {
     const sec = (k: keyof TileHeader['sections']) => new Uint8Array(buf, base + head.sections[k][0], head.sections[k][1]);
     const d = this.device;
     t.head = head;
+    t.wet = wetCells(head.cells, buf, base + head.sections.fillV[0], base + head.sections.fillI[0], head.fillCount);
     if (head.fillCount) { t.fillV = d.createBuffer('vertex', sec('fillV')); t.fillI = d.createBuffer('index', sec('fillI')); }
     if (head.edgeCount) { t.edgeV = d.createBuffer('vertex', sec('edgeV')); t.edgeI = d.createBuffer('index', sec('edgeI')); }
     if (head.sections.lineI[1]) { t.lineV = d.createBuffer('vertex', sec('lineV')); t.lineI = d.createBuffer('index', sec('lineI')); }
@@ -154,16 +182,21 @@ export class TileSet {
     t.state = 'ready';
     this.ready.add(t);
   }
+  private free(t: Tile) {
+    for (const k of ['fillV', 'fillI', 'edgeV', 'edgeI', 'lineV', 'lineI', 'inst'] as const) { t[k]?.destroy(); t[k] = undefined; }
+    t.things = undefined;
+    t.state = 'idle';
+    this.ready.delete(t);
+  }
+  private gone = false;
+  dispose() { this.gone = true; this.wanted = []; this.onLoad = () => {}; for (const t of [...this.ready]) this.free(t); }
   private evict() {
     if (this.ready.size <= MAX_READY) return;
     const ready = [...this.ready];
     ready.sort((a, b) => a.lastUsed - b.lastUsed);
     for (const t of ready.slice(0, ready.length - MAX_READY)) {
       if (t.lastUsed >= this.frame - 1) break;
-      for (const k of ['fillV', 'fillI', 'edgeV', 'edgeI', 'lineV', 'lineI', 'inst'] as const) { t[k]?.destroy(); t[k] = undefined; }
-      t.things = undefined;
-      t.state = 'idle';
-      this.ready.delete(t);
+      this.free(t);
     }
   }
 }

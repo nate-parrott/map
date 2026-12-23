@@ -52,17 +52,17 @@ export class Life {
   /** what was drawn, for hover, tap and train signs */
   drawn: Mover[] = [];
   berths: Berth[] = [];
-  show = { vehicles: true, wildlife: true, clouds: true };
+  show = { cars: true, vehicles: true, wildlife: true, clouds: true };
   /** id of the vehicle whose card is open */
   selected: string | null = null;
 
-  constructor(private m: MapManifest, private net: TransitNet, private mpw: number, beyond: City['runway']) {
+  constructor(private m: MapManifest, private net: TransitNet, private mpw: number, beyond: City['runway'] | null) {
     this.pacer = new Pacer(net);
     this.ids = Object.fromEntries(m.models.map((x, i) => [x.name, i]));
     // the longest strip of each airport, plus one outside the detailed area
     const by = new Map<string, (typeof m.runways)[number]>();
     for (const r of m.runways) { const o = by.get(r.airport); if (!o || Math.hypot(r.x1 - r.x0, r.y1 - r.y0) > Math.hypot(o.x1 - o.x0, o.y1 - o.y0)) by.set(r.airport, r); }
-    this.strips = [...by.values(), { x0: lonToX(beyond[0][0]), y0: latToY(beyond[0][1]), x1: lonToX(beyond[1][0]), y1: latToY(beyond[1][1]) }];
+    this.strips = !beyond ? [] : [...by.values(), { x0: lonToX(beyond[0][0]), y0: latToY(beyond[0][1]), x1: lonToX(beyond[1][0]), y1: latToY(beyond[1][1]) }];
   }
 
   /** `clear`: no place is drawn within `r` px of this world px spot */
@@ -119,7 +119,7 @@ export class Life {
       }
     }
     // ---- a few cars, once you are down among the streets
-    if (z > 16.9 && this.show.vehicles) this.traffic(z, t, tiles, place, put, visible);
+    if (z > 16.9 && this.show.vehicles && this.show.cars) this.traffic(z, t, tiles, place, put, visible);
     // ---- buses and ferries, gliding between reports
     if (this.show.vehicles) for (const v of this.live.vehicles.values()) {
       if (v.kind === 'plane') continue;

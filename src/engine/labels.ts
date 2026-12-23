@@ -34,6 +34,7 @@ export class LabelLayer {
   private groundVerts = new Float32Array(MAX_GROUND * 16);
   private groundBuf: Buffer;
 
+  dispose() { for (const r of [this.tex, this.vb, this.ib, this.groundBuf]) r.destroy(); }
   constructor(private device: Device, private raster: TextRasterizer, private scale: number) {
     this.tex = device.createTexture(ATLAS, ATLAS_H, 'rgba8', 'linear-clamp');
     this.vb = device.createBuffer('vertex', this.verts.byteLength);

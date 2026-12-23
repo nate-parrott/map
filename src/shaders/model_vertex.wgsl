@@ -75,6 +75,11 @@ fn model_normal(v: VIn) -> vec3<f32> {
   let c = cos(v.ipos.z); let s = sin(v.ipos.z);
   return vec3<f32>(v.normal.x * c - v.normal.y * s, v.normal.x * s + v.normal.y * c, v.normal.z);
 }
+// A tree, or the green parts of a landmark: no lamp or window lights these up.
+fn is_leafy(v: VIn) -> bool {
+  let c = v.color.rgb;
+  return floor(v.iextra.y) == 1.0 || (v.idims.z <= 0.0 && v.anchor.w < 0.004 && v.color.a < 0.5 && c.g > c.r * 1.12 && c.g > c.b * 1.35);
+}
 fn model_color(v: VIn) -> vec3<f32> {
   let c = v.color.rgb * mix(vec3<f32>(1.0), v.itint.rgb, v.color.a);
   return c * c * (c * 0.305306 + 0.682171) + c * 0.012523; // sRGB → linear

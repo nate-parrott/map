@@ -9,7 +9,8 @@ import { NEVER, TILE_MAGIC } from '../src/shared/format.ts';
 import type { Clay } from './clay.ts';
 import { buildFills, buildLines, Bytes, quadrant, type Ribbon } from './geometry.ts';
 import { BASES, LANDMARKS, PROTOS, protoIndex, VENUE_STYLE } from './models/index.ts';
-import { CITY, TUNE, worldBox } from './city.ts';
+import { CITY, ERA, TUNE, worldBox } from './city.ts';
+import { fillGaps, oldBuildings, wound } from './era/index.ts';
 import { type Business, businessId, findShopping, interest, loadBusinesses, markShopping, type Piece } from './commerce.ts';
 import { loadContent, writePoiIndex } from './content.ts';
 import { detailTiles, inCity, levelTiles } from './coverage.ts';
@@ -21,7 +22,7 @@ import { arriving, crossings, streetNames } from './streets.ts';
 import { csv, loadTransit } from './transit.ts';
 
 // baked beside the live set and swapped in at the end, so the site never serves half a city
-const OUT = process.argv.includes('near') ? 'data/tiles.near' : 'data/tiles.next', LIVE = `public/tiles/${CITY.id}`, { center: CENTER } = CITY;
+const SET = ERA ? `${CITY.id}-${ERA.id}` : CITY.id, OUT = (process.argv.includes('near') ? 'data/tiles.near' : 'data/tiles.next') + (ERA ? `-${ERA.id}` : ''), LIVE = `public/tiles/${SET}`, { center: CENTER } = CITY;
 const MPW = mpwAt(latToY(CENTER.lat));
 const M = 1 / MPW;
 const t0 = Date.now();
@@ -88,9 +89,11 @@ for (const { x: tx, y: ty } of detailTiles()) {
     buildings.push(b);
   }
 }
-if (CITY.id === 'nyc') log(`${survey(buildings, MPW)} of ${buildings.length} buildings found in the city's records`);
+const refill = (b: Building[]) => { buildings.length = 0; for (const q of b) buildings.push(q); };
+if (CITY.id === 'nyc' && !(ERA && ERA.year < 1900)) log(`${survey(buildings, MPW)} of ${buildings.length} buildings found in the city's records`);
+if (ERA && ERA.year >= 1900) { refill(wound(buildings)); log(`${buildings.length} of them, or what they replaced, in ${ERA.year}`); }
 // The walls around Times Square wear lit signs: everything that looks onto Broadway or Seventh from 42nd Street to 49th.
-if (CITY.id === 'nyc') {
+if (CITY.id === 'nyc' && (!ERA || ERA.year > 1950)) {
   const a: Pt = [lonToX(-73.98685), latToY(40.7557)], b: Pt = [lonToX(-73.9841), latToY(40.7607)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
   let n = 0;
   for (const q of buildings) {
@@ -101,9 +104,11 @@ if (CITY.id === 'nyc') {
   }
   log(`${n} buildings with lit signs on Times Square`);
 }
-const businesses = loadBusinesses(allPois);
-const shops = findShopping(pieces, businesses, M);
+const businesses = ERA ? [] : loadBusinesses(allPois);
+const shops: ReturnType<typeof findShopping> = ERA ? { index: new RoadIndex(60 * M), lengths: new Map() } : findShopping(pieces, businesses, M);
 for (const p of pieces) roads.add(p.a, p.b, p.cls);
+if (ERA && ERA.year < 1900) refill(oldBuildings(pieces, roads));
+else if (ERA) { const more = fillGaps(buildings, pieces, roads); for (const b of more) buildings.push(b); log(`${more.length} houses where there are none today`); }
 log(`${buildings.length} buildings, ${pieces.length} street pieces, ${businesses.length} businesses; ${(([...shops.lengths.values()].reduce((a, b) => a + b, 0)) / 1000).toFixed(0)} km of shopping streets, longest: ${[...shops.lengths].sort((a, b) => b[1] - a[1]).slice(0, 24).map(([n, l]) => `${n} ${(l / 1000).toFixed(1)}`).join(', ')}`);
 for (const e of entrances) {
   // stairs run along the pavement
@@ -229,7 +234,7 @@ for (const l of placed) if (l.birth > 18) l.birth = l.full = 17.5;
 log(`${placed.length} landmarks placed`);
 
 // ------------------------------------------------- transit, venues: what gets a pin, and when
-const transit = await loadTransit(MPW);
+const transit: Awaited<ReturnType<typeof loadTransit>> = ERA ? { lines: [], ferryTrips: {}, stations: [], network: { routes: [], segments: [], before: {} } } : await loadTransit(MPW);
 const content = await loadContent(allPois, LANDMARKS, businesses);
 log(`${content.venues.length} venues, ${Object.keys(content.cards).length} cards, ${content.hoods.length} neighbourhoods`);
 const nodes: NodeData[] = placed.map((l) => {
@@ -369,7 +374,7 @@ for (const b of local) if (LOT[b.trade]) {
 } else { const h = hostsOf(b.x, b.y, 9)[0]; if (h) h.b.wanted = true; }
 log(`${small.size} filling stations and car washes`);
 const drives = new Places<Drive>(1 / 2 ** 15);
-for (const d of findDrives(pieces, M)) if (inCity(d.x, d.y)) drives.add(d);
+if (!ERA || ERA.year > 1950) for (const d of findDrives(pieces, M)) if (inCity(d.x, d.y)) drives.add(d);
 log(`${drives.size} drives`);
 // ---- how tall the city is around here, for the camera
 const tall = (() => {
@@ -517,7 +522,7 @@ for (const [z, tiles] of levels) {
     }
     if (z < MAX_SOURCE_LEVEL) for (const r of arriving(geo.lines, [0, 1, 2, 3].flatMap((q) => { const s = sourceOf({ z: z + 1, x: t.x * 2 + (q & 1), y: t.y * 2 + (q >> 1) }); return s && s.id.z === z + 1 ? [{ lines: s.lines, qx: q & 1, qy: q >> 1 }] : []; }), z)) (r.cls === lineClass.motorway || r.cls === lineClass.link || r.cls === lineClass.rail ? high : low).push(r);
     const closeUp = z === MAX_LEVEL || (z >= 14 && leafTiles.has(tileKey(t)));
-    if (closeUp) low.push(...crossings(geo.lines, MPW / n));
+    if (closeUp && !ERA) low.push(...crossings(geo.lines, MPW / n));
     const lines = buildLines({ low, high, transit: tr }, z);
     // instances grouped by prototype, sorted by birth so the engine can draw a prefix
     const last = z === MAX_LEVEL || leafTiles.has(tileKey(t)) ? 30 : z + 1; // (moored boats, born at 99, are drawn live)
@@ -631,7 +636,7 @@ const strips = runways.filter((r) => Math.hypot(r.x1 - r.x0, r.y1 - r.y0) * MPW 
 writePoiIndex(`${OUT}/pois.json`, businesses, allPois, content.venues, businessId);
 writeFileSync(`${OUT}/ferry.json`, JSON.stringify(transit.ferryTrips));
 const busStops: Record<string, string> = {};
-if (CITY.live) for (const k of ['b', 'm', 'q', 'bx', 'si', 'busco']) if (existsSync(`data/bus-${k}/stops.txt`)) for (const r of csv(`data/bus-${k}/stops.txt`)) busStops[r.stop_id] = r.stop_name.toLowerCase().replace(/(^|[\s/(.-])([a-z])/g, (_, a, c) => a + c.toUpperCase()).replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_, a, c) => a + c.toLowerCase());
+if (CITY.live && !ERA) for (const k of ['b', 'm', 'q', 'bx', 'si', 'busco']) if (existsSync(`data/bus-${k}/stops.txt`)) for (const r of csv(`data/bus-${k}/stops.txt`)) busStops[r.stop_id] = r.stop_name.toLowerCase().replace(/(^|[\s/(.-])([a-z])/g, (_, a, c) => a + c.toUpperCase()).replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_, a, c) => a + c.toLowerCase());
 writeFileSync(`${OUT}/busstops.json`, JSON.stringify(busStops));
 const manifest: MapManifest = {
   version: t0, center: [lonToX(CENTER.lon), latToY(CENTER.lat)], minLevel: MIN_LEVEL, maxLevel: MAX_LEVEL, tiles: tileIds, models, vertexBytes: vOff, nodes, labels,

@@ -294,11 +294,53 @@ metal::float3 model_normal(
     return metal::float3((v_4.normal.x * c_1) - (v_4.normal.y * s_1), (v_4.normal.x * s_1) + (v_4.normal.y * c_1), v_4.normal.z);
 }
 
-metal::float3 model_color(
+bool is_leafy(
     VIn v_5
 ) {
-    metal::float3 c_2 = v_5.color.xyz * metal::mix(metal::float3(1.0), v_5.itint.xyz, v_5.color.w);
-    return ((c_2 * c_2) * ((c_2 * 0.305306) + metal::float3(0.682171))) + (c_2 * 0.012523);
+    bool local_5 = {};
+    bool local_6 = {};
+    bool local_7 = {};
+    bool local_8 = {};
+    bool local_9 = {};
+    metal::float3 c_2 = v_5.color.xyz;
+    if (!((metal::floor(v_5.iextra.y) == 1.0))) {
+        if (v_5.idims.z <= 0.0) {
+            local_6 = v_5.anchor.w < 0.004;
+        } else {
+            local_6 = false;
+        }
+        bool _e22 = local_6;
+        if (_e22) {
+            local_7 = v_5.color.w < 0.5;
+        } else {
+            local_7 = false;
+        }
+        bool _e30 = local_7;
+        if (_e30) {
+            local_8 = c_2.y > (c_2.x * 1.12);
+        } else {
+            local_8 = false;
+        }
+        bool _e39 = local_8;
+        if (_e39) {
+            local_9 = c_2.y > (c_2.z * 1.35);
+        } else {
+            local_9 = false;
+        }
+        bool _e48 = local_9;
+        local_5 = _e48;
+    } else {
+        local_5 = true;
+    }
+    bool _e50 = local_5;
+    return _e50;
+}
+
+metal::float3 model_color(
+    VIn v_6
+) {
+    metal::float3 c_3 = v_6.color.xyz * metal::mix(metal::float3(1.0), v_6.itint.xyz, v_6.color.w);
+    return ((c_3 * c_3) * ((c_3 * 0.305306) + metal::float3(0.682171))) + (c_3 * 0.012523);
 }
 
 struct vs_mainInput {
@@ -330,8 +372,18 @@ vertex vs_mainOutput vs_main(
     metal::float3 _e11 = model_color(v);
     float _e16 = frame.params.y;
     o.color = metal::float4(_e11, metal::clamp(_e2.z / _e16, 0.0, 1.0));
-    VOut _e22 = o;
-    const auto _tmp = _e22;
+    bool _e22 = is_leafy(v);
+    if (_e22) {
+        float _e25 = o.color.w;
+        float _e29 = frame.env.y;
+        o.color.w = _e25 * (1.0 - _e29);
+        float _e36 = frame.env.y;
+        if (_e36 > 0.95) {
+            o.pos = metal::float4(2.0, 2.0, 2.0, 1.0);
+        }
+    }
+    VOut _e45 = o;
+    const auto _tmp = _e45;
     return vs_mainOutput { _tmp.pos, _tmp.color };
 }
 

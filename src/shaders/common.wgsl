@@ -20,7 +20,7 @@ struct Frame {
   sky: vec4<f32>,           // cloud cover, fog, wind, transit focus (dims everything else)
   fall: vec4<f32>,          // rain, snowfall, shadow samples (0 none, 1 few, 2 full), clay grain on/off
   cloud_a: vec4<f32>,       // drifting cloud shadow: xy offset, scale, octave weight
-  cloud_b: vec4<f32>,
+  cloud_b: vec4<f32>,       // w: how strongly water mirrors what stands by it, 0 = not at all
   fill_color: array<vec4<f32>, 32>,   // rgb, bevel px
   fill_style: array<vec4<f32>, 32>,   // pattern
   line_color: array<vec4<f32>, 32>,   // rgb, width px

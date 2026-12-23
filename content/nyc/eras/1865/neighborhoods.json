@@ -1,0 +1,76 @@
+[
+ {
+  "name": "New York",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.993,
+  "lat": 40.723,
+  "blurb": "More than 700,000 people, nearly half of them born abroad, most below 42nd Street.",
+  "facts": [
+   "The city was Manhattan alone. Brooklyn was the country’s third-largest city in 1860."
+  ]
+ },
+ {
+  "name": "Brooklyn",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.985,
+  "lat": 40.692,
+  "blurb": "A city of its own, of about 300,000 people, tied to New York by ferries.",
+  "facts": []
+ },
+ {
+  "name": "Kleindeutschland",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.9835,
+  "lat": 40.7255,
+  "blurb": "Little Germany, around Tompkins Square: beer halls, singing clubs and German newspapers.",
+  "facts": []
+ },
+ {
+  "name": "Weeksville",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.926,
+  "lat": 40.675,
+  "blurb": "A community founded by free Black Brooklynites from 1838, with its own schools, churches and newspaper. Families fleeing the 1863 draft riots found shelter here. Four of its houses survive.",
+  "facts": []
+ },
+ {
+  "name": "Bloomingdale",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.976,
+  "lat": 40.79,
+  "blurb": "Country houses, orphanages and market gardens on the Upper West Side.",
+  "facts": []
+ },
+ {
+  "name": "Harlem",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.938,
+  "lat": 40.804,
+  "blurb": "Still a village, reached by horsecar, steamboat or the New York and Harlem Railroad.",
+  "facts": []
+ },
+ {
+  "name": "Williamsburgh",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.957,
+  "lat": 40.711,
+  "blurb": "A city of its own until 1855, then part of Brooklyn: distilleries, sugar houses and shipyards.",
+  "facts": []
+ },
+ {
+  "name": "Hoboken",
+  "borough": "New Jersey",
+  "rank": 3,
+  "lon": -74.031,
+  "lat": 40.743,
+  "blurb": "Pleasure grounds by the river, where some of the first organized baseball games were played in the 1840s.",
+  "facts": []
+ }
+]

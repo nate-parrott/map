@@ -1,0 +1,60 @@
+[
+ {
+  "name": "Nieuw Amsterdam",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -74.0108,
+  "lat": 40.7052,
+  "blurb": "The capital of New Netherland. Some 1,500 people lived here in 1660, and a visitor in the 1640s was told of eighteen languages.",
+  "facts": [
+   "The Castello Plan of 1660 shows nearly every house and garden."
+  ]
+ },
+ {
+  "name": "Breuckelen",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.984,
+  "lat": 40.69,
+  "blurb": "One of the Dutch farming villages across the river, chartered in 1646 and named for a town near Utrecht.",
+  "facts": []
+ },
+ {
+  "name": "Noten Eylandt",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -74.0165,
+  "lat": 40.6895,
+  "blurb": "Nut Island. The first settlers of the colony landed here in 1624.",
+  "facts": []
+ },
+ {
+  "name": "Free Black farms",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.997,
+  "lat": 40.727,
+  "blurb": "From the 1640s the Company gave some enslaved Africans a partial freedom and land north of the town, between it and any attack. Their farms ran along the road toward today’s Astor Place.",
+  "facts": [
+   "Their children were still held to be the Company’s property."
+  ]
+ },
+ {
+  "name": "Pavonia",
+  "borough": "New Jersey",
+  "rank": 2,
+  "lon": -74.045,
+  "lat": 40.72,
+  "blurb": "Farms on the west shore, named after Michiel Pauw. They were abandoned and resettled more than once in the wars with the Lenape.",
+  "facts": []
+ },
+ {
+  "name": "Boswijck",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.933,
+  "lat": 40.701,
+  "blurb": "Bushwick, chartered by Stuyvesant in 1661.",
+  "facts": []
+ }
+]

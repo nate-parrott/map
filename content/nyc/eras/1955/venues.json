@@ -1,0 +1,340 @@
+[
+ {
+  "name": "Birdland",
+  "kind": "music",
+  "neighborhood": "Midtown",
+  "address": "1678 Broadway",
+  "at": [
+   -73.9833,
+   40.7627
+  ],
+  "rank": 1,
+  "blurb": "“The Jazz Corner of the World”, named for Charlie Parker, who died in March 1955.",
+  "tags": [
+   "jazz"
+  ],
+  "links": [
+   {
+    "title": "Birdland (New York jazz club)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Birdland_(New_York_jazz_club)"
+   }
+  ]
+ },
+ {
+  "name": "Automat",
+  "kind": "coffee",
+  "neighborhood": "Times Square",
+  "address": "1557 Broadway",
+  "at": [
+   -73.9852,
+   40.7584
+  ],
+  "rank": 1,
+  "blurb": "Horn & Hardart: drop in nickels, open a little glass door, take your pie. Coffee poured from a dolphin’s mouth.",
+  "tags": [
+   "pie",
+   "nickels"
+  ],
+  "links": [
+   {
+    "title": "Automat",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Automat"
+   },
+   {
+    "title": "Horn %26 Hardart",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Horn_%26_Hardart"
+   }
+  ]
+ },
+ {
+  "name": "Cedar Tavern",
+  "kind": "bar",
+  "neighborhood": "Greenwich Village",
+  "address": "24 University Place",
+  "at": [
+   -73.9943,
+   40.7321
+  ],
+  "rank": 1,
+  "blurb": "De Kooning, Kline and Pollock drank and argued here.",
+  "tags": [
+   "painters"
+  ],
+  "links": [
+   {
+    "title": "Cedar Tavern",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cedar_Tavern"
+   }
+  ]
+ },
+ {
+  "name": "White Horse Tavern",
+  "kind": "bar",
+  "neighborhood": "West Village",
+  "address": "567 Hudson Street",
+  "at": [
+   -74.0059,
+   40.7357
+  ],
+  "rank": 2,
+  "blurb": "Dylan Thomas drank here in the days before he died in November 1953. Jane Jacobs lived a few doors along.",
+  "tags": [
+   "writers"
+  ],
+  "links": [
+   {
+    "title": "White Horse Tavern (New York City)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/White_Horse_Tavern_(New_York_City)"
+   }
+  ]
+ },
+ {
+  "name": "Copacabana",
+  "kind": "music",
+  "neighborhood": "Midtown",
+  "address": "10 East 60th Street",
+  "at": [
+   -73.9718,
+   40.7646
+  ],
+  "rank": 2,
+  "blurb": "The nightclub where Sinatra, Martin and Lewis, and Sammy Davis Jr. played.",
+  "tags": [
+   "nightclub"
+  ],
+  "links": [
+   {
+    "title": "Copacabana (nightclub)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Copacabana_(nightclub)"
+   }
+  ]
+ },
+ {
+  "name": "Stork Club",
+  "kind": "bar",
+  "neighborhood": "Midtown",
+  "address": "3 East 53rd Street",
+  "at": [
+   -73.9756,
+   40.7601
+  ],
+  "rank": 3,
+  "blurb": "Café society behind a gold chain. Josephine Baker was refused service in 1951 and made it national news.",
+  "tags": [
+   "nightclub"
+  ],
+  "links": [
+   {
+    "title": "Stork Club",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Stork_Club"
+   }
+  ]
+ },
+ {
+  "name": "Palladium Ballroom",
+  "kind": "music",
+  "neighborhood": "Midtown",
+  "address": "Broadway and 53rd Street",
+  "at": [
+   -73.9823,
+   40.7637
+  ],
+  "rank": 2,
+  "blurb": "The home of mambo, with Tito Puente, Tito Rodríguez and Machito, and a dance floor open to everybody.",
+  "tags": [
+   "mambo"
+  ],
+  "links": [
+   {
+    "title": "Palladium Ballroom",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Palladium_Ballroom"
+   }
+  ]
+ },
+ {
+  "name": "Katz’s Delicatessen",
+  "kind": "deli",
+  "neighborhood": "Lower East Side",
+  "address": "205 East Houston Street",
+  "at": [
+   -73.9874,
+   40.7223
+  ],
+  "rank": 2,
+  "blurb": "Pastrami by hand since 1888.",
+  "tags": [
+   "pastrami"
+  ],
+  "links": [
+   {
+    "title": "Katz%27s Delicatessen",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Katz%27s_Delicatessen"
+   }
+  ]
+ },
+ {
+  "name": "Nathan’s Famous",
+  "kind": "burger",
+  "neighborhood": "Coney Island",
+  "address": "1310 Surf Avenue",
+  "at": [
+   -73.9816,
+   40.5753
+  ],
+  "rank": 2,
+  "blurb": "Nathan Handwerker’s hot dogs, on this corner since 1916 and a nickel for decades.",
+  "tags": [
+   "hot dogs"
+  ],
+  "links": [
+   {
+    "title": "Nathan%27s Famous",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Nathan%27s_Famous"
+   }
+  ]
+ },
+ {
+  "name": "Junior’s",
+  "kind": "bakery",
+  "neighborhood": "Downtown Brooklyn",
+  "address": "386 Flatbush Avenue Extension",
+  "at": [
+   -73.9819,
+   40.6903
+  ],
+  "rank": 2,
+  "blurb": "Open since 1950, cheesecake and all.",
+  "tags": [
+   "cheesecake"
+  ],
+  "links": [
+   {
+    "title": "Junior%27s",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Junior%27s"
+   }
+  ]
+ },
+ {
+  "name": "Paramount Theatre",
+  "kind": "cinema",
+  "neighborhood": "Times Square",
+  "address": "1501 Broadway",
+  "at": [
+   -73.9867,
+   40.7573
+  ],
+  "rank": 2,
+  "blurb": "Benny Goodman and Frank Sinatra had people dancing in the aisles and fainting outside.",
+  "tags": [
+   "movies",
+   "bands"
+  ],
+  "links": [
+   {
+    "title": "Paramount Theatre (New York City)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Paramount_Theatre_(New_York_City)"
+   }
+  ]
+ },
+ {
+  "name": "Brooklyn Paramount",
+  "kind": "music",
+  "neighborhood": "Downtown Brooklyn",
+  "address": "Flatbush and DeKalb Avenues",
+  "at": [
+   -73.981,
+   40.6902
+  ],
+  "rank": 2,
+  "blurb": "Alan Freed brought his rock and roll shows here in 1955.",
+  "tags": [
+   "rock and roll"
+  ],
+  "links": [
+   {
+    "title": "Brooklyn Paramount Theater",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Brooklyn_Paramount_Theater"
+   }
+  ]
+ },
+ {
+  "name": "Minton’s Playhouse",
+  "kind": "music",
+  "neighborhood": "Harlem",
+  "address": "210 West 118th Street",
+  "at": [
+   -73.953,
+   40.8047
+  ],
+  "rank": 2,
+  "blurb": "Where Thelonious Monk, Dizzy Gillespie and others worked out bebop in the early 1940s.",
+  "tags": [
+   "jazz",
+   "bebop"
+  ],
+  "links": [
+   {
+    "title": "Minton%27s Playhouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Minton%27s_Playhouse"
+   }
+  ]
+ },
+ {
+  "name": "S. Klein",
+  "kind": "shop",
+  "neighborhood": "Union Square",
+  "address": "Union Square East",
+  "at": [
+   -73.9896,
+   40.7349
+  ],
+  "rank": 3,
+  "blurb": "S. Klein on the Square: racks, crowds and prices that fell each week a dress went unsold.",
+  "tags": [
+   "department store"
+  ],
+  "links": [
+   {
+    "title": "S. Klein",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/S._Klein"
+   }
+  ]
+ },
+ {
+  "name": "Book Row",
+  "kind": "books",
+  "neighborhood": "East Village",
+  "address": "Fourth Avenue",
+  "at": [
+   -73.9902,
+   40.7319
+  ],
+  "rank": 2,
+  "blurb": "Dozens of secondhand bookshops between Union Square and Astor Place.",
+  "tags": [
+   "books"
+  ],
+  "links": [
+   {
+    "title": "Book Row",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Book_Row"
+   }
+  ]
+ }
+]

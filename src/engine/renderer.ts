@@ -6,6 +6,7 @@ import type { City } from '../shared/cities.ts';
 import { OVERRIDES } from '../shared/overrides.ts';
 import { type Camera, project } from './camera.ts';
 import { density, type Elevation, HEIGHT, originX, originY, WIDTH } from './elevation.ts';
+import type { Era } from '../shared/eras.ts';
 import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import { Growth } from './growth.ts';
@@ -55,9 +56,9 @@ export type Quality = {
   shadeEvery: number;
   /** holds objects back by this many zoom levels; mesh detail (1 = normal, higher = finer) */
   hold: number; mesh: number;
-  trees: boolean; grain: boolean; weather: boolean; streets: boolean; vehicles: boolean; wildlife: boolean; clouds: boolean;
+  trees: boolean; grain: boolean; /** water shows what stands beside it */ mirror: boolean; weather: boolean; streets: boolean; vehicles: boolean; wildlife: boolean; clouds: boolean;
 };
-export const FULL_QUALITY: Quality = { msaa: true, shadow: 2048, shadowSoft: 2, occlusion: true, shadeEvery: 2, hold: 0, mesh: 1, trees: true, grain: true, weather: true, streets: true, vehicles: true, wildlife: true, clouds: true };
+export const FULL_QUALITY: Quality = { msaa: true, shadow: 2048, shadowSoft: 2, occlusion: true, shadeEvery: 2, hold: 0, mesh: 1, trees: true, grain: true, mirror: true, weather: true, streets: true, vehicles: true, wildlife: true, clouds: true };
 const OCCL = 384;
 /** how far the ground gives way to models in the depth test */
 const UNDER = { constant: 8, slope: 4 };
@@ -65,19 +66,52 @@ const UNDER = { constant: 8, slope: 4 };
 const KEEP_SHADE = 4, KEEP_SHEET = 2;
 /** px the map may slide under either before it is redrawn anyway */
 const SLACK = 24, SHEET_SLACK = 40;
+/** Water: how far (px) from it something may stand and still be mirrored, and the mirror's pixels per css pixel at most. */
+const MIRROR_REACH: [zoom: number, px: number][] = [[13, 80], [15, 190]], MIRROR_DPR = 1;
 /** With hills: how much more than the screen the flat sheet covers (lifting moves the map mostly up and down), and the mesh's cells in px. */
 const SHEET_W = 1.25, SHEET_H = 1.5, MESH = 5;
 /** Where the camera was when something was drawn for later frames. */
 type Stand = { x: number; y: number; ws: number };
-type ModelBatch = { model: number; coarse: boolean; airborne: boolean; shadow: boolean; buffer: Buffer; offset: number; count: number; draw: number; /** every instance of the run is out: the next cell's run may join on */ full: boolean };
+type ModelBatch = { model: number; coarse: boolean; airborne: boolean; shadow: boolean; buffer: Buffer; offset: number; count: number; draw: number; /** near enough to water to show in it */ wet: boolean; /** every instance of the run is out: the next cell's run may join on */ full: boolean };
 type Dyn = { /** 0..1: how far it has risen */ show?: number; model: number; airborne: boolean; x: number; y: number; rot: number; span: number; unit: number; lift: number; anim: number; tint: [number, number, number]; mark: number; front: number; shadow: boolean };
 const WHITE: [number, number, number] = [1, 1, 1];
 export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
 
+/** One set per device: every city and year on it is drawn the same way. */
+const PIPES = new WeakMap<Device, Pipes>();
+type Pipes = ReturnType<typeof makePipes>;
+function makePipes(device: Device) {
+  const pipe = (label: string, shader: string, buffers: VertexLayout[], blend: 'none' | 'alpha' | 'multiply', depth: 'off' | 'test' | 'test-write', cull: 'none' | 'back' | 'front', depthBias?: { constant: number; slope: number }) => device.createPipeline({ label, shader, buffers, blend, depth, cull, depthBias });
+  return {
+    terrain: pipe('terrain', 'terrain', [{ stride: 8, step: 'vertex', attributes: [{ location: 0, format: 'float32x2', offset: 0 }] }], 'none', 'test-write', 'none'),
+    // The flat map comes after the models, so what they hide is never shaded. Pushed back a little for the parts that reach below ground.
+    fill: pipe('fill', 'fill', FILL_LAYOUT, 'none', 'test', 'none', UNDER),
+    edge: pipe('edge', 'edge', EDGE_LAYOUT, 'alpha', 'test', 'none', UNDER),
+    line: pipe('line', 'line', LINE_LAYOUT, 'alpha', 'test', 'none', UNDER),
+    ground: pipe('ground', 'ground', [], 'multiply', 'test', 'none', UNDER),
+    model: pipe('model', 'model', MODEL_LAYOUT, 'none', 'test-write', 'back'),
+    // only while something is coming up and see-through: opaque is much cheaper
+    rising: pipe('rising', 'model', MODEL_LAYOUT, 'alpha', 'test-write', 'back'),
+    // (upside down, its faces wind the other way)
+    mirror: pipe('mirror', 'model_mirror', MODEL_LAYOUT, 'none', 'test-write', 'front'),
+    shadow: pipe('shadow', 'model_shadow', MODEL_LAYOUT, 'none', 'test-write', 'back', { constant: 3, slope: 2 }),
+    occl: pipe('occlusion', 'model_occl', MODEL_LAYOUT, 'none', 'test-write', 'back'),
+    blur: pipe('blur', 'blur', [], 'none', 'off', 'none'),
+    route: pipe('route', 'route', ROUTE_LAYOUT, 'alpha', 'test', 'none', UNDER),
+    berth: pipe('berth', 'berth', BERTH_LAYOUT, 'alpha', 'test', 'none', UNDER),
+    weather: pipe('weather', 'weather', [], 'alpha', 'off', 'none'),
+    label: pipe('label', 'label', LABEL_LAYOUT, 'alpha', 'off', 'none'),
+    lensIn: pipe('lens in', 'lens_in', [], 'none', 'off', 'none'),
+    lensBlur: pipe('lens blur', 'lens_blur', [], 'none', 'off', 'none'),
+    lensOut: pipe('lens out', 'lens_out', [], 'none', 'off', 'none'),
+    lettering: pipe('lettering', 'label', LABEL_LAYOUT, 'alpha', 'test', 'none', UNDER),
+  };
+}
+
 export class Renderer {
   readonly tiles: TileSet;
   private labels: LabelLayer;
-  private pipes: Record<'terrain' | 'fill' | 'edge' | 'line' | 'ground' | 'model' | 'rising' | 'shadow' | 'occl' | 'blur' | 'label' | 'lettering' | 'route' | 'berth' | 'weather' | 'lensIn' | 'lensBlur' | 'lensOut', Pipeline>;
+  private pipes: Pipes;
   // Hills: the flat map is drawn into `surface` first, which then covers a grid bent to the terrain.
   private elevationTex: Texture;
   private hills: { v?: Buffer; i?: Buffer; count: number; frame: Buffer; size: string } | null = null;
@@ -91,6 +125,7 @@ export class Renderer {
   private shadowTex: Texture;
   private occlTex: Texture; private occlTmp: Texture; private occlDepth: Texture;
   private grainTex: Texture;
+  private mirror: { color: Texture; depth: Texture } | null = null; private mirrorKey = ''; private mirrorAge = 0;
   private modelV: Buffer; private modelI: Buffer;
   private dynBuf: Buffer;
   private dynData = new ArrayBuffer(MAX_DYN * INSTANCE_STRIDE);
@@ -127,45 +162,25 @@ export class Renderer {
   /** camera of the last frame */
   private stood = '';
 
-  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void) {
+  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void, era: Era | null = null) {
     const manifest: MapManifest = await (await fetch(`${base}/map.json`)).json();
     progress(0.35);
     const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`, (p) => progress(0.35 + 0.65 * p));
-    return new Renderer(device, base, manifest, models, raster, scale, q, city);
+    return new Renderer(device, base, manifest, models, raster, scale, q, city, era);
   }
 
-  constructor(readonly device: Device, base: string, readonly manifest: MapManifest, models: ArrayBuffer, raster: TextRasterizer, scale: number, private q: Quality, private city: City) {
+  constructor(readonly device: Device, base: string, readonly manifest: MapManifest, models: ArrayBuffer, raster: TextRasterizer, scale: number, private q: Quality, private city: City, readonly era: Era | null = null) {
+    this.env.look = era?.look;
     this.mpw = metersPerWorld(manifest.center[1]);
     manifest.models.forEach((m, i) => { if (/^(tree|conifer|bush|graves|umbrella|headstone|obelisk)/.test(m.name)) this.foliage.add(i); if (this.foliage.has(i) || /^(mausoleum|sailboat)$/.test(m.name)) this.props.add(i); if (m.name.startsWith('train')) this.trains.add(i); });
     this.tiles = new TileSet(device, base, manifest);
     this.scene = new Scene(manifest, city.rise, OVERRIDES[city.id], this.mpw);
     this.net = new TransitNet(manifest);
-    this.life = new Life(manifest, this.net, this.mpw, city.runway);
+    this.life = new Life(manifest, this.net, this.mpw, era && era.year < 1945 ? null : city.runway);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
     this.labels = new LabelLayer(device, raster, scale);
-    const pipe = (label: string, shader: string, buffers: VertexLayout[], blend: 'none' | 'alpha' | 'multiply', depth: 'off' | 'test' | 'test-write', cull: 'none' | 'back', depthBias?: { constant: number; slope: number }) => device.createPipeline({ label, shader, buffers, blend, depth, cull, depthBias });
-    this.pipes = {
-      terrain: pipe('terrain', 'terrain', [{ stride: 8, step: 'vertex', attributes: [{ location: 0, format: 'float32x2', offset: 0 }] }], 'none', 'test-write', 'none'),
-      // The flat map comes after the models, so what they hide is never shaded. Pushed back a little for the parts that reach below ground.
-      fill: pipe('fill', 'fill', FILL_LAYOUT, 'none', 'test', 'none', UNDER),
-      edge: pipe('edge', 'edge', EDGE_LAYOUT, 'alpha', 'test', 'none', UNDER),
-      line: pipe('line', 'line', LINE_LAYOUT, 'alpha', 'test', 'none', UNDER),
-      ground: pipe('ground', 'ground', [], 'multiply', 'test', 'none', UNDER),
-      model: pipe('model', 'model', MODEL_LAYOUT, 'none', 'test-write', 'back'),
-      // only while something is coming up and see-through: opaque is much cheaper
-      rising: pipe('rising', 'model', MODEL_LAYOUT, 'alpha', 'test-write', 'back'),
-      shadow: pipe('shadow', 'model_shadow', MODEL_LAYOUT, 'none', 'test-write', 'back', { constant: 3, slope: 2 }),
-      occl: pipe('occlusion', 'model_occl', MODEL_LAYOUT, 'none', 'test-write', 'back'),
-      blur: pipe('blur', 'blur', [], 'none', 'off', 'none'),
-      route: pipe('route', 'route', ROUTE_LAYOUT, 'alpha', 'test', 'none', UNDER),
-      berth: pipe('berth', 'berth', BERTH_LAYOUT, 'alpha', 'test', 'none', UNDER),
-      weather: pipe('weather', 'weather', [], 'alpha', 'off', 'none'),
-      label: pipe('label', 'label', LABEL_LAYOUT, 'alpha', 'off', 'none'),
-      lensIn: pipe('lens in', 'lens_in', [], 'none', 'off', 'none'),
-      lensBlur: pipe('lens blur', 'lens_blur', [], 'none', 'off', 'none'),
-      lensOut: pipe('lens out', 'lens_out', [], 'none', 'off', 'none'),
-      lettering: pipe('lettering', 'label', LABEL_LAYOUT, 'alpha', 'test', 'none', UNDER),
-    };
+    this.pipes = PIPES.get(device) ?? makePipes(device);
+    PIPES.set(device, this.pipes);
     this.elevationTex = device.createTexture(1, 1, 'rgba8', 'linear-clamp');
     this.frameBuf = device.createBuffer('uniform', FRAME_FLOATS * 4);
     this.drawBuf = device.createBuffer('uniform', MAX_DRAWS * DRAW_STRIDE);
@@ -181,6 +196,14 @@ export class Renderer {
     this.dynBuf = device.createBuffer('vertex', this.dynData.byteLength);
     FILLS.forEach((f, i) => { this.frame.set([f.pattern, 0, 0, 0], FILL_AT + i * 4 + 128); });
   }
+  /** Frees everything this map holds on the GPU, bar what all maps share. */
+  dispose() {
+    this.tiles.dispose(); this.labels.dispose(); this.develop();
+    for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface]) t?.destroy();
+    for (const b of [this.frameBuf, this.drawBuf, this.modelV, this.modelI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
+  }
+  /** Fetches what a view needs without drawing it. */
+  prepare(cam: Camera) { this.tiles.update(cam, cam.viewProj(this.device.clipZ === 'zero-to-one'), cam.zoom); return this.tiles.missing; }
   setElevation(field: Elevation) {
     this.elevationTex.destroy();
     this.elevationTex = this.device.createTexture(WIDTH, HEIGHT, 'rgba8', 'linear-clamp');
@@ -222,9 +245,9 @@ export class Renderer {
   setQuality(q: Quality) {
     const resize = (q.shadow || 64) !== this.shadowTex.width;
     this.q = { ...q };
-    this.life.show = { vehicles: q.vehicles, wildlife: q.wildlife, clouds: q.clouds };
+    Object.assign(this.life.show, { vehicles: q.vehicles, wildlife: q.wildlife, clouds: q.clouds });
     if (resize) { this.shadowTex.destroy(); this.shadowTex = this.makeShadow(); }
-    this.shadeKey = this.sheetKey = '';
+    this.shadeKey = this.sheetKey = this.mirrorKey = '';
   }
   /** Lights up everything reachable from a station (null clears). */
   focusStation(index: number | null) {
@@ -320,6 +343,13 @@ export class Renderer {
     this.drawCount = 0;
     this.batches = [];
     const held = this.held, due = this.city.rise ? [this.growth.low, held] : [held, GROW_ZOOMS], meshy = 1 / this.q.mesh;
+    // squares of water on screen, world px: x, y of the north-west corner, side
+    const water: number[] = [];
+    if (this.q.mirror && !hills) for (const t of this.tiles.visible) {
+      const cells = t.head!.cells, k = 1 / 2 ** t.z, side = (k / cells) * ws;
+      t.wet!.forEach((w, i) => { const cx = i % cells, cy = Math.floor(i / cells); if (w && this.tiles.inView(t, cx / cells, cy / cells, 1 / cells)) water.push(...cam.toWorld((t.x + cx / cells) * k, (t.y + cy / cells) * k), side); });
+    }
+    const bank = stops(MIRROR_REACH, cam.zoom), byWater = (x: number, y: number, side: number) => { for (let i = 0; i < water.length; i += 3) if (water[i] < x + side + bank && water[i] + water[i + 2] > x - bank && water[i + 1] > y - side - bank && water[i + 1] - water[i + 2] < y + bank) return true; return false; };
     const tileDraws: { t: Tile; d: number; casing: number; props: number }[] = [];
     for (const { t, n, x: px, y: py } of this.tiles.parts) {
       const k = 1 / 2 ** t.z, [ox, oy] = cam.toWorld(t.x * k, t.y * k);
@@ -333,14 +363,15 @@ export class Renderer {
         const cx = i % cells, cy = Math.floor(i / cells);
         return cx * n < (px + 1) * cells && (cx + 1) * n > px * cells && cy * n < (py + 1) * cells && (cy + 1) * n > py * cells && this.tiles.inView(t, cx / cells, cy / cells, 1 / cells);
       });
+      const wet = seen.map((s, i) => s && water.length > 0 && byWater(ox + ((i % cells) / cells) * k * ws, oy - (Math.floor(i / cells) / cells) * k * ws, (k * ws) / cells));
       if (t.inst) for (const r of t.runs!) {
         if (!seen[r.cell] || (!this.q.trees && this.foliage.has(r.proto))) continue;
         const isProp = this.props.has(r.proto), at = isProp ? props : d;
         const count = upperBound(r.births, held);
         if (!count) continue;
         const last = this.batches[this.batches.length - 1], full = count === r.births.length;
-        if (last && last.full && last.draw === at && last.model === r.proto && last.offset + last.count * INSTANCE_STRIDE === r.offset) { last.count += count; last.full = full; continue; }
-        this.batches.push({ model: r.proto, airborne: false, shadow: true, coarse: (isProp ? prop : unit) < (isProp ? 3.0 : 2.85) * meshy, buffer: t.inst, offset: r.offset, count, draw: at, full });
+        if (last && last.full && last.draw === at && last.wet === wet[r.cell] && last.model === r.proto && last.offset + last.count * INSTANCE_STRIDE === r.offset) { last.count += count; last.full = full; continue; }
+        this.batches.push({ model: r.proto, airborne: false, shadow: true, coarse: (isProp ? prop : unit) < (isProp ? 3.0 : 2.85) * meshy, buffer: t.inst, offset: r.offset, count, draw: at, wet: wet[r.cell], full });
       }
     }
     const ppm = pxPerMeter(cam.zoom, this.mpw);
@@ -395,15 +426,17 @@ export class Renderer {
     f.set([env.cloud, env.fog, env.wind, env.focus], 124);
     f.set([env.rain, env.snow, this.q.shadow ? this.q.shadowSoft : 0, this.q.grain ? 1 : 0], 128);
     const drift = env.time * 0.0035 * (0.4 + env.wind), cloud = (z: number): [number, number, number] => { const k = (512 * 2 ** z) / 1500; return [frac(cam.x * k - drift), frac(-cam.y * k + drift * 0.4), 2 ** (z - cam.zoom) / 1500]; };
-    f.set([...cloud(fz), fr], 132); f.set([...cloud(fz + 1), 0], 136);
+    f.set([...cloud(fz), fr], 132); f.set([...cloud(fz + 1), water.length ? 1 : 0], 136);
     f.set(lit.lamps, NIGHT);
-    FILLS.forEach((k, i) => f.set([...grade(k.color, env, k.name === 'water' ? 'water' : 'land'), k.bevel], FILL_AT + i * 4));
+    FILLS.forEach((k, i) => f.set([...grade(env.look?.fills[k.name] ?? k.color, env, k.name === 'water' ? 'water' : 'land'), k.bevel], FILL_AT + i * 4));
     LINE_CLASSES.forEach((l, i) => {
       const tr = i >= TRANSIT_FIRST_CLASS, o = LINE_AT + i * 4;
-      let c = grade(l.color, env, tr ? 'transit' : l.profile === 7 ? 'paving' : 'road'), e = grade(l.casing, env, 'casing');
-      if (l.paved && street > 0) { c = mix3(c, grade(l.paved, env, 'paving'), street); e = mix3(e, grade(l.profile === 6 ? l.casing : l.pavement ?? SIDEWALK, env, 'paving'), street); }
+      // a past year's streets are all one colour, and before cars nobody painted lines on them
+      const old = tr || l.name === 'rail' || l.profile === 7 ? undefined : env.look, profile = this.era && this.era.year < 1920 && l.profile > 4 && l.profile < 7 ? 4 : l.profile, kerb = old?.pavement ?? (l.profile === 6 ? l.casing : l.pavement ?? SIDEWALK);
+      let c = grade(old?.road ?? l.color, env, tr ? 'transit' : l.profile === 7 ? 'paving' : 'road'), e = grade(old?.casing ?? l.casing, env, 'casing');
+      if (l.paved && street > 0) { c = mix3(c, grade(old?.paved ?? l.paved, env, 'paving'), street); e = mix3(e, grade(kerb, env, 'paving'), street); }
       f.set([...c, lineWidth(i, cam.zoom)], o);
-      f.set([...e, l.profile], o + 128);
+      f.set([...e, profile], o + 128);
     });
 
     const texel = 1 / OCCL, flip = zo ? 1 : 0;
@@ -436,7 +469,7 @@ export class Renderer {
     dev.writeBuffer(this.frameBuf, 0, f);
     if (hills) {
       f.set(flatVP,0);
-      f[119] = 1/margin; f[RISE+1] = margin/marginX - 1;
+      f[139] = 0; f[119] = 1/margin; f[RISE+1] = margin/marginX - 1;
       dev.writeBuffer(hills.frame,0,f);
       f[RISE+1] = 0;
       const scale = Math.min(dpr, 4096/Math.max(marginX*cam.width,margin*cam.height));
@@ -455,10 +488,21 @@ export class Renderer {
       dev.pass({ label: 'blur', target: { color: dst } }, (p) => { p.setPipeline(this.pipes.blur); this.bind(p, d); p.setTexture(0, src); p.draw(3); });
     }
 
-    const water = grade(FILLS[0].color, env, 'water');
+    // The mirror under the water. A still view redraws it as often as its shade.
+    if (water.length) {
+      const k = Math.min(1, MIRROR_DPR / dpr), w = Math.round(cam.width * dpr * k), h = Math.round(cam.height * dpr * k), key = `${view},${cam.x},${cam.y},${w}`;
+      if (this.mirror?.color.width !== w || this.mirror.color.height !== h) { this.mirror?.color.destroy(); this.mirror?.depth.destroy(); this.mirror = { color: dev.createTexture(w, h, 'rgba8', 'linear-clamp'), depth: dev.createTexture(w, h, 'depth24', 'linear-clamp') }; this.mirrorKey = ''; }
+      if (busy || key !== this.mirrorKey || ++this.mirrorAge >= this.q.shadeEvery) {
+        this.mirrorKey = key; this.mirrorAge = 0;
+        dev.pass({ label: 'mirror', target: this.mirror, clearColor: [0, 0, 0, 0], clearDepth: true }, (p) => { p.setPipeline(this.pipes.mirror); this.drawModels(p, true, false, false, true); });
+      }
+    } else if (this.mirror) { this.mirror.color.destroy(); this.mirror.depth.destroy(); this.mirror = null; }
+
+    const sea = grade(env.look?.fills.water ?? FILLS[0].color, env, 'water');
     const names = (p: RenderPass) => { p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.draw(p); };
     const paint = (p: RenderPass) => {
       p.setTexture(2, this.grainTex);
+      p.setTexture(4, this.mirror?.color ?? this.grainTex);
       p.setPipeline(this.pipes.fill);
       for (const { t, d } of tileDraws) if (t.fillV) { this.bind(p, d); p.setVertexBuffer(0, t.fillV); p.setIndexBuffer(t.fillI!, 'uint32'); p.drawIndexed(t.head!.fillCount); }
       p.setPipeline(this.pipes.edge);
@@ -481,11 +525,11 @@ export class Renderer {
     };
     if (paintSheet) {
       this.painting = true;
-      dev.pass({label:'surface', target:{color:this.surface!}, clearColor:[...water,1]}, paint);
+      dev.pass({label:'surface', target:{color:this.surface!}, clearColor:[...sea,1]}, paint);
       this.painting = false;
     }
     // (at 3 pixels to a point edges need less smoothing, and a phone has less room)
-    dev.pass({ label: 'main', target: film ? { color: film.sharp, depth: film.depth, samples: this.q.msaa ? (dpr > 2 ? 2 : 4) : 1 } : undefined, clearColor: [...water, 1], clearDepth: true }, (p) => {
+    dev.pass({ label: 'main', target: film ? { color: film.sharp, depth: film.depth, samples: this.q.msaa ? (dpr > 2 ? 2 : 4) : 1 } : undefined, clearColor: [...sea, 1], clearDepth: true }, (p) => {
       p.setTexture(3, this.elevationTex);
       if (hills) {
         p.setPipeline(this.pipes.terrain);
@@ -496,7 +540,7 @@ export class Renderer {
         p.drawIndexed(hills.count);
       }
       p.setTexture(0, this.shadowTex); p.setTexture(1, this.occlTex);
-      p.setTexture(2, this.grainTex);
+      p.setTexture(2, this.grainTex); p.setTexture(4, this.mirror?.color ?? this.grainTex);
       const fading = rising || this.dyn.some((q) => (q.show ?? 1) < 1);
       // What fades in is see-through, so lay the land's colours down first: otherwise it would fade in
       // over the water colour the frame was cleared to. The flat map is drawn again over it after the
@@ -522,10 +566,10 @@ export class Renderer {
     p.setUniforms(0, this.painting ? this.hills!.frame : this.frameBuf, 0, FRAME_FLOATS * 4);
     p.setUniforms(1, this.drawBuf, draw * DRAW_STRIDE, 48);
   }
-  private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false) {
+  private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false, mirrored = false) {
     p.setIndexBuffer(this.modelI, 'uint16');
     for (const b of this.batches) {
-      if ((b.airborne && !airborne) || (casting && !b.shadow)) continue;
+      if ((b.airborne && !airborne) || (casting && !b.shadow) || (mirrored && !b.wet)) continue;
       const model = this.manifest.models[b.model], m = coarse || b.coarse ? model.lo : model.hi;
       this.bind(p, b.draw);
       p.setVertexBuffer(0, this.modelV, m.vertexOffset);
@@ -636,7 +680,7 @@ export class Renderer {
       dv.setFloat32(o + 40, q.lift, true); dv.setFloat32(o + 44, q.anim, true);
       const last = this.batches[this.batches.length - 1];
       if (last && last.buffer === this.dynBuf && last.model === q.model && last.airborne === q.airborne) last.count++;
-      else this.batches.push({ model: q.model, coarse: q.unit < (this.trains.has(q.model) ? 3.3 : 1.4), airborne: q.airborne, shadow: q.shadow, buffer: this.dynBuf, offset: o, count: 1, draw, full: false });
+      else this.batches.push({ model: q.model, coarse: q.unit < (this.trains.has(q.model) ? 3.3 : 1.4), airborne: q.airborne, shadow: q.shadow, buffer: this.dynBuf, offset: o, count: 1, draw, wet: true, full: false });
     }
     if (dyn.length) this.device.writeBuffer(this.dynBuf, 0, new Uint8Array(this.dynData, 0, dyn.length * INSTANCE_STRIDE));
   }

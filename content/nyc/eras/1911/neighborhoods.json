@@ -1,0 +1,92 @@
+[
+ {
+  "name": "Lower East Side",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.986,
+  "lat": 40.717,
+  "blurb": "Jewish, Italian and other new immigrants packed into tenements around the garment trade. Manhattan’s population peaked in 1910, at 2.3 million.",
+  "facts": []
+ },
+ {
+  "name": "The Tenderloin",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.991,
+  "lat": 40.749,
+  "blurb": "Saloons, dance halls and theaters in the West 20s and 30s, some of it just cleared for Penn Station.",
+  "facts": []
+ },
+ {
+  "name": "San Juan Hill",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.987,
+  "lat": 40.773,
+  "blurb": "One of the city’s largest Black neighborhoods, west of Broadway in the 60s. Most of it was later razed for Lincoln Center.",
+  "facts": []
+ },
+ {
+  "name": "Harlem",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.945,
+  "lat": 40.809,
+  "blurb": "Black families were moving in as builders found themselves with empty apartments. Within a decade it would be the capital of Black America.",
+  "facts": []
+ },
+ {
+  "name": "Little Syria",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -74.0148,
+  "lat": 40.709,
+  "blurb": "Washington Street, the center of Arab life in America: Arabic newspapers, linen shops and coffee houses.",
+  "facts": []
+ },
+ {
+  "name": "Brooklyn",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.985,
+  "lat": 40.691,
+  "blurb": "Part of New York City since 1898, and linked by subway since 1908.",
+  "facts": []
+ },
+ {
+  "name": "Coney Island",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.98,
+  "lat": 40.576,
+  "blurb": "Three great amusement parks and a beach for a few cents’ fare.",
+  "facts": []
+ },
+ {
+  "name": "Greenwich Village",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -74.002,
+  "lat": 40.733,
+  "blurb": "Cheap rents drew painters, radicals and writers in among the Italian families.",
+  "facts": []
+ },
+ {
+  "name": "Upper East Side",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.96,
+  "lat": 40.772,
+  "blurb": "Mansions along Fifth Avenue, breweries and tenements toward the river.",
+  "facts": []
+ },
+ {
+  "name": "Hoboken",
+  "borough": "New Jersey",
+  "rank": 2,
+  "lon": -74.031,
+  "lat": 40.743,
+  "blurb": "Home port of the German liners.",
+  "facts": []
+ }
+]

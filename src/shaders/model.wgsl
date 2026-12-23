@@ -40,6 +40,7 @@ struct VOut {
   if (o.material == 1u || o.material == 5u) { uv *= vec2<f32>(f32(v.iparams.x), f32(v.iparams.z)); }
   if (o.material == 2u || o.material == 6u) { uv *= vec2<f32>(f32(v.iparams.y), f32(v.iparams.z)); }
   if (o.material == 5u || o.material == 6u) { o.material = 4u; }
+  if (o.material == 0u && is_leafy(v)) { o.material = 9u; }
   o.mark = vec4<f32>(v.itint.rgb, 1.0 - v.itint.a);
   o.uv = uv;
   o.seed = f32(v.iparams.w);
@@ -142,7 +143,7 @@ fn hash(p: vec2<f32>) -> f32 {
   let crowd = 1.0 - select(0.62, 0.15, pinned) * smoothstep(-4.0, 34.0, oc.a - i.world.z);
   let ao = baked * crowd;
   let sky = mix(frame.bounce_color.rgb, frame.sky_color.rgb, n.z * 0.5 + 0.5);
-  let bounce = oc.rgb * (1.0 - baked * 0.4) * 0.5;
+  let bounce = oc.rgb * (1.0 - baked * 0.4) * 0.5 * select(1.0, 1.0 - night, i.material == 9u);
 
   var c = base * (frame.sun_color.rgb * (key + term * vec3<f32>(1.0, 0.45, 0.25)) + (sky + bounce * sky) * ao);
   let hv = normalize(l + v);
@@ -150,8 +151,9 @@ fn hash(p: vec2<f32>) -> f32 {
   let fres = pow(1.0 - max(dot(n, v), 0.0), 3.5);
   c += frame.sky_color.rgb * fres * 0.16 * ao;
   // street light climbs the walls, and the moon catches the edges
-  if (!pinned) { c += base * frame.street.rgb * night * exp(-max(i.world.z, 0.0) / mix(24.0, 46.0, frame.params.w)) * (1.0 - 0.7 * abs(n.z)); }
-  c += frame.sun_color.rgb * fres * frame.far.w * night * baked;
+  let leafy = i.material == 9u;
+  if (!pinned && !leafy) { c += base * frame.street.rgb * night * exp(-max(i.world.z, 0.0) / mix(24.0, 46.0, frame.params.w)) * (1.0 - 0.7 * abs(n.z)); }
+  c += frame.sun_color.rgb * fres * frame.far.w * night * baked * select(1.0, 0.25, leafy);
   if (pinned) { c += base * frame.signs.x * night; }
   c += glow;
   // Gentle filmic shoulder, then display encode.

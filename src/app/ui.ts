@@ -5,6 +5,7 @@ import type { Renderer } from '../engine/renderer.ts';
 import type { SceneNode } from '../engine/scene.ts';
 import type { Reach } from '../engine/transit.ts';
 import { CITIES, type City } from '../shared/cities.ts';
+import { type Era, ERAS } from '../shared/eras.ts';
 import type { HoodData, LabelData, NodeData } from '../shared/format.ts';
 import { metersPerWorld, TILE_PX, xToLon, yToLat } from '../shared/geo.ts';
 import type { Input } from './input.ts';
@@ -39,11 +40,9 @@ export class Ui {
   /** 1 while a station is in focus; main eases env.focus toward it */
   focus = 0;
 
-  constructor(private city: City, tiles: string, private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void) {
-    const m = r.manifest;
-    this.mpw = metersPerWorld(m.center[1]);
-    this.search = new Search(r.scene, r.net, m.cards, m.hoods, this.mpw, tiles, m.version);
-    this.restoreMarks();
+  constructor(private city: City, tiles: string, private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void, private travel: (to: Era | null) => void) {
+    this.mpw = metersPerWorld(r.manifest.center[1]);
+    this.search = this.enter(r, tiles);
     input.onTap = (x, y) => this.tap(x, y);
     input.onDoubleTap = () => clearTimeout(this.pending);
     input.onHover = (x, y, type) => { if (type === 'mouse') this.hover(x, y); };
@@ -63,6 +62,21 @@ export class Ui {
     setInterval(() => this.tick(), 4000);
     this.skyPanel();
     this.cityPanel();
+    this.yearPanel();
+  }
+  /** Puts the page to work on another map: the same city in another year. */
+  enter(r: Renderer, tiles: string) {
+    if (r !== this.r) { this.close(); this.hovered = null; this.mouse = null; this.hits = []; this.list.hidden = true; this.box.value = ''; }
+    this.r = r;
+    this.asked = '';
+    const m = r.manifest;
+    this.search = new Search(r.scene, r.net, m.cards, m.hoods, this.mpw, tiles, m.version);
+    this.restoreMarks();
+    // past years are always a clear day
+    $('#skybtn').hidden = !!r.era;
+    this.openPanel(null);
+    this.year();
+    return this.search;
   }
 
   // ------------------------------------------------------------------ picking
@@ -117,7 +131,7 @@ export class Ui {
     const id = this.mouse && this.idAt(...this.mouse);
     if (id) this.toast(await navigator.clipboard.writeText(id).then(() => `Copied ${id}`, () => `Couldn’t copy ${id}`));
   }
-  private toast(text: string) {
+  toast(text: string) {
     const el = $('#toast');
     el.hidden = true; void el.offsetWidth; // a second one arrives afresh
     el.textContent = text;
@@ -214,6 +228,7 @@ export class Ui {
     let host = '';
     try { host = new URL(website).host.replace(/^www\./, ''); } catch { /* none */ }
     const link = (href: string, text: string) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
+    if (this.r.era) return ''; // nobody can get directions to it
     return `<p class="away">${host ? link(website, host) : ''}${link(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(google)}`, 'Google Maps')}${link(`https://maps.apple.com/?${apple}`, 'Apple Maps')}</p>`;
   }
   /** Slides the map just enough that a selection isn't under the card or off screen. */
@@ -382,7 +397,7 @@ export class Ui {
   }
 
   // -------------------------------------------------------------------- marks
-  private get marks() { return this.city.id === 'nyc' ? 'clay-map-marks' : `clay-map-marks-${this.city.id}`; }
+  private get marks() { return `clay-map-marks${this.city.id === 'nyc' ? '' : `-${this.city.id}`}${this.r.era ? `-${this.r.era.id}` : ''}`; }
   private saveMarks() {
     const out: Saved[] = this.r.scene.nodes.filter((n) => n.marked).map((n) => (n.temporary || n.local ? { id: n.data.id, name: n.data.name, model: this.r.manifest.models[n.data.model].name, x: n.data.x, y: n.data.y, extra: { venue: n.data.venue, base: n.data.base, tint: n.data.tint, rot: n.data.rot, height: n.data.height, scale: n.data.scale, host: n.data.host, along: n.data.along, website: n.data.website, address: n.data.address } } : { id: n.data.id, name: n.data.name }));
     try { localStorage.setItem(this.marks, JSON.stringify(out)); } catch { /* private window: marks last for this visit */ }
@@ -477,8 +492,23 @@ export class Ui {
     $('#credits').innerHTML = this.city.credits.map((c) => ` · ${typeof c === 'string' ? esc(c) : `<a href="${c[1]}">${esc(c[0])}</a>`}`).join('');
   }
   /** Opens one of the panels below the bar, or shuts it if it was open; null shuts them all. */
-  private openPanel(which: 'sky' | 'settings' | 'cities' | null) {
-    for (const [id, button] of [['sky', 'skybtn'], ['settings', 'setbtn'], ['cities', 'citybtn']] as const) {
+  /** The years on offer. Only New York has any. */
+  private yearPanel() {
+    $('#yearbtn').onclick = () => this.openPanel('years');
+    $('#years').onclick = (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-era]'); if (b) this.travel(ERAS.find((q) => q.id === b.dataset.era) ?? null); };
+  }
+  /** `going`: the year on its way, while the map still shows another */
+  year(going?: Era | null) {
+    const at = this.r.era, button = $<HTMLButtonElement>('#yearbtn');
+    button.hidden = this.city.id !== 'nyc';
+    button.setAttribute('aria-busy', String(going !== undefined));
+    $('#yearbtn b').textContent = going === undefined ? String(at?.year ?? 'Today') : `${going?.year ?? 'Today'}…`;
+    const row = (e: Era | null) => `<button data-era="${e?.id ?? ''}"${e === at ? ' aria-current="true"' : ''}><b>${e?.year ?? 'Today'}</b><span><strong>${esc(e?.title ?? this.city.name)}</strong>${esc(e?.blurb ?? 'The city as it is now, with live trains and weather.')}</span></button>`;
+    $('#years').innerHTML = [...ERAS, null].map(row).join('') + '<p>An experiment. Shores, streets and buildings of past years are partly guesswork.</p>';
+    $('#past').hidden = !at; $('#credits').hidden = $('#sources').hidden = !!at;
+  }
+  private openPanel(which: 'sky' | 'settings' | 'cities' | 'years' | null) {
+    for (const [id, button] of [['sky', 'skybtn'], ['settings', 'setbtn'], ['cities', 'citybtn'], ['years', 'yearbtn']] as const) {
       const open = which === id && $(`#${id}`).hidden;
       $(`#${id}`).hidden = !open;
       $(`#${button}`).setAttribute('aria-expanded', String(open));

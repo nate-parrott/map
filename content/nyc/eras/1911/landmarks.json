@@ -1,0 +1,51 @@
+{
+ "battery": {
+  "built": "1811; Aquarium 1896",
+  "blurb": "The old fort and immigrant depot became the New York Aquarium in 1896, free to enter and packed every weekend. Robert Moses closed it in 1941.",
+  "links": [
+   {
+    "title": "Castle Clinton",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Castle_Clinton"
+   },
+   {
+    "title": "New York Aquarium",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_York_Aquarium"
+   }
+  ]
+ },
+ "ps1": {
+  "built": "1892",
+  "blurb": "A public school in Long Island City, then the grandest in Queens. It became an art space in the 1970s and is now part of MoMA.",
+  "links": [
+   {
+    "title": "MoMA PS1",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/MoMA_PS1"
+   }
+  ]
+ },
+ "st-john": {
+  "built": "1892-",
+  "blurb": "The cathedral had been under construction for nineteen years when its choir and crossing opened in April 1911. It is still unfinished.",
+  "links": [
+   {
+    "title": "Cathedral of St. John the Divine",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cathedral_of_St._John_the_Divine"
+   }
+  ]
+ },
+ "nypl": {
+  "built": "1911",
+  "blurb": "President Taft opened the library on May 23, 1911, on the spot where the Croton Reservoir had stood. Tens of thousands came on the first full day.",
+  "links": [
+   {
+    "title": "New York Public Library Main Branch",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_York_Public_Library_Main_Branch"
+   }
+  ]
+ }
+}

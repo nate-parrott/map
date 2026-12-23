@@ -10,7 +10,11 @@ New York is at `/` and `/nyc`, San Francisco at `/sf`. San Francisco is left out
     npm run dev      # / and /sf; tap the zoom level in the footer (or ?debug) for performance settings; D hides it
 
 `fetch`, `enrich` and `bake` work on New York unless told otherwise: `npm run bake -- sf` (about a minute).
-`npm run deploy` publishes both cities, so both need to be baked.
+`npm run deploy` publishes both cities and every past year, so all of them need to be baked.
+
+    npx tsx pipeline/era/fetch.ts   # old shorelines, streets and railways (OpenHistoricalMap) → data/nyc/historical.json
+    npm run bake -- 1865            # one past year → public/tiles/nyc-1865 (1–3 min, under 4 GB; three at once is fine)
+    npm run bake -- 1865 near hold 40.71,-74.00   # only that neighbourhood, into data/tiles.near-1865, to try something out
 The site is at map.nateparrott.com (`public/CNAME`, and the link previews in `index.html`), each city at its `path` in
 `src/shared/cities.ts` and a 404 anywhere else. A change to that file publishes the page by itself once it is on `main`
 (`.github/workflows/page.yml`), with the tiles that are already up.
@@ -33,6 +37,7 @@ or a binary at `tools/bin/naga-cli/bin/naga`). Output in `src/shaders/generated`
 | `pipeline/placement` | Works chunk by chunk. Picks representative buildings, trees and boats; collision-free at exaggerated size at every zoom |
 | `pipeline/clay`, `pipeline/models` | Modelling kit (soft bevels, ray-traced AO), nine-slice buildings, venue pins (`pins`, and `trades` for the everyday ones: bodega, doctor, gas station…), stations, vehicles; landmarks and local building types in `models/nyc` and `models/sf` |
 | `pipeline/content`, `content/{nyc,sf}` | Neighbourhoods, landmark cards and venues (edit the JSON, re-bake); search index |
+| `pipeline/era`, `models/era`, `content/nyc/eras` | The past years, below |
 | `src/gfx` | GPU abstraction + WebGL2 backend |
 | `src/engine` | Camera, tiles, renderer, labels; `scene` (tappable things), `transit` (routing, train positions), `trains` (smooth pacing between feed updates, trains passing each other), `life` (vehicles, boats, birds, planes, clouds), `env` (light and weather). No DOM and no WebGL. |
 | `src/app` | Browser shell: input, lettering, live feeds, sky, settings (lettering), search, cards |
@@ -90,6 +95,23 @@ their own (`lot-gas`, `lot-wash`). `shared/trades.ts` decides from the OSM tags,
 
 The bake writes to `data/tiles.next` and swaps it into `public/tiles/{city}` when it has finished.
 
+## Past years
+
+The clock button swaps New York for 1609, 1660, 1776, 1865, 1911 or 1955 (`?year=1865` opens one). `src/shared/eras.ts` lists them
+with their colours and light. They are always a clear day: no weather, night, live feeds, transit or businesses.
+
+Each year is its own set of tiles, today's map repainted before it is baked:
+
+- `era/index.ts` (`historic`) puts back the old shore, marshes, woods, fields and streets, tile by tile. `dated.ts` picks what
+  OpenHistoricalMap has for that year, and `places.ts` holds what was drawn by hand where it has nothing: towns, country roads,
+  brooks, piers, elevated railways, and the years bridges opened.
+- Before 1900 no building of today is used: rows, farms and sheds are laid out along the streets that existed. In 1911 and 1955
+  today's buildings stay if they are old enough, and period houses fill the gaps.
+- `era/standing.ts` says which landmarks stood when, and under which name. `models/era` has those that are gone.
+- Shores, streets and ordinary buildings are partly guesswork, and the menu says so.
+
+`travel` in `src/app/main.ts` keeps the old map up until the new one can be drawn, then swaps them.
+
 ## Live data
 
 New York only; San Francisco's travel times come from the Muni and BART timetables.
@@ -123,7 +145,7 @@ Implement `Device` (`src/gfx/device.ts`). Shaders already exist as `generated/*.
 `npm run shaders`): vertex buffers at 0–1, uniforms at 8 + slot, textures/samplers at their slot. Tile and model files are
 GPU-ready and used as-is. The camera and light matrices read `device.clipZ`. Text goes through the `TextRasterizer` hook.
 
-Data © OpenStreetMap contributors (ODbL), Protomaps, MTA, SFMTA, BART. Terrain: AWS Terrain Tiles.
+Data © OpenStreetMap contributors (ODbL), Protomaps, MTA, SFMTA, BART. Past years: OpenHistoricalMap (CC0) and our own sketches. Terrain: AWS Terrain Tiles.
 
 ## iOS app
 

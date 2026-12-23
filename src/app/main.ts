@@ -6,6 +6,7 @@ import { FULL_QUALITY, Renderer } from '../engine/renderer.ts';
 import { WebGL2Device } from '../gfx/webgl2.ts';
 import { latToY, lonToX, xToLon, yToLat } from '../shared/geo.ts';
 import { cityAt } from '../shared/cities.ts';
+import { type Era, eraOf } from '../shared/eras.ts';
 import { loadElevation } from './elevation.ts';
 import { Input } from './input.ts';
 import { Loading } from './loading.ts';
@@ -16,18 +17,20 @@ import { Skies, sunAltitude, type TimeMode, type WeatherMode } from './sky.ts';
 import { configureText, rasterizeText } from './text.ts';
 import { Ui } from './ui.ts';
 
-const city = cityAt(location.pathname), tiles = `${import.meta.env.BASE_URL}tiles/${city.id}`;
-document.title = `${city.name} · Clay Map`;
+const city = cityAt(location.pathname), tilesOf = (era: Era | null) => `${import.meta.env.BASE_URL}tiles/${city.id}${era ? `-${era.id}` : ''}`;
+const named = (era: Era | null) => { document.title = `${city.name}${era ? ` in ${era.year}` : ''} · Clay Map`; };
 const canvas = document.querySelector<HTMLCanvasElement>('#map')!;
 const compass = document.querySelector<HTMLButtonElement>('#compass')!;
 const pill = document.querySelector<HTMLButtonElement>('#debug')!;
 const params = new URLSearchParams(location.search);
+const start = city.id === 'nyc' ? eraOf(params.get('year')) : null;
+named(start);
 const loading = new Loading();
 const mobile = matchMedia('(pointer: coarse)').matches;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || params.has('still');
 
 // a guess at the light the first frame will have, for the page around the map
-document.documentElement.dataset.theme = (params.has('time') ? params.get('time') === 'night' : sunAltitude(city.center) < -0.04) ? 'night' : 'day';
+document.documentElement.dataset.theme = !start && (params.has('time') ? params.get('time') === 'night' : sunAltitude(city.center) < -0.04) ? 'night' : 'day';
 await document.fonts.load('600 16px "Fredoka Variable"');
 const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply());
@@ -39,10 +42,10 @@ device.onLost = () => {
   document.addEventListener('visibilitychange', again); again();
 };
 const hills = city.hills && !params.has('flat') ? loadElevation().catch((e) => { console.warn('no terrain', e); return undefined; }) : undefined;
-const renderer = await Renderer.create(device, tiles, rasterizeText, Math.min(3, native), perf.s, city, (p) => loading.at(0.1 + 0.6 * p));
+const build = (era: Era | null, progress: (part: number) => void) => Renderer.create(device, tilesOf(era), rasterizeText, Math.min(3, native), perf.s, city, progress, era);
+let renderer = await build(start, (p) => loading.at(0.1 + 0.6 * p));
 
 const cam = new Camera();
-cam.towers = renderer.towers;
 cam.elevation = await hills;
 if (cam.elevation) renderer.setElevation(cam.elevation);
 const roots = renderer.tiles.roots;
@@ -54,7 +57,7 @@ cam.bounds = {
 function readHash() {
   const h = location.hash.slice(1).split('/').map(Number);
   if (h.length >= 3 && h.every(Number.isFinite)) { cam.zoom = h[0]; cam.y = latToY(h[1]); cam.x = lonToX(h[2]); cam.bearing = h[3] ?? 0; cam.tilt = h[4] ?? 0; }
-  else { cam.x = lonToX(city.opens.lon); cam.y = latToY(city.opens.lat); cam.zoom = city.opens.zoom[mobile ? 1 : 0]; }
+  else { const o = renderer.era?.opens ?? { ...city.opens, zoom: city.opens.zoom[mobile ? 1 : 0] }; cam.x = lonToX(o.lon); cam.y = latToY(o.lat); cam.zoom = o.zoom; }
   cam.clampCenter();
 }
 readHash();
@@ -64,10 +67,7 @@ let scheduled = false, last = 0, hashTimer = 0, urgent = true, ambient = 0;
 function invalidate() { urgent = true; schedule(); }
 function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(frame); } }
 const input = new Input(canvas, cam, invalidate);
-renderer.tiles.onLoad = invalidate;
-configureText(renderer.net.routes);
-const live = new LiveFeeds(city, tiles, invalidate);
-renderer.life.live = live.data;
+const live = new LiveFeeds(city, tilesOf(null), invalidate);
 const skies = new Skies(city.center, invalidate);
 if (params.has('time')) skies.time = params.get('time') as TimeMode;
 if (params.has('weather')) skies.weather = params.get('weather') as WeatherMode;
@@ -77,9 +77,49 @@ const settings = new Settings(() => { renderer.relabel(); invalidate(); }, (v) =
   invalidate();
 });
 await settings.apply();
-const ui = new Ui(city, tiles, renderer, cam, input, live, skies, invalidate);
-Object.assign(renderer.env, skies.target());
-if (city.live && !params.has('nolive')) live.start();
+const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to) => void travel(to));
+enter();
+/** What the renderer and the rest of the page need of each other, whichever year is showing. */
+function enter() {
+  const { era } = renderer;
+  cam.towers = renderer.towers;
+  renderer.tiles.onLoad = invalidate;
+  configureText(renderer.net.routes);
+  skies.still = !!era;
+  Object.assign(renderer.env, skies.target());
+  live.stop();
+  if (era) renderer.life.show.cars = era.year > 1920;
+  else { renderer.life.live = live.data; if (city.live && !params.has('nolive')) live.start(); }
+}
+let trip = 0;
+/** To another year, or back to today: the map on screen stays until the other can take its place. */
+async function travel(to: Era | null) {
+  const mine = ++trip;
+  if (to === renderer.era) { ui.year(); return; }
+  ui.year(to);
+  let next: Renderer | null = null;
+  try {
+    next = await build(to, () => {});
+    for (let i = 0; i < 160 && mine === trip && (next.prepare(cam) || !i); i++) await new Promise((r) => setTimeout(r, 50));
+  } catch (e) {
+    console.warn(e);
+    if (mine === trip) { ui.year(); ui.toast(`${to?.year ?? 'Today'} didn’t load. Try again in a moment.`); }
+    return;
+  }
+  if (mine !== trip) { next.dispose(); return; }
+  const before = renderer;
+  next.miniature = before.miniature;
+  next.env.time = before.env.time;
+  renderer = next;
+  renderer.setQuality(perf.s);
+  enter();
+  ui.enter(renderer, tilesOf(to));
+  before.dispose();
+  named(to);
+  if (to) params.set('year', to.id); else params.delete('year');
+  history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
+  invalidate();
+}
 
 function apply() {
   renderer.setQuality(perf.s);
@@ -145,4 +185,4 @@ addEventListener('hashchange', () => { readHash(); invalidate(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; invalidate(); } });
 apply();
 if (params.has('debug')) perf.toggle(true);
-Object.assign(window, { map: { cam, renderer, invalidate, ui, live, skies, input, perf } });
+Object.assign(window, { map: { get renderer() { return renderer; }, travel: (id: string) => travel(eraOf(id)), cam, invalidate, ui, live, skies, input, perf } });

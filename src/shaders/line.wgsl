@@ -3,7 +3,7 @@ struct VOut {
   @builtin(position) pos: vec4<f32>,
   @location(0) cross: f32,          // ±1 at the painted edge, a little more at the geometry's
   @location(1) cap: f32,
-  @location(2) along: f32,
+  @location(2) on_tile: vec2<f32>,  // the middle of the line here, 0..1 across the tile
   @location(3) normal: vec2<f32>,
   @location(4) half_width: f32,
   @location(5) @interpolate(flat) cls: u32,
@@ -44,12 +44,41 @@ struct VOut {
   let over = (hw + pad) / max(hw, 0.01);
   o.cross = ext.z * over;
   o.cap = ext.w * over;
-  o.along = f32(dist.x) / 8192.0 * draw.origin.z;
+  o.on_tile = vec2<f32>(pos) / 8192.0;
   o.normal = n * ext.z;
   o.half_width = hw;
   o.cls = cls.x;
   o.world = w;
   return o;
+}
+// Marks along a line (sleepers, dashes, lamps) stand at fixed places on the map: at every 2^-k of it, so
+// that zooming in never moves one and only adds more halfway between, which grow in.
+struct Beat {
+  mark: f32,  // px along the line to the nearest mark
+  half: f32,  // the same for those in between
+  grow: f32,  // 0..1: how far those have come
+};
+// `want`: px between marks, at least (at most twice that). `aside`: a second row, a third of the way along.
+// Counted along x or y, whichever the line runs with more, so tiles and zoom levels agree without measuring from its start.
+fn beat(i: VOut, want: f32, drift: f32, aside: bool) -> Beat {
+  let n = abs(normalize(i.normal + vec2<f32>(1e-5)));
+  let px = select(i.on_tile.y, i.on_tile.x, n.y >= n.x) * draw.origin.z;
+  let level = frame.params.x + 9.0 - log2(want);
+  let k = floor(level);
+  let period = 512.0 * exp2(frame.params.x - k);
+  // a third of the whole map, in periods: 1/3 or 2/3 past a mark, by turns
+  let third = select(0.0, select(1.0, 2.0, fract(k * 0.5) > 0.25) / 3.0, aside);
+  let u = fract((px - drift) / period - third);
+  let stretch = period / max(n.x, n.y);
+  var b: Beat;
+  b.mark = (0.5 - abs(u - 0.5)) * stretch;
+  b.half = abs(u - 0.5) * stretch;
+  b.grow = smoothstep(0.1, 1.0, level - k);
+  return b;
+}
+// px of a dash `half_size` long to either side of each mark, 0..1
+fn dashes(b: Beat, half_size: f32) -> f32 {
+  return max(clamp(half_size + 0.5 - b.mark, 0.0, 1.0), clamp((half_size + 0.5) * b.grow - b.half, 0.0, 1.0));
 }
 fn stripe(x: f32, half_size: f32) -> f32 { return clamp(half_size + 0.5 - abs(x), 0.0, 1.0); }
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
@@ -72,8 +101,8 @@ fn stripe(x: f32, half_size: f32) -> f32 { return clamp(half_size + 0.5 - abs(x)
     if (profile == 3u) { alpha = 0.0; }
     if (profile >= 4u && street > 0.0) {
       // Pavement: slabs, and a seam where it meets the lots.
-      let flag = max(i.half_width * 0.3, 3.0);
-      let joint = stripe((fract(i.along / flag) - 0.5) * flag, 0.1);
+      let slabs = beat(i, 4.0 * exp2(0.5 * (frame.params.x - 17.0)), 0.0, false);
+      let joint = max(stripe(slabs.mark, 0.1), stripe(slabs.half, 0.1) * slabs.grow);
       c *= 1.0 - street * (joint * 0.07 * smoothstep(8.0, 14.0, i.half_width) + 0.16 * stripe((d - 1.0) * i.half_width, 1.0));
     }
   } else if (profile == 0u || profile == 4u || profile == 5u || profile == 6u) {
@@ -88,11 +117,14 @@ fn stripe(x: f32, half_size: f32) -> f32 { return clamp(half_size + 0.5 - abs(x)
       // curb
       c = mix(c, cas.rgb * 0.80, street * stripe(abs(x) - i.half_width, 0.5 * s + 0.4) * 0.85 * step(i.cap, 0.02));
       // pools under the street lamps, one side then the other
-      let run = i.along / (34.0 * s);
-      let side = select(-1.0, 1.0, fract(run * 0.5) < 0.5);
-      let from_lamp = vec2<f32>((fract(run) - 0.5) * 34.0 * s, x - side * i.half_width * 0.8);
-      c += frame.street.rgb * frame.street.w * frame.env.y * street * exp(-dot(from_lamp, from_lamp) / (90.0 * s * s)) * step(i.cap, 0.02);
-      let dash = stripe((fract(i.along / (22.0 * s)) - 0.5) * 22.0 * s, 5.0 * s);
+      if (frame.env.y > 0.0) {
+        let lamps = beat(i, 36.0 * exp2(0.5 * (frame.params.x - 16.0)), 0.0, x > 0.0);
+        let off = abs(x) - i.half_width * 0.8;
+        let wide = 90.0 * s * s;
+        let pool = exp(-lamps.mark * lamps.mark / wide) + lamps.grow * exp(-lamps.half * lamps.half / wide);
+        c += frame.street.rgb * frame.street.w * frame.env.y * street * pool * exp(-off * off / wide) * step(i.cap, 0.02);
+      }
+      let dash = dashes(beat(i, 16.0 * exp2(0.5 * (frame.params.x - 16.0)), 0.0, false), 5.0 * s);
       if (profile == 5u) { c = mix(c, vec3<f32>(0.93, 0.73, 0.25) * mix(1.0, 0.5, frame.env.y), paint * stripe(abs(x) - 1.5 * s, 0.45 * s) * 0.9); }
       if (profile == 6u) { c = mix(c, vec3<f32>(0.95, 0.94, 0.90) * mix(1.0, 0.5, frame.env.y), paint * dash * stripe(abs(x) - i.half_width * 0.34, 0.5 * s) * 0.8); }
     }
@@ -107,9 +139,7 @@ fn stripe(x: f32, half_size: f32) -> f32 { return clamp(half_size + 0.5 - abs(x)
     // Rails: sleepers across, two rails along.
     let near = smoothstep(1.35, 2.3, i.half_width);
     if (near > 0.0) {
-      let period = i.half_width * 1.5;
-      let s = abs(fract(i.along / period) - 0.5) * period;
-      let tie = smoothstep(0.35, -0.35, s - period * 0.2);
+      let tie = dashes(beat(i, i.half_width * 1.2, 0.0, false), i.half_width * 0.3);
       let rail = smoothstep(0.12, 0.06, abs(abs(i.cross) - 0.5));
       let track = mix(mix(vec3<f32>(0.80, 0.72, 0.63), vec3<f32>(0.50, 0.38, 0.30), tie), vec3<f32>(0.45, 0.43, 0.45), rail);
       c = mix(c, track, near);
@@ -120,9 +150,7 @@ fn stripe(x: f32, half_size: f32) -> f32 { return clamp(half_size + 0.5 - abs(x)
     let bar = abs(fract(i.cross * n * 0.5 + 0.25 * n) - 0.5);
     alpha *= smoothstep(0.30, 0.22, bar) * 0.85;
   } else {
-    let period = 11.0;
-    let s = abs(fract((i.along - frame.env.x * 3.0) / period) - 0.5) * period;
-    alpha *= smoothstep(0.5, -0.5, s - 2.6) * 0.5;
+    alpha *= dashes(beat(i, 9.0, frame.env.x * 2.0 * exp2(frame.params.x - 14.0), false), 2.6) * 0.5;
   }
   if (frame.sky.w > 0.0) {
     let g = vec3<f32>(dot(c, vec3<f32>(0.30, 0.59, 0.11)));

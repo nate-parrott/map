@@ -1,6 +1,7 @@
 // What landmark models are made with: shared colours and parts, suspension bridges, jets.
 // The landmarks themselves are in nyc/ and sf/. Roughly 10 units across; -y is the front.
 import { archShape, Clay, type V2, type V3 } from '../clay.ts';
+import { stood, then } from '../era/standing.ts';
 
 export type Landmark = {
   id: string; name: string; lon: number; lat: number;
@@ -29,8 +30,9 @@ export const P = {
   glass: '#8cc4d6', red: '#d5473c', green: '#7fb356', white: '#fbf5e8', grey: '#b9b1a7', orange: '#ee8a3c', blue: '#3f78b5', pink: '#eaa08c',
 };
 export function add(l: Omit<Landmark, 'clay' | 'lo'>, build: (c: Clay) => void) {
+  if (!stood(l.id)) return;
   const make = (q: number) => { Clay.quality = q; const c = new Clay(); build(c); Clay.quality = 1; return c.bakeAO(q < 1 ? 16 : 56); };
-  LANDMARKS.push({ ...l, clay: make(1), lo: make(0.5) });
+  LANDMARKS.push({ ...l, ...then(l.id), clay: make(1), lo: make(0.5) });
 }
 export const ring = (n: number, r: number, f: (x: number, y: number, a: number) => void) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; f(Math.cos(a) * r, Math.sin(a) * r, a); } };
 export const columns = (c: Clay, n: number, w: number, y: number, z: number, h: number, r: number) => {
@@ -50,12 +52,14 @@ export function jet(c: Clay, tail: string) {
 }
 
 // ------------------------------------------------------------- Bridges (stretched along x to their true length)
-type BridgeStyle = { tower: string; deck: string; cable: string; gothic?: boolean; towerH: number; width: number };
+type BridgeStyle = { tower: string; deck: string; cable: string; gothic?: boolean; towerH: number; width: number; /** something else altogether on x ∈ [-half, half] */ build?: (c: Clay, half: number) => void };
 export function bridge(l: Omit<Landmark, 'clay' | 'lo' | 'front' | 'scale' | 'unitMeters' | 'lon' | 'lat'> & { span: NonNullable<Landmark['span']> }, s: BridgeStyle) {
+  if (!stood(l.id)) return;
   const make = (q: number) => { Clay.quality = q; const c = sculpt(); Clay.quality = 1; return c.bakeAO(24, 2); };
   const sculpt = () => {
   const H = 30; // authored on x ∈ [-H, H], stretched proportionally to the real length
   const c = new Clay([H * 2, 1, 1]);
+  if (s.build) { c.anchor('f', 0, 0); s.build(c, H); return c; }
   const t = s.towerH, f = l.span.main / l.span.total;
   const deckZ = t * 0.36;
   const deckAt = (x: number) => deckZ * Math.min(1, (1 - Math.abs(x)) / Math.max(0.06, (1 - f) * 0.7));

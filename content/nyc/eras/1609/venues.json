@@ -1,0 +1,73 @@
+[
+ {
+  "name": "The Collect",
+  "kind": "garden",
+  "neighborhood": "Mannahatta",
+  "address": "near Foley Square today",
+  "at": [
+   -74.0018,
+   40.716
+  ],
+  "rank": 1,
+  "blurb": "A spring-fed pond some 60 feet deep, the best fresh water on the lower island. It was filled in the early 1800s.",
+  "tags": [
+   "water",
+   "ponds"
+  ],
+  "links": [
+   {
+    "title": "Collect Pond",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Collect_Pond"
+   }
+  ],
+  "open": true
+ },
+ {
+  "name": "Beaver country",
+  "kind": "garden",
+  "neighborhood": "Mannahatta",
+  "address": "Times Square today",
+  "at": [
+   -73.9862,
+   40.7568
+  ],
+  "rank": 2,
+  "blurb": "A stream ran through a red maple swamp here. Beaver skins were what brought the Dutch back.",
+  "tags": [
+   "forest",
+   "beaver"
+  ],
+  "links": [
+   {
+    "title": "Mannahatta Project",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Mannahatta_Project"
+   }
+  ],
+  "open": true
+ },
+ {
+  "name": "Oyster beds",
+  "kind": "seafood",
+  "neighborhood": "Upper Bay",
+  "address": "off Liberty Island",
+  "at": [
+   -74.04,
+   40.688
+  ],
+  "rank": 2,
+  "blurb": "The harbor’s oyster reefs covered hundreds of square miles by some estimates.",
+  "tags": [
+   "oysters"
+  ],
+  "links": [
+   {
+    "title": "Oyster reef restoration",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Oyster_reef_restoration"
+   }
+  ],
+  "open": true
+ }
+]

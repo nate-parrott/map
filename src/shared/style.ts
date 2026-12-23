@@ -158,7 +158,7 @@ export const lineWidth = (cls: number, zoom: number) => stops(LINE_CLASSES[cls].
 
 // -------------------------------------------------------------------- fills
 /** bevel > 0: raised cushion edge in px; < 0: pressed in; pattern: see fill.wgsl */
-export type FillKind = { name: string; color: string; bevel: number; pattern: 0 | 1 | 2 | 3 | 4 | 5 };
+export type FillKind = { name: string; color: string; bevel: number; pattern: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 };
 export const FILLS: FillKind[] = [
   { name: 'water', color: '#56b8c8', bevel: 0, pattern: 1 },
   { name: 'land', color: '#f3dfbd', bevel: 4.5, pattern: 0 },
@@ -179,6 +179,9 @@ export const FILLS: FillKind[] = [
   { name: 'airport', color: '#dccfbd', bevel: 2, pattern: 0 },
   { name: 'pier', color: '#e0bd8c', bevel: 1.5, pattern: 5 },
   { name: 'rock', color: '#cdbba8', bevel: 1.5, pattern: 0 },
+  // fields, ploughed one way or the other (only the time machine has any)
+  { name: 'farm', color: '#d9bf74', bevel: 0.8, pattern: 6 },
+  { name: 'crop', color: '#bfc476', bevel: 0.8, pattern: 7 },
 ];
 export const fillKind = Object.fromEntries(FILLS.map((f, i) => [f.name, i])) as Record<string, number>;
 

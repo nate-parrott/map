@@ -1,0 +1,110 @@
+[
+ {
+  "name": "Harlem",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.945,
+  "lat": 40.81,
+  "blurb": "Home to James Baldwin’s first novel, the Apollo’s amateur nights and Langston Hughes’s brownstone.",
+  "facts": []
+ },
+ {
+  "name": "Greenwich Village",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -74.001,
+  "lat": 40.733,
+  "blurb": "Abstract painters at the Cedar Tavern, folk singers in Washington Square, the Village Voice founded in October 1955.",
+  "facts": []
+ },
+ {
+  "name": "Midtown",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.976,
+  "lat": 40.756,
+  "blurb": "Glass is just arriving on Park Avenue. The United Nations has been open for three years.",
+  "facts": []
+ },
+ {
+  "name": "Radio Row",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -74.012,
+  "lat": 40.711,
+  "blurb": "Electronics shops where the World Trade Center would go up.",
+  "facts": []
+ },
+ {
+  "name": "San Juan Hill",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.985,
+  "lat": 40.7735,
+  "blurb": "Marked for clearance in 1955 to make room for Lincoln Center. Thousands of mostly Black and Puerto Rican families had to move.",
+  "facts": []
+ },
+ {
+  "name": "East Harlem",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.94,
+  "lat": 40.796,
+  "blurb": "El Barrio, where many of the Puerto Ricans arriving by plane in these years settled.",
+  "facts": []
+ },
+ {
+  "name": "Lower East Side",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.985,
+  "lat": 40.717,
+  "blurb": "Delis, Yiddish theater and new housing projects by the river.",
+  "facts": []
+ },
+ {
+  "name": "Flatbush",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.959,
+  "lat": 40.652,
+  "blurb": "Dodgers country. On October 4, 1955 it was one long street party.",
+  "facts": []
+ },
+ {
+  "name": "Brooklyn Heights",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.995,
+  "lat": 40.696,
+  "blurb": "Rooming houses and faded grandeur. Truman Capote moved to Willow Street in 1955.",
+  "facts": []
+ },
+ {
+  "name": "Red Hook",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -74.009,
+  "lat": 40.676,
+  "blurb": "Longshoremen’s country, the world of “A View from the Bridge”, which opened in 1955.",
+  "facts": []
+ },
+ {
+  "name": "Coney Island",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.98,
+  "lat": 40.576,
+  "blurb": "Steeplechase, the Cyclone and the Parachute Jump, and more than a million people on a hot Sunday.",
+  "facts": []
+ },
+ {
+  "name": "Bedford-Stuyvesant",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.942,
+  "lat": 40.683,
+  "blurb": "Growing into one of the largest Black communities in the country.",
+  "facts": []
+ }
+]

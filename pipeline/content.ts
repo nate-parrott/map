@@ -7,7 +7,7 @@ import { latToY, lonToX } from '../src/shared/geo.ts';
 import { type Card, type Link, type PoiIndex, VENUE_KINDS, type VenueKind, type Work } from '../src/shared/format.ts';
 import { type Business, SKIP } from './commerce.ts';
 import { IMAGES } from './enrich.ts';
-import { CITY, CONTENT } from './city.ts';
+import { CITY, CONTENT, ERA } from './city.ts';
 import type { Landmark } from './models/landmark.ts';
 
 type Poi = { name: string; kind: string; detail: string; x: number; y: number };
@@ -61,7 +61,9 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
   for (const [v, l] of twin) console.log(`  ${v} is landmark ${l}`);
   writeFileSync(cachePath, JSON.stringify(cache));
   console.log(`  venues: ${matched} matched to OSM, ${coded} placed by address or by hand`);
-  const lm = json<Record<string, { built?: string; work?: Work; blurb: string; links: Link[] }>>(`${CONTENT}/landmarks.json`, {});
+  type Told = Record<string, { built?: string; work?: Work; blurb: string; links: Link[] }>;
+  // a past year tells its own story of a place, then what all past years share, then today's
+  const lm: Told = Object.assign({}, ...(ERA ? [`content/${CITY.id}`, `content/${CITY.id}/eras`, CONTENT] : [CONTENT]).map((d) => json<Told>(`${d}/landmarks.json`, {})));
   for (const l of landmarks) { const c = lm[l.id]; if (c) cards[l.id] = { blurb: c.blurb, built: c.built, work: c.work, links: [...(c.links ?? [])] }; }
   for (const [v, l] of twin) { const c = cards[l]; if (c) c.links = [...c.links, ...cards[v].links.filter((k) => !c.links.some((q) => q.url === k.url))].slice(0, 4); delete cards[v]; }
   // websites, from the OSM business of the same name close by

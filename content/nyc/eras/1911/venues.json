@@ -1,0 +1,156 @@
+[
+ {
+  "name": "McSorley’s Old Ale House",
+  "kind": "bar",
+  "neighborhood": "East Village",
+  "address": "15 East 7th Street",
+  "at": [
+   -73.98975,
+   40.72873
+  ],
+  "rank": 2,
+  "blurb": "John Sloan painted it in 1912: men, ale, a coal stove. Women were not let in until 1970.",
+  "tags": [
+   "ale"
+  ],
+  "links": [
+   {
+    "title": "McSorley%27s Old Ale House",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/McSorley%27s_Old_Ale_House"
+   }
+  ]
+ },
+ {
+  "name": "Lombardi’s",
+  "kind": "pizza",
+  "neighborhood": "Little Italy",
+  "address": "Spring Street",
+  "at": [
+   -73.9956,
+   40.7216
+  ],
+  "rank": 2,
+  "blurb": "Gennaro Lombardi’s, generally called the first pizzeria in the United States, traces itself to 1905.",
+  "tags": [
+   "pizza"
+  ],
+  "links": [
+   {
+    "title": "Lombardi%27s Pizza",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Lombardi%27s_Pizza"
+   }
+  ]
+ },
+ {
+  "name": "Yonah Schimmel",
+  "kind": "bakery",
+  "neighborhood": "Lower East Side",
+  "address": "137 East Houston Street",
+  "at": [
+   -73.991,
+   40.7231
+  ],
+  "rank": 3,
+  "blurb": "Knishes from a shop that opened in 1910 and has hardly moved since.",
+  "tags": [
+   "knish"
+  ],
+  "links": [
+   {
+    "title": "Yonah Schimmel%27s Knish Bakery",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Yonah_Schimmel%27s_Knish_Bakery"
+   }
+  ]
+ },
+ {
+  "name": "Café Martin",
+  "kind": "restaurant",
+  "neighborhood": "Madison Square",
+  "address": "26th Street and Fifth Avenue",
+  "at": [
+   -73.9884,
+   40.7436
+  ],
+  "rank": 3,
+  "blurb": "A French restaurant in the rooms Delmonico’s had left, and one of the smart places to be seen.",
+  "tags": [
+   "dining"
+  ],
+  "links": [
+   {
+    "title": "Delmonico%27s",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Delmonico%27s"
+   }
+  ]
+ },
+ {
+  "name": "Tin Pan Alley",
+  "kind": "music",
+  "neighborhood": "Chelsea",
+  "address": "West 28th Street",
+  "at": [
+   -73.989,
+   40.7456
+  ],
+  "rank": 1,
+  "blurb": "Song publishers side by side, pianos going at every window. Irving Berlin’s “Alexander’s Ragtime Band” came out in 1911.",
+  "tags": [
+   "music"
+  ],
+  "links": [
+   {
+    "title": "Tin Pan Alley",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tin_Pan_Alley"
+   }
+  ]
+ },
+ {
+  "name": "Henry Street Settlement",
+  "kind": "doctor",
+  "neighborhood": "Lower East Side",
+  "address": "265 Henry Street",
+  "at": [
+   -73.9842,
+   40.7138
+  ],
+  "rank": 3,
+  "blurb": "Lillian Wald’s nurses went from tenement to tenement, over the roofs if that was quicker.",
+  "tags": [
+   "nurses"
+  ],
+  "links": [
+   {
+    "title": "Henry Street Settlement",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Henry_Street_Settlement"
+   }
+  ]
+ },
+ {
+  "name": "Gallery 291",
+  "kind": "gallery",
+  "neighborhood": "Murray Hill",
+  "address": "291 Fifth Avenue",
+  "at": [
+   -73.9862,
+   40.7462
+  ],
+  "rank": 2,
+  "blurb": "Alfred Stieglitz’s little gallery showed Matisse, and in 1911 gave Picasso his first show in America.",
+  "tags": [
+   "art"
+  ],
+  "links": [
+   {
+    "title": "291 (art gallery)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/291_(art_gallery)"
+   }
+  ]
+ }
+]

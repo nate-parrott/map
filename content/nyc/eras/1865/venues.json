@@ -1,0 +1,114 @@
+[
+ {
+  "name": "McSorley’s Old Ale House",
+  "kind": "bar",
+  "neighborhood": "Kleindeutschland",
+  "address": "15 East 7th Street",
+  "at": [
+   -73.98975,
+   40.72873
+  ],
+  "rank": 1,
+  "blurb": "By its own account open since 1854, though the building appears in records a few years later. It is still pouring ale.",
+  "tags": [
+   "ale"
+  ],
+  "links": [
+   {
+    "title": "McSorley%27s Old Ale House",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/McSorley%27s_Old_Ale_House"
+   }
+  ]
+ },
+ {
+  "name": "Academy of Music",
+  "kind": "theater",
+  "neighborhood": "Union Square",
+  "address": "14th Street and Irving Place",
+  "at": [
+   -73.9884,
+   40.7337
+  ],
+  "rank": 2,
+  "blurb": "The opera house of the old rich, opened in 1854. When it ran out of boxes for new millionaires, they built the Metropolitan.",
+  "tags": [
+   "opera"
+  ],
+  "links": [
+   {
+    "title": "Academy of Music (New York City)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Academy_of_Music_(New_York_City)"
+   }
+  ]
+ },
+ {
+  "name": "Mathew Brady’s gallery",
+  "kind": "photo",
+  "neighborhood": "New York",
+  "address": "Broadway and 10th Street",
+  "at": [
+   -73.9917,
+   40.732
+  ],
+  "rank": 2,
+  "blurb": "New Yorkers came to Brady’s studio to be photographed. In 1862 he showed pictures of the dead at Antietam.",
+  "tags": [
+   "photography",
+   "civil war"
+  ],
+  "links": [
+   {
+    "title": "Mathew Brady",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Mathew_Brady"
+   }
+  ]
+ },
+ {
+  "name": "Pfaff’s beer cellar",
+  "kind": "beer",
+  "neighborhood": "New York",
+  "address": "647 Broadway",
+  "at": [
+   -73.9958,
+   40.7269
+  ],
+  "rank": 2,
+  "blurb": "A cellar under Broadway where Walt Whitman and other writers drank.",
+  "tags": [
+   "writers",
+   "beer"
+  ],
+  "links": [
+   {
+    "title": "Pfaff%27s",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pfaff%27s"
+   }
+  ]
+ },
+ {
+  "name": "Printing House Square",
+  "kind": "writing",
+  "neighborhood": "New York",
+  "address": "Park Row and Nassau Street",
+  "at": [
+   -74.0058,
+   40.7114
+  ],
+  "rank": 3,
+  "blurb": "The Tribune, the Times and the Sun, all within shouting distance.",
+  "tags": [
+   "newspapers"
+  ],
+  "links": [
+   {
+    "title": "Park Row (Manhattan)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Park_Row_(Manhattan)"
+   }
+  ]
+ }
+]

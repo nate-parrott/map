@@ -1,0 +1,49 @@
+[
+ {
+  "name": "Mannahatta",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -73.976,
+  "lat": 40.76,
+  "blurb": "“Island of many hills” is the usual translation of the Lenape name. Oak, chestnut and hickory cover most of it, with beaver ponds, meadows and salt marsh along the edges.",
+  "facts": [
+   "An early Dutch record, from Robert Juet’s journal of Hudson’s voyage, spells it Manna-hata."
+  ]
+ },
+ {
+  "name": "Lenapehoking",
+  "borough": "New Jersey",
+  "rank": 1,
+  "lon": -74.07,
+  "lat": 40.76,
+  "blurb": "The homeland of the Lenape reached from the lower Hudson to the Delaware. Descendants live today in Oklahoma, Wisconsin and Ontario, among other places.",
+  "facts": []
+ },
+ {
+  "name": "Pagganck",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -74.0165,
+  "lat": 40.6895,
+  "blurb": "“Nut Island”, for its oaks, hickories and chestnuts. The Dutch called it Noten Eylandt; it is Governors Island now.",
+  "facts": []
+ },
+ {
+  "name": "Sewanhacky",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.93,
+  "lat": 40.67,
+  "blurb": "One of the recorded names for Long Island, tied to the shells that wampum was made from.",
+  "facts": []
+ },
+ {
+  "name": "Muscoota",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.942,
+  "lat": 40.808,
+  "blurb": "The flat, grassy plain of Harlem, open land beside the river.",
+  "facts": []
+ }
+]

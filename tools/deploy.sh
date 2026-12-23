@@ -8,6 +8,9 @@ cd "$(dirname "$0")/.."
 for city in nyc sf; do
   test -f public/tiles/$city/map.json || { echo "no tiles for $city: run npm run bake -- $city first" >&2; exit 1; }
 done
+for year in 1609 1660 1776 1865 1911 1955; do # src/shared/eras.ts
+  test -f public/tiles/nyc-$year/map.json || { echo "no tiles for $year: run npm run bake -- $year first" >&2; exit 1; }
+done
 remote=$(git remote get-url origin)
 from=$(git rev-parse --short HEAD)
 npx vite build

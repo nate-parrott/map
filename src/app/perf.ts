@@ -25,6 +25,7 @@ const GROUPS: [string, Choice[]][] = [
     { key: 'shadeEvery', label: 'Idle shadows', options: [[1, 'Every frame'], [2, 'Every 2nd'], [4, 'Every 4th'], [15, 'Every 15th']] },
     onOff('occlusion', 'Contact shading'),
     onOff('grain', 'Clay texture'),
+    onOff('mirror', 'Reflections on water'),
   ]],
   ['Objects', [
     { key: 'hold', label: 'Building and tree density', options: [[0, 'Full'], [0.25, 'A little less'], [0.5, 'Less'], [1, 'Sparse']] },
@@ -46,7 +47,7 @@ export class Perf {
   constructor(q: Quality, private native: number, private changed: () => void) {
     this.base = { ...q, resolution: 0, auto: true, idle: 30 };
     this.presets = {
-      Fast: { ...this.base, resolution: 1, shadow: 1024, shadowSoft: 1, shadeEvery: 4, hold: 0.5, mesh: 0.7, grain: false, idle: 15 },
+      Fast: { ...this.base, resolution: 1, shadow: 1024, shadowSoft: 1, shadeEvery: 4, hold: 0.5, mesh: 0.7, grain: false, mirror: false, idle: 15 },
       Balanced: { ...this.base, resolution: 1.5, shadow: Math.min(1536, q.shadow), shadowSoft: 1, shadeEvery: 4, mesh: 0.7 },
       Full: { ...this.base },
     };

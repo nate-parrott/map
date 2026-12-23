@@ -21,6 +21,8 @@ export function sunAltitude(at: Place, d = new Date()) {
   return Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha);
 }
 export class Skies {
+  /** a clear day, whatever the time and weather: how past years are shown */
+  still = false;
   time: TimeMode = 'auto';
   weather: WeatherMode = 'auto';
   private real: Omit<Sky, 'sun'> = PRESET.clear;
@@ -42,6 +44,7 @@ export class Skies {
     this.onChange();
   }
   target(): Sky {
+    if (this.still) return { sun: 0.8, ...PRESET.clear };
     const sun = { auto: sunAltitude(this.at), day: 0.8, golden: 0.11, night: -0.5 }[this.time];
     return { sun, ...(this.weather === 'auto' ? this.real : PRESET[this.weather]) };
   }

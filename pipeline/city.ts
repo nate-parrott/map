@@ -2,10 +2,13 @@
 // unless told otherwise. fetch, enrich and bake all take it.
 import { latToY, lonToX } from '../src/shared/geo.ts';
 import { CITIES, type CityId } from '../src/shared/cities.ts';
+import { ERAS } from '../src/shared/eras.ts';
 
 export const CITY = CITIES[process.argv.includes('sf') ? 'sf' : 'nyc'];
+/** The year being baked, if it is not today: `npm run bake -- 1660`. New York only. */
+export const ERA = CITY.id === 'nyc' ? ERAS.find((e) => process.argv.includes(e.id)) ?? null : null;
 /** hand-written content, and downloads that only this city has */
-export const CONTENT = `content/${CITY.id}`, DATA = `data/${CITY.id}`;
+export const CONTENT = ERA ? `content/${CITY.id}/eras/${ERA.id}` : `content/${CITY.id}`, DATA = `data/${CITY.id}`;
 
 type Bake = {
   /** the biggest labels, for the widest views */
@@ -45,6 +48,16 @@ const BAKE: Record<CityId, Bake> = {
     fill: 13.75, standIns: [14, 14.5], victorian: true,
   },
 };
-export const TUNE = BAKE[CITY.id];
+const names: Record<string, Bake['names']> = {
+  1609: [['Manahatta', -73.9712, 40.7831], ['Lenapehoking', -73.935, 40.665], ['Shatemuc', -74.012, 40.765]],
+  1660: [['Manhattes', -73.9712, 40.7831], ['Lange Eylandt', -73.93, 40.66], ['Noort Rivier', -74.013, 40.765], ['Staaten Eylandt', -74.14, 40.59]],
+  1776: [['Island of New York', -73.9712, 40.7831], ['King’s County', -73.95, 40.645], ['Queens County', -73.83, 40.72], ['Westchester', -73.87, 40.85], ['Richmond', -74.14, 40.59]],
+  1865: [['New York', -73.9712, 40.7831], ['City of Brooklyn', -73.955, 40.665], ['Queens County', -73.83, 40.72], ['Westchester', -73.87, 40.85], ['Richmond', -74.14, 40.59]],
+};
+export const TUNE: Bake = ERA ? {
+  ...BAKE.nyc, names: names[ERA.id] ?? BAKE.nyc.names, beyond: undefined, airports: ERA.year < 1940 ? [] : BAKE.nyc.airports,
+  // countryside has no blocks to fill in
+  ...(ERA.year < 1900 ? { standIns: [99, 99] as [number, number] } : {}),
+} : BAKE[CITY.id];
 /** A rectangle of lon/lat, in world units. */
 export const worldBox = (b: { west: number; south: number; east: number; north: number }) => ({ x0: lonToX(b.west), x1: lonToX(b.east), y0: latToY(b.north), y1: latToY(b.south) });

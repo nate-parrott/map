@@ -1,0 +1,58 @@
+[
+ {
+  "name": "New York",
+  "borough": "Manhattan",
+  "rank": 1,
+  "lon": -74.0075,
+  "lat": 40.7098,
+  "blurb": "A port of about 25,000 people before the war. Most who could leave had left by July 1776; in September the British took the city and held it for seven years.",
+  "facts": [
+   "A fire on September 21, 1776 burned down somewhere between a tenth and a quarter of the city."
+  ]
+ },
+ {
+  "name": "Brookland",
+  "borough": "Brooklyn",
+  "rank": 1,
+  "lon": -73.986,
+  "lat": 40.69,
+  "blurb": "Farms and a ferry village, and the ground of the war’s largest battle on August 27, 1776.",
+  "facts": []
+ },
+ {
+  "name": "Greenwich",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -74.005,
+  "lat": 40.735,
+  "blurb": "A country village with fine houses, a ride up the shore from town. Washington used one of them, Richmond Hill, as headquarters.",
+  "facts": []
+ },
+ {
+  "name": "Harlem Heights",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.956,
+  "lat": 40.815,
+  "blurb": "On September 16, 1776 Washington’s men drove back British troops in the fields here, their first success of the campaign.",
+  "facts": []
+ },
+ {
+  "name": "Wallabout Bay",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.974,
+  "lat": 40.703,
+  "blurb": "British prison ships were moored here for most of the war. More than 11,000 people are thought to have died on them.",
+  "facts": []
+ },
+ {
+  "name": "Richmond",
+  "borough": "Staten Island",
+  "rank": 2,
+  "lon": -74.14,
+  "lat": 40.59,
+  "blurb": "Staten Island, where the British army camped in the summer of 1776.",
+  "facts": []
+ }
+]

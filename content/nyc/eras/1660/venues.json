@@ -1,0 +1,93 @@
+[
+ {
+  "name": "Brewers’ Street",
+  "kind": "beer",
+  "neighborhood": "Nieuw Amsterdam",
+  "address": "Stone Street today",
+  "at": [
+   -74.0106,
+   40.7043
+  ],
+  "rank": 2,
+  "blurb": "Several breweries stood along this street. It was paved in the late 1650s, among the first in town, and has been Stone Street ever since.",
+  "tags": [
+   "beer",
+   "streets"
+  ],
+  "links": [
+   {
+    "title": "Stone Street (Manhattan)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Stone_Street_(Manhattan)"
+   }
+  ]
+ },
+ {
+  "name": "Heere Gracht",
+  "kind": "market",
+  "neighborhood": "Nieuw Amsterdam",
+  "address": "Broad Street today",
+  "at": [
+   -74.0114,
+   40.7048
+  ],
+  "rank": 2,
+  "blurb": "A canal dug up the middle of Broad Street let small boats unload in town. The English filled it in 1676.",
+  "tags": [
+   "canal"
+  ],
+  "links": [
+   {
+    "title": "Broad Street (Manhattan)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Broad_Street_(Manhattan)"
+   }
+  ],
+  "open": true
+ },
+ {
+  "name": "Marckvelt",
+  "kind": "market",
+  "neighborhood": "Nieuw Amsterdam",
+  "address": "Bowling Green today",
+  "at": [
+   -74.0133,
+   40.705
+  ],
+  "rank": 2,
+  "blurb": "The open ground before the fort, used for markets, drills and a yearly cattle fair.",
+  "tags": [
+   "market"
+  ],
+  "links": [
+   {
+    "title": "Bowling Green (New York City)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bowling_Green_(New_York_City)"
+   }
+  ],
+  "open": true
+ },
+ {
+  "name": "Asser Levy’s house",
+  "kind": "shop",
+  "neighborhood": "Nieuw Amsterdam",
+  "address": "Stone Street",
+  "at": [
+   -74.01,
+   40.7047
+  ],
+  "rank": 3,
+  "blurb": "Asser Levy was among the first Jews in the colony, in 1654. He fought for the right to stand guard like other townsmen, and won it.",
+  "tags": [
+   "people"
+  ],
+  "links": [
+   {
+    "title": "Asser Levy",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Asser_Levy"
+   }
+  ]
+ }
+]

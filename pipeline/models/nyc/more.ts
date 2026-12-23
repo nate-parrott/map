@@ -1,5 +1,6 @@
 // More hand-sculpted landmarks, spread over the parts of the city the first set left bare.
 // Same conventions as landmarks.ts: about 10 units across, -y is the front.
+import { stood } from '../../era/standing.ts';
 import { archShape, Clay, ellipse, ngon, rect, type V2, type V3 } from '../../clay.ts';
 import { add, columns, flag, type Landmark, LANDMARKS, P, pediment, ring, steps, tree } from '../landmark.ts';
 
@@ -252,6 +253,7 @@ add({ id: 'colgate-clock', name: 'Colgate Clock', lon: -74.03391, lat: 40.71202,
 // ------------------------------------------------------------- Bridges that aren't suspension bridges (stretched along x like the others)
 const H = 30;
 function bridge(l: Omit<Landmark, 'clay' | 'lo' | 'front' | 'scale' | 'unitMeters' | 'lon' | 'lat'> & { span: NonNullable<Landmark['span']> }, sculpt: (c: Clay) => void) {
+  if (!stood(l.id)) return;
   const make = (q: number) => { Clay.quality = q; const c = new Clay([H * 2, 1, 1]); c.anchor('f', 0, 0); sculpt(c); Clay.quality = 1; return c.bakeAO(24, 2); };
   LANDMARKS.push({ ...l, front: 180, scale: 1, unitMeters: 3.2, lon: 0, lat: 0, clay: make(1), lo: make(0.5) });
 }

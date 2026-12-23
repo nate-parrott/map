@@ -37,6 +37,19 @@ button { color: inherit; }
 .round:hover, #citybtn:hover, #search:hover { filter: brightness(1.025); }
 .round:active, .round[aria-expanded='true'], #citybtn:active, #citybtn[aria-expanded='true'] { box-shadow: var(--well), 0 1px 2px rgba(70, 40, 20, .25); filter: brightness(.965); }
 .round:focus-visible, #citybtn:focus-visible, #cities a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* which year */
+#yearbtn { flex: none; display: flex; align-items: center; gap: 7px; height: 46px; padding: 0 15px 0 12px; border: 0; border-radius: 23px; background: var(--face); box-shadow: var(--shade); cursor: pointer; font-size: calc(16px * var(--fs)); white-space: nowrap; }
+#yearbtn[hidden], #skybtn[hidden] { display: none; }
+#yearbtn b { font-weight: calc(600 + var(--dw)); font-variant-numeric: tabular-nums; }
+#yearbtn:hover { filter: brightness(1.025); } #yearbtn:active, #yearbtn[aria-expanded='true'] { box-shadow: var(--well), 0 1px 2px rgba(70, 40, 20, .25); filter: brightness(.965); }
+#yearbtn:focus-visible, #years button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#years { right: 0; padding: 8px; display: grid; gap: 2px; width: 372px; max-height: calc(100dvh - 90px); overflow-y: auto; }
+#years[hidden] { display: none; }
+#years button { display: grid; grid-template-columns: 54px 1fr; align-items: baseline; gap: 8px; text-align: left; padding: 8px 12px; border: 0; border-radius: 12px; background: none; cursor: pointer; }
+#years button:hover { background: var(--line); } #years [aria-current] { background: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: var(--well); }
+#years b { font-weight: calc(600 + var(--dw)); font-size: calc(17px * var(--fs)); font-variant-numeric: tabular-nums; }
+#years span { color: var(--soft); font-size: calc(13px * var(--fs)); line-height: 1.35; } #years strong { display: block; color: var(--ink, inherit); font-size: calc(15px * var(--fs)); font-weight: calc(600 + var(--dw)); }
+#years p { margin: 4px 12px 6px; color: var(--soft); font-size: calc(12px * var(--fs)); }
 /* search and the controls: one row, centred */
 #bar { position: fixed; z-index: 2; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); }
 /* what they open hangs from the row */
@@ -163,6 +176,9 @@ em.subway span, em.ferry span { display: block; letter-spacing: 0; }
   /* the city hangs below, leaving the row to the search box */
   #citybtn { position: absolute; left: 0; top: calc(100% + 8px); height: 36px; padding: 0 11px 0 9px; font-size: calc(14px * var(--fs)); gap: 6px; } #citybtn svg { width: 20px; height: 20px; }
   #cities { top: calc(100% + 52px); }
+  /* so does the year */
+  #yearbtn { position: absolute; right: 0; top: calc(100% + 8px); height: 36px; padding: 0 12px 0 9px; font-size: calc(14px * var(--fs)); } #yearbtn svg { width: 18px; height: 18px; }
+  #years { top: calc(100% + 52px); width: auto; left: 0; max-height: calc(100dvh - 140px); }
   #results { width: calc(100vw - 24px); max-width: none; }
   #sheet { left: 8px; right: 8px; width: auto; bottom: max(8px, env(safe-area-inset-bottom)); max-height: none; height: auto; }
   #sheet .body { max-height: var(--room, 34vh); }
