@@ -54,8 +54,8 @@ export class Passage {
     this.odd = !this.odd;
     const { part } = this, [x, y] = cam.toWorld(this.x, this.y), W = cam.width, H = cam.height;
     const reach = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([a, b]) => { const p = cam.plane(a, b); return Math.hypot(p[0] - x, p[1] - y); })), beat = reach * BEAT;
-    // sets off gently
-    const s = part + 0.06 * Math.sin(part * Math.PI * 2) * -1, out = (reach + (BEFORE + AFTER) * beat) * s;
+    // out from the middle it sets off gently; closing in it first has the far corners to get through
+    const s = this.forward ? part - 0.06 * Math.sin(part * Math.PI * 2) : 1 - (1 - part) ** 1.3, out = (reach + (BEFORE + AFTER) * beat) * s;
     const r = this.forward ? out - BEFORE * beat : reach + BEFORE * beat - out, k = (this.forward ? 1 : -1) / beat;
     this.from.wave = { leaving: true, x, y, r, k, part, hush: smoothstep(0, 0.14, part), turn: this.odd };
     this.to.wave = { leaving: false, x, y, r, k, part, hush: 1 - smoothstep(0.84, 1, part), turn: !this.odd };
