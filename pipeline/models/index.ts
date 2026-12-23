@@ -5,6 +5,7 @@ import './trades.ts';
 import { indexProtos } from './prototypes.ts';
 await import(`./${CITY.id}/index.ts`);
 if (ERA) await import('./era/index.ts');
+await import('./families.ts'); // last, so that everything before keeps its number
 indexProtos();
 export { LANDMARKS } from './landmark.ts';
 export { PROTOS, protoIndex } from './prototypes.ts';

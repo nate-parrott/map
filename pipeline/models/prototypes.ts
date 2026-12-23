@@ -15,6 +15,25 @@ export function prop(name: string, build: (c: Clay) => void, reach = 5) {
   const make = (q: number) => { Clay.quality = q; const c = new Clay(); build(c); Clay.quality = 1; return c.bakeAO(48, reach); };
   put({ name, clay: make(1), lo: make(0.5) });
 }
+/** What a kind of building is modelled as at other sizes; `rows`: storeys its parts hang at. */
+type Size = { proto: string; ref: V3; rows?: number };
+const families = new Map<string, Size[]>();
+/** More sizes of buildings that exist already. A sculpt returns its storeys, if parts hang at them. Several names may share theirs. */
+export function family(of: string | string[], sizes: V3[], build: (c: Clay, w: number, d: number, h: number) => number | void) {
+  const names = [of].flat().filter((n) => protos.some((p) => p.name === n));
+  if (!names.length) return;
+  const own = sizes.map((ref): Size => { let rows: number | void; const proto = `${names[0]}-${ref.join('x')}`; building(proto, ref, (c, w, d, h) => { rows = build(c, w, d, h); }); return { proto, ref, rows: rows! ?? undefined }; });
+  for (const n of names) families.set(n, [{ proto: n, ref: protos.find((p) => p.name === n)!.clay.size! }, ...own]);
+}
+/** The model of this kind that a building w × d × h has to be stretched least to wear. Width shows most: that is the front. */
+export function sized(kind: string, w: number, d: number, h: number): { proto: string; rows?: number } {
+  let best: Size | undefined, least = Infinity;
+  for (const s of families.get(kind) ?? []) {
+    const off = Math.abs(Math.log(w / s.ref[0])) + 0.55 * Math.abs(Math.log(d / s.ref[1])) + 0.7 * Math.abs(Math.log(h / s.ref[2]));
+    if (off < least) { least = off; best = s; }
+  }
+  return best ?? { proto: kind };
+}
 export const TINT = '#ffffff';
 export const body = (c: Clay, w: number, d: number, h: number, bevel = 0.4, glass = false) => {
   c.color(TINT, 1).anchor('s', 's', 's');
