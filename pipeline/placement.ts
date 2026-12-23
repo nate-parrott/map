@@ -9,7 +9,7 @@ import { buildingGap, isShopping, isStreet, buildingSize, effectiveMeters, fillK
 import { TILE_PX } from '../src/shared/geo.ts';
 import { MAX_LEVEL, type TileId } from '../src/shared/region.ts';
 import { ERA, TUNE } from './city.ts';
-import { protoIndex } from './models/prototypes.ts';
+import { protoIndex, sized } from './models/prototypes.ts';
 import { Grid } from './raster.ts';
 import type { Line, Pt, SourceTile } from './osm.ts';
 import type { Mooring } from '../src/shared/format.ts';
@@ -432,11 +432,13 @@ export function makeBuilding(b: Building, s: number): Instance {
   const t = pick(tints, r2);
   const v = 0.94 + r * 0.12;
   const cl = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
-  const tall = h > 30;
+  const model = sized(proto, w, d, h), rows = model.rows ?? (model.proto === proto ? known?.rows : undefined);
+  // windows of a size with the real ones, however long the wall
+  const glass = /^(glass|condo)Tower/.test(proto), pane = glass ? 3.4 : h > 30 ? 3.2 : 2.8;
   return {
-    x: b.fx!, y: b.fy!, rot: Math.atan2(ay, ax), birth: s - r * 0.2, proto: protoIndex[proto],
+    x: b.fx!, y: b.fy!, rot: Math.atan2(ay, ax), birth: s - r * 0.2, proto: protoIndex[model.proto],
     w: Math.min(w, 150) * 0.985, d: Math.min(d, 150) * 0.985, h: Math.max(h, 5) * (0.965 + r2 * 0.07), scale: 1, tint: t.map((c) => Math.min(255, Math.round(c * v))) as [number, number, number],
-    cols: known?.cols ?? cl(Math.round(w / (tall ? 4.5 : 2.7)), 2, 9), colsD: cl(Math.round(d / (tall ? 4.5 : 3.4)), 2, 9), rows: known?.rows ?? cl(Math.round(h / (tall ? 7 : 3.7)), 1, 16),
+    cols: (model.proto === proto ? known?.cols : undefined) ?? cl(Math.round(w / pane), 2, 60), colsD: cl(Math.round(d / Math.max(3, pane)), 2, 60), rows: rows ?? cl(Math.round(h / (glass ? 4 : 3.7)), 1, 90),
     seed: Math.floor(r * 255), r: 0, anim: 0,
   };
 }
