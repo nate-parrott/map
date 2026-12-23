@@ -13,6 +13,8 @@ struct VOut {
   @location(6) @interpolate(flat) mark: vec4<f32>,
   @location(8) @interpolate(flat) opacity: f32,
   @location(7) cut: vec2<f32>,      // 1 where the model was cut off here; px below its cut
+  @location(9) spot: vec4<f32>,     // where on the building, metres from its middle; the same without signs
+  @location(10) @interpolate(flat) kit: vec4<f32>,  // 1 on what may be a flat roof, 0.5 if it is an oblong; turn; storeys; px per metre
 };
 @vertex fn vs_main(v: VIn) -> VOut {
   var o: VOut;
@@ -43,6 +45,12 @@ struct VOut {
   if (o.material == 5u || o.material == 6u) { o.material = 4u; }
   if (o.material == 0u && is_leafy(v)) { o.material = 9u; }
   o.mark = vec4<f32>(v.itint.rgb, 1.0 - v.itint.a);
+  let spot = v.anchor.xy * v.idims.xy * 0.5 + vec2<f32>(v.offset.xy) / 256.0 * v.idims.w;
+  o.spot = vec4<f32>(spot, abs(spot));
+  let flat_top = o.material == 0u && v.idims.z > 0.0 && v.anchor.z > 0.99 && v.color.a > 0.12 && v.iparams.x < 253u;
+  // (walk-ups, prewars and slabs have a notched roof, known by its height above the walls)
+  let deck = v.color.a > 0.8 || (v.color.a < 0.45 && (v.offset.z == 51 || v.offset.z == 77)) || v.offset.z == 102;
+  o.kit = vec4<f32>(select(0.0, select(0.5, 1.0, deck), flat_top), v.ipos.z, select(0.0, f32(v.iparams.z), v.idims.z > 0.0 && v.iparams.x < 253u), draw.size.x * v.idims.w);
   o.uv = uv;
   o.seed = f32(v.iparams.w);
   if (v.iparams.x >= 253u) {
@@ -57,6 +65,114 @@ struct VOut {
 fn hash(p: vec2<f32>) -> f32 {
   return fract(sin(dot(p, vec2<f32>(12.9898, 78.233))) * 43758.547);
 }
+// Signed distance to a rounded box.
+fn pane(q: vec2<f32>, half_size: vec2<f32>, r: f32) -> f32 {
+  let e = abs(q) - half_size + r;
+  return length(max(e, vec2<f32>(0.0))) + min(max(e.x, e.y), 0.0) - r;
+}
+struct Roof { base: vec3<f32>, n: vec3<f32>, sun: f32, ao: f32, glow: f32, gloss: f32 };
+// Where a ray through a box comes in and goes out. `d` is per metre of height.
+fn through(p: vec2<f32>, d: vec2<f32>, half_size: vec2<f32>) -> vec2<f32> {
+  let k = 1.0 / select(d, vec2<f32>(1e-3), abs(d) < vec2<f32>(1e-3));
+  let a = -p * k; let b = abs(k) * half_size;
+  return vec2<f32>(max(a.x - b.x, a.y - b.y), min(a.x + b.x, a.y + b.y));
+}
+// A flat roof: sunk behind its parapet, with a surface of its own and a few things standing about.
+// All of it is seen through the top face, so it costs no triangles. p, ext: metres from the middle, and
+// from the middle to the edge; px: metres per pixel; v, l: to the eye and the sun, in the building's own axes.
+fn roof(p: vec2<f32>, ext: vec2<f32>, px: f32, v: vec3<f32>, l: vec3<f32>, seed: f32, wall: vec3<f32>, g: vec4<f32>) -> Roof {
+  var o: Roof;
+  o.n = vec3<f32>(0.0, 0.0, 1.0); o.sun = 1.0; o.ao = 1.0; o.glow = 0.0; o.gloss = 0.0;
+  let h = hash(vec2<f32>(seed, 3.7));
+  let near = 1.0 - smoothstep(0.16, 0.7, px);
+  // gravel, tar, silver paint, the wall's own clay
+  var skin = vec3<f32>(0.44, 0.36, 0.27);
+  if (h > 0.18) { skin = vec3<f32>(0.27, 0.19, 0.15); }
+  if (h > 0.34) { skin = vec3<f32>(0.70, 0.60, 0.46); }
+  if (h > 0.46) { skin = mix(wall, vec3<f32>(0.52, 0.25, 0.13), 0.22); }
+  o.base = mix(wall, skin, 0.70 * near);
+  let fade = 1.0 - smoothstep(0.22, 0.5, px);
+  if (fade <= 0.0) { return o; }
+  let far_out = o.base;
+  let deep = 0.7;
+  let inner = ext - 0.25;
+  let look = -v.xy / max(v.z, 0.3);
+  let sun = l.xy / max(l.z, 0.3);
+  let q = p + look * deep;
+  let rim = max(abs(p.x) - inner.x, abs(p.y) - inner.y);
+  let past = max(abs(q.x) - inner.x, abs(q.y) - inner.y);
+  // laid in strips, some patched since
+  let along = step(ext.x, ext.y);
+  let u = select(q, q.yx, along > 0.5); let eu = select(inner, inner.yx, along > 0.5);
+  let strips = max(1.0, round(eu.y / 1.1));
+  let w = (u.y / eu.y * 0.5 + 0.5) * strips;
+  let seam = abs(fract(w + 0.5) - 0.5) * 2.0 * eu.y / strips;
+  let lap = floor(u.x / 4.5 + hash(vec2<f32>(floor(w), seed)) * 3.0);
+  o.base *= 0.93 + 0.13 * hash(vec2<f32>(lap + seed, floor(w))) + (g.r - 0.5) * 0.35;
+  o.base *= 1.0 - 0.22 * (1.0 - smoothstep(0.03, 0.05 + px, seam)) * clamp(0.12 / px, 0.0, 1.0);
+  // shade of the parapet, and the dirt that gathers under it
+  let thrown = q + sun * deep;
+  o.sun = 1.0 - smoothstep(-px, px, max(abs(thrown.x) - inner.x, abs(thrown.y) - inner.y));
+  o.ao = mix(0.66, 1.0, smoothstep(0.0, 1.1, -past));
+  // one thing to a cell, away from its edges
+  let cells = max(vec2<f32>(1.0), floor(inner / 2.6));
+  let size = inner * 2.0 / cells;
+  let mid = p + look * deep * 0.5;
+  let cell = clamp(floor((mid / inner * 0.5 + 0.5) * cells), vec2<f32>(0.0), cells - 1.0);
+  let k = hash(cell * 1.7 + seed * 0.61);
+  if (k > 0.42 && min(size.x, size.y) > 3.2) {
+    let k2 = hash(cell.yx * 2.3 + seed * 1.13); let k3 = fract(k2 * 17.0);
+    let skylight = k > 0.80;
+    let hs = select(vec2<f32>(0.45 + 0.35 * k2, 0.45 + 0.3 * k3), vec2<f32>(0.55 + 0.25 * k2, 0.9 + 0.35 * k3), skylight);
+    let tall = select(0.62, 0.28, skylight);
+    let at = ((cell + 0.5) / cells * 2.0 - 1.0) * inner + (vec2<f32>(k2, k3) - 0.5) * max(size - hs * 2.0 - 1.7, vec2<f32>(0.0));
+    let cs = through(q - at, sun, hs);
+    o.sun *= 1.0 - clamp((min(cs.y, tall) - max(cs.x, 0.0)) / (0.08 + px), 0.0, 1.0);
+    o.ao *= mix(0.72, 1.0, smoothstep(0.0, 0.5, max(abs(q.x - at.x) - hs.x, abs(q.y - at.y) - hs.y)));
+    let hit = through(p - at, look, hs);
+    let into = max(hit.x, deep - tall);
+    let cover = clamp((min(hit.y, deep) - into) / (px * 1.4), 0.0, 1.0);
+    if (cover > 0.0) {
+      let t = p - at + look * into;
+      let top = hit.x < deep - tall;
+      var c = mix(vec3<f32>(0.62, 0.60, 0.56), vec3<f32>(0.50, 0.40, 0.32), step(0.6, k3));
+      var n = vec3<f32>(0.0, 0.0, 1.0);
+      if (top) {
+        let edge = max(abs(t.x) - hs.x, abs(t.y) - hs.y);
+        if (skylight) {
+          let glass = smoothstep(0.0, px, -edge - 0.10) * smoothstep(0.0, px, abs(t.y) - 0.04);
+          c = mix(vec3<f32>(0.72, 0.68, 0.60), vec3<f32>(0.16, 0.27, 0.34), glass);
+          o.glow = glass * step(0.45, k2) * cover;
+          o.gloss = glass * 0.5 * cover;
+        } else {
+          let fan = length(t) - min(hs.x, hs.y) * 0.68;
+          c *= 1.0 - 0.55 * smoothstep(px, -px, fan) * smoothstep(-px, px, abs(fan + 0.13) - 0.03);
+        }
+      } else {
+        // whichever side it came in by
+        let gap = abs(abs(t) - hs);
+        if (gap.x < gap.y) { n = vec3<f32>(sign(t.x), 0.0, 0.0); } else { n = vec3<f32>(0.0, sign(t.y), 0.0); }
+        c *= 0.85;
+      }
+      o.base = mix(o.base, c, cover); o.n = normalize(mix(o.n, n, cover));
+      o.sun = mix(o.sun, 1.0, cover); o.ao = mix(o.ao, 0.95, cover);
+    }
+  }
+  // the parapet's inner face, then its coping
+  let inside = smoothstep(-px, px, past);
+  if (past > -px && rim < px) {
+    var n = vec3<f32>(0.0, -sign(q.y), 0.0);
+    if (abs(q.x) - inner.x > abs(q.y) - inner.y) { n = vec3<f32>(-sign(q.x), 0.0, 0.0); }
+    o.base = mix(o.base, wall * 0.9, inside); o.n = normalize(mix(o.n, n, inside)); o.sun = mix(o.sun, 1.0, inside); o.ao = mix(o.ao, 0.8, inside);
+    o.glow *= 1.0 - inside;
+  }
+  let coping = smoothstep(-px, px, rim);
+  o.base = mix(mix(o.base, mix(wall, vec3<f32>(0.80, 0.70, 0.56), 0.35), coping), far_out, 1.0 - fade);
+  o.n = normalize(mix(o.n, vec3<f32>(0.0, 0.0, 1.0), max(coping, 1.0 - fade)));
+  o.sun = mix(o.sun, 1.0, max(coping, 1.0 - fade)); o.ao = mix(o.ao, 1.0, max(coping, 1.0 - fade));
+  o.glow *= (1.0 - coping) * fade;
+  return o;
+}
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
   var n = normalize(i.normal);
   let v = normalize(frame.eye.xyz - i.world);
@@ -70,36 +186,120 @@ fn hash(p: vec2<f32>) -> f32 {
   var glow = vec3<f32>(0.0);
   let night = frame.env.y;
   let fw = fwidth(i.uv);
+  let bend = fwidth(i.spot);
+  let g = grain(i.world.xy * 1.6 + vec2<f32>(i.world.z * 1.1, i.world.z * 1.7));
+  let l = frame.sun_dir.xyz;
+  var local_sun = 1.0;
+  var local_ao = 1.0;
+  let bent = bend.z + bend.w > max(bend.x, bend.y) * 0.02;
+  if (i.kit.x > 0.0 && !sliced && n.z > 0.9 && (i.kit.x > 0.6 || (!bent && min(i.spot.z, i.spot.w) > 2.6))) {
+    let c = cos(i.kit.y); let s = sin(i.kit.y);
+    let px = max(max(bend.x, bend.y), 1e-3);
+    // only a plain oblong has one distance to its edge all over; others go without a parapet
+    let ext = select(i.spot.zw, vec2<f32>(400.0), bent);
+    let r = roof(i.spot.xy, ext, px, vec3<f32>(v.x * c + v.y * s, v.y * c - v.x * s, v.z), vec3<f32>(l.x * c + l.y * s, l.y * c - l.x * s, l.z), i.seed, base, g);
+    let top = smoothstep(0.985, 0.999, n.z);
+    base = mix(mix(base, vec3<f32>(0.80, 0.70, 0.56), 0.3), r.base, top);
+    n = normalize(mix(n, vec3<f32>(r.n.x * c - r.n.y * s, r.n.x * s + r.n.y * c, r.n.z), top));
+    local_sun = mix(1.0, r.sun, top); local_ao = mix(1.0, r.ao, top);
+    glow += frame.lamp_a.rgb * r.glow * top * night * frame.lamp_b.w * 0.8;
+    gloss += r.gloss * top;
+  }
   if (i.material >= 1u && i.material <= 4u && !sliced) {
+    let curtain = i.material == 4u;
     let cell = floor(i.uv);
-    var q = fract(i.uv) - vec2<f32>(0.5, 0.48);
-    var half_size = vec2<f32>(0.27, 0.31);
-    if (i.material == 4u) { half_size = vec2<f32>(0.42, 0.43); }
-    // Rounded-rectangle window with a pale frame and a shaded top reveal.
-    let r = 0.09;
-    let e = abs(q) - half_size + r;
-    let d = length(max(e, vec2<f32>(0.0))) + min(max(e.x, e.y), 0.0) - r;
+    let q = fract(i.uv) - vec2<f32>(0.5, 0.48);
+    // the street floor of anything tall: more glass, in paler stone
+    let street = i.kit.z > 3.5 && cell.y < 0.5 && i.material <= 2u;
+    var half_size = select(vec2<f32>(0.27, 0.31), vec2<f32>(0.37, 0.36), street);
+    if (curtain) { half_size = vec2<f32>(0.44, 0.44); }
+    let r = select(0.07, 0.03, curtain);
     let px = max(max(fw.x, fw.y), 1e-4);
     let sharp = 1.0 - smoothstep(0.35, 0.75, px);      // fade to average when sub-pixel
-    let inside = smoothstep(px * 0.6, -px * 0.6, d);
-    let frame_band = smoothstep(px * 0.6, -px * 0.6, d - 0.085) - inside;
     let h = hash(cell + i.seed * 3.1);
-    var glass = mix(vec3<f32>(0.075, 0.13, 0.19), vec3<f32>(0.16, 0.27, 0.36), clamp(q.y + 0.5, 0.0, 1.0));
-    glass = mix(glass, vec3<f32>(0.95, 0.60, 0.20), step(0.84, h) * 0.75);
+    let h2 = fract(h * 91.7); let h3 = fract(h * 37.3);
+    // sky low to high, with the weather passing over it
+    let back = reflect(-v, n);
+    var sheen = 0.5;
+    if (curtain || px < 0.3) { sheen = mix(textureSampleLevel(grain_tex, grain_smp, i.uv * vec2<f32>(0.021, 0.027) + back.xy * 0.22 + i.seed * 0.37, 1.0).r, 0.5, select(smoothstep(0.2, 0.3, px), 0.0, curtain)); }
+    var glass: vec3<f32>;
+    if (curtain) {
+      let up = clamp(i.uv.y / max(i.kit.z, 6.0), 0.0, 1.0);
+      glass = mix(vec3<f32>(0.10, 0.22, 0.30), vec3<f32>(0.42, 0.62, 0.72), clamp(up * 0.55 + (h - 0.5) * 0.28 + smoothstep(0.40, 0.66, sheen) * 0.55, 0.0, 1.0));
+      glass = mix(glass, base, 0.22);
+    } else {
+      glass = mix(vec3<f32>(0.06, 0.10, 0.14), vec3<f32>(0.24, 0.36, 0.44), clamp(q.y * 0.9 + 0.35 + (sheen - 0.5) * 1.2, 0.0, 1.0));
+    }
+    if (!curtain) { glass = mix(glass, vec3<f32>(0.95, 0.60, 0.20), step(0.88, h) * 0.65); }
     // lights come on building by building as it gets dark, and not all of one at once
-    let first = 0.6 * hash(vec2<f32>(i.seed, 4.7)) + 0.15 * fract(h * 17.0);
+    let first = 0.6 * hash(vec2<f32>(i.seed, 4.7)) + 0.15 * h2;
     let dusk = smoothstep(first, first + 0.25, night);
-    let lit = step(1.0 - frame.lamp_a.w * select(1.0, 0.71, i.material == 4u), h) * dusk;
-    if (i.material == 4u) { glass = mix(base * 0.55, vec3<f32>(0.32, 0.55, 0.68), clamp(0.25 + q.y + h * 0.45, 0.0, 1.0)); }
-    glass *= 1.0 - 0.45 * smoothstep(0.10, 0.33, q.y);
-    let cover = select(0.30, 0.66, i.material == 4u);
-    var wall = mix(base, mix(base, vec3<f32>(0.92, 0.86, 0.76), 0.6), frame_band * select(0.8, 0.0, i.material == 4u));
-    wall = mix(wall, glass, inside);
-    base = mix(mix(base, glass, cover), wall, sharp);
+    let lit = step(1.0 - frame.lamp_a.w * select(1.0, 0.71, curtain), h) * dusk;
+    let cover = select(0.30, 0.70, curtain);
     let lamp = mix(frame.lamp_a.rgb, frame.lamp_b.rgb, fract(h * 7.3));
-    glow += lamp * mix(dusk * cover * 0.29 * frame.lamp_b.w, lit * inside * frame.lamp_b.w, sharp);
-    gloss = mix(gloss, 0.55, inside * sharp);
-    n = normalize(n + vec3<f32>(0.0, 0.0, 0.10) * inside * sharp);
+    let shell = base;
+    let average = mix(shell, glass, cover);
+    if (sharp > 0.0) {
+      var wall = shell;
+      let near = 1.0 - smoothstep(0.02, 0.06, px);
+      if (!curtain) {
+        if (street) { wall = mix(wall, vec3<f32>(0.80, 0.70, 0.55), 0.32); }
+        // a shallow ledge under each floor, and courses of brick or block once near enough to count them
+        let ledge = abs(fract(i.uv.y + 0.5) - 0.5) - select(0.022, 0.05, i.kit.z > 3.5 && cell.y < 1.5 && i.uv.y < 1.5 && i.uv.y > 0.5);
+        wall *= 1.0 + smoothstep(px, -px, ledge) * 0.10;
+        let bpx = vec2<f32>(fw.x * 6.0, fw.y * 9.0);
+        let show = near * (1.0 - smoothstep(0.18, 0.45, max(bpx.x, bpx.y)));
+        if (show > 0.0) {
+          let brick = i.uv * vec2<f32>(6.0, 9.0);
+          let course = floor(brick.y);
+          let shove = brick.x + 0.5 * fract(course * 0.5) * 2.0;
+          let bond = vec2<f32>(fract(shove), fract(brick.y));
+          let joint = max(smoothstep(0.03 + bpx.x, 0.03, min(bond.x, 1.0 - bond.x)), smoothstep(0.06 + bpx.y, 0.06, min(bond.y, 1.0 - bond.y)));
+          wall *= 1.0 + show * (0.10 * (hash(vec2<f32>(floor(shove), course)) - 0.5) - 0.13 * joint);
+        }
+      }
+      // the pane sits back in the wall: look past the edge of the opening for its sides, and let them cast shade
+      let side = normalize(vec3<f32>(-i.normal.y, i.normal.x, 1e-5));
+      let vn = max(dot(v, n), 0.22); let ln = dot(l, n);
+      let sink = select(0.10, 0.025, curtain) * (1.0 - smoothstep(0.10, 0.28, px));
+      let p = q - clamp(vec2<f32>(dot(v, side), v.z * 0.8) / vn, vec2<f32>(-1.5), vec2<f32>(1.5)) * sink;
+      let hole = pane(q, half_size, r);
+      let inside = smoothstep(px * 0.6, -px * 0.6, hole);
+      let clear = inside * smoothstep(px * 0.6, -px * 0.6, pane(p, half_size, r));
+      let sun = smoothstep(px * 0.6 + 0.02, -px * 0.6 - 0.02, pane(p + vec2<f32>(dot(l, side), l.z * 0.8) / max(ln, 0.25) * sink, half_size, r)) * step(0.0, ln);
+      if (!curtain) {
+        let trim = smoothstep(px * 0.6, -px * 0.6, hole - 0.07) - inside;
+        wall = mix(wall, mix(shell, vec3<f32>(0.92, 0.86, 0.76), 0.6), trim * 0.75);
+        // sill
+        let sill = pane(q + vec2<f32>(0.0, half_size.y + 0.055), vec2<f32>(half_size.x + 0.07, 0.035), 0.02);
+        wall = mix(wall, mix(shell, vec3<f32>(0.95, 0.88, 0.76), 0.7), smoothstep(px * 0.6, -px * 0.6, sill));
+        // blinds at all heights, and a bar across the sash
+        let blind = step(0.42, h2) * smoothstep(-px, px, p.y - (half_size.y - (0.08 + 0.5 * h3) * half_size.y * 2.0 * step(0.42, h2))) * select(1.0, 0.0, street);
+        glass = mix(glass, mix(vec3<f32>(0.78, 0.70, 0.58), vec3<f32>(0.62, 0.50, 0.42), step(0.7, h3)), blind * 0.72);
+        let bar = min(abs(p.y - 0.01), select(10.0, abs(p.x), street || h3 > 0.5));
+        glass = mix(glass, vec3<f32>(0.70, 0.63, 0.53), smoothstep(px * 0.6, -px * 0.6, bar - 0.014) * 0.75 * (1.0 - smoothstep(0.05, 0.12, px)));
+        glow += lamp * lit * clear * frame.lamp_b.w * (1.0 - 0.35 * blind) * sharp * (0.85 + 0.7 * (0.5 - clamp(length(p - vec2<f32>(0.0, 0.12)) * 1.6, 0.0, 1.0)));
+      } else {
+        // floor slabs between storeys
+        glass = mix(glass, base * 0.42, smoothstep(px, -px, abs(p.y + 0.36) - 0.05) * 0.5);
+        glow += lamp * lit * clear * frame.lamp_b.w * sharp * (0.8 + 0.4 * h2);
+        wall = mix(base, vec3<f32>(0.86, 0.88, 0.86), 0.35);
+      }
+      // the sides of the opening, lit from below by the sill
+      let reveal = shell * mix(0.50, 1.0, smoothstep(0.12, -0.12, p.y - q.y) * step(p.y, -half_size.y + r));
+      glass *= mix(1.0, mix(0.55, 1.0, sun), 1.0 - night);
+      wall = mix(wall, mix(reveal, glass, clear), inside);
+      base = mix(average, wall, sharp);
+      gloss = mix(gloss, 0.6, clear * sharp);
+      n = normalize(n + (vec3<f32>(0.0, 0.0, 0.10) + side * (h2 - 0.5) * select(0.0, 0.05, curtain)) * inside * sharp);
+      let fr = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+      glow += frame.sky_color.rgb * clear * sharp * (1.0 - night) * fr * select(0.12, 0.28, curtain);
+    } else {
+      base = average;
+    }
+    glow += lamp * dusk * cover * 0.29 * frame.lamp_b.w * (1.0 - sharp);
+    // the foot of the wall, where the street's dust and shade gather
+    if (i.kit.z > 0.0) { base *= mix(0.80, 1.0, smoothstep(0.0, 3.2 * i.kit.w, i.world.z)); }
   }
   if (i.material == 8u) {
     // Cloud: lit all the way through, brightest where it thins out toward the sky.
@@ -120,7 +320,6 @@ fn hash(p: vec2<f32>) -> f32 {
     gloss *= 1.0 - fade;
   }
   // Thumbed-clay surface: low-frequency normal wobble locked to the map.
-  let g = grain(i.world.xy * 1.6 + vec2<f32>(i.world.z * 1.1, i.world.z * 1.7));
   n = normalize(n + vec3<f32>(g.ba - 0.5, (g.r - 0.5) * 0.5) * 0.20);
   base *= 0.95 + g.g * 0.10;
   if (i.material == 7u) { glow += base * (night * 1.5 + 0.12); }
@@ -131,13 +330,13 @@ fn hash(p: vec2<f32>) -> f32 {
   base = mix(base, i.mark.rgb * i.mark.rgb, i.mark.a * 0.62);
   glow += i.mark.rgb * i.mark.rgb * i.mark.a * 0.16;
 
-  let l = frame.sun_dir.xyz;
   let nl = dot(n, l);
   // A pin may stand inside a bigger building, so it takes no shade from what surrounds it.
   let pinned = i.seed < 0.0 || i.seed >= 1000.0;
   var sh = 1.0;
-  if (!pinned) { sh = mix(shadow_narrow(i.world + n * 2.4), 0.6, frame.signs.w); }
-  sh *= cloud_shade(i.world.xy);
+  // (a wall with its back to the sun gets none either way)
+  if (!pinned && nl > -0.45) { sh = mix(shadow_narrow(i.world + n * 2.4), 0.6, frame.signs.w); }
+  sh *= cloud_shade(i.world.xy) * local_sun;
   let wrap = clamp((nl + 0.30) / 1.30, 0.0, 1.0);
   let key = wrap * wrap * mix(0.3, 1.0, sh);
   // Warm scatter right at the terminator - the "soft clay" cue.
@@ -145,7 +344,7 @@ fn hash(p: vec2<f32>) -> f32 {
 
   let oc = occlusion(i.world.xy + n.xy * 7.0);
   let crowd = 1.0 - select(0.62, 0.15, pinned) * smoothstep(-4.0, 34.0, oc.a - i.world.z);
-  let ao = baked * crowd;
+  let ao = baked * crowd * local_ao;
   let sky = mix(frame.bounce_color.rgb, frame.sky_color.rgb, n.z * 0.5 + 0.5);
   let bounce = oc.rgb * (1.0 - baked * 0.4) * 0.5 * select(1.0, 1.0 - night, i.material == 9u);
 
