@@ -51,3 +51,32 @@ thing('horsecar', (c) => {
   c.color('#ffffff', 1); block(c, 0, 0, 0.4, 4.8, 1.6, 0.85); c.color('#3d4a53'); block(c, 0, 0, 1.25, 3.5, 1.5, 0.75); c.color('#ffffff', 0.7); block(c, 0, 0, 2, 5, 1.86, 0.2); c.color('#8b7f72'); block(c, 0, 0, 2.2, 3.7, 1.1, 0.22);
   farHorse(c, 3.75, 0.42, BAY); farHorse(c, 3.75, -0.42, GREY);
 });
+
+// ---- 1865 and before, on the street
+/** one horse between two shafts */
+const shafts = (c: Clay, x: number, back: number, coat: Coat, z = 0.7) => { horse(c, x, 0, coat); c.color('#5b4030'); for (const y of [-0.34, 0.34]) c.tube([[back, y, z], [x + 0.55, y, 0.98]], 0.045, 4); c.color('#3b2b24').tube(ngon(10, 0.34).map(([p, q]) => [x + 0.6 + q * 0.3, p * 0.86, 1.14 + q] as V3), 0.065, 5, true); };
+const farWheels = (c: Clay, xs: number[], y: number, r: number, col: string) => { c.color(col); for (const x of xs) block(c, x, 0, 0.02, r * 1.4, y * 2, r * 1.7); };
+// A Broadway stage: high body on big wheels, driver up front, a door behind.
+thing('omnibus', (c) => {
+  for (const s of [-1, 1]) { wheel(c, 1.25, s * 0.82, 0.55, '#d8a63f'); wheel(c, -1.05, s * 0.84, 0.72, '#d8a63f'); }
+  c.color('#4a3b33').box(3.7, 1.0, 0.72, 0.16, { bevel: 0.04 });
+  c.color('#ffffff', 1).box(3.0, 1.44, 0.86, 0.66, { bevel: 0.06, r: 0.16 }); c.color('#f3e6c8').box(3.04, 1.48, 1.14, 0.1, { bevel: 0.02, r: 0.16 });
+  c.color('#2f3e49').box(2.84, 1.34, 1.5, 0.6, { bevel: 0, r: 0.12 }); c.color('#f3e6c8'); for (let i = 0; i <= 5; i++) for (const y of [-0.68, 0.68]) c.at(-1.4 + i * 0.56, y, 0, () => c.box(0.13, 0.1, 1.5, 0.62, { bevel: 0.02 }));
+  c.color('#f3e6c8').box(3.2, 1.6, 2.1, 0.18, { bevel: 0.07, r: 0.2 }); c.color('#6d5140').at(1.72, 0, 0, () => c.box(0.6, 1.1, 1.5, 0.12, { bevel: 0.03 })); c.at(2.0, 0, 0, () => c.box(0.1, 1.1, 0.95, 0.6, { bevel: 0.03 })); man(c, 1.7, 0, 1.62, '#5a4636'); c.color('#6d5140').at(-1.75, 0, 0, () => c.box(0.4, 0.6, 0.55, 0.08, { bevel: 0.02 }));
+  team(c, 3.45, 1.9, CHESTNUT, BLACK, 0.8);
+}, (c) => { farWheels(c, [1.25, -1.05], 0.84, 0.66, '#c89a4e'); c.color('#ffffff', 1); block(c, 0, 0, 0.8, 3, 1.44, 0.74); c.color('#3d4a53'); block(c, 0, 0, 1.5, 2.9, 1.36, 0.6); c.color('#f3e6c8'); block(c, 0, 0, 2.1, 3.2, 1.6, 0.2); farHorse(c, 3.45, 0.42, CHESTNUT); farHorse(c, 3.45, -0.42, BLACK); });
+// A carter's wagon with its load.
+thing('wagon', (c) => {
+  for (const s of [-1, 1]) { wheel(c, 0.72, s * 0.72, 0.46, '#a8462f'); wheel(c, -0.95, s * 0.74, 0.58, '#a8462f'); }
+  c.color('#ffffff', 1).box(2.9, 1.24, 0.74, 0.12, { bevel: 0.03 }); for (const s of [-1, 1]) c.at(0, s * 0.6, 0, () => c.box(2.9, 0.09, 0.84, 0.4, { bevel: 0.03 })); for (const x of [-1.42, 1.0]) c.at(x, 0, 0, () => c.box(0.09, 1.2, 0.84, 0.42, { bevel: 0.03 }));
+  c.color('#d8c08c'); for (const [x, y] of [[-1, 0.25], [-0.95, -0.28], [-0.35, 0.24], [-0.38, -0.26]]) c.at(x, y, 0, () => c.ball(0.33, 1.14, 7, 5, 0.9)); c.color('#9b6b43'); for (const y of [-0.26, 0.28]) c.at(0.35, y, 0, () => { c.cyl(0.25, 0.86, 0.66, { seg: 8, bevel: 0.04 }); });
+  c.color('#6d5140').at(1.16, 0, 0, () => c.box(0.4, 1.1, 1.16, 0.1, { bevel: 0.02 })); man(c, 1.14, 0.1, 1.24, '#7a5a3c', '#8a6a44');
+  shafts(c, 2.75, 1.4, BAY);
+}, (c) => { farWheels(c, [0.72, -0.95], 0.74, 0.52, '#8f4a34'); c.color('#ffffff', 1); block(c, 0, 0, 0.74, 2.9, 1.24, 0.5); c.color('#d8c08c'); block(c, -0.4, 0, 1.2, 1.9, 0.95, 0.42); c.color('#5a4636'); block(c, 1.1, 0, 1.2, 0.36, 0.4, 0.8); farHorse(c, 2.75, 0, BAY); });
+// A private carriage with its hood up.
+thing('carriage', (c) => {
+  for (const s of [-1, 1]) { wheel(c, 0.8, s * 0.66, 0.44, '#d9c48e'); wheel(c, -0.75, s * 0.68, 0.6, '#d9c48e'); }
+  c.color('#ffffff', 1).box(1.9, 1.1, 0.66, 0.5, { bevel: 0.12, r: 0.3 }); c.color('#7c3f35').at(-0.1, 0, 0, () => c.box(1.2, 0.86, 1.08, 0.2, { bevel: 0.08 }));
+  c.color('#3a3236').with(() => { c.at(-0.62, 0, 1.12); c.box(1.05, 1.14, 0, 0.9, { bevel: 0.2, r: 0.2 }); }); c.color('#6d5140').at(0.92, 0, 0, () => c.box(0.45, 0.8, 1.1, 0.12, { bevel: 0.03 })); man(c, 0.9, 0, 1.2, '#2b3242');
+  shafts(c, 2.5, 1.1, BLACK);
+}, (c) => { farWheels(c, [0.8, -0.75], 0.68, 0.52, '#b7a478'); c.color('#ffffff', 1); block(c, 0, 0, 0.66, 1.9, 1.1, 0.5); c.color('#3a3236'); block(c, -0.6, 0, 1.12, 1.05, 1.1, 0.85); block(c, 0.9, 0, 1.1, 0.34, 0.36, 0.85); farHorse(c, 2.5, 0, BLACK); });

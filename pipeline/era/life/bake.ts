@@ -2,21 +2,30 @@
 // It is kept in git and goes out with the page. Needs data/osm (`npm run fetch`).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Bygones, MapManifest, MeshRange } from '../../../src/shared/format.ts';
+import type { Pt } from '../../osm.ts';
 import type { Clay } from '../../clay.ts';
 import { ERA } from '../../city.ts';
-import { LINES } from './lines.ts';
+import { LINES, STRAYS } from './lines.ts';
 import { LIFE } from './models.ts';
-import { length, offStreet, trace } from './trace.ts';
+import { length, narrowest, offStreet, trace, wander, world } from './trace.ts';
 
 if (!ERA) throw new Error('which year?');
 const rgb = (h = '#ffffff') => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map((v) => +v.toFixed(3)) as [number, number, number]; };
+const flat = (p: Pt[]) => p.flatMap(([x, y]) => [+x.toFixed(9), +y.toFixed(9)]), traced: Pt[][] = [];
 const lines: Bygones['lines'] = (LINES[ERA.year] ?? []).map((l) => {
-  const { pts, strayed } = trace(l.via, l.by), m = length(pts);
+  const { pts, strayed } = l.by ? trace(l.via, l.by) : { pts: l.via.map(world), strayed: new Map<string, number>() }, m = length(pts);
   console.log(`${l.label}: ${(m / 1000).toFixed(1)} km, ${pts.length} points${[...strayed].filter(([, d]) => d > 15).map(([n, d]) => `, ${Math.round(d)} m on ${n || 'a street without a name'}`).join('')}`);
-  for (const o of offStreet(pts)) console.log('   off the streets:', o);
-  return { label: l.label, note: l.note, model: l.model, tint: rgb(l.tint), gap: l.gap, speed: l.speed, stop: l.stop, wait: l.wait, source: l.source, pts: pts.flatMap(([x, y]) => [+x.toFixed(9), +y.toFixed(9)]) };
+  if (l.by) for (const o of offStreet(pts)) console.log('   off the streets:', o);
+  if (l.by) traced.push(pts);
+  const { via: _, by: __, tint, ...rest } = l;
+  return { ...rest, tint: rgb(tint), ...(l.by && { cls: narrowest(pts) }), pts: flat(pts) };
 });
-const used = LIFE.filter((m) => lines.some((l) => l.model === m.name)), vb: Uint8Array[] = [], ib: Uint16Array[] = [], models: MapManifest['models'] = [];
+(STRAYS[ERA.year] ?? []).forEach((s, seed) => {
+  const ways = wander(s.box, s.ways, s.long, 7 + seed, traced), all = s.of.reduce((a, o) => a + o.share, 0);
+  console.log(`${ways.length} ways for ${[...new Set(s.of.map((o) => o.label))].join(', ')}: ${(ways.reduce((a, w) => a + length(w), 0) / 1000).toFixed(0)} km`);
+  ways.forEach((w, i) => { let k = (((i * 0.618034) % 1) * all), j = 0; while (j < s.of.length - 1 && (k -= s.of[j].share) > 0) j++; const { share: _, tint, ...o } = s.of[j]; lines.push({ ...o, tint: rgb(tint), on: 'kerb', from: 15.2, cls: narrowest(w), stop: 1e4, wait: 6, source: s.source, pts: flat(w) }); });
+});
+const used = LIFE.filter((m) => lines.some((l) => l.model === m.name || l.behind?.some(([q]) => q === m.name))), vb: Uint8Array[] = [], ib: Uint16Array[] = [], models: MapManifest['models'] = [];
 let v = 0, i = 0;
 const mesh = (c: Clay): MeshRange => { const k = c.pack(), r = { vertexOffset: v, indexOffset: i, indexCount: k.indices.length }; vb.push(k.vertices); ib.push(k.indices); v += k.vertices.byteLength; i += k.indices.length; return r; };
 for (const m of used) { const b = m.clay.bounds(); models.push({ name: m.name, hi: mesh(m.clay), lo: mesh(m.lo), height: b.hi[2], radius: Math.max(-b.lo[0], b.hi[0], -b.lo[1], b.hi[1]) }); }

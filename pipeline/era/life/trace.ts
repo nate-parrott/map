@@ -1,7 +1,7 @@
 // Finds a line's way along the streets that are on that year's map: from one place to the next, by the streets it is said to have run on.
 import { existsSync, readdirSync } from 'node:fs';
 import { EARTH_CIRCUMFERENCE, latToY, lonToX, yToLat } from '../../../src/shared/geo.ts';
-import { isStreet } from '../../../src/shared/style.ts';
+import { isStreet, lineClass, lineWidth } from '../../../src/shared/style.ts';
 import { loadTile, type Pt } from '../../osm.ts';
 
 const Z = 15, N = 2 ** Z;
@@ -10,10 +10,10 @@ export const M = 1 / (EARTH_CIRCUMFERENCE * Math.cos((40.72 * Math.PI) / 180));
 export const world = ([lon, lat]: readonly [number, number] | number[]): Pt => [lonToX(lon), latToY(lat)];
 export const length = (p: Pt[]) => { let d = 0; for (let i = 1; i < p.length; i++) d += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return d / M; };
 
-type Node = { x: number; y: number; name: string; to: number[] };
+type Node = { x: number; y: number; name: string; cls: number; to: number[] };
 const nodes: Node[] = [], cells = new Map<string, number[]>(), CELL = 14 * M, STEP = 12 * M;
 const cell = (x: number, y: number) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
-function add(x: number, y: number, name: string) { const k = cell(x, y), i = nodes.push({ x, y, name, to: [] }) - 1; const c = cells.get(k); if (c) c.push(i); else cells.set(k, [i]); return i; }
+function add(x: number, y: number, name: string, cls: number) { const k = cell(x, y), i = nodes.push({ x, y, name, cls, to: [] }) - 1; const c = cells.get(k); if (c) c.push(i); else cells.set(k, [i]); return i; }
 let read = false;
 function streets() {
   if (read) return; read = true;
@@ -23,7 +23,7 @@ function streets() {
       let last = -1;
       for (let i = 0; i < l.pts.length; i++) {
         const a = l.pts[Math.max(0, i - 1)], b = l.pts[i], n = i ? Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / N / STEP)) : 1;
-        for (let k = 1; k <= n; k++) { const u = a[0] + ((b[0] - a[0]) * k) / n, v = a[1] + ((b[1] - a[1]) * k) / n, at = add((+x + u) / N, (y + v) / N, l.name ?? ''); if (last >= 0) { nodes[at].to.push(last); nodes[last].to.push(at); } last = at; }
+        for (let k = 1; k <= n; k++) { const u = a[0] + ((b[0] - a[0]) * k) / n, v = a[1] + ((b[1] - a[1]) * k) / n, at = add((+x + u) / N, (y + v) / N, l.name ?? '', l.cls); if (last >= 0) { nodes[at].to.push(last); nodes[last].to.push(at); } last = at; }
       }
     }
   }
@@ -70,4 +70,35 @@ export function offStreet(p: Pt[]): string[] {
   const out: string[] = []; let run = 0, from: Pt | null = null;
   for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], n = Math.ceil(length([a, b]) / 4); for (let k = 0; k < n; k++) { const q: Pt = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]; if (around(q[0], q[1], 10).length) { if (run > 16) out.push(`${Math.round(run)} m at ${yToLat(from![1]).toFixed(5)}/${(from![0] * 360 - 180).toFixed(5)}`); run = 0; from = null; } else { from ??= q; run += 4; } } }
   return out;
+}
+const mix = (n: number) => () => { n = (n + 0x6d2b79f5) | 0; let q = Math.imul(n ^ (n >>> 15), 1 | n); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; };
+/** `n` ways of `long` metres or so along the streets inside a box, straight on more often than not, for carts and carriages with no line to keep to. None shares a street with `avoid`, or with one before it. */
+export function wander(box: { west: number; south: number; east: number; north: number }, n: number, long: number, seed: number, avoid: Pt[][]): Pt[][] {
+  streets();
+  const [x0, y0] = world([box.west, box.north]), [x1, y1] = world([box.east, box.south]), rand = mix(seed), taken = new Set<number>(), out: Pt[][] = [];
+  const take = (p: Pt[], r: number) => { for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], k = Math.ceil(length([a, b]) / 8); for (let j = 0; j <= k; j++) for (const q of around(a[0] + ((b[0] - a[0]) * j) / k, a[1] + ((b[1] - a[1]) * j) / k, r)) taken.add(q); } };
+  for (const p of avoid) take(p, 11);
+  const inside = nodes.flatMap((q, i) => (q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1 && q.name && q.to.length ? [i] : []));
+  for (let tries = 0; out.length < n && tries < n * 30; tries++) {
+    let at = inside[Math.floor(rand() * inside.length)], hx = 0, hy = 0, gone = 0, over = 0;
+    if (taken.has(at)) continue;
+    const way: Pt[] = [[nodes[at].x, nodes[at].y]], been = new Set([at]);
+    while (gone < long * M) {
+      const a = nodes[at], next = [...a.to, ...around(a.x, a.y, 4)].filter((k) => !been.has(k) && k !== at).map((k) => { const dx = nodes[k].x - a.x, dy = nodes[k].y - a.y, l = Math.hypot(dx, dy) || 1e-12; return { k, l, dx: dx / l, dy: dy / l, dot: hx || hy ? (dx * hx + dy * hy) / l : 1 }; }).filter((q) => q.dot > -0.2 || q.l < 2 * M);
+      if (!next.length) break;
+      const turn = rand() < 0.04, best = next.sort((p, q) => (turn ? p.dot - q.dot : q.dot - p.dot))[0];
+      over = taken.has(best.k) ? over + best.l : 0;
+      if (over > 34 * M) { way.length = Math.max(1, way.length - 3); break; }
+      been.add(best.k); at = best.k; gone += best.l; if (best.l > 2 * M) { hx = best.dx; hy = best.dy; } way.push([nodes[at].x, nodes[at].y]);
+    }
+    if (length(way) < 260) continue;
+    const p = thin(way, 1.6 * M); out.push(p); take(p, 9);
+  }
+  return out;
+}
+/** The narrowest sort of street that a good part of a way is on. */
+export function narrowest(p: Pt[]): number {
+  const m = new Map<number, number>(); let all = 0;
+  for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], n = Math.ceil(length([a, b]) / 8); for (let k = 0; k < n; k++) { const x = a[0] + ((b[0] - a[0]) * (k + 0.5)) / n, y = a[1] + ((b[1] - a[1]) * (k + 0.5)) / n, near = around(x, y, 13).sort((p, q) => Math.hypot(nodes[p].x - x, nodes[p].y - y) - Math.hypot(nodes[q].x - x, nodes[q].y - y))[0]; if (near !== undefined) { all++; m.set(nodes[near].cls, (m.get(nodes[near].cls) ?? 0) + 1); } } }
+  return [...m].filter(([, n]) => n > all * 0.12).sort((a, b) => lineWidth(a[0], 18) - lineWidth(b[0], 18))[0]?.[0] ?? lineClass.minor;
 }
