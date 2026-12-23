@@ -24,7 +24,7 @@ export function joined(m: MapManifest, bin: ArrayBuffer, extra: Bygones, more: A
 export class Bygone {
   private runs: Run[];
   /** used over and over: one for each that can be pointed at, and what `put` is told */
-  private pool: Mover[] = [];
+  private pool: (Mover & { hx: number; hy: number })[] = [];
   private look = { anim: 0, tint: [1, 1, 1] as [number, number, number], mark: 0, front: 1 };
   private spot = new Float64Array(2);
 
@@ -51,21 +51,34 @@ export class Bygone {
     this.spot[0] = r.pts[lo * 2 - 2] + (r.pts[lo * 2] - r.pts[lo * 2 - 2]) * f; this.spot[1] = r.pts[lo * 2 - 1] + (r.pts[lo * 2 + 1] - r.pts[lo * 2 - 1]) * f;
   }
 
+  /** Lines that share a street run into each other now and then: the later one shrinks out of the way. 0 no room … 1 free, against the `n` placed before it. */
+  private room(x: number, y: number, hx: number, hy: number, unit: number, n: number) {
+    let k = 1;
+    for (let i = 0; i < n && k > 0; i++) {
+      const o = this.pool[i], dx = (o.x - x) / unit, dy = (o.y - y) / unit;
+      if (dx * dx + dy * dy > 81) continue;
+      const ahead = Math.abs(dx * hx + dy * hy), beside = Math.abs(dx * hy - dy * hx), along = Math.abs(hx * o.hx + hy * o.hy) > 0.7;
+      k = Math.min(k, Math.max(0, along ? Math.max((ahead - 7.4) / 1.4, (beside - 2) / 0.5) : (Math.hypot(ahead, beside) - 4) / 1.5));
+    }
+    return k;
+  }
+
   step(cam: Camera, t: number, put: Put, visible: (x: number, y: number, r: number) => boolean, drawn: Mover[], selected: string | null, halo: number) {
     const z = cam.zoom, ws = cam.worldSize;
     if (z < OUT) return;
-    const ppm = pxPerMeter(z, this.mpw), unit = Math.max(vehicleUnit(z, UNIT, this.mpw), vehicleUnit(z, 0, this.mpw) * 1.45), side = Math.max(lineWidth(lineClass.primary, z) * 0.1, 1.15 * unit), half = (3 * unit) / ppm, reach = Math.hypot(cam.width, cam.height) / ws;
+    const ppm = pxPerMeter(z, this.mpw), unit = Math.max(vehicleUnit(z, UNIT, this.mpw), vehicleUnit(z, 0, this.mpw) * 1.45), side = Math.max(lineWidth(lineClass.primary, z) * 0.1, 1.4 * unit), half = (3 * unit) / ppm, reach = Math.hypot(cam.width, cam.height) / ws;
     let used = 0;
     for (const r of this.runs) {
       const b = r.box;
       if (b[2] < cam.x - reach || b[0] > cam.x + reach || b[3] < cam.y - reach || b[1] > cam.y + reach) continue;
       // out and back: a round trip, cut into stretches from one stop to the next
-      const L = r.along[r.along.length - 1], round = L * 2, stops = Math.max(2, Math.round(round / r.stop)), S = round / stops, going = S / r.speed, turn = going + r.wait, strides = Math.max(1, Math.round((S * ppm) / (1.75 * unit)));
+      const L = r.along[r.along.length - 1], round = L * 2, stops = 2 * Math.max(1, Math.round(L / r.stop)), S = round / stops, going = S / r.speed, turn = going + r.wait, strides = Math.max(1, Math.round((S * ppm) / (1.75 * unit)));
       for (let i = 0; i < r.count; i++) {
-        const seed = r.first + i, late = rnd(seed), shown = Math.min(1, (z - OUT - ALL * ((i * 0.618034) % 1)) / 0.2);
+        const shown = Math.min(1, (z - OUT - ALL * ((i * 0.618034) % 1)) / 0.2);
         if (shown <= 0) continue;
-        const c = t / turn + late, n = Math.floor(c), q = Math.min(1, ((c - n) * turn) / going), e = q + (Math.sin(q * 2 * Math.PI) / (2 * Math.PI)) * -0.7;
-        const m = ((n + e) * S + (i * round) / r.count) % round, back = m > L, d = back ? round - m : m, end = Math.min(d, L - d);
+        // all keep to one timetable, evenly apart, so none runs into the next
+        const c = t / turn + (i * stops) / r.count + rnd(r.first) * stops, n = Math.floor(c), q = Math.min(1, ((c - n) * turn) / going), e = q + (Math.sin(q * 2 * Math.PI) / (2 * Math.PI)) * -0.7;
+        const m = (((n % stops) + e) * S) % round, back = m > L, d = back ? round - m : m, end = Math.min(d, L - d);
         this.at(r, d);
         const px = (this.spot[0] - cam.x) * ws, py = (cam.y - this.spot[1]) * ws;
         if (!visible(px, py, 12 * unit)) continue;
@@ -73,10 +86,11 @@ export class Bygone {
         this.at(r, Math.min(L, d + half)); const ax = (this.spot[0] - cam.x) * ws, ay = (cam.y - this.spot[1]) * ws;
         this.at(r, Math.max(0, d - half)); let hx = ax - (this.spot[0] - cam.x) * ws, hy = ay - (cam.y - this.spot[1]) * ws;
         const l = Math.hypot(hx, hy) || 1; hx /= l; hy /= l; if (back) { hx = -hx; hy = -hy; }
-        const x = (ax + (this.spot[0] - cam.x) * ws) / 2 + hy * side, y = (ay + (cam.y - this.spot[1]) * ws) / 2 - hx * side, u = unit * shown * Math.min(1, end / 14);
-        if (u <= 0) continue;
-        const o = this.pool[used] ?? (this.pool[used] = { id: '', kind: 'bygone', label: '', route: '', x: 0, y: 0, top: 0, reach: 0, cars: [0, 0] }); used++;
-        o.id = `bygone:${r.first + i}`; o.label = r.label; o.x = o.cars[0] = x; o.y = o.cars[1] = y; o.top = 3 * u; o.reach = 4.4 * u;
+        const x = (ax + (this.spot[0] - cam.x) * ws) / 2 + hy * side, y = (ay + (cam.y - this.spot[1]) * ws) / 2 - hx * side;
+        const u = unit * shown * Math.min(1, end / 14) * this.room(x, y, hx, hy, unit, used);
+        if (u <= 0.02 * unit) continue;
+        const o = this.pool[used] ?? (this.pool[used] = { id: '', kind: 'bygone', label: '', route: '', x: 0, y: 0, top: 0, reach: 0, cars: [0, 0], hx: 0, hy: 0 }); used++;
+        o.id = `bygone:${r.first + i}`; o.label = r.label; o.note = r.note; o.x = o.cars[0] = x; o.y = o.cars[1] = y; o.hx = hx; o.hy = hy; o.top = 3 * u; o.reach = 4.4 * u;
         const on = o.id === selected, k = this.look;
         if (on) put(halo, x, y, 0, (4.6 * u) / 5, { anim: 4, tint: [1, 0.95, 0.8], lift: 0.5 });
         k.anim = 7 + ((e * strides) % 1) * 0.999; k.tint = r.tint; k.mark = on ? 0.2 : 0; k.front = on ? 255 : 1;

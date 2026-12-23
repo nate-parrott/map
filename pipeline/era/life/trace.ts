@@ -1,6 +1,6 @@
 // Finds a line's way along the streets that are on that year's map: from one place to the next, by the streets it is said to have run on.
 import { existsSync, readdirSync } from 'node:fs';
-import { EARTH_CIRCUMFERENCE, latToY, lonToX } from '../../../src/shared/geo.ts';
+import { EARTH_CIRCUMFERENCE, latToY, lonToX, yToLat } from '../../../src/shared/geo.ts';
 import { isStreet } from '../../../src/shared/style.ts';
 import { loadTile, type Pt } from '../../osm.ts';
 
@@ -65,3 +65,9 @@ export function thin(p: Pt[], tol: number): Pt[] {
 }
 /** The streets by a place, nearest first: for finding what the map calls one. */
 export const near = ([x, y]: Pt, r: number) => { streets(); const d = new Map<string, number>(); for (const k of around(x, y, r)) d.set(nodes[k].name, Math.min(d.get(nodes[k].name) ?? 1e9, Math.hypot(nodes[k].x - x, nodes[k].y - y) / M)); return [...d].sort((a, b) => a[1] - b[1]).map(([n, m]) => `${n || '-'} ${Math.round(m)}`); };
+/** Where a way leaves the streets on the map, for a look: places and how many metres. */
+export function offStreet(p: Pt[]): string[] {
+  const out: string[] = []; let run = 0, from: Pt | null = null;
+  for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], n = Math.ceil(length([a, b]) / 4); for (let k = 0; k < n; k++) { const q: Pt = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]; if (around(q[0], q[1], 10).length) { if (run > 16) out.push(`${Math.round(run)} m at ${yToLat(from![1]).toFixed(5)}/${(from![0] * 360 - 180).toFixed(5)}`); run = 0; from = null; } else { from ??= q; run += 4; } } }
+  return out;
+}

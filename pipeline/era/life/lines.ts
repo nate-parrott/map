@@ -2,14 +2,14 @@
 // streets on the map (OpenStreetMap, ODbL) or taken from OpenHistoricalMap (CC0).
 import type { Pt } from '../../osm.ts';
 export type Line = {
-  /** what a tap says */ label: string; model: string; /** its colour */ tint?: string;
+  /** what a tap says, and a sentence under it */ label: string; note: string; model: string; /** its colour */ tint?: string;
   /** ends, and any corners it needs help with */ via: Pt[]; by: RegExp;
   /** metres between cars, close in; metres a second; metres between stops, and seconds at each */ gap: number; speed: number; stop: number; wait: number;
   source: string;
 };
 /** Miller's Strangers' Guide, pp. 106-108: the city's horsecar lines street by street. Published 1867; public domain. https://archive.org/details/millersnewyorkas00durs */
 const MILLER = "Miller's New York As It Is, 1867 (public domain)", NYT = 'Our City Railroads, New York Times, 26 Dec 1865 (public domain)';
-const car = { model: 'horsecar', gap: 240, speed: 3.4, stop: 260, wait: 5 };
+const car = { model: 'horsecar', note: 'Two horses pulled it along rails in the street.', gap: 240, speed: 3.4, stop: 260, wait: 5 };
 /** Second/2nd: the map has today's names */
 const on = (...n: string[]) => new RegExp(`^(${n.join('|')})$`);
 const ParkRow: Pt = [-74.0067, 40.7117], ChathamSq: Pt = [-73.9975, 40.7139], Barclay: Pt = [-74.0101, 40.7130];

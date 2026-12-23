@@ -26,7 +26,7 @@ export type Put = (model: number, x: number, y: number, rot: number, unit: numbe
 
 type Flock = { x: number; y: number; a: number; n: number; seed: number; on: boolean };
 /** Something moving that can be pointed at; x, y in world px, top = px above ground. */
-export type Mover = { id: string; kind: 'train' | 'bus' | 'ferry' | 'plane' | /** a past year's */ 'bygone'; label: string; route: string; x: number; y: number; /** px off the ground */ up?: number; top: number; reach: number; /** world px of each car, flattened */ cars: number[]; /** made way for others: only its berth is drawn */ sunk?: boolean };
+export type Mover = { id: string; kind: 'train' | 'bus' | 'ferry' | 'plane' | /** a past year's */ 'bygone'; label: string; /** a sentence for its card */ note?: string; route: string; x: number; y: number; /** px off the ground */ up?: number; top: number; reach: number; /** world px of each car, flattened */ cars: number[]; /** made way for others: only its berth is drawn */ sunk?: boolean };
 /** The stretch of line under a train, in world px, front first; `hidden`: how much of the train is not there. */
 export type Berth = { x: number[]; y: number[]; width: number; tint: [number, number, number]; hidden: number };
 const SAILS: [number, number, number][] = [[0.84, 0.28, 0.24], [0.18, 0.44, 0.62], [0.96, 0.92, 0.82], [0.25, 0.62, 0.58]];

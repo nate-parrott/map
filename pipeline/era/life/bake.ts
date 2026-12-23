@@ -6,14 +6,15 @@ import type { Clay } from '../../clay.ts';
 import { ERA } from '../../city.ts';
 import { LINES } from './lines.ts';
 import { LIFE } from './models.ts';
-import { length, trace } from './trace.ts';
+import { length, offStreet, trace } from './trace.ts';
 
 if (!ERA) throw new Error('which year?');
 const rgb = (h = '#ffffff') => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map((v) => +v.toFixed(3)) as [number, number, number]; };
 const lines: Bygones['lines'] = (LINES[ERA.year] ?? []).map((l) => {
   const { pts, strayed } = trace(l.via, l.by), m = length(pts);
   console.log(`${l.label}: ${(m / 1000).toFixed(1)} km, ${pts.length} points${[...strayed].filter(([, d]) => d > 15).map(([n, d]) => `, ${Math.round(d)} m on ${n || 'a street without a name'}`).join('')}`);
-  return { label: l.label, model: l.model, tint: rgb(l.tint), gap: l.gap, speed: l.speed, stop: l.stop, wait: l.wait, source: l.source, pts: pts.flatMap(([x, y]) => [+x.toFixed(9), +y.toFixed(9)]) };
+  for (const o of offStreet(pts)) console.log('   off the streets:', o);
+  return { label: l.label, note: l.note, model: l.model, tint: rgb(l.tint), gap: l.gap, speed: l.speed, stop: l.stop, wait: l.wait, source: l.source, pts: pts.flatMap(([x, y]) => [+x.toFixed(9), +y.toFixed(9)]) };
 });
 const used = LIFE.filter((m) => lines.some((l) => l.model === m.name)), vb: Uint8Array[] = [], ib: Uint16Array[] = [], models: MapManifest['models'] = [];
 let v = 0, i = 0;
