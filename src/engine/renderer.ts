@@ -166,6 +166,8 @@ export class Renderer {
   /** everything in tiles that is not a building */
   private props = new Set<number>();
   private trains = new Set<number>();
+  /** a past year's traffic is every model from this one on */
+  private bygone: number;
   /** what the shadow and occlusion maps were last drawn for, from where, and how far they reach past the screen */
   private shadeKey = ''; private shadeAge = 0; private shadeReach = 0;
   private shade: Stand & { light: Mat4; occl: Mat4 } = { x: 0, y: 0, ws: 1, light: mat4(), occl: mat4() };
@@ -198,6 +200,7 @@ export class Renderer {
     this.scene = new Scene(manifest, city.rise, OVERRIDES[city.id], this.mpw);
     this.net = new TransitNet(manifest);
     this.life = new Life(manifest, this.net, this.mpw, era && era.year < 1945 ? null : city.runway, past);
+    this.bygone = manifest.models.length - (past?.models.length ?? 0);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
     this.labels = new LabelLayer(device, raster, scale);
     this.pipes = PIPES.get(device) ?? makePipes(device);
@@ -732,7 +735,7 @@ export class Renderer {
       dv.setFloat32(o + 40, q.lift, true); dv.setFloat32(o + 44, q.anim, true);
       const last = this.batches[this.batches.length - 1];
       if (last && last.buffer === this.dynBuf && last.model === q.model && last.airborne === q.airborne) last.count++;
-      else this.batches.push({ model: q.model, coarse: q.unit < (this.trains.has(q.model) ? 3.3 : 1.4), airborne: q.airborne, shadow: q.shadow, buffer: this.dynBuf, offset: o, count: 1, draw, wet: true, full: false });
+      else this.batches.push({ model: q.model, coarse: q.unit < (q.model >= this.bygone ? 5 : this.trains.has(q.model) ? 3.3 : 1.4), airborne: q.airborne, shadow: q.shadow, buffer: this.dynBuf, offset: o, count: 1, draw, wet: true, full: false });
     }
     if (dyn.length) this.device.writeBuffer(this.dynBuf, 0, new Uint8Array(this.dynData, 0, dyn.length * INSTANCE_STRIDE));
   }

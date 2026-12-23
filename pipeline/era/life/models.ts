@@ -5,10 +5,10 @@ import { Clay, ngon, type SolidOpts, type V2, type V3 } from '../../clay.ts';
 class Small extends Clay { prism(p: V2[], z0: number, h: number, o: SolidOpts = {}) { return super.prism(p, z0, h, { seg: 1, ...o }); } }
 const made: { name: string; clay: Clay; lo: Clay }[] = [];
 export const LIFE = made;
-function thing(name: string, build: (c: Clay) => void, reach = 3) {
-  const make = (q: number) => { Clay.quality = q; const c = new Small(); build(c); Clay.quality = 1; return c.bakeAO(48, reach); };
-  made.push({ name, clay: make(1), lo: make(0.45) });
-}
+/** `far`: what stands in for it below about zoom 17, when there can be a hundred on screen: a few plain boxes */
+function thing(name: string, build: (c: Clay) => void, far: (c: Clay) => void, reach = 3) { const make = (f: (c: Clay) => void) => { const c = new Small(); f(c); return c.bakeAO(48, reach); }; made.push({ name, clay: make(build), lo: make(far) }); }
+const block = (c: Clay, x: number, y: number, z: number, l: number, w: number, h: number) => c.at(x, y, 0, () => c.box(l, w, z, h, { bevel: 0 }));
+const farHorse = (c: Clay, x: number, y: number, [coat, , sock]: Coat, s = 1) => c.at(x, y, 0, () => { c.scale(s); c.color(coat); block(c, 0, 0, 0.72, 1.6, 0.6, 0.72); block(c, 0.95, 0, 1.2, 0.5, 0.36, 0.9); c.color(sock); for (const e of [1, -1] as const) c.leg(HIP * s, e, () => block(c, e * 0.5, 0, 0, 0.2, 0.5, 0.8)); });
 /** a tapered post without cyl's rounded shoulder: a third of its triangles */
 const post = (c: Clay, r: number, z0: number, h: number, seg = 6, top = r) => c.lathe([[r, z0], [top, z0 + h], [0, z0 + h]], seg);
 const HIP = 0.86;
@@ -47,4 +47,7 @@ thing('horsecar', (c) => {
   for (const e of [-1, 1]) { c.color('#6d5140').at(e * 2.12, 0, 0, () => c.box(0.78, 1.5, 0.42, 0.1, { bevel: 0.03 })); c.color('#ffffff', 1).at(e * 2.48, 0, 0, () => c.box(0.08, 1.4, 0.48, 0.62, { bevel: 0.03 })); c.color('#b98d45'); for (const y of [-0.72, 0.72]) c.at(e * 2.42, y, 0.5, () => post(c, 0.04, 0, 1.55, 5)); }
   man(c, 2.12, 0.1, 0.62); man(c, -2.12, -0.2, 0.62, '#37465f'); c.glow(true).color('#ffdf9a').at(2.44, 0, 0, () => c.ball(0.12, 1.98, 7, 5)); c.glow(false);
   team(c, 3.75, 2.5, BAY, GREY, 0.5);
+}, (c) => {
+  c.color('#ffffff', 1); block(c, 0, 0, 0.4, 4.8, 1.6, 0.85); c.color('#3d4a53'); block(c, 0, 0, 1.25, 3.5, 1.5, 0.75); c.color('#ffffff', 0.7); block(c, 0, 0, 2, 5, 1.86, 0.2); c.color('#8b7f72'); block(c, 0, 0, 2.2, 3.7, 1.1, 0.22);
+  farHorse(c, 3.75, 0.42, BAY); farHorse(c, 3.75, -0.42, GREY);
 });
