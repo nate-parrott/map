@@ -16,8 +16,8 @@ New York is at `/` and `/nyc`, San Francisco at `/sf`. San Francisco is left out
     npm run bake -- 1865            # one past year → public/tiles/nyc-1865 (1–3 min, under 4 GB; three at once is fine)
     npm run bake -- 1865 near hold 40.71,-74.00   # only that neighbourhood, into data/tiles.near-1865, to try something out
 The site is at map.nateparrott.com (`public/CNAME`, and the link previews in `index.html`), each city at its `path` in
-`src/shared/cities.ts` and a 404 anywhere else. A change to that file publishes the page by itself once it is on `main`
-(`.github/workflows/page.yml`), with the tiles that are already up.
+`src/shared/cities.ts` and a 404 anywhere else. Whatever changes the page publishes it by itself once it is on `main`
+(`.github/workflows/page.yml`), with the tiles that are already up. Without tiles of your own, `npm run dev` shows the published ones.
 
 Press K to copy the debug id of whatever is under the mouse (`bay@40.674786,-73.964745`, `station:…`, `train:…`).
 
@@ -55,7 +55,7 @@ How many buildings show is a share that rises with zoom (`share` in `pipeline/ci
 large buildings so Midtown doesn't look emptier than Bed-Stuy (`weight` in `placement`). Landmarks, venues and stations can be moved
 without a bake: `src/shared/overrides.ts` sets a place's zoom by its id (press K over it to copy the id), hides it, and fills the gaps:
 where nothing stands within `room` px, a place may come up to `ahead` zoom levels early, small at first (`engine/density.ts`).
-A change to that file on `main` publishes the page by itself, like one to `cities.ts`. `npx tsx tools/check-density.ts` tests it. Nothing stands before z12.5: the widest views belong to the landmarks. From there to z14 the gaps are filled
+`npx tsx tools/check-density.ts` tests it. Nothing stands before z12.5: the widest views belong to the landmarks. From there to z14 the gaps are filled
 with small cover: ordinary buildings at about half size, which reach full size by z15.6. Streets only the next level has fade in
 before the swap. While finer tiles are on their way, the finest ones already loaded stand in for them, square by square
 (`fill` in `engine/tiles.ts`; `npx tsx tools/check-tiles.ts` tests it).

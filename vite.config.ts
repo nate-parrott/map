@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { CITIES, type City } from './src/shared/cities.ts';
 
@@ -14,4 +14,6 @@ const pages: Plugin = {
     for (const c of Object.values(CITIES)) for (const at of new Set([c.id, c.path])) { mkdirSync(`${dir}/${at}`, { recursive: true }); writeFileSync(`${dir}/${at}/index.html`, page(c)); }
   },
 };
-export default defineConfig(({ command }) => ({ base: command === 'build' ? new URL(SITE).pathname : '/', plugins: [pages], build: { target: 'es2022', rolldownOptions: { input: ['index.html', '404.html'] } }, server: { watch: { ignored: ['**/data/**', '**/public/tiles/**', '**/content/**'] } } }));
+/** Without tiles of one's own (`npm run bake`), `npm run dev` shows the published ones. */
+const proxy = existsSync(new URL('./public/tiles', import.meta.url)) ? undefined : { '/tiles': { target: SITE, changeOrigin: true } };
+export default defineConfig(({ command }) => ({ base: command === 'build' ? new URL(SITE).pathname : '/', plugins: [pages], build: { target: 'es2022', rolldownOptions: { input: ['index.html', '404.html'] } }, server: { proxy, watch: { ignored: ['**/data/**', '**/public/tiles/**', '**/content/**'] } } }));

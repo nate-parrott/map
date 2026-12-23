@@ -1,13 +1,13 @@
-# Publishes the page when the cities' addresses or the hand-set overrides (src/shared/overrides.ts) change on main. Tiles aren't in git, so they stay as last published
-# and only the page around them is built again. Everything else is still published with `npm run deploy`.
+# Publishes the page whenever its code changes on main. Tiles aren't in git, so they stay as last published and only the
+# page around them is built again. A new bake is still published with `npm run deploy`.
 name: Page
 on:
   push:
     branches: [main]
-    paths: [src/shared/cities.ts, src/shared/overrides.ts]
+    paths: &page ['src/**', 'public/**', index.html, 404.html, vite.config.ts, package.json, package-lock.json, .github/workflows/page.yml]
   # a rehearsal: everything but the push
   pull_request:
-    paths: [src/shared/cities.ts, src/shared/overrides.ts, .github/workflows/page.yml]
+    paths: *page
 permissions:
   contents: write
   pages: read
