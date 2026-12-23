@@ -7,21 +7,19 @@ import type { GhostSet } from '../shared/format.ts';
 
 export class Haunt {
   private set: Ghosts | null = null;
-  private asked = false;
-  constructor(private device: Device, private base: string, private then: () => void) {}
+  private asked: Promise<void> | null = null;
+  constructor(private device: Device, private url: string, private then: () => void) {}
   /** Called every frame with the map of today. */
   look(r: Renderer, zoom: number) {
     if (this.set) { r.haunt(this.set); return; }
-    if (zoom >= GHOSTS_FROM - 0.4) this.fetch();
+    if (zoom >= GHOSTS_FROM - 0.4) void this.fetch();
   }
   /** Also for a search, which should find them from anywhere. */
   fetch() {
-    if (this.asked) return;
-    this.asked = true;
-    void (async () => {
-      const set: GhostSet = await (await fetch(`${this.base}.json`)).json();
-      this.set = new Ghosts(this.device, set, await fetchGzip(`${this.base}.bin?v=${set.version}`));
+    return (this.asked ??= (async () => {
+      const file = await fetchGzip(this.url), length = new DataView(file).getUint32(0, true), set: GhostSet = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)));
+      this.set = new Ghosts(this.device, set, file, Math.ceil((4 + length) / 4) * 4);
       this.then();
-    })().catch((e) => console.warn('no ghosts', e));
+    })().catch((e) => console.warn('no ghosts', e)));
   }
 }

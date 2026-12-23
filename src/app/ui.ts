@@ -40,14 +40,14 @@ export class Ui {
   /** 1 while a station is in focus; main eases env.focus toward it */
   focus = 0;
 
-  constructor(private city: City, tiles: string, private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void, private travel: (to: Era | null, open?: string) => void, private searching: () => void) {
+  constructor(private city: City, tiles: string, private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void, private travel: (to: Era | null, open?: string) => void, private searching: () => Promise<void>) {
     this.mpw = metersPerWorld(r.manifest.center[1]);
     this.search = this.enter(r, tiles);
     input.onTap = (x, y) => this.tap(x, y);
     input.onDoubleTap = () => clearTimeout(this.pending);
     input.onHover = (x, y, type) => { if (type === 'mouse') this.hover(x, y); };
     $('#map').addEventListener('pointerleave', () => { this.tip.hidden = true; this.mouse = null; });
-    this.box.onfocus = () => { this.searching(); void this.search.load().then(() => this.query()); };
+    this.box.onfocus = () => { void this.search.load().then(() => this.query()); void this.searching().then(() => { if (document.activeElement === this.box) this.query(); }); };
     this.box.oninput = () => this.query();
     this.box.onkeydown = (e) => { if (e.key === 'Enter' && this.hits[0]) { this.open(this.hits[0]); this.box.blur(); } if (e.key === 'Escape') this.clearSearch(); };
     $('#clear').onclick = () => this.clearSearch();
@@ -342,7 +342,8 @@ export class Ui {
       void run();
       return last;
     };
-    if (v.kind === 'plane') {
+    if (v.kind === 'bygone') open(`${this.r.era?.year ?? ''}`, v.label, `<p class="status">${esc(v.note ?? '')}</p>`);
+    else if (v.kind === 'plane') {
       // where it flies from and to, once the lookup answers (the live feed doesn't say)
       // shown only while the plane is where that flight would be (see routeFits)
       let flight: FlightRoute | null = null;

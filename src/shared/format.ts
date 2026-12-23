@@ -110,5 +110,10 @@ export type Ghost = {
   /** index into models */ model: number; x: number; y: number; rot: number; rank: number; scale: number; unitMeters: number; span: number;
   card: Card;
 };
-/** ghosts/{city}.json, beside ghosts/{city}.bin: vertices, then indices, like models.bin */
-export type GhostSet = { version: number; vertexBytes: number; models: MapManifest['models']; ghosts: Ghost[] };
+/** ghosts/{city}.bin, gzipped: u32 length of this as JSON, the JSON, then from the next whole word the vertices and indices, like models.bin */
+export type GhostSet = { vertexBytes: number; models: MapManifest['models']; ghosts: Ghost[] };
+/** The traffic of a past year (public/life, see pipeline/era/life): its own models, and the lines they run on. */
+export type Bygones = {
+  models: MapManifest['models']; vertexBytes: number;
+  lines: { label: string; /** a sentence for its card */ note: string; model: string; tint: [number, number, number]; /** metres between them, metres a second, metres between stops, seconds at each */ gap: number; speed: number; stop: number; wait: number; source: string; /** world x, y */ pts: number[] }[];
+};

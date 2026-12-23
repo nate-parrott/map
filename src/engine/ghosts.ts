@@ -22,9 +22,9 @@ export class Ghosts {
   /** draw constants, see ghost.wgsl */
   private draw = 0; private line = 0;
 
-  constructor(private device: Device, private set: GhostSet, meshes: ArrayBuffer) {
-    this.v = device.createBuffer('vertex', new Uint8Array(meshes, 0, set.vertexBytes));
-    this.i = device.createBuffer('index', new Uint16Array(meshes, set.vertexBytes));
+  constructor(private device: Device, private set: GhostSet, file: ArrayBuffer, from: number) {
+    this.v = device.createBuffer('vertex', new Uint8Array(file, from, set.vertexBytes));
+    this.i = device.createBuffer('index', new Uint16Array(file, from + set.vertexBytes));
     this.data = new ArrayBuffer(set.ghosts.length * INSTANCE_STRIDE);
     this.at = device.createBuffer('vertex', this.data.byteLength);
     this.nodes = set.ghosts.map((g) => {

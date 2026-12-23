@@ -1,4 +1,4 @@
-// The see-through models of what is gone, for today's map: `npm run ghosts` → public/ghosts/{city}.{json,bin}. These are small and kept in
+// The see-through models of what is gone, for today's map: `npm run ghosts` → public/ghosts/{city}.bin. These are small and kept in
 // git, so a change to them is published with the page, without a bake. The list is content/{city}/ghosts.json; the models and most of the
 // words are the past years'.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -39,8 +39,10 @@ const bin = new Uint8Array(vOff + iOff * 2);
 let o = 0;
 for (const v of vb) { bin.set(v, o); o += v.byteLength; }
 for (const i of ib) { bin.set(new Uint8Array(i.buffer, i.byteOffset, i.byteLength), o); o += i.byteLength; }
-const packed = gzipSync(bin, { level: 9 });
+// one file, so a browser can't pair an old list with new shapes: how long the list is, the list, the shapes
+const text = new TextEncoder().encode(JSON.stringify({ vertexBytes: vOff, models, ghosts } satisfies GhostSet)), from = Math.ceil((4 + text.length) / 4) * 4, all = new Uint8Array(from + bin.length);
+new DataView(all.buffer).setUint32(0, text.length, true); all.set(text, 4); all.set(bin, from);
+const packed = gzipSync(all, { level: 9 });
 mkdirSync('public/ghosts', { recursive: true });
 writeFileSync(`public/ghosts/${CITY.id}.bin`, packed);
-writeFileSync(`public/ghosts/${CITY.id}.json`, JSON.stringify({ version: Date.now(), vertexBytes: vOff, models, ghosts } satisfies GhostSet));
 console.log(`${ghosts.length} ghosts, ${models.length} models, ${(packed.length / 1e6).toFixed(2)} MB; triangles (near / far): ${models.map((m) => `${m.name} ${Math.round(m.hi.indexCount / 3)} / ${Math.round(m.lo.indexCount / 3)}`).join(', ')}`);

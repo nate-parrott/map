@@ -476,28 +476,36 @@ metal::float3 model_whole(
                 metal::float3 _e192 = p_5;
                 float _e196 = p_5.z;
                 p_5 = metal::float3(_e192.xy * k, _e196);
+            } else {
+                if (kind == 7.0) {
+                    float d_1 = static_cast<float>(v_3.offset.w) / 256.0;
+                    float s_2 = (metal::sin(ph) * 0.62) * d_1;
+                    metal::float3 _e209 = p_5;
+                    float _e218 = draw.size.x;
+                    p_5 = _e209 + (((metal::float3(s_2, 0.0, metal::abs(s_2) * 0.22) * _e218) * v_3.idims.w) * metal::step(0.01, metal::abs(d_1)));
+                }
             }
         }
     }
-    float _e199 = p_5.z;
-    p_5.z = _e199 + v_3.iextra.x;
+    float _e229 = p_5.z;
+    p_5.z = _e229 + v_3.iextra.x;
     float c_1 = metal::cos(v_3.ipos.z);
-    float s_2 = metal::sin(v_3.ipos.z);
-    metal::float2 _e211 = tile_to_world(v_3.ipos.xy, draw);
-    float _e213 = p_5.x;
-    float _e216 = p_5.y;
-    float _e220 = p_5.x;
-    float _e223 = p_5.y;
-    xy_3 = _e211 + metal::float2((_e213 * c_1) - (_e216 * s_2), (_e220 * s_2) + (_e223 * c_1));
+    float s_3 = metal::sin(v_3.ipos.z);
+    metal::float2 _e241 = tile_to_world(v_3.ipos.xy, draw);
+    float _e243 = p_5.x;
+    float _e246 = p_5.y;
+    float _e250 = p_5.x;
+    float _e253 = p_5.y;
+    xy_3 = _e241 + metal::float2((_e243 * c_1) - (_e246 * s_3), (_e250 * s_3) + (_e253 * c_1));
     if (kind == 1.0) {
-        metal::float2 _e231 = xy_3;
-        float _e244 = p_5.z;
-        float _e251 = frame.sky.z;
-        xy_3 = _e231 + (((metal::float2(metal::sin((t_1 * 1.4) + ph), metal::cos((t_1 * 1.1) + (ph * 1.3))) * _e244) * 0.035) * _e251);
+        metal::float2 _e261 = xy_3;
+        float _e274 = p_5.z;
+        float _e281 = frame.sky.z;
+        xy_3 = _e261 + (((metal::float2(metal::sin((t_1 * 1.4) + ph), metal::cos((t_1 * 1.1) + (ph * 1.3))) * _e274) * 0.035) * _e281);
     }
-    metal::float2 _e254 = xy_3;
-    float _e256 = p_5.z;
-    return metal::float3(_e254, _e256);
+    metal::float2 _e284 = xy_3;
+    float _e286 = p_5.z;
+    return metal::float3(_e284, _e286);
 }
 
 float cut_height(
@@ -561,8 +569,8 @@ metal::float3 model_normal(
     VIn v_7
 ) {
     float c_2 = metal::cos(v_7.ipos.z);
-    float s_3 = metal::sin(v_7.ipos.z);
-    return metal::float3((v_7.normal.x * c_2) - (v_7.normal.y * s_3), (v_7.normal.x * s_3) + (v_7.normal.y * c_2), v_7.normal.z);
+    float s_4 = metal::sin(v_7.ipos.z);
+    return metal::float3((v_7.normal.x * c_2) - (v_7.normal.y * s_4), (v_7.normal.x * s_4) + (v_7.normal.y * c_2), v_7.normal.z);
 }
 
 bool is_leafy(
@@ -869,11 +877,11 @@ fragment fs_mainOutput fs_main(
         metal::float2 _e91 = q;
         metal::float2 _e93 = half_size;
         metal::float2 e = (metal::abs(_e91) - _e93) + metal::float2(0.09);
-        float d_1 = (metal::length(metal::max(e, metal::float2(0.0))) + metal::min(metal::max(e.x, e.y), 0.0)) - 0.09;
+        float d_2 = (metal::length(metal::max(e, metal::float2(0.0))) + metal::min(metal::max(e.x, e.y), 0.0)) - 0.09;
         float px = metal::max(metal::max(fw.x, fw.y), 0.0001);
         float sharp = 1.0 - metal::smoothstep(0.35, 0.75, px);
-        float inside = metal::smoothstep(px * 0.6, -(px) * 0.6, d_1);
-        float frame_band = metal::smoothstep(px * 0.6, -(px) * 0.6, d_1 - 0.085) - inside;
+        float inside = metal::smoothstep(px * 0.6, -(px) * 0.6, d_2);
+        float frame_band = metal::smoothstep(px * 0.6, -(px) * 0.6, d_2 - 0.085) - inside;
         float _e138 = hash(cell + metal::float2(i.seed * 3.1));
         float _e148 = q.y;
         glass = metal::mix(metal::float3(0.075, 0.13, 0.19), metal::float3(0.16, 0.27, 0.36), metal::clamp(_e148 + 0.5, 0.0, 1.0));

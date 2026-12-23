@@ -76,7 +76,7 @@ const skies = new Skies(city.center, invalidate);
 if (params.has('time')) skies.time = params.get('time') as TimeMode;
 if (params.has('weather')) skies.weather = params.get('weather') as WeatherMode;
 /** what is gone, on today's map */
-const haunt = city.id === 'nyc' ? new Haunt(device, `${import.meta.env.BASE_URL}ghosts/${city.id}`, invalidate) : null;
+const haunt = city.id === 'nyc' ? new Haunt(device, `${import.meta.env.BASE_URL}ghosts/${city.id}.bin`, invalidate) : null;
 const settings = new Settings(() => { renderer.relabel(); invalidate(); }, (v) => {
   if (input.turning && !v.turning) { cam.bearing = 0; cam.tilt = 0; }
   input.turning = v.turning; renderer.miniature = params.has('miniature') ? 'always' : v.miniature;
@@ -84,7 +84,7 @@ const settings = new Settings(() => { renderer.relabel(); invalidate(); }, (v) =
   invalidate();
 });
 await settings.apply();
-const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to, open) => void travel(to, open), () => { if (settings.view.ghosts && !renderer.era) haunt?.fetch(); });
+const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to, open) => void travel(to, open), async () => { if (!haunt || !settings.view.ghosts || renderer.era) return; await haunt.fetch(); if (!renderer.era) haunt.look(renderer, cam.zoom); });
 enter();
 /** What the renderer and the rest of the page need of each other, whichever year is showing. */
 function enter(before?: Env) {
