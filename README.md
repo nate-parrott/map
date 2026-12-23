@@ -24,6 +24,8 @@ Press K to copy the debug id of whatever is under the mouse (`bay@40.674786,-73.
 `npm run shaders` recompiles WGSL → GLSL ES 3.00 + MSL. It needs [naga](https://github.com/gfx-rs/wgpu) (`brew install naga-cli`,
 or a binary at `tools/bin/naga-cli/bin/naga`). Output in `src/shaders/generated` is kept, so other work doesn't need it.
 
+What isn't in git (downloads, tiles), where it came from and how to make it again: [AGENT_README.md](AGENT_README.md).
+
 ## Layout
 
 | | |

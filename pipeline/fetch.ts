@@ -1,5 +1,5 @@
 // Downloads what bake.ts needs: OSM vector tiles (Protomaps daily build) and transit timetables.
-// Protomaps keeps only recent builds: pass a newer date if this one has expired.
+// Protomaps keeps about a week of builds: the newest is used unless a date is passed (`npm run fetch -- 20261221`).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -9,8 +9,17 @@ import { CITY } from './city.ts';
 import { LOTS } from './stock.ts';
 import { detailTiles, levelTiles, OUTLINE } from './coverage.ts';
 
-const BUILD = process.argv.find((a) => /^\d{8}$/.test(a)) ?? '20261214';
-const pm = new PMTiles(`https://build.protomaps.com/${BUILD}.pmtiles`);
+const at = (day: string) => `https://build.protomaps.com/${day}.pmtiles`;
+async function newest(): Promise<string> {
+  for (let back = 0; back < 10; back++) {
+    const day = new Date(Date.now() - back * 864e5).toISOString().slice(0, 10).replaceAll('-', '');
+    if ((await fetch(at(day), { method: 'HEAD' })).ok) return day;
+  }
+  throw new Error('no recent Protomaps build found: look at https://maps.protomaps.com/builds and pass its date');
+}
+const BUILD = process.argv.find((a) => /^\d{8}$/.test(a)) ?? await newest();
+console.log(`Protomaps build ${BUILD}`);
+const pm = new PMTiles(at(BUILD));
 
 if (OUTLINE && !existsSync(OUTLINE)) {
   const res = await fetch('https://data.cityofnewyork.us/resource/gthc-hcne.geojson');
@@ -62,9 +71,11 @@ if (CITY.id === 'sf') {
   for (const k of ['b', 'm', 'q', 'bx', 'si', 'busco']) await feed(`bus-${k}`, `https://rrgtfsfeeds.s3.amazonaws.com/gtfs_${k}.zip`, ['stops.txt']);
   if (!existsSync('data/stations.csv')) {
     // station complexes and whether each is in a tunnel, a cut or up on a viaduct
-    const res = await fetch('https://data.ny.gov/api/views/39hk-dx4f/rows.csv?accessType=DOWNLOAD');
+    const res = await fetch('https://data.ny.gov/resource/39hk-dx4f.csv?$limit=5000&$order=station_id');
     if (!res.ok) throw new Error(`stations: ${res.status}`);
-    writeFileSync('data/stations.csv', await res.text());
+    // its columns are called gtfs_stop_id where the list used to say GTFS Stop ID
+    const [head, ...rows] = (await res.text()).split('\n');
+    writeFileSync('data/stations.csv', [head.replaceAll('"', '').split(',').map((h) => h.split('_').map((w) => (/^(gtfs|id|ada|cbd)$/.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join(' ')).join(','), ...rows].join('\n'));
     console.log('MTA station list downloaded');
   }
   if (!existsSync(LOTS)) {
