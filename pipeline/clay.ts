@@ -7,7 +7,7 @@ export type V2 = [number, number];
 export type V3 = [number, number, number];
 export const MAT = { clay: 0, wallX: 1, wallY: 2, windows: 3, glass: 4, glassX: 5, glassY: 6, glow: 7, cloud: 8 } as const;
 
-type Vert = { p: V3; n: V3; c: V3; tint: number; uv: V2; mat: number; a: V3; ao: number };
+type Vert = { p: V3; n: V3; c: V3; tint: number; uv: V2; mat: number; a: V3; ao: number; /** how far below the hip a leg's vertex is; the sign says which pair it steps with */ swing?: number };
 
 export const rect = (w: number, d: number): V2[] => [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
 export function ngon(n: number, r: number, phase = 0): V2[] {
@@ -84,6 +84,13 @@ export class Clay {
   private glowing = false;
   /** Surfaces sculpted while on light up after dark: globes, screens, lamps. */
   glow(on: boolean) { this.glowing = on; return this; }
+  /** A leg hanging from a hip at height `hip` (after any moving about): it swings as the thing goes along (animation 7). */
+  leg(hip: number, side: 1 | -1, fn: () => void) {
+    const from = this.verts.length;
+    fn();
+    for (const v of this.verts.slice(from)) v.swing = side * Math.max(0.004, hip - v.p[2]);
+    return this;
+  }
   color(hex: string, tint = 0) {
     const n = parseInt(hex.slice(1), 16);
     this.col = [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
@@ -437,6 +444,7 @@ export class Clay {
       dv.setInt8(15, s8(v.ao));
       for (let k = 0; k < 3; k++) dv.setUint8(16 + k, Math.round(v.c[k] * 255));
       dv.setUint8(19, Math.round(v.tint * 255));
+      if (v.swing) dv.setInt16(10, Math.round(v.swing * 256), true);
       dv.setInt16(20, Math.round(v.uv[0] * 256), true);
       dv.setInt16(22, Math.round(v.uv[1] * 256), true);
       const key = row.join();

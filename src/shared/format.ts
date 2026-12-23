@@ -104,3 +104,8 @@ export type MapManifest = {
 export type PoiIndex = { kinds: string[]; details: string[]; items: [name: string, kind: number, detail: number, x: number, y: number][]; /** parallel to items; the same ids tiles use */ ids: string[]; /** item index → website / street address */ sites: Record<string, string>; addresses: Record<string, string> };
 /** ferry.json: what each scheduled NYC Ferry trip calls at: [stop id, seconds after midnight][] */
 export type FerryTrips = Record<string, [stop: string, time: number][]>;
+/** The traffic of a past year (public/life, see pipeline/era/life): its own models, and the lines they run on. */
+export type Bygones = {
+  models: MapManifest['models']; vertexBytes: number;
+  lines: { label: string; model: string; tint: [number, number, number]; /** metres between them, metres a second, metres between stops, seconds at each */ gap: number; speed: number; stop: number; wait: number; source: string; /** world x, y */ pts: number[] }[];
+};

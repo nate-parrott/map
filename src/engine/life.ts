@@ -1,9 +1,10 @@
 // The moving city. Live vehicles come from the host app as plain data; boats, birds, clouds
 // and planes are simulated here as functions of time, so any backend gets the same city.
 import type { City } from '../shared/cities.ts';
-import type { MapManifest } from '../shared/format.ts';
+import type { Bygones, MapManifest } from '../shared/format.ts';
 import { lineWidth, pxPerMeter, TRANSIT_WIDTH, stops, trainUnit, vehicleUnit } from '../shared/style.ts';
 import { latToY, lonToX } from '../shared/geo.ts';
+import { Bygone } from './bygone.ts';
 import type { Camera } from './camera.ts';
 import { type Env, nightness } from './env.ts';
 import type { Tile } from './tiles.ts';
@@ -25,7 +26,7 @@ export type Put = (model: number, x: number, y: number, rot: number, unit: numbe
 
 type Flock = { x: number; y: number; a: number; n: number; seed: number; on: boolean };
 /** Something moving that can be pointed at; x, y in world px, top = px above ground. */
-export type Mover = { id: string; kind: 'train' | 'bus' | 'ferry' | 'plane'; label: string; route: string; x: number; y: number; /** px off the ground */ up?: number; top: number; reach: number; /** world px of each car, flattened */ cars: number[]; /** made way for others: only its berth is drawn */ sunk?: boolean };
+export type Mover = { id: string; kind: 'train' | 'bus' | 'ferry' | 'plane' | /** a past year's */ 'bygone'; label: string; route: string; x: number; y: number; /** px off the ground */ up?: number; top: number; reach: number; /** world px of each car, flattened */ cars: number[]; /** made way for others: only its berth is drawn */ sunk?: boolean };
 /** The stretch of line under a train, in world px, front first; `hidden`: how much of the train is not there. */
 export type Berth = { x: number[]; y: number[]; width: number; tint: [number, number, number]; hidden: number };
 const SAILS: [number, number, number][] = [[0.84, 0.28, 0.24], [0.18, 0.44, 0.62], [0.96, 0.92, 0.82], [0.25, 0.62, 0.58]];
@@ -56,9 +57,12 @@ export class Life {
   /** id of the vehicle whose card is open */
   selected: string | null = null;
 
-  constructor(private m: MapManifest, private net: TransitNet, private mpw: number, beyond: City['runway'] | null) {
+  private bygone: Bygone | null = null;
+
+  constructor(private m: MapManifest, private net: TransitNet, private mpw: number, beyond: City['runway'] | null, bygones: Bygones | null = null) {
     this.pacer = new Pacer(net);
     this.ids = Object.fromEntries(m.models.map((x, i) => [x.name, i]));
+    if (bygones) this.bygone = new Bygone(bygones, this.ids, mpw);
     // the longest strip of each airport, plus one outside the detailed area
     const by = new Map<string, (typeof m.runways)[number]>();
     for (const r of m.runways) { const o = by.get(r.airport); if (!o || Math.hypot(r.x1 - r.x0, r.y1 - r.y0) > Math.hypot(o.x1 - o.x0, o.y1 - o.y0)) by.set(r.airport, r); }
@@ -120,6 +124,7 @@ export class Life {
     }
     // ---- a few cars, once you are down among the streets
     if (z > 16.9 && this.show.vehicles && this.show.cars) this.traffic(z, t, tiles, place, put, visible);
+    if (this.bygone && this.show.vehicles) this.bygone.step(cam, t, put, visible, this.drawn, this.selected, this.ids.halo);
     // ---- buses and ferries, gliding between reports
     if (this.show.vehicles) for (const v of this.live.vehicles.values()) {
       if (v.kind === 'plane') continue;

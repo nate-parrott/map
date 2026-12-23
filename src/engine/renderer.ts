@@ -1,5 +1,5 @@
 import type { Buffer, Device, Pipeline, RenderPass, Texture, VertexLayout } from '../gfx/device.ts';
-import { INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest } from '../shared/format.ts';
+import { type Bygones, INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest } from '../shared/format.ts';
 import { metersPerWorld, xToLon, yToLat } from '../shared/geo.ts';
 import { buildingSize, BUILDING_BASE, cutPx, drawnFront, effectiveMeters, FILLS, frontUnit, GROW_ZOOMS, hexToRgb, leafZoom, LINE_CLASSES, lineWidth, lotUnit, pxPerMeter, REAL, shiftAlong, SIDEWALK, SIGN_BACK, snug, stops, streetness, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../shared/style.ts';
 import type { City } from '../shared/cities.ts';
@@ -10,6 +10,7 @@ import type { Era } from '../shared/eras.ts';
 import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import { Growth } from './growth.ts';
+import { joined } from './bygone.ts';
 import { Life, type Put } from './life.ts';
 import { present, up, type Wave } from './passage.ts';
 import { Scene, type SceneNode } from './scene.ts';
@@ -114,6 +115,16 @@ function makePipes(device: Device) {
   };
 }
 
+/** Years with something in public/life. */
+const BYGONE_YEARS = new Set(['1865']);
+async function bygones(at: string): Promise<{ data: Bygones; bin: ArrayBuffer } | null> {
+  try {
+    const [a, b] = await Promise.all([fetch(`${at}.json`), fetch(`${at}.bin`)]);
+    if (!a.ok || !b.ok) throw new Error(`${a.status} ${b.status}`);
+    return { data: await a.json(), bin: await b.arrayBuffer() };
+  } catch (e) { console.warn('no traffic', e); return null; }
+}
+
 export class Renderer {
   readonly tiles: TileSet;
   private labels: LabelLayer;
@@ -174,17 +185,19 @@ export class Renderer {
     const manifest: MapManifest = await (await fetch(`${base}/map.json`)).json();
     progress(0.35);
     const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`, (p) => progress(0.35 + 0.65 * p));
-    return new Renderer(device, base, manifest, models, raster, scale, q, city, era);
+    // a past year's traffic goes out with the page, not the tiles; a year without any is drawn without
+    const past = era && BYGONE_YEARS.has(era.id) ? await bygones(base.replace(/tiles\/([^/]+)$/, 'life/$1')) : null;
+    return new Renderer(device, base, manifest, past ? joined(manifest, models, past.data, past.bin) : models, raster, scale, q, city, era, past?.data);
   }
 
-  constructor(readonly device: Device, base: string, readonly manifest: MapManifest, models: ArrayBuffer, raster: TextRasterizer, scale: number, private q: Quality, private city: City, readonly era: Era | null = null) {
+  constructor(readonly device: Device, base: string, readonly manifest: MapManifest, models: ArrayBuffer, raster: TextRasterizer, scale: number, private q: Quality, private city: City, readonly era: Era | null = null, past: Bygones | null = null) {
     this.env.look = era?.look;
     this.mpw = metersPerWorld(manifest.center[1]);
     manifest.models.forEach((m, i) => { if (/^(tree|conifer|bush|graves|umbrella|headstone|obelisk)/.test(m.name)) this.foliage.add(i); if (this.foliage.has(i) || /^(mausoleum|sailboat)$/.test(m.name)) this.props.add(i); if (m.name.startsWith('train')) this.trains.add(i); });
     this.tiles = new TileSet(device, base, manifest);
     this.scene = new Scene(manifest, city.rise, OVERRIDES[city.id], this.mpw);
     this.net = new TransitNet(manifest);
-    this.life = new Life(manifest, this.net, this.mpw, era && era.year < 1945 ? null : city.runway);
+    this.life = new Life(manifest, this.net, this.mpw, era && era.year < 1945 ? null : city.runway, past);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
     this.labels = new LabelLayer(device, raster, scale);
     this.pipes = PIPES.get(device) ?? makePipes(device);

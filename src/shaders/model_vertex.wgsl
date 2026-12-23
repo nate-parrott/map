@@ -1,6 +1,6 @@
 struct VIn {
   @location(0) anchor: vec4<f32>,   // xyz in units of the footprint, w = material
-  @location(1) offset: vec4<i32>,   // xyz detail metres ×256, w unused
+  @location(1) offset: vec4<i32>,   // xyz detail metres ×256, w: legs, see Clay.leg
   @location(2) normal: vec4<f32>,   // w = baked ambient occlusion
   @location(3) color: vec4<f32>,    // a = how strongly the instance tint applies
   @location(4) uv: vec2<i32>,       // ×256
@@ -8,7 +8,7 @@ struct VIn {
   @location(6) idims: vec4<f32>,    // footprint w, d, height (m), detail scale
   @location(7) itint: vec4<f32>,    // a < 1: pulled toward the tint and lit up (marked, selected)
   @location(8) iparams: vec4<u32>,  // window cols (x faces; 253 and up: see model.wgsl), cols (y faces), rows, seed
-  @location(9) iextra: vec2<f32>,   // px lifted off the ground; animation kind + phase (5, 6: no animation, phase = see `snug`)
+  @location(9) iextra: vec2<f32>,   // px lifted off the ground; animation kind + phase (5, 6: no animation, phase = see `snug`; 7: legs)
 };
 const BUILDING_BASE: f32 = 10.0;
 fn grow_factor(birth: f32) -> f32 {
@@ -72,6 +72,9 @@ fn model_whole(v: VIn) -> vec3<f32> {
   } else if (kind == 4.0) { // breathing halo
     let k = 1.0 + 0.05 * sin(t * 3.0);
     p = vec3<f32>(p.xy * k, p.z);
+  } else if (kind == 7.0) { // horses: the phase is how far into a stride they are, so standing still they stand
+    let d = f32(v.offset.w) / 256.0; let s = sin(ph) * 0.62 * d;
+    p += vec3<f32>(s, 0.0, abs(s) * 0.22) * draw.size.x * v.idims.w * step(0.01, abs(d));
   }
   p.z += v.iextra.x;
   let c = cos(v.ipos.z); let s = sin(v.ipos.z);

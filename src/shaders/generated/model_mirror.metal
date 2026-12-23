@@ -313,28 +313,36 @@ metal::float3 model_whole(
                 metal::float3 _e192 = p_4;
                 float _e196 = p_4.z;
                 p_4 = metal::float3(_e192.xy * k, _e196);
+            } else {
+                if (kind == 7.0) {
+                    float d_1 = static_cast<float>(v_3.offset.w) / 256.0;
+                    float s = (metal::sin(ph) * 0.62) * d_1;
+                    metal::float3 _e209 = p_4;
+                    float _e218 = draw.size.x;
+                    p_4 = _e209 + (((metal::float3(s, 0.0, metal::abs(s) * 0.22) * _e218) * v_3.idims.w) * metal::step(0.01, metal::abs(d_1)));
+                }
             }
         }
     }
-    float _e199 = p_4.z;
-    p_4.z = _e199 + v_3.iextra.x;
+    float _e229 = p_4.z;
+    p_4.z = _e229 + v_3.iextra.x;
     float c_2 = metal::cos(v_3.ipos.z);
-    float s = metal::sin(v_3.ipos.z);
-    metal::float2 _e211 = tile_to_world(v_3.ipos.xy, draw);
-    float _e213 = p_4.x;
-    float _e216 = p_4.y;
-    float _e220 = p_4.x;
-    float _e223 = p_4.y;
-    xy = _e211 + metal::float2((_e213 * c_2) - (_e216 * s), (_e220 * s) + (_e223 * c_2));
+    float s_1 = metal::sin(v_3.ipos.z);
+    metal::float2 _e241 = tile_to_world(v_3.ipos.xy, draw);
+    float _e243 = p_4.x;
+    float _e246 = p_4.y;
+    float _e250 = p_4.x;
+    float _e253 = p_4.y;
+    xy = _e241 + metal::float2((_e243 * c_2) - (_e246 * s_1), (_e250 * s_1) + (_e253 * c_2));
     if (kind == 1.0) {
-        metal::float2 _e231 = xy;
-        float _e244 = p_4.z;
-        float _e251 = frame.sky.z;
-        xy = _e231 + (((metal::float2(metal::sin((t_1 * 1.4) + ph), metal::cos((t_1 * 1.1) + (ph * 1.3))) * _e244) * 0.035) * _e251);
+        metal::float2 _e261 = xy;
+        float _e274 = p_4.z;
+        float _e281 = frame.sky.z;
+        xy = _e261 + (((metal::float2(metal::sin((t_1 * 1.4) + ph), metal::cos((t_1 * 1.1) + (ph * 1.3))) * _e274) * 0.035) * _e281);
     }
-    metal::float2 _e254 = xy;
-    float _e256 = p_4.z;
-    return metal::float3(_e254, _e256);
+    metal::float2 _e284 = xy;
+    float _e286 = p_4.z;
+    return metal::float3(_e284, _e286);
 }
 
 float cut_height(
@@ -398,8 +406,8 @@ metal::float3 model_normal(
     VIn v_7
 ) {
     float c_3 = metal::cos(v_7.ipos.z);
-    float s_1 = metal::sin(v_7.ipos.z);
-    return metal::float3((v_7.normal.x * c_3) - (v_7.normal.y * s_1), (v_7.normal.x * s_1) + (v_7.normal.y * c_3), v_7.normal.z);
+    float s_2 = metal::sin(v_7.ipos.z);
+    return metal::float3((v_7.normal.x * c_3) - (v_7.normal.y * s_2), (v_7.normal.x * s_2) + (v_7.normal.y * c_3), v_7.normal.z);
 }
 
 bool is_leafy(

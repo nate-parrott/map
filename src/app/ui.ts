@@ -337,7 +337,8 @@ export class Ui {
       void run();
       return last;
     };
-    if (v.kind === 'plane') {
+    if (v.kind === 'bygone') open(`${this.r.era?.year ?? ''}`, v.label, '');
+    else if (v.kind === 'plane') {
       // where it flies from and to, once the lookup answers (the live feed doesn't say)
       // shown only while the plane is where that flight would be (see routeFits)
       let flight: FlightRoute | null = null;
