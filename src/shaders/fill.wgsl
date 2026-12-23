@@ -27,6 +27,15 @@ fn grain4(xy: vec2<f32>, k: f32) -> vec4<f32> {
   let b = textureSample(grain_tex, grain_smp, (xy * frame.grain_b.z + frame.grain_b.xy) * k);
   return mix(a, b, frame.grain_a.w);
 }
+// The same for water, which moves: each octave drifts by its own texels, not by px on the map, or zooming would drag the
+// swell along with it. Where two octaves mix they'd flatten each other, so the mix is as strong as either.
+fn swell(xy: vec2<f32>, k: f32, drift: vec2<f32>) -> vec4<f32> {
+  if (frame.fall.w < 0.5) { return vec4<f32>(0.5); }
+  let a = textureSample(grain_tex, grain_smp, (xy * frame.grain_a.z + frame.grain_a.xy) * k + drift);
+  let b = textureSample(grain_tex, grain_smp, (xy * frame.grain_b.z + frame.grain_b.xy) * k + drift);
+  let f = frame.grain_a.w;
+  return 0.5 + (mix(a, b, f) - 0.5) / sqrt(f * f + (1.0 - f) * (1.0 - f));
+}
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
   if (!world_in_part(i.world)) { discard; }
   let big = grain4(i.world, 1.0);
@@ -36,8 +45,8 @@ fn grain4(xy: vec2<f32>, k: f32) -> vec4<f32> {
     // Water: kneaded swirls plus a soft glint, all baked into the surface normal.
     // Two layers of swell slide across each other.
     let t = frame.env.x;
-    let w1 = grain4(i.world + vec2<f32>(t * 5.0, t * 2.2), 1.0);
-    let w2 = grain4(i.world - vec2<f32>(t * 3.1, t * 4.6), 4.0);
+    let w1 = swell(i.world, 1.0, fract(t * vec2<f32>(0.020, 0.0086)));
+    let w2 = swell(i.world, 4.0, -fract(t * vec2<f32>(0.048, 0.072)));
     let n = (w1.ba - 0.5) * 1.6 + (w2.ba - 0.5) * 0.7;
     let lit = dot(n, frame.sun_dir.xy);
     c = mix(c, c * vec3<f32>(0.80, 0.92, 0.98), smoothstep(0.35, 0.75, big.r));
