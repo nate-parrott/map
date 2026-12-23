@@ -215,6 +215,8 @@ export function historic(t: SourceTile, bare = false): SourceTile {
 
   // ---- streets
   const ground = { ...out, fills: [...out.fills] }, wetHere = (p: Pt) => isWet(ground, p);
+  /** water anywhere under it, not just at the middle: a long span's may be on a pier or an island */
+  const spans = (a: Pt, b: Pt) => { const k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (25 * M * n))); for (let j = 0; j < k; j++) { const u = (j + 0.5) / k; if (wetHere([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u])) return true; } return false; };
   const drops = (l: Line) => {
     const name = l.name ?? '';
     if (l.cls === C.service) return true;
@@ -229,13 +231,15 @@ export function historic(t: SourceTile, bare = false): SourceTile {
   for (const l of t.lines) {
     if (drops(l)) continue;
     if (l.cls === C.link && !l.name && !motorway.some((p) => Math.hypot(p[0] - l.pts[0][0], p[1] - l.pts[0][1]) < close)) continue;
-    const opened = BRIDGES.find(([re]) => re.test(l.name ?? ''))?.[1] ?? (Y >= 1950 ? 0 : 9999), grid = Y > 1850 && /Avenue$|^Broadway$/.test(l.name ?? '');
+    const known = BRIDGES.find(([re]) => re.test(l.name ?? ''))?.[1], opened = known ?? (Y >= 1950 ? 0 : 9999);
+    if (l.bridge && known !== undefined && known > Y && /Bridge/.test(l.name!)) continue; // its ramps on land too
+    const grid = Y > 1850 && /Avenue$|^Broadway$/.test(l.name ?? '');
     const name = l.name && (names[l.name] ?? l.name);
     let run: Pt[] = [];
     const flush = () => { if (run.length > 1) out.lines.push({ ...l, cls: RURAL ? Math.min(Math.max(l.cls, C.minor), Y < 1800 ? C.minor : C.tertiary) : l.cls, name, pts: run }); run = []; };
     for (let i = 0; i + 1 < l.pts.length; i++) {
       const m: Pt = [(l.pts[i][0] + l.pts[i + 1][0]) / 2, (l.pts[i][1] + l.pts[i + 1][1]) / 2], w = toW(m);
-      const ok = !within(w, LANDFILL) && (!RURAL || inTown(w) || (grid && w[0] > lonToX(-74.01) && w[0] < lonToX(-73.93) && w[1] > latToY(40.80) && w[1] < latToY(40.74) && !within(w, CENTRAL_PARK))) && (!wetHere(m) || (l.bridge && opened <= Y));
+      const ok = !within(w, LANDFILL) && (!RURAL || inTown(w) || (grid && w[0] > lonToX(-74.01) && w[0] < lonToX(-73.93) && w[1] > latToY(40.80) && w[1] < latToY(40.74) && !within(w, CENTRAL_PARK))) && (l.bridge ? opened <= Y || !spans(l.pts[i], l.pts[i + 1]) : !wetHere(m));
       if (!ok) { flush(); continue; }
       if (!run.length) run.push(l.pts[i]);
       run.push(l.pts[i + 1]);
