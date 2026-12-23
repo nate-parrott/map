@@ -502,7 +502,8 @@ export class Ui {
     const at = this.r.era, button = $<HTMLButtonElement>('#yearbtn');
     button.hidden = this.city.id !== 'nyc';
     button.setAttribute('aria-busy', String(going !== undefined));
-    $('#yearbtn b').textContent = going === undefined ? String(at?.year ?? 'Today') : `${going?.year ?? 'Today'}…`;
+    const now = (going === undefined ? at : going)?.year ?? 'Today';
+    button.title = going === undefined ? `Year: ${now}` : `Going to ${now}…`; button.setAttribute('aria-label', button.title);
     const row = (e: Era | null) => `<button data-era="${e?.id ?? ''}"${e === at ? ' aria-current="true"' : ''}><b>${e?.year ?? 'Today'}</b><span><strong>${esc(e?.title ?? this.city.name)}</strong>${esc(e?.blurb ?? 'The city as it is now, with live trains and weather.')}</span></button>`;
     $('#years').innerHTML = [...ERAS, null].map(row).join('') + '<p>An experiment. Shores, streets and buildings of past years are partly guesswork.</p>';
     $('#past').hidden = !at; $('#credits').hidden = $('#sources').hidden = !!at;
