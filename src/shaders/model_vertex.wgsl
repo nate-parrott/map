@@ -29,18 +29,38 @@ fn grow_factor(birth: f32) -> f32 {
   }
   return smoothstep(0.0, 1.0, dot(count, vec4<f32>(0.0625)));
 }
-fn model_whole(v: VIn) -> vec3<f32> {
-  if (!in_part(v.ipos.xy)) { return vec3<f32>(0.0); }
-  let safe = max(v.idims.xyz, vec3<f32>(0.001));
-  // snug: big buildings without room for their whole size yet
+// While one year gives way to another: how a thing stands as the front goes by. x: how much of it is up out of the
+// ground, y: how stretched (clay gives a little as it starts and stops). What is placed afresh each frame has had this done.
+fn standing(v: VIn) -> vec2<f32> {
+  if (frame.tide.x == 0.0 || v.ipos.w <= 0.0) { return vec2<f32>(1.0); }
+  // each in its own time
+  let late = fract(f32(v.iparams.w) * 0.618034 + v.ipos.z * 3.7);
+  let t = since_front(tile_to_world(v.ipos.xy));
+  if (frame.tide.x == 1.0) {
+    let u = clamp((t + 1.5 - 0.6 * late) / 0.9, 0.0, 1.0);
+    return vec2<f32>(1.0 - u * u, 1.0 - 0.10 * sin(u * 3.14159));
+  }
+  let u = clamp((t - 0.7 * late) / 1.3, 0.0, 1.0);
+  let w = 1.0 - u;
+  return vec2<f32>(1.0 - w * w * w, 1.0 + 0.26 * sin(u * 9.42478) * w);
+}
+// snug: big buildings without room for their whole size yet
+fn snug_fit(v: VIn) -> f32 {
   let late = floor(v.iextra.y) == 5.0;
-  let fit = select(1.0, mix(fract(v.iextra.y), 1.0, smoothstep(select(14.0, 17.0, late), select(15.6, 18.0, late), frame.params.x)), late || floor(v.iextra.y) == 6.0);
-  let dims = fit * BUILDING_BASE * pow(safe / BUILDING_BASE, vec3<f32>(draw.size.z)) * draw.size.y
+  return select(1.0, mix(fract(v.iextra.y), 1.0, smoothstep(select(14.0, 17.0, late), select(15.6, 18.0, late), frame.params.x)), late || floor(v.iextra.y) == 6.0);
+}
+fn model_whole(v: VIn) -> vec3<f32> {
+  let up = standing(v);
+  if (!in_part(v.ipos.xy) || up.x <= 0.0) { return vec3<f32>(0.0); }
+  let safe = max(v.idims.xyz, vec3<f32>(0.001));
+  let dims = snug_fit(v) * BUILDING_BASE * pow(safe / BUILDING_BASE, vec3<f32>(draw.size.z)) * draw.size.y
            * vec3<f32>(0.5, 0.5, draw.size.w) * step(vec3<f32>(0.002), v.idims.xyz);
   let detail = vec3<f32>(v.offset.xyz) / 256.0 * draw.size.x * v.idims.w;
   let g = grow_factor(v.ipos.w);
   // Buildings hang off the middle of their street front, so it never moves however they are scaled.
   var p = (v.anchor.xyz * dims + detail + vec3<f32>(0.0, dims.y, 0.0)) * vec3<f32>(vec2<f32>(mix(g, 0.76 + 0.24 * g, frame.rise.x)), g);
+  // (trees and the like have no height to go down by: they shrink)
+  p *= select(vec3<f32>(up.x), vec3<f32>(vec2<f32>(1.5 - 0.5 * up.y), up.y), v.idims.z > 0.0);
   let kind = floor(v.iextra.y);
   let t = frame.env.x;
   let ph = fract(v.iextra.y) * 6.2832;
@@ -67,9 +87,15 @@ fn cut_height(v: VIn) -> f32 {
   if (frame.viewport.z <= 0.0 || v.idims.z <= 0.0) { return 1.0e6; }
   return frame.viewport.z * (0.82 + 0.36 * fract(f32(v.iparams.w) * 0.381966));
 }
+// px a building is down in the ground (see standing)
+fn sunk(v: VIn) -> f32 {
+  if (frame.tide.x == 0.0 || v.idims.z <= 0.0) { return 0.0; }
+  let tall = snug_fit(v) * BUILDING_BASE * pow(v.idims.z / BUILDING_BASE, draw.size.z) * draw.size.y * draw.size.w + 4.0 * draw.size.x * v.idims.w;
+  return (1.0 - standing(v).x) * min(tall, cut_height(v));
+}
 fn model_world(v: VIn) -> vec3<f32> {
   let p = model_whole(v);
-  return vec3<f32>(p.xy, min(p.z, cut_height(v)));
+  return vec3<f32>(p.xy, min(p.z, cut_height(v)) - sunk(v));
 }
 fn model_normal(v: VIn) -> vec3<f32> {
   let c = cos(v.ipos.z); let s = sin(v.ipos.z);

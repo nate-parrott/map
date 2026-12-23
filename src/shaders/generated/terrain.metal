@@ -43,6 +43,8 @@ struct Frame {
     metal::float4 near;
     metal::float4 far;
     metal::float4 signs;
+    metal::float4 wave;
+    metal::float4 tide;
 };
 struct Draw {
     metal::float4 origin;
@@ -56,19 +58,47 @@ struct VOut {
     char _pad3[8];
 };
 
-metal::float2 tile_to_world(
+float since_front(
     metal::float2 p,
+    constant Frame& frame
+) {
+    metal::float4 _e3 = frame.wave;
+    metal::float2 d = p - _e3.xy;
+    float wander = (13.0 * metal::sin((d.x * 0.021) + (1.3 * metal::sin(d.y * 0.013)))) + (11.0 * metal::sin((d.y * 0.027) - (d.x * 0.011)));
+    float _e33 = frame.wave.z;
+    float _e40 = frame.wave.w;
+    return ((_e33 - metal::length(d)) - wander) * _e40;
+}
+
+float ground_share(
+    metal::float2 p_1,
+    constant Frame& frame
+) {
+    float _e4 = frame.tide.x;
+    if (_e4 == 0.0) {
+        return 1.0;
+    }
+    float _e8 = since_front(p_1, frame);
+    float _e12 = frame.tide.x;
+    if (_e12 == 1.0) {
+        return (_e8 > 0.35) ? 0.0 : 1.0;
+    }
+    return metal::smoothstep(-0.35, 0.35, _e8);
+}
+
+metal::float2 tile_to_world(
+    metal::float2 p_2,
     constant Draw& draw
 ) {
     float _e4 = draw.origin.x;
     float _e9 = draw.origin.z;
     float _e15 = draw.origin.y;
     float _e20 = draw.origin.z;
-    return metal::float2(_e4 + (p.x * _e9), _e15 - (p.y * _e20));
+    return metal::float2(_e4 + (p_2.x * _e9), _e15 - (p_2.y * _e20));
 }
 
 bool in_part(
-    metal::float2 p_1,
+    metal::float2 p_3,
     constant Draw& draw
 ) {
     bool local = {};
@@ -80,7 +110,7 @@ bool in_part(
     }
     float row = metal::floor(code / 16384.0);
     float col = metal::floor((code - (row * 16384.0)) / 128.0);
-    metal::float2 q = (p_1 * ((code - (row * 16384.0)) - (col * 128.0))) - metal::float2(col, row);
+    metal::float2 q = (p_3 * ((code - (row * 16384.0)) - (col * 128.0))) - metal::float2(col, row);
     if (q.x >= 0.0) {
         local = q.y >= 0.0;
     } else {
@@ -114,7 +144,7 @@ bool world_in_part(
 }
 
 float height_at(
-    metal::float2 p_2,
+    metal::float2 p_4,
     constant Frame& frame,
     metal::texture2d<float, metal::access::sample> elevation_tex,
     metal::sampler elevation_sampler
@@ -126,7 +156,7 @@ float height_at(
     float _e11 = frame.eye.w;
     float _e15 = frame.sun_color.w;
     float _e20 = frame.sky_color.w;
-    metal::float2 uv = metal::float2(_e11, _e15) + ((p_2 * _e20) * metal::float2(1.0, -1.3333334));
+    metal::float2 uv = metal::float2(_e11, _e15) + ((p_4 * _e20) * metal::float2(1.0, -1.3333334));
     metal::float4 _e30 = elevation_tex.sample(elevation_sampler, uv, metal::level(0.0));
     metal::float2 rg = _e30.xy;
     float metres = metal::dot(rg, metal::float2(16320.0, 63.75));
@@ -164,16 +194,16 @@ vertex vs_mainOutput vs_main(
     float _e31 = frame.eye.z;
     float w_1 = -(_e31) / ray.z;
     metal::float4 _e37 = frame.eye;
-    metal::float2 p_3 = _e37.xy + (ray.xy * w_1);
+    metal::float2 p_5 = _e37.xy + (ray.xy * w_1);
     metal::float4x4 _e46 = frame.view_proj;
-    float _e47 = height_at(p_3, frame, elevation_tex, elevation_sampler);
-    o.pos = _e46 * metal::float4(p_3, _e47, 1.0);
-    float _e56 = height_at(p_3 + metal::float2(6.0, 0.0), frame, elevation_tex, elevation_sampler);
-    float _e60 = height_at(p_3 - metal::float2(6.0, 0.0), frame, elevation_tex, elevation_sampler);
-    float _e65 = height_at(p_3 + metal::float2(0.0, 6.0), frame, elevation_tex, elevation_sampler);
-    float _e69 = height_at(p_3 - metal::float2(0.0, 6.0), frame, elevation_tex, elevation_sampler);
+    float _e47 = height_at(p_5, frame, elevation_tex, elevation_sampler);
+    o.pos = _e46 * metal::float4(p_5, _e47, 1.0);
+    float _e56 = height_at(p_5 + metal::float2(6.0, 0.0), frame, elevation_tex, elevation_sampler);
+    float _e60 = height_at(p_5 - metal::float2(6.0, 0.0), frame, elevation_tex, elevation_sampler);
+    float _e65 = height_at(p_5 + metal::float2(0.0, 6.0), frame, elevation_tex, elevation_sampler);
+    float _e69 = height_at(p_5 - metal::float2(0.0, 6.0), frame, elevation_tex, elevation_sampler);
     o.slope = metal::float2(_e56 - _e60, _e65 - _e69) / metal::float2(2.0 * 6.0);
-    metal::float3 on = metal::float3(p_3, 1.0);
+    metal::float3 on = metal::float3(p_5, 1.0);
     metal::float4 _e80 = draw.origin;
     metal::float4 _e85 = draw.size;
     metal::float4 _e90 = draw.misc;

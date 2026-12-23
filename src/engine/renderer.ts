@@ -11,6 +11,7 @@ import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import { Growth } from './growth.ts';
 import { Life, type Put } from './life.ts';
+import { present, up, type Wave } from './passage.ts';
 import { Scene, type SceneNode } from './scene.ts';
 import { TransitNet } from './transit.ts';
 import { clamp, lerp, mat4, type Mat4, mul, normalize, smoothstep, type Vec3 } from './math.ts';
@@ -21,7 +22,8 @@ const FILL_AT = 140, LINE_AT = FILL_AT + 256;
 const HISTORY = FILL_AT + 32 * 4 * 4;
 const RISE = HISTORY + 16;
 const NIGHT = RISE + 4;
-const FRAME_FLOATS = NIGHT + 24;
+const WAVE = NIGHT + 24;
+const FRAME_FLOATS = WAVE + 8;
 const MAX_DYN = 6144;
 const DRAW_STRIDE = 256;     // bytes; matches the strictest uniform alignment
 const MAX_DRAWS = 384;
@@ -75,7 +77,7 @@ const SHEET_W = 1.25, SHEET_H = 1.5, MESH = 5;
 /** Where the camera was when something was drawn for later frames. */
 type Stand = { x: number; y: number; ws: number };
 type ModelBatch = { model: number; coarse: boolean; airborne: boolean; shadow: boolean; buffer: Buffer; offset: number; count: number; draw: number; /** near enough to water to show in it */ wet: boolean; /** every instance of the run is out: the next cell's run may join on */ full: boolean };
-type Dyn = { /** 0..1: how far it has risen */ show?: number; model: number; airborne: boolean; x: number; y: number; rot: number; span: number; unit: number; lift: number; anim: number; tint: [number, number, number]; mark: number; front: number; shadow: boolean };
+type Dyn = { /** 0..1: how far it has risen */ show?: number; /** px: how tall it is, if it is too big to come and go but by the ground */ tall?: number; model: number; airborne: boolean; x: number; y: number; rot: number; span: number; unit: number; lift: number; anim: number; tint: [number, number, number]; mark: number; front: number; shadow: boolean };
 const WHITE: [number, number, number] = [1, 1, 1];
 export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
 
@@ -88,6 +90,8 @@ function makePipes(device: Device) {
     terrain: pipe('terrain', 'terrain', [{ stride: 8, step: 'vertex', attributes: [{ location: 0, format: 'float32x2', offset: 0 }] }], 'none', 'test-write', 'none'),
     // The flat map comes after the models, so what they hide is never shaded. Pushed back a little for the parts that reach below ground.
     fill: pipe('fill', 'fill', FILL_LAYOUT, 'none', 'test', 'none', UNDER),
+    // over another year's
+    fillOver: pipe('fill over', 'fill', FILL_LAYOUT, 'alpha', 'test', 'none', UNDER),
     edge: pipe('edge', 'edge', EDGE_LAYOUT, 'alpha', 'test', 'none', UNDER),
     line: pipe('line', 'line', LINE_LAYOUT, 'alpha', 'test', 'none', UNDER),
     ground: pipe('ground', 'ground', [], 'multiply', 'test', 'none', UNDER),
@@ -138,6 +142,8 @@ export class Renderer {
   readonly net: TransitNet;
   readonly life: Life;
   env: Env = clearDay();
+  /** while this year is giving way to another, or the other way round */
+  wave: Wave | null = null;
   /** Blurred but for a strip across the middle, as on a photo of a model: close in, or at every zoom. */
   miniature: boolean | 'always' = false;
   private photo: { sharp: Texture; depth: Texture; small: Texture; blurred: Texture } | null = null;
@@ -327,8 +333,38 @@ export class Renderer {
   /** Height in px that buildings end at, 0 = they don't. */
   private cut(zoom: number) { return cutPx(zoom, this.mpw, this.sized); }
 
-  /** Returns true while an eased state change still needs frames. */
-  render(cam: Camera, dpr: number, dt: number): boolean {
+  /** Everything that a first frame would be late for: tiles must have come. */
+  warm(cam: Camera, dpr: number) { this.scene.step(1000, cam.zoom); this.stage(cam, dpr, 16, false); }
+  /**
+   * Draws the map, and what is left of the year before it (`old`) in the same picture, so that each hides what is behind it.
+   * Returns true while an eased state change still needs frames.
+   */
+  render(cam: Camera, dpr: number, dt: number, old: Renderer | null = null): boolean {
+    const dev = this.device;
+    dev.beginFrame();
+    const maps = [...(old ? [old.stage(cam, dpr, dt, false)] : []), this.stage(cam, dpr, dt, true)], top = maps[maps.length - 1], { film, lens, sea } = top;
+    // (at 3 pixels to a point edges need less smoothing, and a phone has less room)
+    dev.pass({ label: 'main', target: film ? { color: film.sharp, depth: film.depth, samples: this.q.msaa ? (dpr > 2 ? 2 : 4) : 1 } : undefined, clearColor: [...sea, 1], clearDepth: true }, (p) => {
+      // What fades in is see-through, so lay the land's colours down first: otherwise it would fade in
+      // over the water colour the frame was cleared to. The flat map is drawn again over it after the
+      // models, as always, and that covers what reaches below ground.
+      if (maps.some((m) => m.fading)) for (const m of maps) m.land(p);
+      for (const m of maps) m.solid(p);
+      for (const m of maps) m.flat(p);
+      top.sky(p);
+      if (!film) for (const m of maps) m.names(p);
+    });
+    if (film) {
+      const full = (p: RenderPass, pipe: Pipeline, ...from: Texture[]) => { p.setPipeline(pipe); this.bind(p, lens); from.forEach((t, i) => p.setTexture(i, t)); p.draw(3); };
+      dev.pass({ label: 'lens in', target: { color: film.small } }, (p) => full(p, this.pipes.lensIn, film.sharp, film.depth));
+      dev.pass({ label: 'lens blur', target: { color: film.blurred } }, (p) => full(p, this.pipes.lensBlur, film.small));
+      dev.pass({ label: 'lens out' }, (p) => { full(p, this.pipes.lensOut, film.sharp, film.depth, film.blurred); for (const m of maps) m.names(p); });
+    }
+    dev.endFrame();
+    return !!old || top.busy;
+  }
+  /** Moves this map on by a frame and draws all it needs beforehand (shade, mirror); returns how to draw the map itself. `top`: the picture is this one's to finish. */
+  private stage(cam: Camera, dpr: number, dt: number, top: boolean) {
     const env = this.env, lit = lightOf(env);
     const dev = this.device, zo = dev.clipZ === 'zero-to-one';
     const vp = cam.viewProj(zo), ws = cam.worldSize;
@@ -354,9 +390,10 @@ export class Renderer {
       t.wet!.forEach((w, i) => { const cx = i % cells, cy = Math.floor(i / cells); if (w && this.tiles.inView(t, cx / cells, cy / cells, 1 / cells)) water.push(...cam.toWorld((t.x + cx / cells) * k, (t.y + cy / cells) * k), side); });
     }
     const bank = stops(MIRROR_REACH, cam.zoom), byWater = (x: number, y: number, side: number) => { for (let i = 0; i < water.length; i += 3) if (water[i] < x + side + bank && water[i] + water[i + 2] > x - bank && water[i + 1] > y - side - bank && water[i + 1] - water[i + 2] < y + bank) return true; return false; };
-    const tileDraws: { t: Tile; d: number; casing: number; props: number }[] = [];
+    const tileDraws: { t: Tile; d: number; casing: number; props: number }[] = [], { wave } = this;
     for (const { t, n, x: px, y: py } of this.tiles.parts) {
       const k = 1 / 2 ** t.z, [ox, oy] = cam.toWorld(t.x * k, t.y * k);
+      if (wave && !present(wave, ox + (px / n) * k * ws, oy - (py / n) * k * ws, (k * ws) / n)) continue;
       // which square of the tile to draw (see in_part in common.wgsl)
       const part = n > 1 ? n + 128 * (px + 128 * py) : 0;
       const { unit, prop, pow, heightBoost } = this.scaleOf(t);
@@ -365,7 +402,7 @@ export class Renderer {
       tileDraws.push({ t, d, casing, props });
       const cells = t.head!.cells, seen = Array.from({ length: cells * cells }, (_, i) => {
         const cx = i % cells, cy = Math.floor(i / cells);
-        return cx * n < (px + 1) * cells && (cx + 1) * n > px * cells && cy * n < (py + 1) * cells && (cy + 1) * n > py * cells && this.tiles.inView(t, cx / cells, cy / cells, 1 / cells);
+        return cx * n < (px + 1) * cells && (cx + 1) * n > px * cells && cy * n < (py + 1) * cells && (cy + 1) * n > py * cells && (!wave || present(wave, ox + (cx / cells) * k * ws, oy - (cy / cells) * k * ws, (k * ws) / cells)) && this.tiles.inView(t, cx / cells, cy / cells, 1 / cells);
       });
       const wet = seen.map((s, i) => s && water.length > 0 && byWater(ox + ((i % cells) / cells) * k * ws, oy - (Math.floor(i / cells) / cells) * k * ws, (k * ws) / cells));
       if (t.inst) for (const r of t.runs!) {
@@ -384,7 +421,9 @@ export class Renderer {
 
     // ---- frame constants
     const { right, fwd2 } = cam.basis();
-    const sun = normalize([-0.60 * right[0] - 0.16 * fwd2[0], -0.60 * right[1] - 0.16 * fwd2[1], lerp(0.86, 0.46, lit.gold)]);
+    // (it stands to the left, a little towards the viewer; low and further round only while time runs, see Skies)
+    const ct = Math.cos(env.turn), st = Math.sin(env.turn), sr = -0.60 * ct - 0.16 * st, sf = -0.16 * ct + 0.60 * st;
+    const sun = normalize([sr * right[0] + sf * fwd2[0], sr * right[1] + sf * fwd2[1], lerp(0.86, 0.46, lit.gold) - 0.09 * (1 - ct)]);
     const dx = cam.width*(marginX-1)/2, dy = cam.height*(margin-1)/2;
     const c = [cam.plane(-dx,-dy), cam.plane(cam.width+dx,-dy), cam.plane(-dx,cam.height+dy), cam.plane(cam.width+dx,cam.height+dy)];
     const x0 = Math.min(...c.map((p) => p[0])), x1 = Math.max(...c.map((p) => p[0])), y0 = Math.min(...c.map((p) => p[1])), y1 = Math.max(...c.map((p) => p[1]));
@@ -392,7 +431,7 @@ export class Renderer {
     // What moves of its own (swaying trees, passing vehicles) has a shadow that lags as much.
     const view = `${cam.zoom},${cam.bearing},${cam.tilt},${cam.width},${cam.height},${this.tiles.parts.map((p) => `${p.t.key}/${p.n}`)}`, shadeKey = `${view},${sun}`, from = (a: Stand) => Math.hypot(cam.x - a.x, cam.y - a.y) * ws;
     const step = this.last.ws === ws ? from(this.last) : 0, slide = [(cam.x - this.last.x) * ws, -(cam.y - this.last.y) * ws];
-    const stale = busy || shadeKey !== this.shadeKey || ++this.shadeAge >= (step ? KEEP_SHADE : this.q.shadeEvery) || from(this.shade) > this.shadeReach;
+    const stale = wave ? wave.turn || !this.shadeKey : busy || shadeKey !== this.shadeKey || ++this.shadeAge >= (step ? KEEP_SHADE : this.q.shadeEvery) || from(this.shade) > this.shadeReach;
     this.last = { x: cam.x, y: cam.y, ws };
     const bias = new Float32Array([0.5, 0, 0, 0, 0, zo ? -0.5 : 0.5, 0, 0, 0, 0, zo ? 1 : 0.5, 0, 0.5, 0.5, zo ? 0 : 0.5, 1]);
     if (stale) {
@@ -432,6 +471,7 @@ export class Renderer {
     const drift = env.time * 0.0035 * (0.4 + env.wind), cloud = (z: number): [number, number, number] => { const k = (512 * 2 ** z) / 1500; return [frac(cam.x * k - drift), frac(-cam.y * k + drift * 0.4), 2 ** (z - cam.zoom) / 1500]; };
     f.set([...cloud(fz), fr], 132); f.set([...cloud(fz + 1), water.length ? 1 : 0], 136);
     f.set(lit.lamps, NIGHT);
+    f.set(wave ? [wave.x, wave.y, wave.r, wave.k, wave.leaving ? 1 : 2, wave.hush, 0, 0] : [0, 0, 0, 0, 0, 0, 0, 0], WAVE);
     FILLS.forEach((k, i) => f.set([...grade(env.look?.fills[k.name] ?? k.color, env, k.name === 'water' ? 'water' : 'land'), k.bevel], FILL_AT + i * 4));
     LINE_CLASSES.forEach((l, i) => {
       const tr = i >= TRANSIT_FIRST_CLASS, o = LINE_AT + i * 4;
@@ -448,7 +488,7 @@ export class Renderer {
     const [ox, oy] = cam.toWorld(this.manifest.center[0], this.manifest.center[1]), tw = stops(TRANSIT_WIDTH, cam.zoom) * 1.15;
     const routeGlow = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 1, 0]), routeCore = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 0, 0]);
 
-    const blurred = this.blurred(cam.zoom), film = blurred > 0 ? this.film(cam, dpr) : null;
+    const blurred = this.blurred(cam.zoom), film = top && blurred > 0 ? this.film(cam, dpr) : null;
     if (!film) this.develop();
     const reach = (sy: number) => { const [x, y] = cam.plane(cam.width / 2, sy); return Math.abs(x * fwd2[0] + y * fwd2[1]); };
     const lens = film ? this.pushDraw([1 / film.small.width, 1 / film.small.height, BLUR * film.small.height, blurred, ...cam.depths, fwd2[0], fwd2[1], 1 / reach(cam.height), 1 / reach(0), IN_FOCUS, flip]) : 0;
@@ -469,7 +509,6 @@ export class Renderer {
     // how deep the ground lies at the bottom and top of the screen, for the lettering on it
     const deep = (sy: number) => { const [x, y] = cam.plane(0, sy); return (vp[2] * x + vp[6] * y + vp[14]) / (vp[3] * x + vp[7] * y + vp[15]); }, low = deep(cam.height), high = deep(0);
     f[RISE + 2] = hills ? 0 : (low + high) / 2; f[RISE + 3] = hills ? 0 : (high - low) / 2;
-    dev.beginFrame();
     dev.writeBuffer(this.frameBuf, 0, f);
     if (hills) {
       f.set(flatVP,0);
@@ -496,7 +535,7 @@ export class Renderer {
     if (water.length) {
       const k = Math.min(1, MIRROR_DPR / dpr), w = Math.round(cam.width * dpr * k), h = Math.round(cam.height * dpr * k), key = `${view},${cam.x},${cam.y},${w}`;
       if (this.mirror?.color.width !== w || this.mirror.color.height !== h) { this.mirror?.color.destroy(); this.mirror?.depth.destroy(); this.mirror = { color: dev.createTexture(w, h, 'rgba8', 'linear-clamp'), depth: dev.createTexture(w, h, 'depth24', 'linear-clamp') }; this.mirrorKey = ''; }
-      if (busy || key !== this.mirrorKey || ++this.mirrorAge >= this.q.shadeEvery) {
+      if (wave ? !wave.turn || !this.mirrorKey : busy || key !== this.mirrorKey || ++this.mirrorAge >= this.q.shadeEvery) {
         this.mirrorKey = key; this.mirrorAge = 0;
         dev.pass({ label: 'mirror', target: this.mirror, clearColor: [0, 0, 0, 0], clearDepth: true }, (p) => { p.setPipeline(this.pipes.mirror); this.drawModels(p, true, false, false, true); });
       }
@@ -504,11 +543,14 @@ export class Renderer {
 
     const sea = grade(env.look?.fills.water ?? FILLS[0].color, env, 'water');
     const names = (p: RenderPass) => { p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.draw(p); };
+    const land = (p: RenderPass) => {
+      p.setPipeline(wave && !wave.leaving ? this.pipes.fillOver : this.pipes.fill);
+      for (const { t, d } of tileDraws) if (t.fillV) { this.bind(p, d); p.setVertexBuffer(0, t.fillV); p.setIndexBuffer(t.fillI!, 'uint32'); p.drawIndexed(t.head!.fillCount); }
+    };
     const paint = (p: RenderPass) => {
       p.setTexture(2, this.grainTex);
       p.setTexture(4, this.mirror?.color ?? this.grainTex);
-      p.setPipeline(this.pipes.fill);
-      for (const { t, d } of tileDraws) if (t.fillV) { this.bind(p, d); p.setVertexBuffer(0, t.fillV); p.setIndexBuffer(t.fillI!, 'uint32'); p.drawIndexed(t.head!.fillCount); }
+      land(p);
       p.setPipeline(this.pipes.edge);
       for (const { t, d } of tileDraws) if (t.edgeV) { this.bind(p, d); p.setVertexBuffer(0, t.edgeV); p.setIndexBuffer(t.edgeI!, 'uint32'); p.drawIndexed(t.head!.edgeCount); }
       p.setPipeline(this.pipes.line);
@@ -532,38 +574,30 @@ export class Renderer {
       dev.pass({label:'surface', target:{color:this.surface!}, clearColor:[...sea,1]}, paint);
       this.painting = false;
     }
-    // (at 3 pixels to a point edges need less smoothing, and a phone has less room)
-    dev.pass({ label: 'main', target: film ? { color: film.sharp, depth: film.depth, samples: this.q.msaa ? (dpr > 2 ? 2 : 4) : 1 } : undefined, clearColor: [...sea, 1], clearDepth: true }, (p) => {
-      p.setTexture(3, this.elevationTex);
-      if (hills) {
-        p.setPipeline(this.pipes.terrain);
-        this.bind(p, sheetDraw);
-        p.setTexture(0,this.surface!);
-        p.setVertexBuffer(0,hills.v!);
-        p.setIndexBuffer(hills.i!,'uint16');
-        p.drawIndexed(hills.count);
-      }
-      p.setTexture(0, this.shadowTex); p.setTexture(1, this.occlTex);
-      p.setTexture(2, this.grainTex); p.setTexture(4, this.mirror?.color ?? this.grainTex);
-      const fading = rising || this.dyn.some((q) => (q.show ?? 1) < 1);
-      // What fades in is see-through, so lay the land's colours down first: otherwise it would fade in
-      // over the water colour the frame was cleared to. The flat map is drawn again over it after the
-      // models, as always, and that covers what reaches below ground.
-      if (fading && !hills) { p.setPipeline(this.pipes.fill); for (const { t, d } of tileDraws) if (t.fillV) { this.bind(p, d); p.setVertexBuffer(0, t.fillV); p.setIndexBuffer(t.fillI!, 'uint32'); p.drawIndexed(t.head!.fillCount); } }
-      p.setPipeline(fading ? this.pipes.rising : this.pipes.model); this.drawModels(p, false);
-      if (!hills) paint(p);
-      if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); }
-      if (!film) names(p);
-    });
-    if (film) {
-      const full = (p: RenderPass, pipe: Pipeline, ...from: Texture[]) => { p.setPipeline(pipe); this.bind(p, lens); from.forEach((t, i) => p.setTexture(i, t)); p.draw(3); };
-      dev.pass({ label: 'lens in', target: { color: film.small } }, (p) => full(p, this.pipes.lensIn, film.sharp, film.depth));
-      dev.pass({ label: 'lens blur', target: { color: film.blurred } }, (p) => full(p, this.pipes.lensBlur, film.small));
-      dev.pass({ label: 'lens out' }, (p) => { full(p, this.pipes.lensOut, film.sharp, film.depth, film.blurred); names(p); });
-    }
-    dev.endFrame();
-    // (what was moved along is drawn once more where the map comes to rest)
-    return busy || this.labels.starved || this.labels.fading || from(this.shade) > 0 || (!!hills && from(this.sheet) > 0);
+    const fading = rising || this.dyn.some((q) => (q.show ?? 1) < 1);
+    const lights = (p: RenderPass) => { p.setTexture(0, this.shadowTex); p.setTexture(1, this.occlTex); p.setTexture(2, this.grainTex); p.setTexture(3, this.elevationTex); p.setTexture(4, this.mirror?.color ?? this.grainTex); };
+    return {
+      film, lens, sea, fading: fading && !hills,
+      // (what was moved along is drawn once more where the map comes to rest)
+      busy: busy || this.labels.starved || this.labels.fading || from(this.shade) > 0 || (!!hills && from(this.sheet) > 0),
+      land: (p: RenderPass) => { lights(p); land(p); },
+      solid: (p: RenderPass) => {
+        p.setTexture(3, this.elevationTex);
+        if (hills) {
+          p.setPipeline(this.pipes.terrain);
+          this.bind(p, sheetDraw);
+          p.setTexture(0,this.surface!);
+          p.setVertexBuffer(0,hills.v!);
+          p.setIndexBuffer(hills.i!,'uint16');
+          p.drawIndexed(hills.count);
+        }
+        lights(p);
+        p.setPipeline(fading ? this.pipes.rising : this.pipes.model); this.drawModels(p, false);
+      },
+      flat: (p: RenderPass) => { if (!hills) paint(p); },
+      sky: (p: RenderPass) => { if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setTexture(2, this.grainTex); p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); } },
+      names,
+    };
   }
 
   private bind(p: RenderPass, draw: number) {
@@ -657,7 +691,7 @@ export class Renderer {
         put(trade.front, x, y, d.rot, unit, { tint: this.tint(trade.color), lift: n.lift, front: bias });
         x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
         put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
-      } else dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1 });
+      } else dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
       if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, front: raised ? 254 : 1 });
       for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
       const land = cam.heightAt(x, y) + raised * rise, [sx, sy] = project(vp, x, y, land, cam.width, cam.height), [, top] = project(vp, x, y, land + tallness * unit * rise + n.lift, cam.width, cam.height);
@@ -672,6 +706,7 @@ export class Renderer {
     this.life.step(cam, env, dt, put, near, this.tiles.visible, clear);
 
     this.layBerths();
+    if (this.wave) this.tide(this.wave);
     dyn.sort((a, b) => Number(a.airborne) - Number(b.airborne) || a.model - b.model || Number(a.shadow) - Number(b.shadow));
     const draw = this.pushDraw([0, 0, 1, 0, 1, ppm, 1, 1, z, z, 0, 0]), dv = new DataView(this.dynData);
     for (let i = 0; i < dyn.length; i++) {
@@ -687,6 +722,17 @@ export class Renderer {
       else this.batches.push({ model: q.model, coarse: q.unit < (this.trains.has(q.model) ? 3.3 : 1.4), airborne: q.airborne, shadow: q.shadow, buffer: this.dynBuf, offset: o, count: 1, draw, wet: true, full: false });
     }
     if (dyn.length) this.device.writeBuffer(this.dynBuf, 0, new Uint8Array(this.dynData, 0, dyn.length * INSTANCE_STRIDE));
+  }
+  /** What the passing of a year does to things placed afresh: landmarks go down and come up, small ones pop. (The rest see to it themselves, see model_vertex.wgsl.) */
+  private tide(w: Wave) {
+    let n = 0;
+    for (const q of this.dyn) {
+      const h = q.airborne ? (w.leaving ? 1 - smoothstep(0.1, 0.5, w.part) : smoothstep(0.5, 0.9, w.part)) : up(w, q.x, q.y, q.tall ? 0.2 : frac(q.x * 0.013 + q.y * 0.017));
+      if (h <= 0.01) continue;
+      if (q.tall) q.lift -= (1 - Math.min(1, h)) * (q.tall + 4); else { q.unit *= h; q.span *= h; q.lift *= h; }
+      this.dyn[n++] = q;
+    }
+    this.dyn.length = n;
   }
   /** Ribbons for the stretches of line that trains are on. */
   private layBerths() {

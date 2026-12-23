@@ -43,6 +43,8 @@ struct Frame {
     metal::float4 near;
     metal::float4 far;
     metal::float4 signs;
+    metal::float4 wave;
+    metal::float4 tide;
 };
 struct Draw {
     metal::float4 origin;
@@ -59,49 +61,77 @@ struct VOut {
     metal::float2 world;
 };
 
-metal::float2 tile_to_world(
+float since_front(
     metal::float2 p,
+    constant Frame& frame
+) {
+    metal::float4 _e3 = frame.wave;
+    metal::float2 d = p - _e3.xy;
+    float wander = (13.0 * metal::sin((d.x * 0.021) + (1.3 * metal::sin(d.y * 0.013)))) + (11.0 * metal::sin((d.y * 0.027) - (d.x * 0.011)));
+    float _e33 = frame.wave.z;
+    float _e40 = frame.wave.w;
+    return ((_e33 - metal::length(d)) - wander) * _e40;
+}
+
+float ground_share(
+    metal::float2 p_1,
+    constant Frame& frame
+) {
+    float _e4 = frame.tide.x;
+    if (_e4 == 0.0) {
+        return 1.0;
+    }
+    float _e8 = since_front(p_1, frame);
+    float _e12 = frame.tide.x;
+    if (_e12 == 1.0) {
+        return (_e8 > 0.35) ? 0.0 : 1.0;
+    }
+    return metal::smoothstep(-0.35, 0.35, _e8);
+}
+
+metal::float2 tile_to_world(
+    metal::float2 p_2,
     constant Draw& draw
 ) {
     float _e4 = draw.origin.x;
     float _e9 = draw.origin.z;
     float _e15 = draw.origin.y;
     float _e20 = draw.origin.z;
-    return metal::float2(_e4 + (p.x * _e9), _e15 - (p.y * _e20));
+    return metal::float2(_e4 + (p_2.x * _e9), _e15 - (p_2.y * _e20));
 }
 
 bool in_part(
-    metal::float2 p_1,
+    metal::float2 p_3,
     constant Draw& draw
 ) {
-    bool local = {};
     bool local_1 = {};
     bool local_2 = {};
+    bool local_3 = {};
     float code = draw.misc.w;
     if (code <= 0.0) {
         return true;
     }
     float row = metal::floor(code / 16384.0);
     float col = metal::floor((code - (row * 16384.0)) / 128.0);
-    metal::float2 q = (p_1 * ((code - (row * 16384.0)) - (col * 128.0))) - metal::float2(col, row);
+    metal::float2 q = (p_3 * ((code - (row * 16384.0)) - (col * 128.0))) - metal::float2(col, row);
     if (q.x >= 0.0) {
-        local = q.y >= 0.0;
-    } else {
-        local = false;
-    }
-    bool _e35 = local;
-    if (_e35) {
-        local_1 = q.x < 1.0;
+        local_1 = q.y >= 0.0;
     } else {
         local_1 = false;
     }
-    bool _e42 = local_1;
-    if (_e42) {
-        local_2 = q.y < 1.0;
+    bool _e35 = local_1;
+    if (_e35) {
+        local_2 = q.x < 1.0;
     } else {
         local_2 = false;
     }
-    bool _e49 = local_2;
+    bool _e42 = local_2;
+    if (_e42) {
+        local_3 = q.y < 1.0;
+    } else {
+        local_3 = false;
+    }
+    bool _e49 = local_3;
     return _e49;
 }
 
@@ -178,46 +208,54 @@ fragment fs_mainOutput fs_main(
 , constant Draw& draw [[buffer(9)]]
 ) {
     const VOut i = { pos_1, varyings_1.t, {}, varyings_1.normal, varyings_1.mode, {}, varyings_1.world };
+    bool local = {};
     metal::float3 c = {};
     float a = {};
-    bool _e2 = world_in_part(i.world, draw);
-    if (!(_e2)) {
+    float _e2 = ground_share(i.world, frame);
+    if (!((_e2 <= 0.0))) {
+        bool _e9 = world_in_part(i.world, draw);
+        local = !(_e9);
+    } else {
+        local = true;
+    }
+    bool _e12 = local;
+    if (_e12) {
         metal::discard_fragment();
     }
     if (i.mode == 1u) {
         float shallow = ((1.0 - i.t) * (1.0 - i.t)) * 0.55;
         float ph = (i.world.x * 0.021) - (i.world.y * 0.017);
-        float _e28 = frame.env.x;
-        float _e40 = frame.env.x;
-        float at = (0.46 + (0.16 * metal::sin((_e28 * 0.9) + ph))) + (0.05 * metal::sin((_e40 * 1.7) - (ph * 2.3)));
-        float _e63 = frame.env.x;
-        float foam = (metal::smoothstep(0.05, 0.0, metal::abs(i.t - at) - 0.02) * 0.4) * (0.6 + (0.4 * metal::cos((_e63 * 0.9) + ph)));
+        float _e37 = frame.env.x;
+        float _e49 = frame.env.x;
+        float at = (0.46 + (0.16 * metal::sin((_e37 * 0.9) + ph))) + (0.05 * metal::sin((_e49 * 1.7) - (ph * 2.3)));
+        float _e72 = frame.env.x;
+        float foam = (metal::smoothstep(0.05, 0.0, metal::abs(i.t - at) - 0.02) * 0.4) * (0.6 + (0.4 * metal::cos((_e72 * 0.9) + ph)));
         float shade = metal::smoothstep(0.22, 0.0, i.t) * 0.38;
         c = metal::float3(0.66, 0.92, 0.9) * shallow;
         a = shallow;
-        metal::float3 _e86 = c;
-        c = (_e86 * (1.0 - foam)) + (metal::float3(0.97, 1.0, 0.98) * foam);
-        float _e96 = a;
-        float _e97 = a;
-        a = _e96 + (foam * (1.0 - _e97));
-        metal::float3 _e102 = c;
-        c = (_e102 * (1.0 - shade)) + (metal::float3(0.1, 0.28, 0.36) * shade);
-        float _e112 = a;
-        float _e113 = a;
-        a = _e112 + (shade * (1.0 - _e113));
-        metal::float3 _e118 = c;
-        float _e122 = frame.env.y;
-        float _e127 = a;
-        return fs_mainOutput { metal::float4(_e118 * metal::mix(1.0, 0.42, _e122), _e127) };
+        metal::float3 _e95 = c;
+        c = (_e95 * (1.0 - foam)) + (metal::float3(0.97, 1.0, 0.98) * foam);
+        float _e105 = a;
+        float _e106 = a;
+        a = _e105 + (foam * (1.0 - _e106));
+        metal::float3 _e111 = c;
+        c = (_e111 * (1.0 - shade)) + (metal::float3(0.1, 0.28, 0.36) * shade);
+        float _e121 = a;
+        float _e122 = a;
+        a = _e121 + (shade * (1.0 - _e122));
+        metal::float3 _e127 = c;
+        float _e131 = frame.env.y;
+        float _e136 = a;
+        return fs_mainOutput { metal::float4(_e127 * metal::mix(1.0, 0.42, _e131), _e136) * _e2 };
     }
     float roll = 1.0 - i.t;
-    metal::float4 _e136 = frame.sun_dir;
-    float lit = metal::dot(-(i.normal), metal::normalize(_e136.xy));
+    metal::float4 _e146 = frame.sun_dir;
+    float lit = metal::dot(-(i.normal), metal::normalize(_e146.xy));
     float hi = (metal::max(lit, 0.0) * roll) * 0.55;
     float lo = (metal::max(-(lit), 0.0) * roll) * 0.34;
     float rim = metal::smoothstep(0.3, 0.0, i.t) * 0.12;
     float a_1 = (hi + lo) + rim;
     metal::float3 c_1 = (metal::float3(1.0, 0.98, 0.88) * hi) + (metal::float3(0.3, 0.22, 0.2) * (lo + rim));
-    float _e174 = frame.env.y;
-    return fs_mainOutput { metal::float4(c_1 * metal::mix(1.0, 0.45, _e174), a_1) };
+    float _e184 = frame.env.y;
+    return fs_mainOutput { metal::float4(c_1 * metal::mix(1.0, 0.45, _e184), a_1) * _e2 };
 }

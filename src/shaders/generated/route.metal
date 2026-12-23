@@ -43,6 +43,8 @@ struct Frame {
     metal::float4 near;
     metal::float4 far;
     metal::float4 signs;
+    metal::float4 wave;
+    metal::float4 tide;
 };
 struct Draw {
     metal::float4 origin;
@@ -58,19 +60,47 @@ struct VOut {
     metal::float3 color;
 };
 
-metal::float2 tile_to_world(
+float since_front(
     metal::float2 p,
+    constant Frame& frame
+) {
+    metal::float4 _e3 = frame.wave;
+    metal::float2 d = p - _e3.xy;
+    float wander = (13.0 * metal::sin((d.x * 0.021) + (1.3 * metal::sin(d.y * 0.013)))) + (11.0 * metal::sin((d.y * 0.027) - (d.x * 0.011)));
+    float _e33 = frame.wave.z;
+    float _e40 = frame.wave.w;
+    return ((_e33 - metal::length(d)) - wander) * _e40;
+}
+
+float ground_share(
+    metal::float2 p_1,
+    constant Frame& frame
+) {
+    float _e4 = frame.tide.x;
+    if (_e4 == 0.0) {
+        return 1.0;
+    }
+    float _e8 = since_front(p_1, frame);
+    float _e12 = frame.tide.x;
+    if (_e12 == 1.0) {
+        return (_e8 > 0.35) ? 0.0 : 1.0;
+    }
+    return metal::smoothstep(-0.35, 0.35, _e8);
+}
+
+metal::float2 tile_to_world(
+    metal::float2 p_2,
     constant Draw& draw
 ) {
     float _e4 = draw.origin.x;
     float _e9 = draw.origin.z;
     float _e15 = draw.origin.y;
     float _e20 = draw.origin.z;
-    return metal::float2(_e4 + (p.x * _e9), _e15 - (p.y * _e20));
+    return metal::float2(_e4 + (p_2.x * _e9), _e15 - (p_2.y * _e20));
 }
 
 bool in_part(
-    metal::float2 p_1,
+    metal::float2 p_3,
     constant Draw& draw
 ) {
     bool local = {};
@@ -82,7 +112,7 @@ bool in_part(
     }
     float row = metal::floor(code / 16384.0);
     float col = metal::floor((code - (row * 16384.0)) / 128.0);
-    metal::float2 q = (p_1 * ((code - (row * 16384.0)) - (col * 128.0))) - metal::float2(col, row);
+    metal::float2 q = (p_3 * ((code - (row * 16384.0)) - (col * 128.0))) - metal::float2(col, row);
     if (q.x >= 0.0) {
         local = q.y >= 0.0;
     } else {
@@ -179,20 +209,22 @@ fragment fs_mainOutput fs_main(
 ) {
     const VOut i = { pos_1, varyings_1.cross, varyings_1.along, varyings_1.strength, {}, varyings_1.color_1 };
     metal::float3 c = {};
-    float d = metal::abs(i.cross);
-    float _e6 = draw.misc.z;
-    if (_e6 > 0.5) {
-        float a = (((1.0 - d) * (1.0 - d)) * i.strength) * 0.55;
-        return fs_mainOutput { metal::float4(i.color * a, a * 0.75) * metal::smoothstep(0.3, 0.6, i.strength) };
+    float _e4 = frame.tide.y;
+    float share = 1.0 - _e4;
+    float d_1 = metal::abs(i.cross);
+    float _e12 = draw.misc.z;
+    if (_e12 > 0.5) {
+        float a = (((1.0 - d_1) * (1.0 - d_1)) * i.strength) * 0.55;
+        return fs_mainOutput { (metal::float4(i.color * a, a * 0.75) * metal::smoothstep(0.3, 0.6, i.strength)) * share };
     }
-    float aa = metal::fwidth(d);
-    float alpha = (1.0 - metal::smoothstep(1.0 - aa, 1.0, d)) * metal::mix(0.34, 1.0, i.strength);
-    float nz = metal::sqrt(metal::max(0.0, 1.0 - (d * d)));
+    float aa = metal::fwidth(d_1);
+    float alpha = (1.0 - metal::smoothstep(1.0 - aa, 1.0, d_1)) * metal::mix(0.34, 1.0, i.strength);
+    float nz = metal::sqrt(metal::max(0.0, 1.0 - (d_1 * d_1)));
     c = metal::mix((i.color * 0.7) + metal::float3(0.16), (i.color * 1.12) + metal::float3(0.06), i.strength) * (0.75 + (0.3 * nz));
-    float _e70 = frame.env.x;
-    float wave = metal::fract((i.along - (_e70 * 46.0)) / 92.0);
-    metal::float3 _e77 = c;
-    c = _e77 + ((((metal::float3(0.55) * metal::smoothstep(0.8, 0.97, wave)) * metal::smoothstep(1.0, 0.985, wave)) * metal::smoothstep(0.75, 0.3, d)) * i.strength);
-    metal::float3 _e95 = c;
-    return fs_mainOutput { metal::float4(_e95 * alpha, alpha) };
+    float _e77 = frame.env.x;
+    float wave = metal::fract((i.along - (_e77 * 46.0)) / 92.0);
+    metal::float3 _e84 = c;
+    c = _e84 + ((((metal::float3(0.55) * metal::smoothstep(0.8, 0.97, wave)) * metal::smoothstep(1.0, 0.985, wave)) * metal::smoothstep(0.75, 0.3, d_1)) * i.strength);
+    metal::float3 _e102 = c;
+    return fs_mainOutput { metal::float4(_e102 * alpha, alpha) * share };
 }

@@ -21,6 +21,7 @@ struct VOut {
   let top = cut_height(v);
   o.world = vec3<f32>(whole.xy, min(whole.z, top));
   o.cut = vec2<f32>(select(0.0, 1.0, whole.z > top), top - o.world.z);
+  o.world.z -= sunk(v);
   // Keep the lighting and shadow coordinates relative to the ground.
   // Foundations follow the slope while the upper storeys stay level.
   let origin = tile_to_world(v.ipos.xy);
@@ -85,7 +86,10 @@ fn hash(p: vec2<f32>) -> f32 {
     let h = hash(cell + i.seed * 3.1);
     var glass = mix(vec3<f32>(0.075, 0.13, 0.19), vec3<f32>(0.16, 0.27, 0.36), clamp(q.y + 0.5, 0.0, 1.0));
     glass = mix(glass, vec3<f32>(0.95, 0.60, 0.20), step(0.84, h) * 0.75);
-    let lit = step(1.0 - frame.lamp_a.w * select(1.0, 0.71, i.material == 4u), h) * night;
+    // lights come on building by building as it gets dark, and not all of one at once
+    let first = 0.6 * hash(vec2<f32>(i.seed, 4.7)) + 0.15 * fract(h * 17.0);
+    let dusk = smoothstep(first, first + 0.25, night);
+    let lit = step(1.0 - frame.lamp_a.w * select(1.0, 0.71, i.material == 4u), h) * dusk;
     if (i.material == 4u) { glass = mix(base * 0.55, vec3<f32>(0.32, 0.55, 0.68), clamp(0.25 + q.y + h * 0.45, 0.0, 1.0)); }
     glass *= 1.0 - 0.45 * smoothstep(0.10, 0.33, q.y);
     let cover = select(0.30, 0.66, i.material == 4u);
@@ -93,7 +97,7 @@ fn hash(p: vec2<f32>) -> f32 {
     wall = mix(wall, glass, inside);
     base = mix(mix(base, glass, cover), wall, sharp);
     let lamp = mix(frame.lamp_a.rgb, frame.lamp_b.rgb, fract(h * 7.3));
-    glow += lamp * mix(night * cover * 0.29 * frame.lamp_b.w, lit * inside * frame.lamp_b.w, sharp);
+    glow += lamp * mix(dusk * cover * 0.29 * frame.lamp_b.w, lit * inside * frame.lamp_b.w, sharp);
     gloss = mix(gloss, 0.55, inside * sharp);
     n = normalize(n + vec3<f32>(0.0, 0.0, 0.10) * inside * sharp);
   }
@@ -132,7 +136,7 @@ fn hash(p: vec2<f32>) -> f32 {
   // A pin may stand inside a bigger building, so it takes no shade from what surrounds it.
   let pinned = i.seed < 0.0 || i.seed >= 1000.0;
   var sh = 1.0;
-  if (!pinned) { sh = shadow_narrow(i.world + n * 2.4); }
+  if (!pinned) { sh = mix(shadow_narrow(i.world + n * 2.4), 0.6, frame.signs.w); }
   sh *= cloud_shade(i.world.xy);
   let wrap = clamp((nl + 0.30) / 1.30, 0.0, 1.0);
   let key = wrap * wrap * mix(0.3, 1.0, sh);

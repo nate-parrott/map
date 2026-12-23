@@ -25,7 +25,8 @@ struct VOut {
   return o;
 }
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
-  if (!world_in_part(i.world)) { discard; }
+  let share = ground_share(i.world);
+  if (share <= 0.0 || !world_in_part(i.world)) { discard; }
   if (i.mode == 1u) {
     // Water side: contact shade under the lip, pale shallows, one foam line.
     let shallow = (1.0 - i.t) * (1.0 - i.t) * 0.55;
@@ -40,7 +41,7 @@ struct VOut {
     a = a + foam * (1.0 - a);
     c = c * (1.0 - shade) + vec3<f32>(0.10, 0.28, 0.36) * shade;
     a = a + shade * (1.0 - a);
-    return vec4<f32>(c * mix(1.0, 0.42, frame.env.y), a);
+    return vec4<f32>(c * mix(1.0, 0.42, frame.env.y), a) * share;
   }
   // Raised lip: rolls away from the boundary, so it catches or loses the sun.
   let roll = (1.0 - i.t);
@@ -50,5 +51,5 @@ struct VOut {
   let rim = smoothstep(0.3, 0.0, i.t) * 0.12;
   let a = hi + lo + rim;
   let c = vec3<f32>(1.0, 0.98, 0.88) * hi + vec3<f32>(0.30, 0.22, 0.20) * (lo + rim);
-  return vec4<f32>(c * mix(1.0, 0.45, frame.env.y), a);
+  return vec4<f32>(c * mix(1.0, 0.45, frame.env.y), a) * share;
 }

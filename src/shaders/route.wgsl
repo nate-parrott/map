@@ -23,10 +23,11 @@ struct VOut {
   return o;
 }
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
+  let share = 1.0 - frame.tide.y;
   let d = abs(i.cross);
   if (draw.misc.z > 0.5) {
     let a = (1.0 - d) * (1.0 - d) * i.strength * 0.55;
-    return vec4<f32>(i.color * a, a * 0.75) * smoothstep(0.3, 0.6, i.strength);
+    return vec4<f32>(i.color * a, a * 0.75) * smoothstep(0.3, 0.6, i.strength) * share;
   }
   let aa = fwidth(d);
   let alpha = (1.0 - smoothstep(1.0 - aa, 1.0, d)) * mix(0.34, 1.0, i.strength);
@@ -34,5 +35,5 @@ struct VOut {
   var c = mix(i.color * 0.7 + 0.16, i.color * 1.12 + 0.06, i.strength) * (0.75 + 0.3 * nz);
   let wave = fract((i.along - frame.env.x * 46.0) / 92.0);
   c += vec3<f32>(0.55) * smoothstep(0.80, 0.97, wave) * smoothstep(1.0, 0.985, wave) * smoothstep(0.75, 0.3, d) * i.strength;
-  return vec4<f32>(c * alpha, alpha);
+  return vec4<f32>(c * alpha, alpha) * share;
 }

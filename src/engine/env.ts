@@ -7,12 +7,14 @@ export type Env = {
   /** -1 deep night … 0 horizon … 1 midday */
   sun: number;
   cloud: number; rain: number; snow: number; ground: number; fog: number; wet: number; wind: number;
+  /** while time runs: how far round (radians, clockwise from above) the sun is from where it always stands, and how much of its shade is gone, 0..1 */
+  turn: number; dim: number;
   /** 1 while a station is selected: the rest of the map steps back */
   focus: number;
   /** the colours of a past year, when that is what is showing */
   look?: EraLook;
 };
-export const clearDay = (): Env => ({ time: 0, sun: 0.8, cloud: 0, rain: 0, snow: 0, ground: 0, fog: 0, wet: 0, wind: 0.4, focus: 0 });
+export const clearDay = (): Env => ({ time: 0, sun: 0.8, cloud: 0, rain: 0, snow: 0, ground: 0, fog: 0, wet: 0, wind: 0.4, focus: 0, turn: 0, dim: 0 });
 
 type C3 = [number, number, number];
 const mix = (a: C3, b: C3, t: number): C3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -47,7 +49,7 @@ export function nightness(e: Env) { return 1 - step(-0.14, 0.06, e.sun); }
 export function light(e: Env) {
   const night = nightness(e), gold = step(0.42, 0.08, e.sun) * (1 - night), dull = Math.min(1, e.cloud * 0.75 + e.fog * 0.6) * (1 - night);
   const pick = (k: keyof Look) => mix(mix(mix(DAY[k], GOLD[k], gold), DULL[k], dull), NIGHT[k], night);
-  const N = NIGHT, by = (c: C3, k?: C3): C3 => (k ? [c[0] * k[0], c[1] * k[1], c[2] * k[2]] : c), vivid = e.look?.vivid ?? DAY.vivid, lamps = [...N.lamps[0], N.lit, ...N.lamps[1], N.glow, ...N.street, N.pools, ...N.near, vivid + (N.vivid - vivid) * night, ...N.far, N.edges, N.signs, N.lines, N.shadow, 0];
+  const N = NIGHT, by = (c: C3, k?: C3): C3 => (k ? [c[0] * k[0], c[1] * k[1], c[2] * k[2]] : c), vivid = e.look?.vivid ?? DAY.vivid, lamps = [...N.lamps[0], N.lit, ...N.lamps[1], N.glow, ...N.street, N.pools, ...N.near, vivid + (N.vivid - vivid) * night, ...N.far, N.edges, N.signs, N.lines, N.shadow, e.dim];
   return { key: by(pick('key'), e.look?.key), sky: by(pick('sky'), e.look?.sky), bounce: by(pick('bounce'), e.look?.bounce), night, gold, lamps };
 }
 /** Ground colours shift with the light too: moonlit blue, golden hour, snow cover. */

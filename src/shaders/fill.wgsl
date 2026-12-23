@@ -37,7 +37,8 @@ fn swell(xy: vec2<f32>, k: f32, drift: vec2<f32>) -> vec4<f32> {
   return 0.5 + (mix(a, b, f) - 0.5) / sqrt(f * f + (1.0 - f) * (1.0 - f));
 }
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
-  if (!world_in_part(i.world)) { discard; }
+  let share = ground_share(i.world);
+  if (share <= 0.0 || !world_in_part(i.world)) { discard; }
   let big = grain4(i.world, 1.0);
   let fine = grain4(i.world, 4.0);
   var c = i.color;
@@ -69,7 +70,7 @@ fn swell(xy: vec2<f32>, k: f32, drift: vec2<f32>) -> vec4<f32> {
       c += mix(vec3<f32>(0.10, 0.12, 0.10), vec3<f32>(0.13, 0.22, 0.42), night) * flat_on * (1.0 - m.a);
       // moonlight on the crests
       let glint = smoothstep(0.50, 0.95, dot(n, normalize(frame.sun_dir.xy)) + w2.r * 0.45);
-      c += vec3<f32>(0.30, 0.40, 0.62) * glint * night * 0.35;
+      c += vec3<f32>(0.30, 0.40, 0.62) * glint * smoothstep(0.7, 1.0, night) * 0.35;
       let seen = m.rgb / max(m.a, 0.001);
       c = mix(c, seen, m.a * mix(0.46, 0.55, night) * (0.8 + 0.4 * w2.g));
       c += seen * seen * vec3<f32>(1.0, 0.86, 0.66) * m.a * night * (0.75 + glint);
@@ -95,5 +96,5 @@ fn swell(xy: vec2<f32>, k: f32, drift: vec2<f32>) -> vec4<f32> {
     c *= 1.0 + (big.r - 0.5) * 0.07 + (fine.g - 0.5) * 0.06;
   }
   if (frame.sky.w > 0.0) { c = mix(c, vec3<f32>(dot(c, vec3<f32>(0.30, 0.59, 0.11))) * vec3<f32>(0.94, 0.95, 1.0), frame.sky.w * 0.55); }
-  return vec4<f32>(c, 1.0);
+  return vec4<f32>(c, 1.0) * share;
 }

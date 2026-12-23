@@ -12,7 +12,9 @@ struct VOut { @builtin(position) pos: vec4<f32>, @location(0) world: vec2<f32> }
   return o;
 }
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
-  let s = shadow_wide(vec3<f32>(i.world, 0.0)) * cloud_shade(i.world);
+  let share = ground_share(i.world);
+  if (share <= 0.0) { discard; }
+  let s = mix(shadow_wide(vec3<f32>(i.world, 0.0)), 0.6, frame.signs.w) * cloud_shade(i.world);
   let oc = occlusion(i.world);
   let ao = 1.0 - 0.50 * smoothstep(0.5, 26.0, oc.a);
   let tint = oc.rgb / max(oc.a / frame.params.y * 3.0 + 0.12, 0.12);
@@ -26,5 +28,5 @@ struct VOut { @builtin(position) pos: vec4<f32>, @location(0) world: vec2<f32> }
   m *= 1.0 - frame.env.z * 0.14;
   let g = grain(i.world * 2.0);
   m *= 0.985 + g.g * 0.03 + dot(g.ba - 0.5, frame.sun_dir.xy) * 0.10;
-  return vec4<f32>(m, 1.0);
+  return vec4<f32>(mix(vec3<f32>(1.0), m, share), 1.0);
 }

@@ -82,7 +82,8 @@ fn dashes(b: Beat, half_size: f32) -> f32 {
 }
 fn stripe(x: f32, half_size: f32) -> f32 { return clamp(half_size + 0.5 - abs(x), 0.0, 1.0); }
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
-  if (!world_in_part(i.world)) { discard; }
+  let share = ground_share(i.world);
+  if (share <= 0.0 || !world_in_part(i.world)) { discard; }
   let d = length(vec2<f32>(i.cross, i.cap));
   let aa = max(fwidth(d), 1e-4);
   var alpha = clamp((1.0 - d) / aa + 0.5, 0.0, 1.0) * i.fade;
@@ -156,5 +157,5 @@ fn stripe(x: f32, half_size: f32) -> f32 { return clamp(half_size + 0.5 - abs(x)
     let g = vec3<f32>(dot(c, vec3<f32>(0.30, 0.59, 0.11)));
     c = mix(c, select(g, g * 0.45 + 0.42, profile == 1u), frame.sky.w * select(0.55, 0.85, profile == 1u));
   }
-  return vec4<f32>(c * alpha, alpha);
+  return vec4<f32>(c * alpha, alpha) * share;
 }

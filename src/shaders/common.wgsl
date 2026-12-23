@@ -33,7 +33,10 @@ struct Frame {
   street: vec4<f32>,        // light coming up from the street, linear rgb; w: pools under the lamps
   near: vec4<f32>,          // ground beside buildings, times this; w: strength of colours, all day
   far: vec4<f32>,           // ground out in the open, times this; w: moonlit edges
-  signs: vec4<f32>,         // glow of pins and signs, of transit lines; how dark shadows on the ground are
+  signs: vec4<f32>,         // glow of pins and signs, of transit lines; how dark shadows on the ground are; share of them gone while the sun is down
+  // One year giving way to another (see engine/passage.ts):
+  wave: vec4<f32>,          // where the front started, world px; how far out it is, px; 1 / the px it covers in one beat (below 0: it closes in)
+  tide: vec4<f32>,          // 0 one year shows, 1 this one is leaving, 2 it is arriving; how far its labels have faded out
 };
 struct Draw {
   origin: vec4<f32>,  // world-px of the tile's north-west corner, z = tile size px
@@ -43,6 +46,19 @@ struct Draw {
 @group(0) @binding(0) var<uniform> frame: Frame;
 @group(0) @binding(1) var<uniform> draw: Draw;
 
+// Beats since the front came by here, below 0 before it does. Its edge wanders a little, or it would be a perfect circle.
+fn since_front(p: vec2<f32>) -> f32 {
+  let d = p - frame.wave.xy;
+  let wander = 13.0 * sin(d.x * 0.021 + 1.3 * sin(d.y * 0.013)) + 11.0 * sin(d.y * 0.027 - d.x * 0.011);
+  return (frame.wave.z - length(d) - wander) * frame.wave.w;
+}
+// How much of this year's ground shows here. (What is leaving stays whole under what arrives.)
+fn ground_share(p: vec2<f32>) -> f32 {
+  if (frame.tide.x == 0.0) { return 1.0; }
+  let t = since_front(p);
+  if (frame.tide.x == 1.0) { return select(1.0, 0.0, t > 0.35); }
+  return smoothstep(-0.35, 0.35, t);
+}
 fn tile_to_world(p: vec2<f32>) -> vec2<f32> {
   return vec2<f32>(draw.origin.x + p.x * draw.origin.z, draw.origin.y - p.y * draw.origin.z);
 }

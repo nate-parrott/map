@@ -11,7 +11,8 @@ struct VOut {
 };
 @vertex fn vs_main(v: VIn) -> VOut {
   var o: VOut;
-  let w = model_world(v);
+  var w = model_world(v);
+  w.z = max(w.z, 0.0); // (some years' buildings are down in the ground)
   // taller than life: a building set back from the water still reaches it
   o.pos = frame.view_proj * vec4<f32>(w.xy, -w.z * mix(1.35, 2.0, frame.env.y), 1.0);
   // signs and pins are not part of the city

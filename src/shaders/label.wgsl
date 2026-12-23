@@ -11,7 +11,7 @@ struct VOut { @builtin(position) pos: vec4<f32>, @location(0) uv: vec2<f32>, @lo
   o.pos = vec4<f32>(o.pos.xy * min(1.0,frame.viewport.w) * vec2<f32>(1.0 + frame.rise.y, 1.0), frame.rise.z + o.pos.y * frame.rise.w, 1.0);
   let steps = floor(uv.x * 0.5);
   o.uv = vec2<f32>(uv.x - steps * 2.0, uv.y);
-  o.alpha = 1.0 - steps / 255.0;
+  o.alpha = (1.0 - steps / 255.0) * (1.0 - frame.tide.y);
   return o;
 }
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {

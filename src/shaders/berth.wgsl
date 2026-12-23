@@ -21,5 +21,5 @@ struct VOut { @builtin(position) pos: vec4<f32>, @location(0) at: vec2<f32>, @lo
   let c = mix(edge, dark, core);
   // under a train that shows, only its dark
   let a = mix(core * 0.8, cover, i.color.a);
-  return vec4<f32>(c * a, a);
+  return vec4<f32>(c * a, a) * (1.0 - frame.tide.y);
 }
