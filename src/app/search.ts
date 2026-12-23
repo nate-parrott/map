@@ -30,7 +30,7 @@ export class Search {
       for (const n of this.scene.nodes) {
         const d = n.data, c = this.cards[d.id];
         if (n.temporary || n.local) continue;
-        const st = d.station === undefined ? null : this.net.stations[d.station], sub = d.kind === 'station' ? `${st!.kind === 'ferry' ? 'Ferry landing' : 'Station'} · ${st!.routes.map((r) => this.net.routes.get(r)?.name ?? r).join(' ')}` : d.kind === 'landmark' ? 'Landmark' : d.venue ? tradeName(d.venue) : '';
+        const st = d.station === undefined ? null : this.net.stations[d.station], sub = d.kind === 'station' ? `${st!.kind === 'ferry' ? 'Ferry landing' : 'Station'} · ${st!.routes.map((r) => this.net.routes.get(r)?.name ?? r).join(' ')}` : d.kind === 'landmark' ? 'Landmark' : d.kind === 'ghost' ? 'Gone' : d.venue ? tradeName(d.venue) : '';
         this.index.push({ hit: { key: d.id, name: d.name, sub, x: d.x, y: d.y, score: 0, node: n }, name: fold(d.name), what: fold([d.venue ?? '', ...(c?.tags ?? []), c?.hood ?? '', d.kind === 'landmark' ? 'landmark' : ''].join(' ')), boost: d.kind === 'station' ? 0.6 : 1.3 });
       }
       for (const h of this.hoods) this.index.push({ hit: { key: `h-${h.name}`, name: h.name, sub: `Neighborhood · ${h.borough}`, x: h.x, y: h.y, score: 0, hood: h }, name: fold(h.name), what: '', boost: 1.6 });

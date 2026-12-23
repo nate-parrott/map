@@ -10,6 +10,7 @@ const STYLES: Record<Exclude<LabelKind, 'sign' | 'bullets' | 'train'>, Style> = 
   city: { size: 25, weight: 600, day: { color: '#5b3a2a', halo: CREAM }, night: { color: '#f4e3c4', halo: DUSK }, haloWidth: 5 },
   park: { size: 13, weight: 500, day: { color: '#2f6a35', halo: 'rgba(246,252,226,.92)' }, night: { color: '#a5d29a', halo: DUSK }, haloWidth: 4 },
   landmark: { size: 13.5, weight: 600, day: { color: '#8a2f26', halo: 'rgba(255,250,238,.97)' }, night: { color: '#ffc59a', halo: DUSK }, haloWidth: 4.5 },
+  ghost: { size: 12, weight: 550, day: { color: '#46557a', halo: 'rgba(250,251,253,.97)' }, night: { color: '#b9c8e6', halo: DUSK }, haloWidth: 4 },
   venue: { size: 12, weight: 500, day: { color: '#4d3a52', halo: 'rgba(255,251,240,.96)' }, night: { color: '#e9d8f2', halo: DUSK }, haloWidth: 4 },
   pin: { size: 13.5, weight: 600, day: { color: '#b02a22', halo: 'rgba(255,251,240,.97)' }, night: { color: '#ff9c8c', halo: DUSK }, haloWidth: 4.5 },
 };
@@ -44,7 +45,7 @@ export const rasterizeText: TextRasterizer = (label, density, theme) => {
   if (label.kind === 'sign' || label.kind === 'bullets') return station(label, scale, theme);
   if (label.kind === 'train') return trainSign(label, scale);
   const s = STYLES[label.kind], ink = s[theme];
-  const lines = label.kind === 'street' ? [label.text] : wrap(s.upper ? label.text.toUpperCase() : label.text, 16);
+  const lines = label.kind === 'ghost' ? label.text.split('\n') : label.kind === 'street' ? [label.text] : wrap(s.upper ? label.text.toUpperCase() : label.text, 16);
   return plain(lines, `${weight(s.weight)} ${s.size * scale}px ${face}`, s.size * scale, (s.spacing ?? 0) * scale, ink, s.haloWidth * scale);
 };
 function plain(lines: string[], font: string, size: number, spacing: number, ink: Ink, halo: number) {

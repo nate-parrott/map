@@ -315,6 +315,7 @@ class GLRenderPass implements RenderPass {
     else {
       gl.enable(gl.BLEND);
       if (d.blend === 'alpha') gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); // premultiplied
+      else if (d.blend === 'keep') gl.blendFunc(gl.ZERO, gl.ONE);
       else gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
     }
     if (d.depth === 'off') gl.disable(gl.DEPTH_TEST);

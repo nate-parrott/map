@@ -12,6 +12,7 @@
     "fetch": "tsx pipeline/fetch.ts",
     "enrich": "tsx pipeline/enrich.ts",
     "bake": "NODE_OPTIONS=--max-old-space-size=12288 tsx pipeline/bake.ts",
+    "ghosts": "tsx pipeline/ghosts.ts ghosts",
     "ios": "tsx tools/ios.ts && cd ios && xcodegen generate"
   },
   "dependencies": {

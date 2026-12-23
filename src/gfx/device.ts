@@ -13,7 +13,8 @@ export type VertexFormat =
 
 export type VertexAttribute = { location: number; format: VertexFormat; offset: number };
 export type VertexLayout = { stride: number; step: 'vertex' | 'instance'; attributes: VertexAttribute[] };
-export type BlendMode = 'none' | 'alpha' | 'multiply';
+/** `keep`: leaves the colour alone, for a pass that only lays down depth */
+export type BlendMode = 'none' | 'alpha' | 'multiply' | 'keep';
 export type TextureFormat = 'rgba8' | 'depth24' | 'depth32f';
 
 export interface Buffer { readonly size: number; destroy(): void }

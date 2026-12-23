@@ -29,7 +29,7 @@ export type TileHeader = {
 export const INSTANCE_STRIDE = 48;
 export const MODEL_STRIDE = 24;
 
-export type LabelKind = 'city' | 'hood' | 'park' | 'landmark' | 'sign' | 'bullets' | 'venue' | 'pin' | 'street' | 'train';
+export type LabelKind = 'ghost' | 'city' | 'hood' | 'park' | 'landmark' | 'sign' | 'bullets' | 'venue' | 'pin' | 'street' | 'train';
 export type LabelData = {
   text: string; x: number; y: number; kind: LabelKind; min: number; max: number; rank: number;
   /** index into nodes: the label hangs off that object */
@@ -52,7 +52,7 @@ export type Host = { id: string; w: number; h: number; seed: number; fit: number
 export type Tenant = [id: string, name: string, kind: VenueKind, x: number, y: number, rot: number, website: string, address: string, along: number];
 /** Anything you can tap: landmarks, stations and venues share one list and one renderer. */
 export type NodeData = {
-  id: string; kind: 'landmark' | 'station' | 'venue'; name: string; model: number;
+  id: string; kind: 'landmark' | 'station' | 'venue' | 'ghost'; name: string; model: number;
   x: number; y: number; rot: number; birth: number; rank: number;
   height: number; radius: number;
   /** landmarks: size curve multiplier, true size of one unit, bridge length */
@@ -104,3 +104,11 @@ export type MapManifest = {
 export type PoiIndex = { kinds: string[]; details: string[]; items: [name: string, kind: number, detail: number, x: number, y: number][]; /** parallel to items; the same ids tiles use */ ids: string[]; /** item index → website / street address */ sites: Record<string, string>; addresses: Record<string, string> };
 /** ferry.json: what each scheduled NYC Ferry trip calls at: [stop id, seconds after midnight][] */
 export type FerryTrips = Record<string, [stop: string, time: number][]>;
+/** Something that stood here once. Today's map shows it see-through, where there is room. */
+export type Ghost = {
+  id: string; name: string; /** "1910–1963" */ years: string; /** the past year it can be seen whole in, and its id there */ era?: string; as?: string;
+  /** index into models */ model: number; x: number; y: number; rot: number; rank: number; scale: number; unitMeters: number; span: number;
+  card: Card;
+};
+/** ghosts/{city}.json, beside ghosts/{city}.bin: vertices, then indices, like models.bin */
+export type GhostSet = { version: number; vertexBytes: number; models: MapManifest['models']; ghosts: Ghost[] };

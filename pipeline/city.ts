@@ -7,6 +7,8 @@ import { ERAS } from '../src/shared/eras.ts';
 export const CITY = CITIES[process.argv.includes('sf') ? 'sf' : 'nyc'];
 /** The year being baked, if it is not today: `npm run bake -- 1660`. New York only. */
 export const ERA = CITY.id === 'nyc' ? ERAS.find((e) => process.argv.includes(e.id)) ?? null : null;
+/** `npm run ghosts`: making the see-through models of what is gone, for today's map */
+export const GHOSTS = process.argv.includes('ghosts');
 /** hand-written content, and downloads that only this city has */
 export const CONTENT = ERA ? `content/${CITY.id}/eras/${ERA.id}` : `content/${CITY.id}`, DATA = `data/${CITY.id}`;
 

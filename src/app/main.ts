@@ -9,6 +9,7 @@ import { WebGL2Device } from '../gfx/webgl2.ts';
 import { latToY, lonToX, xToLon, yToLat } from '../shared/geo.ts';
 import { cityAt } from '../shared/cities.ts';
 import { type Era, eraOf } from '../shared/eras.ts';
+import { Haunt } from './ghosts.ts';
 import { loadElevation } from './elevation.ts';
 import { Input } from './input.ts';
 import { Loading } from './loading.ts';
@@ -74,13 +75,16 @@ const live = new LiveFeeds(city, tilesOf(null), invalidate);
 const skies = new Skies(city.center, invalidate);
 if (params.has('time')) skies.time = params.get('time') as TimeMode;
 if (params.has('weather')) skies.weather = params.get('weather') as WeatherMode;
+/** what is gone, on today's map */
+const haunt = city.id === 'nyc' ? new Haunt(device, `${import.meta.env.BASE_URL}ghosts/${city.id}`, invalidate) : null;
 const settings = new Settings(() => { renderer.relabel(); invalidate(); }, (v) => {
   if (input.turning && !v.turning) { cam.bearing = 0; cam.tilt = 0; }
   input.turning = v.turning; renderer.miniature = params.has('miniature') ? 'always' : v.miniature;
+  renderer.scene.ghosts = v.ghosts;
   invalidate();
 });
 await settings.apply();
-const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to) => void travel(to));
+const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to, open) => void travel(to, open));
 enter();
 /** What the renderer and the rest of the page need of each other, whichever year is showing. */
 function enter(before?: Env) {
@@ -100,7 +104,7 @@ let trip = 0;
 let coming: Renderer | null = null, passing: { was: Renderer; passage: Passage } | null = null, onward: Era | null | undefined;
 const years = new Years();
 /** To another year, or back to today: the map on screen stays until the other can take its place. */
-async function travel(to: Era | null) {
+async function travel(to: Era | null, open?: string) {
   if (passing) { onward = to; passing.passage.hurry(); ui.year(to); return; }
   const mine = ++trip;
   coming?.dispose(); coming = null;
@@ -122,13 +126,14 @@ async function travel(to: Era | null) {
   if (mine !== trip) return;
   coming = null;
   const was = renderer;
-  next.miniature = was.miniature;
+  next.miniature = was.miniature; next.scene.ghosts = settings.view.ghosts;
   if (calm) dissolve();
   renderer = next;
   renderer.setQuality(perf.s);
   enter(calm ? undefined : was.env);
   renderer.env.time = was.env.time;
   ui.enter(renderer, tilesOf(to));
+  if (open) ui.openId(open);
   named(to);
   if (to) params.set('year', to.id); else params.delete('year');
   history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
@@ -196,6 +201,7 @@ function frame(t: number) {
   const ratio = resolution.next(gap, moves && moved, t - movedAt);
   moved = moves;
   if (ratio !== dpr) { dpr = ratio; resize(); }
+  if (haunt && settings.view.ghosts && !renderer.era) haunt.look(renderer, cam.zoom);
   const t0 = performance.now(), was = passing && pass(dt) ? passing!.was : null;
   busy = renderer.render(cam, dpr, dt, was) || busy;
   const cpu = performance.now() - t0;

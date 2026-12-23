@@ -1,4 +1,4 @@
-import type { Buffer, Device, Pipeline, RenderPass, Texture, VertexLayout } from '../gfx/device.ts';
+import type { BlendMode, Buffer, Device, Pipeline, RenderPass, Texture, VertexLayout } from '../gfx/device.ts';
 import { INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest } from '../shared/format.ts';
 import { metersPerWorld, xToLon, yToLat } from '../shared/geo.ts';
 import { buildingSize, BUILDING_BASE, cutPx, drawnFront, effectiveMeters, FILLS, frontUnit, GROW_ZOOMS, hexToRgb, leafZoom, LINE_CLASSES, lineWidth, lotUnit, pxPerMeter, REAL, shiftAlong, SIDEWALK, SIGN_BACK, snug, stops, streetness, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../shared/style.ts';
@@ -9,6 +9,7 @@ import { density, type Elevation, HEIGHT, originX, originY, WIDTH } from './elev
 import type { Era } from '../shared/eras.ts';
 import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
+import type { Ghosts } from './ghosts.ts';
 import { Growth } from './growth.ts';
 import { Life, type Put } from './life.ts';
 import { present, up, type Wave } from './passage.ts';
@@ -85,7 +86,7 @@ export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
 const PIPES = new WeakMap<Device, Pipes>();
 type Pipes = ReturnType<typeof makePipes>;
 function makePipes(device: Device) {
-  const pipe = (label: string, shader: string, buffers: VertexLayout[], blend: 'none' | 'alpha' | 'multiply', depth: 'off' | 'test' | 'test-write', cull: 'none' | 'back' | 'front', depthBias?: { constant: number; slope: number }) => device.createPipeline({ label, shader, buffers, blend, depth, cull, depthBias });
+  const pipe = (label: string, shader: string, buffers: VertexLayout[], blend: BlendMode, depth: 'off' | 'test' | 'test-write', cull: 'none' | 'back' | 'front', depthBias?: { constant: number; slope: number }) => device.createPipeline({ label, shader, buffers, blend, depth, cull, depthBias });
   return {
     terrain: pipe('terrain', 'terrain', [{ stride: 8, step: 'vertex', attributes: [{ location: 0, format: 'float32x2', offset: 0 }] }], 'none', 'test-write', 'none'),
     // The flat map comes after the models, so what they hide is never shaded. Pushed back a little for the parts that reach below ground.
@@ -98,6 +99,11 @@ function makePipes(device: Device) {
     model: pipe('model', 'model', MODEL_LAYOUT, 'none', 'test-write', 'back'),
     // only while something is coming up and see-through: opaque is much cheaper
     rising: pipe('rising', 'model', MODEL_LAYOUT, 'alpha', 'test-write', 'back'),
+    // what is gone: its depth first, so that only its outside shows
+    ghostDepth: pipe('ghost depth', 'ghost', MODEL_LAYOUT, 'keep', 'test-write', 'back'),
+    ghost: pipe('ghost', 'ghost', MODEL_LAYOUT, 'alpha', 'test', 'back'),
+    // the far side of a slightly bigger one: a line around it
+    ghostLine: pipe('ghost line', 'ghost', MODEL_LAYOUT, 'alpha', 'test-write', 'front'),
     // (upside down, its faces wind the other way)
     mirror: pipe('mirror', 'model_mirror', MODEL_LAYOUT, 'none', 'test-write', 'front'),
     shadow: pipe('shadow', 'model_shadow', MODEL_LAYOUT, 'none', 'test-write', 'back', { constant: 3, slope: 2 }),
@@ -141,6 +147,8 @@ export class Renderer {
   readonly scene: Scene;
   readonly net: TransitNet;
   readonly life: Life;
+  /** what is gone, see-through; shared by every map of today, so not this one's to free */
+  private ghosts: Ghosts | null = null;
   env: Env = clearDay();
   /** while this year is giving way to another, or the other way round */
   wave: Wave | null = null;
@@ -210,6 +218,13 @@ export class Renderer {
     for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface]) t?.destroy();
     for (const b of [this.frameBuf, this.drawBuf, this.modelV, this.modelI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
   }
+  /** Puts what is gone among what is there. */
+  haunt(g: Ghosts) {
+    this.ghosts = g;
+    for (const n of g.nodes) if (!this.scene.byId.has(n.data.id)) { this.scene.nodes.push(n); this.scene.byId.set(n.data.id, n); this.manifest.cards[n.data.id] = g.of(n.data.id)!.card; }
+  }
+  /** What is known of something that is gone. */
+  gone(id: string) { return this.ghosts?.of(id); }
   /** Fetches what a view needs without drawing it. */
   prepare(cam: Camera) { this.tiles.update(cam, cam.viewProj(this.device.clipZ === 'zero-to-one'), cam.zoom); return this.tiles.missing; }
   setElevation(field: Elevation) {
@@ -351,6 +366,7 @@ export class Renderer {
       if (maps.some((m) => m.fading)) for (const m of maps) m.land(p);
       for (const m of maps) m.solid(p);
       for (const m of maps) m.flat(p);
+      for (const m of maps) m.gone(p);
       top.sky(p);
       if (!film) for (const m of maps) m.names(p);
     });
@@ -418,6 +434,7 @@ export class Renderer {
     const ppm = pxPerMeter(cam.zoom, this.mpw);
     this.collect(cam, vp, ppm, env, dt);
     this.batches.sort((a, b) => a.model - b.model);
+    this.ghosts?.collect(cam, vp, this.scene, this.sized, this.mpw, wave ? (wave.leaving ? 1 - smoothstep(0, 0.2, wave.part) : smoothstep(0.8, 1, wave.part)) : 1, this.cut(cam.zoom) || 1e6, (v) => this.pushDraw(v));
 
     // ---- frame constants
     const { right, fwd2 } = cam.basis();
@@ -595,6 +612,7 @@ export class Renderer {
         p.setPipeline(fading ? this.pipes.rising : this.pipes.model); this.drawModels(p, false);
       },
       flat: (p: RenderPass) => { if (!hills) paint(p); },
+      gone: (p: RenderPass) => { if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); } },
       sky: (p: RenderPass) => { if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setTexture(2, this.grainTex); p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); } },
       names,
     };
@@ -654,6 +672,7 @@ export class Renderer {
     const busy: number[] = [];
     for (const n of this.scene.nodes) {
       const d = n.data;
+      if (d.kind === 'ghost') continue;
       n.seen = false;
       if (n.show <= 0.01) continue;
       let [x, y] = cam.toWorld(d.x, d.y);

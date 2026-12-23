@@ -1,5 +1,5 @@
 // Which landmarks stood in the year being baked. Today's map takes everything that has no entry in GONE.
-import { ERA } from '../city.ts';
+import { ERA, GHOSTS } from '../city.ts';
 /** today's models that also belong in earlier years: the year each was there from */
 const SINCE: Record<string, number> = {
   'old-stone-house': 1699, 'conference-house': 1680, 'richmond-town': 1700, 'alice-austen': 1700, 'morris-jumel': 1765, 'queens-farm': 1772, 'navy-yard': 1801, battery: 1811, 'castle-williams': 1811, 'city-hall': 1812, 'poe-cottage': 1812,
@@ -10,7 +10,7 @@ const SINCE: Record<string, number> = {
   chrysler: 1930, 'riverside-church': 1930, empire: 1931, gwb: 1931, 'floyd-bennett': 1931, 'radio-city': 1932, rock: 1933, smith9: 1933, zoo: 1935, 'sunset-park': 1936, 'orchard-beach': 1937, cloisters: 1938, moma: 1939, bandshell: 1939, parachute: 1939, 'airport-lga': 1939, 'bk-library': 1941, 'armstrong-house': 1943, 'airport-jfk': 1948, un: 1952, yankee: 1923, 'st-john': 1911,
 };
 /** models only the time machine has: from, and until */
-const GONE: Record<string, [number, number]> = {
+export const GONE: Record<string, [number, number]> = {
   'halve-maen': [1609, 1610], nechtanc: [0, 1645], sapponckanican: [0, 1645], werpoes: [0, 1645], 'konaande-kongh': [0, 1645], shorakapok: [0, 1645], marechkawick: [0, 1645], keskachane: [0, 1645], 'collect-camp': [0, 1645], canarsie: [0, 1645], 'oyster-shore': [0, 1645],
   'fort-amsterdam': [1626, 1700], 'the-wall': [1653, 1699], 'stadt-huys': [1642, 1699], windmill: [1626, 1700], 'land-poort': [1653, 1699], 'white-hall': [1658, 1700], 'stuyvesant-farm': [1651, 1700], 'nieuw-haarlem': [1658, 1700], 'breuckelen-ferry': [1642, 1700], 'wyckoff-house': [1652, 1960], 'vlacke-bos': [1654, 1700], 'fluyt': [1640, 1680],
   'fort-george': [1700, 1790], 'st-pauls': [1766, 9999], 'old-trinity': [1698, 1777], 'old-city-hall': [1700, 1812], 'fraunces-tavern': [1719, 9999], 'kings-statue': [1770, 1777], 'kings-college': [1760, 1857], 'liberty-pole': [1766, 1777], 'fort-stirling': [1776, 1784], 'fort-washington': [1776, 1784], 'british-fleet': [1776, 1784], 'murray-hill': [1762, 1835], 'van-cortlandt': [1748, 9999], 'flushing-meeting': [1694, 9999], 'ferry-house': [1740, 1800],
@@ -25,5 +25,5 @@ const THEN: Record<string, { lon?: number; lat?: number; name?: string; rank?: 1
 };
 /** the fort at the Battery was Castle Garden, then (1896-1941) the Aquarium */
 const AQUARIUM = !!ERA && ERA.year >= 1896 && ERA.year < 1941;
-export const stood = (id: string) => { if (id === 'battery' && ERA && ERA.year < 1896) return false; const g = GONE[id]; if (!ERA) return !g; const from = g ? g[0] : SINCE[id]; return from !== undefined && from <= ERA.year && ERA.year < (g ? g[1] : 9999); };
+export const stood = (id: string) => { if (GHOSTS) return id in GONE || ['yankee', 'trylon', 'shea'].includes(id); if (id === 'battery' && ERA && ERA.year < 1896) return false; const g = GONE[id]; if (!ERA) return !g; const from = g ? g[0] : SINCE[id]; return from !== undefined && from <= ERA.year && ERA.year < (g ? g[1] : 9999); };
 export const then = (id: string) => { const t = !ERA ? undefined : id === 'battery' && AQUARIUM ? { name: 'New York Aquarium' } : THEN[id]; return t && !(id === 'boro-hall' && ERA!.year > 1897) ? t : {}; };
