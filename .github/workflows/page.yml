@@ -37,6 +37,7 @@ jobs:
         run: |
           domain=$(cat public/CNAME)
           cd site
+          git diff --cached --quiet && { echo "The page is the same as the published one"; exit 0; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -q -m "Deploy ${GITHUB_SHA::7} at $domain"
