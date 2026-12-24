@@ -66,7 +66,13 @@ function settled(x: number, y: number) {
   return Math.max(0, s);
 }
 // ------------------------------------------------------------- the old towns
-const homes = VILLAGE.map((v) => ({ v, deep: (v.deep ?? 90) + 25, heart: world([v.heart ?? v.raised.find((r) => r.what !== 'hall')?.at ?? v.streets[0].pts[v.streets[0].pts.length >> 1]])[0], streets: v.streets.map((s) => { const b = boxed(curve(world(s.pts))); return { ...s, ...b, line: b.pts }; }) }));
+/** the stretch of a country road that a village stands on */
+const along = (pts: Pt[]): Pt[] => {
+  const at = (r: Pt[], p: Pt) => r.reduce((b, q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); return d < b.d ? { i, d } : b; }, { i: 0, d: 1e9 }), off = (r: Pt[]) => pts.reduce((a, p) => a + at(r, p).d, 0) / pts.length / M;
+  const r = roads.map((q) => q.pts).sort((a, b) => off(a) - off(b))[0]; if (!r || off(r) > 60) return curve(pts);
+  const a = at(r, pts[0]).i, b = at(r, pts[pts.length - 1]).i; return Math.abs(a - b) < 2 ? curve(pts) : a < b ? r.slice(a, b + 1) : r.slice(b, a + 1).reverse();
+};
+const homes = VILLAGE.map((v) => ({ v, deep: (v.deep ?? 90) + 25, heart: world([v.heart ?? v.raised.find((r) => r.what !== 'hall')?.at ?? v.streets[0].pts[v.streets[0].pts.length >> 1]])[0], streets: v.streets.map((s) => { const b = boxed(s.road ? along(world(s.pts)) : curve(world(s.pts))); return { ...s, ...b, line: b.pts }; }) }));
 const offLine = (p: Pt, line: Pt[]) => { let d = 1e9; for (let i = 0; i + 1 < line.length; i++) { const a = line[i], b = line[i + 1], x = b[0] - a[0], y = b[1] - a[1], u = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1))); d = Math.min(d, Math.hypot(a[0] + x * u - p[0], a[1] + y * u - p[1]) / M); } return d; };
 /** Is it a village's own ground, or within `more` metres of it? */
 const inVillage = (p: Pt, more = 0) => homes.some((h) => h.streets.some((s) => s.every && p[0] > s.box[0] - (h.deep + more) * M && p[0] < s.box[2] + (h.deep + more) * M && p[1] > s.box[1] - (h.deep + more) * M && p[1] < s.box[3] + (h.deep + more) * M && offLine(p, s.line) < h.deep + more));
@@ -356,6 +362,8 @@ function villageHouses(taken: Taken, add: (b: Building) => void) {
 }
 /** Past the villages' own lots, on ground baked for their sake alone: it gets no more trees up close than it had from afar. */
 export const offVillage = (x: number, y: number) => homes.length > 0 && !inVillage([x, y], 45) && !CLOSE[ERA!.id].some((b) => x > lonToX(b.west) && x < lonToX(b.east) && y > latToY(b.north) && y < latToY(b.south));
+/** in or by a village baked close up: few kinds of tree and no great stones, to be quick to draw */
+export const byHomes = (x: number, y: number) => homes.length > 0 && !CLOSE[ERA!.id].some((b) => x > lonToX(b.west) && x < lonToX(b.east) && y > latToY(b.north) && y < latToY(b.south)) && inVillage([x, y], 400);
 /** outside what was baked at z13 and z14 before */
 export const beyondWide = (x: number, y: number) => !!ERA && !(x > lonToX(WIDE.west) && x < lonToX(WIDE.east) && y > latToY(WIDE.north) && y < latToY(WIDE.south));
 /** Rows of houses along the streets of the towns, farms along the roads between them, sheds on the piers. */

@@ -642,7 +642,7 @@ const manifest: MapManifest = {
   version: t0, center: [lonToX(CENTER.lon), latToY(CENTER.lat)], minLevel: MIN_LEVEL, maxLevel: MAX_LEVEL, tiles: tileIds, models, vertexBytes: vOff, nodes, labels,
   transit: { routes: transit.network.routes, stations: stationData, segments: transit.network.segments, before: transit.network.before },
   bases: BASES.map((q) => ({ model: protoIndex[q.name], top: q.top, ...(q.name.startsWith('lot-') ? { lot: true } : {}) })), trades: Object.fromEntries(Object.entries(VENUE_STYLE).map(([k, v]) => [k, { color: v.color, front: protoIndex[v.front] }])),
-  tenants, moorings, tall, runways: strips, cards: content.cards, hoods: content.hoods.map(({ name, x, y, blurb, facts, borough }) => ({ name, x, y, blurb, facts, borough })), entrances,
+  tenants, moorings, tall, runways: strips, cards: content.cards, hoods: content.hoods.map(({ name, x, y, blurb, facts, borough, town, links }) => ({ name, x, y, blurb, facts, borough, town, links })), entrances,
 };
 writeFileSync(`${OUT}/map.json`, JSON.stringify(manifest));
 // `hold` leaves the new set where it is, to look over or swap in by hand

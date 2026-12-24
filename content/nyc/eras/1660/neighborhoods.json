@@ -11,15 +11,6 @@
   ]
  },
  {
-  "name": "Breuckelen",
-  "borough": "Brooklyn",
-  "rank": 1,
-  "lon": -73.984,
-  "lat": 40.69,
-  "blurb": "One of the Dutch farming villages across the river, chartered in 1646 and named for a town near Utrecht.",
-  "facts": []
- },
- {
   "name": "Noten Eylandt",
   "borough": "Manhattan",
   "rank": 2,
@@ -49,12 +40,333 @@
   "facts": []
  },
  {
+  "name": "Breuckelen",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.9865,
+  "lat": 40.6905,
+  "blurb": "A farm village on the road from Flatbush to the ferry. It got its own magistrates in 1646. In 1660 its church had 31 families and met in a barn.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Stiles, History of Kings County, vol. 1 (1884)",
+    "source": "Stiles",
+    "url": "https://archive.org/details/cu31924088998046"
+   },
+   {
+    "title": "Danckaerts, Journal (1679-80)",
+    "source": "Danckaerts",
+    "url": "https://archive.org/details/journalofjasper00danc"
+   },
+   {
+    "title": "New York census by county, 1698-1771 (from O’Callaghan)",
+    "source": "New York census by county",
+    "url": "https://alansinger.net/wp-content/uploads/2020/01/1698-1771.new-york-co.-census.pdf"
+   }
+  ]
+ },
+ {
+  "name": "Midwout",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.9592,
+  "lat": 40.65,
+  "blurb": "The market town and court seat of the Dutch farm villages. Stuyvesant had it fenced with a palisade in 1656. Its wooden church was built in the shape of a cross.",
+  "facts": [
+   "The village had three parts: Steenraap in the north, Dorp in the middle, Rustenburgh in the south.",
+   "Slavery ended in New York State in 1827."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Flatbush",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flatbush"
+   },
+   {
+    "title": "Strong, History of the Town of Flatbush (1842)",
+    "source": "Strong",
+    "url": "https://archive.org/details/historyoftownoff00stro"
+   },
+   {
+    "title": "Wikipedia, Flatbush Reformed Dutch Church Complex",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flatbush_Reformed_Dutch_Church_Complex"
+   }
+  ]
+ },
+ {
+  "name": "Nieuw Amersfoort",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.93694,
+  "lat": 40.62389,
+  "blurb": "One of the oldest Dutch farm settlements on Long Island, begun in 1636. It had no church building yet. The first one went up in 1663.",
+  "facts": [],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Flatlands, Brooklyn",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flatlands,_Brooklyn"
+   },
+   {
+    "title": "Stiles, History of Kings County, vol. 1 (1884)",
+    "source": "Stiles",
+    "url": "https://archive.org/details/cu31924088998046"
+   },
+   {
+    "title": "Wikipedia, Flatlands Dutch Reformed Church",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flatlands_Dutch_Reformed_Church"
+   }
+  ]
+ },
+ {
+  "name": "Nieuw Utrecht",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -74.004,
+  "lat": 40.6103,
+  "blurb": "A new village of eleven good houses and a blockhouse behind a palisade. It got its charter the next year.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Stiles, History of Kings County, vol. 1 (1884)",
+    "source": "Stiles",
+    "url": "https://archive.org/details/cu31924088998046"
+   },
+   {
+    "title": "Wikipedia, New Utrecht, Brooklyn",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_Utrecht,_Brooklyn"
+   },
+   {
+    "title": "Clio, New Utrecht Reformed Dutch Church Cemetery",
+    "source": "Clio",
+    "url": "https://theclio.com/entry/148392"
+   }
+  ]
+ },
+ {
+  "name": "Gravesend",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.9743,
+  "lat": 40.5955,
+  "blurb": "An English town in Dutch country, founded in 1645 under Lady Deborah Moody. It was a neat square with a palisade around it. You can still see the square in the streets.",
+  "facts": [],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Gravesend, Brooklyn",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Gravesend,_Brooklyn"
+   },
+   {
+    "title": "Stiles, History of Kings County, vol. 1 (1884)",
+    "source": "Stiles",
+    "url": "https://archive.org/details/cu31924088998046"
+   },
+   {
+    "title": "Boroughs of New York City, worldstatesmen.org",
+    "source": "Boroughs of New York City",
+    "url": "https://www.worldstatesmen.org/US_NYBOROUGHS.html"
+   }
+  ]
+ },
+ {
   "name": "Boswijck",
   "borough": "Brooklyn",
   "rank": 3,
-  "lon": -73.933,
-  "lat": 40.701,
-  "blurb": "Bushwick, chartered by Stuyvesant in 1661.",
-  "facts": []
+  "lon": -73.9405,
+  "lat": 40.7143,
+  "blurb": "Brand new. In February 1660 a place was picked for fourteen Frenchmen and an interpreter, and 22 house lots were laid out. Stuyvesant named it Boswijck, town of woods, in March 1661.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Stiles, History of Kings County, vol. 1 (1884)",
+    "source": "Stiles",
+    "url": "https://archive.org/details/cu31924088998046"
+   },
+   {
+    "title": "New York census by county, 1698-1771 (from O’Callaghan)",
+    "source": "New York census by county",
+    "url": "https://alansinger.net/wp-content/uploads/2020/01/1698-1771.new-york-co.-census.pdf"
+   }
+  ]
+ },
+ {
+  "name": "Vlissingen",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.83,
+  "lat": 40.763,
+  "blurb": "An English town with a Dutch charter from 1645, on the east bank of Flushing Creek. In 1657 its people signed the Flushing Remonstrance, a protest for religious freedom.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Flushing, Queens",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flushing,_Queens"
+   },
+   {
+    "title": "History of Queens County (1882)",
+    "source": "History of Queens County (1882)",
+    "url": "https://archive.org/details/historyofqueensc00unse"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   }
+  ]
+ },
+ {
+  "name": "Middelburg",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.8779,
+  "lat": 40.7388,
+  "blurb": "An English village under Dutch rule, settled in 1652. The town had built a house here for its minister.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Riker, Annals of Newtown (1852)",
+    "source": "Riker",
+    "url": "https://archive.org/details/annalsofnewtowni00rike"
+   },
+   {
+    "title": "Wikipedia, Elmhurst, Queens",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Elmhurst,_Queens"
+   }
+  ]
+ },
+ {
+  "name": "Rustdorp",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.7985,
+  "lat": 40.7037,
+  "blurb": "A new English village. Stuyvesant’s grant of 1656 called it Rustdorp, or rest-town.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Jamaica, Queens",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Jamaica,_Queens"
+   },
+   {
+    "title": "History of Queens County (1882)",
+    "source": "History of Queens County (1882)",
+    "url": "https://archive.org/details/historyofqueensc00unse"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   }
+  ]
+ },
+ {
+  "name": "Oostdorp",
+  "borough": "Bronx",
+  "rank": 3,
+  "lon": -73.84324,
+  "lat": 40.84124,
+  "blurb": "An English village on land the Dutch claimed. The settlers called it Westchester; the Dutch called it Oostdorp, east village. In 1656 Stuyvesant ordered them out.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Westchester Square, Bronx",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Westchester_Square,_Bronx"
+   },
+   {
+    "title": "Bolton, History of Westchester, vol. 2",
+    "source": "Bolton",
+    "url": "https://archive.org/details/historyofseveral02bo"
+   },
+   {
+    "title": "New York City Cemetery Project, Westchester Square",
+    "source": "New York City Cemetery Project",
+    "url": "https://nycemetery.wordpress.com/2021/01/18/st-peters-church-cemetery-friends-cemetery-westchester-square/"
+   }
+  ]
+ },
+ {
+  "name": "Nieuw Haarlem",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.9365,
+  "lat": 40.8008,
+  "blurb": "A new farm village at the far end of Manhattan, ordered by Stuyvesant in 1658. It had no church yet. Enslaved Africans did much of the heavy farm work.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Pierce, New Harlem Past and Present (1903)",
+    "source": "Pierce",
+    "url": "https://archive.org/details/newharlempastpre01pier"
+   },
+   {
+    "title": "Wikipedia, History of Harlem",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/History_of_Harlem"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   }
+  ]
+ },
+ {
+  "name": "Stuyvesant’s Bouwerij",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -73.9871,
+  "lat": 40.7304,
+  "blurb": "Peter Stuyvesant’s farm, or bouwerij, bought in 1651. By 1660 he had built a family chapel here. A small settlement grew up around it.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, St. Mark’s Church in-the-Bowery",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/St._Mark's_Church_in-the-Bowery"
+   },
+   {
+    "title": "Ephemeral New York, Bowery Village",
+    "source": "Ephemeral New York",
+    "url": "https://ephemeralnewyork.wordpress.com/2017/10/09/stand-here-and-feel-the-ghosts-of-bowery-village/"
+   }
+  ]
  }
 ]

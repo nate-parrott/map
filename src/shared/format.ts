@@ -79,7 +79,7 @@ export type RouteData = { id: string; name: string; color: string; mode: 'subway
 export type SegmentData = { a: string; b: string; t: number; routes: string[]; pts: number[] };
 export type StationData = { id: string; name: string; x: number; y: number; kind: StationKind; routes: string[]; stops: string[]; node: number };
 export type TransitData = { routes: RouteData[]; stations: StationData[]; segments: SegmentData[]; before: Record<string, string> };
-export type HoodData = { name: string; x: number; y: number; blurb: string; facts: string[]; borough: string };
+export type HoodData = { name: string; x: number; y: number; blurb: string; facts: string[]; borough: string; /** in an earlier year: a town of its own, and what its card rests on */ town?: true; links?: Link[] };
 /** Open water a small boat can wander in: centre, reach (world units), birth zoom. */
 export type Mooring = [x: number, y: number, reach: number, birth: number];
 export type Runway = { x0: number; y0: number; x1: number; y1: number; airport: string };

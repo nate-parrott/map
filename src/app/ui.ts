@@ -291,7 +291,8 @@ export class Ui {
     let body = `<p>${esc(h.blurb)}</p>`;
     for (const f of h.facts) body += `<p class="fact">${esc(f)}</p>`;
     if (inside.length) body += `<ul class="near">${inside.map((q) => `<li data-node="${esc(q.n.data.id)}"><b>${esc(q.n.data.name)}</b><i>${esc(q.n.data.kind === 'landmark' ? 'Landmark' : q.n.data.venue ? tradeName(q.n.data.venue) : '')}</i></li>`).join('')}</ul>`;
-    this.show(`Neighborhood · ${h.borough}`, h.name, body, null, null);
+    if (h.links?.length) body += `<ul class="links">${h.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(l.title)}</b><span>${esc(l.source)}</span></a></li>`).join('')}</ul>`;
+    this.show(`${h.town ? 'Town' : 'Neighborhood'} · ${h.borough}`, h.name, body, null, null);
     this.dirty();
   }
   private showArea(l: LabelData) { this.deselect(); this.show(l.kind === 'park' ? 'Park' : 'Neighborhood', l.text, this.around(l.x, l.y), null, null); this.dirty(); }

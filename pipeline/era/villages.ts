@@ -2,8 +2,8 @@
 // church and roughly how many houses it had; the houses themselves are made up, one to a lot, with its strip of land behind.
 import { ERA } from '../city.ts';
 import type { Pt } from '../osm.ts';
+import { EARTH_CIRCUMFERENCE, latToY, lonToX } from '../../src/shared/geo.ts';
 
-type Around = { west: number; south: number; east: number; north: number };
 type Street = {
   pts: Pt[]; name?: string; from?: number; to?: number;
   /** already drawn, as one of the country roads (since this year) */
@@ -46,8 +46,8 @@ const ALL: Village[] = [
   {
     id: 'flatlands', from: 1636, to: 1896, deep: 110, close: [1660, 1776, 1865],
     streets: [
-      { road: 1700, every: 60, name: 'King’s Highway', pts: [[-73.9327, 40.6291], [-73.9324, 40.6275], [-73.9326, 40.6264], [-73.9342, 40.6248], [-73.9352, 40.6241], [-73.9360, 40.6229], [-73.9375, 40.6222], [-73.9401, 40.6211]] },
-      { every: 85, name: 'Road to the bay', pts: [[-73.9383, 40.6240], [-73.9370, 40.6228], [-73.9353, 40.6212], [-73.9329, 40.6190]] },
+      { road: 1700, every: 48, name: 'King’s Highway', pts: [[-73.9327, 40.6291], [-73.9324, 40.6275], [-73.9326, 40.6264], [-73.9342, 40.6248], [-73.9352, 40.6241], [-73.9360, 40.6229], [-73.9375, 40.6222], [-73.9401, 40.6211]] },
+      { every: 66, name: 'Road to the bay', pts: [[-73.9383, 40.6240], [-73.9370, 40.6228], [-73.9353, 40.6212], [-73.9329, 40.6190]] },
     ],
     raised: [{ what: 'octagon', at: [-73.9366, 40.6238], front: 160, from: 1663, to: 1794 }, { what: 'church', at: [-73.9366, 40.6238], front: 160, from: 1794 }],
     ground: [{ kind: 'cemetery', from: 1663, pts: [[-73.9370, 40.6245], [-73.9360, 40.6246], [-73.9357, 40.6241], [-73.9366, 40.6236]] }],
@@ -77,7 +77,7 @@ const ALL: Village[] = [
       { every: 46, name: 'Woodpoint Road', pts: [[-73.9398, 40.7196], [-73.9405, 40.7187], [-73.9418, 40.7170], [-73.9421, 40.7161], [-73.9422, 40.7149], [-73.9416, 40.7137], [-73.9400, 40.7112]] },
       { road: true, every: 80, from: 1700, name: 'Road to Newtown', pts: [[-73.9422, 40.7150], [-73.9399, 40.7158], [-73.9364, 40.7167]] },
     ],
-    raised: [{ what: 'octagon', at: [-73.9413, 40.7164], front: 250, from: 1711, to: 1829 }, { what: 'church', at: [-73.9413, 40.7164], front: 250, from: 1829 }],
+    raised: [{ what: 'octagon', at: [-73.9413, 40.7164], front: 250, from: 1711, to: 1840 }, { what: 'church', at: [-73.9413, 40.7164], front: 250, from: 1840 }],
     ground: [{ kind: 'cemetery', from: 1711, pts: [[-73.9408, 40.7167], [-73.9400, 40.7166], [-73.9402, 40.7161], [-73.9409, 40.7161]] }],
   },
   // ---- Queens
@@ -119,7 +119,7 @@ const ALL: Village[] = [
     raised: [{ what: 'church', at: [-73.9294, 40.7729], front: 90 }],
   },
   {
-    id: 'hunters-point', from: 1853, to: 1870, deep: 50, close: [1865],
+    id: 'hunters-point', from: 1853, to: 1870, deep: 50,
     streets: [
       { every: 30, name: 'Vernon Avenue', pts: [[-73.9547, 40.7406], [-73.9542, 40.7417], [-73.9541, 40.7427], [-73.9525, 40.7475]] },
       { every: 34, name: 'Borden Avenue', pts: [[-73.9600, 40.7424], [-73.9574, 40.7417], [-73.9546, 40.7414], [-73.9521, 40.7409]] },
@@ -127,7 +127,7 @@ const ALL: Village[] = [
     ],
   },
   {
-    id: 'ravenswood', from: 1814, to: 1870, deep: 90, close: [1865],
+    id: 'ravenswood', from: 1814, to: 1870, deep: 90,
     streets: [{ every: 85, name: 'Vernon Avenue', pts: [[-73.9397, 40.7664], [-73.9411, 40.7642], [-73.9424, 40.7621], [-73.9440, 40.7596], [-73.9479, 40.7559]] }],
   },
   // ---- The Bronx, Westchester County until 1874 and 1895
@@ -141,21 +141,21 @@ const ALL: Village[] = [
     ground: [{ kind: 'cemetery', from: 1700, pts: [[-73.8452, 40.8379], [-73.8461, 40.8386], [-73.8469, 40.8380], [-73.8460, 40.8374]] }],
   },
   {
-    id: 'kingsbridge', from: 1693, to: 1874, deep: 80, close: [1865],
+    id: 'kingsbridge', from: 1693, to: 1874, deep: 80,
     streets: [
       { every: 75, name: 'Post Road', pts: [[-73.9097, 40.8748], [-73.9078, 40.8763], [-73.9058, 40.8774], [-73.9036, 40.8806], [-73.9018, 40.8831]] },
       { every: 90, name: 'Road to Boston', pts: [[-73.9048, 40.8789], [-73.9035, 40.8784], [-73.9014, 40.8797]] },
     ],
   },
   {
-    id: 'fordham', from: 1671, to: 1874, deep: 90, close: [1865],
+    id: 'fordham', from: 1671, to: 1874, deep: 90,
     streets: [
       { every: 95, name: 'Kingsbridge Road', pts: [[-73.8974, 40.8675], [-73.8938, 40.8659], [-73.8941, 40.8627], [-73.8923, 40.8619], [-73.8908, 40.8614]] },
       { every: 60, from: 1841, name: 'Railroad Avenue', pts: [[-73.8908, 40.8614], [-73.8925, 40.8606], [-73.8944, 40.8581]] },
     ],
   },
   {
-    id: 'eastchester', from: 1664, to: 1895, deep: 90, close: [1865],
+    id: 'eastchester', from: 1664, to: 1895, deep: 90,
     streets: [{ road: true, every: 75, name: 'Boston Post Road', pts: [[-73.8285, 40.8858], [-73.8272, 40.8880], [-73.8272, 40.8908], [-73.8262, 40.8925]] }],
     raised: [{ what: 'meeting', at: [-73.8256, 40.8929], front: 230, from: 1700, to: 1787 }, { what: 'church', at: [-73.8256, 40.8929], front: 230, from: 1787 }],
     ground: [{ kind: 'cemetery', from: 1704, pts: [[-73.8255, 40.8934], [-73.8244, 40.8932], [-73.8246, 40.8925], [-73.8255, 40.8926]] }],
@@ -170,7 +170,7 @@ const ALL: Village[] = [
     ],
   },
   {
-    id: 'mott-haven', from: 1850, to: 1874, deep: 45, close: [1865],
+    id: 'mott-haven', from: 1850, to: 1874, deep: 45,
     streets: [
       { every: 32, name: 'Third Avenue', pts: [[-73.9311, 40.8083], [-73.9293, 40.8096], [-73.9265, 40.8114], [-73.9247, 40.8124], [-73.9214, 40.8141]] },
       { every: 40, name: '138th Street', pts: [[-73.9314, 40.8136], [-73.9290, 40.8123], [-73.9270, 40.8109], [-73.9229, 40.8091]] },
@@ -196,7 +196,7 @@ const ALL: Village[] = [
     ],
   },
   {
-    id: 'stapleton', from: 1836, to: 1898, deep: 45, close: [1865],
+    id: 'stapleton', from: 1836, to: 1898, deep: 45,
     streets: [
       { every: 32, name: 'Bay Street', pts: [[-74.0764, 40.6313], [-74.0766, 40.6291], [-74.0757, 40.6267], [-74.0746, 40.6248]] },
       { every: 36, name: 'Canal Street', pts: [[-74.0741, 40.6268], [-74.0756, 40.6267], [-74.0784, 40.6264], [-74.0802, 40.6244]] },
@@ -204,7 +204,7 @@ const ALL: Village[] = [
     ],
   },
   {
-    id: 'new-brighton', from: 1835, to: 1898, deep: 70, close: [1865],
+    id: 'new-brighton', from: 1835, to: 1898, deep: 70,
     streets: [
       { every: 56, name: 'Richmond Terrace', pts: [[-74.0943, 40.6451], [-74.0900, 40.6462], [-74.0864, 40.6482], [-74.0837, 40.6480], [-74.0808, 40.6473], [-74.0783, 40.6462]] },
       { every: 46, name: 'Jersey Street', pts: [[-74.0892, 40.6470], [-74.0875, 40.6451], [-74.0865, 40.6432]] },
@@ -232,11 +232,11 @@ const ALL: Village[] = [
     streets: [{ every: 62, name: 'Bowery Lane', pts: [[-73.9913, 40.7276], [-73.9907, 40.7299], [-73.9905, 40.7314]] }, { every: 70, name: 'Stuyvesant’s Lane', pts: [[-73.9900, 40.7291], [-73.9870, 40.7303]] }],
   },
   {
-    id: 'bloomingdale', from: 1703, to: 1870, deep: 90, close: [1865],
+    id: 'bloomingdale', from: 1703, to: 1870, deep: 90,
     streets: [{ road: true, every: 110, pts: [[-73.9790, 40.7790], [-73.9735, 40.7910], [-73.9690, 40.8010]] }],
   },
   {
-    id: 'yorkville', from: 1834, to: 1870, deep: 40, close: [1865],
+    id: 'yorkville', from: 1834, to: 1870, deep: 40,
     streets: [
       { every: 26, name: 'Third Avenue', pts: [[-73.9572, 40.7744], [-73.9525, 40.7808], [-73.9511, 40.7827]] },
       { every: 34, name: '86th Street', pts: [[-73.9587, 40.7808], [-73.9513, 40.7777], [-73.9471, 40.7759]] },
@@ -244,7 +244,7 @@ const ALL: Village[] = [
     ],
   },
   {
-    id: 'manhattanville', from: 1806, to: 1870, deep: 45, close: [1865],
+    id: 'manhattanville', from: 1806, to: 1870, deep: 45,
     streets: [
       { every: 34, name: 'Manhattan Street', pts: [[-73.9603, 40.8178], [-73.9584, 40.8158], [-73.9569, 40.8141], [-73.9551, 40.8120]] },
       { every: 40, name: 'Bloomingdale Road', pts: [[-73.9578, 40.8145], [-73.9566, 40.8158], [-73.9556, 40.8174]] },
@@ -253,15 +253,16 @@ const ALL: Village[] = [
     raised: [{ what: 'church', at: [-73.9572, 40.8151], front: 135, from: 1826 }],
   },
   {
-    id: 'carmansville', from: 1840, to: 1870, deep: 50, close: [1865],
+    id: 'carmansville', from: 1840, to: 1870, deep: 50,
     streets: [
       { every: 40, name: 'Tenth Avenue', pts: [[-73.9462, 40.8272], [-73.9440, 40.8302], [-73.9423, 40.8326]] },
       { every: 40, name: '152nd Street', pts: [[-73.9493, 40.8317], [-73.9456, 40.8302], [-73.9425, 40.8289]] },
     ],
   },
 ];
-export const VILLAGE = ERA && ERA.year < 1900 ? ALL.filter(here).map((v) => ({ ...v, streets: v.streets.filter(here).map((s) => ({ ...s, road: s.road === true || (s.road ?? 9999) <= ERA!.year })), raised: (v.raised ?? []).filter(here), ground: (v.ground ?? []).filter(here) })) : [];
+export const VILLAGE = ERA && ERA.year < 1900 ? ALL.filter(here).map((v) => ({ ...v, streets: v.streets.filter(here).map((s) => ({ ...s, road: s.road === true || Number(s.road || 9999) <= ERA!.year })), raised: (v.raised ?? []).filter(here), ground: (v.ground ?? []).filter(here) })) : [];
 
-const around = (v: Village, m: number): Around => { const p = v.streets.flatMap((s) => s.pts), lon = p.map((q) => q[0]), lat = p.map((q) => q[1]), k = m / 111000; return { west: Math.min(...lon) - k / 0.76, south: Math.min(...lat) - k, east: Math.max(...lon) + k / 0.76, north: Math.max(...lat) + k }; };
-/** Around each: what is baked at z13 and z14, and at z15 and on. */
-export const villageWide = VILLAGE.map((v) => around(v, 150)), villageClose = VILLAGE.filter((v) => v.close?.includes(ERA!.year)).map((v) => around(v, 60));
+const spots = (vs: Village[]): Pt[] => vs.flatMap((v) => v.streets.flatMap((s) => s.pts.flatMap((a, i) => { const b = s.pts[i + 1]; if (!b) return [a]; const n = Math.ceil(Math.hypot((b[0] - a[0]) * 84400, (b[1] - a[1]) * 111000) / 40); return Array.from({ length: n }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n] as Pt); }))).map(([lon, lat]) => [lonToX(lon), latToY(lat)]);
+const wide = spots(VILLAGE), close = spots(VILLAGE.filter((v) => v.close?.includes(ERA!.year))), M = 1 / (EARTH_CIRCUMFERENCE * Math.cos((40.72 * Math.PI) / 180));
+/** Is this rectangle by a village: one baked close up (for z15 and on), or any (for z13 and z14)? */
+export const byVillage = (x0: number, y0: number, x1: number, y1: number, up: boolean) => { const m = (up ? 70 : 150) * M; return (up ? close : wide).some(([x, y]) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m); };

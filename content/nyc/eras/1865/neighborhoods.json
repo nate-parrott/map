@@ -38,24 +38,6 @@
   "facts": []
  },
  {
-  "name": "Bloomingdale",
-  "borough": "Manhattan",
-  "rank": 2,
-  "lon": -73.976,
-  "lat": 40.79,
-  "blurb": "Country houses, orphanages and market gardens on the Upper West Side.",
-  "facts": []
- },
- {
-  "name": "Harlem",
-  "borough": "Manhattan",
-  "rank": 2,
-  "lon": -73.938,
-  "lat": 40.804,
-  "blurb": "Still a village, reached by horsecar, steamboat or the New York and Harlem Railroad.",
-  "facts": []
- },
- {
   "name": "Williamsburgh",
   "borough": "Brooklyn",
   "rank": 2,
@@ -72,5 +54,710 @@
   "lat": 40.743,
   "blurb": "Pleasure grounds by the river, where some of the first organized baseball games were played in the 1840s.",
   "facts": []
+ },
+ {
+  "name": "Flatbush",
+  "borough": "Brooklyn",
+  "rank": 2,
+  "lon": -73.9592,
+  "lat": 40.65,
+  "blurb": "Still a farm town with its own government, down the road from the city of Brooklyn. It joined Brooklyn in 1894. The stone church, built in 1793-98, still stands.",
+  "facts": [
+   "The village had three parts: Steenraap in the north, Dorp in the middle, Rustenburgh in the south.",
+   "Slavery ended in New York State in 1827."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Flatbush",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flatbush"
+   },
+   {
+    "title": "Strong, History of the Town of Flatbush (1842)",
+    "source": "Strong",
+    "url": "https://archive.org/details/historyoftownoff00stro"
+   },
+   {
+    "title": "Wikipedia, Flatbush Reformed Dutch Church Complex",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flatbush_Reformed_Dutch_Church_Complex"
+   }
+  ]
+ },
+ {
+  "name": "Flatlands",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.93694,
+  "lat": 40.62389,
+  "blurb": "Still a small farm town. The church, built in 1848, stands today. Flatlands joined Brooklyn in 1896, the last of the old towns to do so.",
+  "facts": [],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Flatlands, Brooklyn",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flatlands,_Brooklyn"
+   },
+   {
+    "title": "Stiles, History of Kings County, vol. 1 (1884)",
+    "source": "Stiles",
+    "url": "https://archive.org/details/cu31924088998046"
+   },
+   {
+    "title": "Wikipedia, Flatlands Dutch Reformed Church",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flatlands_Dutch_Reformed_Church"
+   }
+  ]
+ },
+ {
+  "name": "New Utrecht",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -74.004,
+  "lat": 40.6103,
+  "blurb": "Still a separate farm town. Its church of 1828 was built with stones from the first one. The town joined Brooklyn in 1894.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Stiles, History of Kings County, vol. 1 (1884)",
+    "source": "Stiles",
+    "url": "https://archive.org/details/cu31924088998046"
+   },
+   {
+    "title": "Wikipedia, New Utrecht, Brooklyn",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_Utrecht,_Brooklyn"
+   },
+   {
+    "title": "Clio, New Utrecht Reformed Dutch Church Cemetery",
+    "source": "Clio",
+    "url": "https://theclio.com/entry/148392"
+   }
+  ]
+ },
+ {
+  "name": "Gravesend",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.9743,
+  "lat": 40.5955,
+  "blurb": "A farm town that also owned Coney Island. It joined Brooklyn in 1894. The village square is still there in the streets.",
+  "facts": [],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Gravesend, Brooklyn",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Gravesend,_Brooklyn"
+   },
+   {
+    "title": "Stiles, History of Kings County, vol. 1 (1884)",
+    "source": "Stiles",
+    "url": "https://archive.org/details/cu31924088998046"
+   },
+   {
+    "title": "Boroughs of New York City, worldstatesmen.org",
+    "source": "Boroughs of New York City",
+    "url": "https://www.worldstatesmen.org/US_NYBOROUGHS.html"
+   }
+  ]
+ },
+ {
+  "name": "Bushwick",
+  "borough": "Brooklyn",
+  "rank": 3,
+  "lon": -73.9405,
+  "lat": 40.7143,
+  "blurb": "The old green, already inside the city of Brooklyn since 1855. The haystack church had been taken down in 1840.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Stiles, History of Kings County, vol. 1 (1884)",
+    "source": "Stiles",
+    "url": "https://archive.org/details/cu31924088998046"
+   },
+   {
+    "title": "New York census by county, 1698-1771 (from O’Callaghan)",
+    "source": "New York census by county",
+    "url": "https://alansinger.net/wp-content/uploads/2020/01/1698-1771.new-york-co.-census.pdf"
+   }
+  ]
+ },
+ {
+  "name": "Flushing",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.83,
+  "lat": 40.763,
+  "blurb": "A town of 3,488 people by the 1860 gazetteer, with trains to the city. Many had business in New York. It joined the city in 1898.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Flushing, Queens",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flushing,_Queens"
+   },
+   {
+    "title": "History of Queens County (1882)",
+    "source": "History of Queens County (1882)",
+    "url": "https://archive.org/details/historyofqueensc00unse"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   }
+  ]
+ },
+ {
+  "name": "Newtown",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.8779,
+  "lat": 40.7388,
+  "blurb": "The seat of a big farm town that was losing its shore to new villages like Astoria. In the late 1890s it was renamed Elmhurst.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Riker, Annals of Newtown (1852)",
+    "source": "Riker",
+    "url": "https://archive.org/details/annalsofnewtowni00rike"
+   },
+   {
+    "title": "Wikipedia, Elmhurst, Queens",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Elmhurst,_Queens"
+   }
+  ]
+ },
+ {
+  "name": "Jamaica",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.7985,
+  "lat": 40.7037,
+  "blurb": "A busy country town with six churches, two newspapers and 2,817 people by the 1860 gazetteer. It had been a village by law since 1814.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Jamaica, Queens",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Jamaica,_Queens"
+   },
+   {
+    "title": "History of Queens County (1882)",
+    "source": "History of Queens County (1882)",
+    "url": "https://archive.org/details/historyofqueensc00unse"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   }
+  ]
+ },
+ {
+  "name": "Astoria",
+  "borough": "Queens",
+  "rank": 2,
+  "lon": -73.933,
+  "lat": 40.772,
+  "blurb": "A river village known for its flower gardens and factories, with five churches. Stephen Halsey built it up in the 1830s at a place called Hallett’s Cove. It was named for the fur trader John Jacob Astor.",
+  "facts": [
+   "Joined Long Island City in 1870, then New York City in 1898.",
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "History of Queens County (1882)",
+    "source": "History of Queens County (1882)",
+    "url": "https://archive.org/details/historyofqueensc00unse"
+   },
+   {
+    "title": "Wikipedia, Astoria, Queens",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Astoria,_Queens"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   }
+  ]
+ },
+ {
+  "name": "Ravenswood",
+  "borough": "Queens",
+  "rank": 3,
+  "lon": -73.9425,
+  "lat": 40.7615,
+  "blurb": "A small village on the East River, mostly large, costly houses. The city’s poorhouse farms were here before they moved to the islands in the river.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   },
+   {
+    "title": "Wikipedia, Long Island City",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Long_Island_City"
+   }
+  ]
+ },
+ {
+  "name": "Hunters Point",
+  "borough": "Queens",
+  "rank": 3,
+  "lon": -73.956,
+  "lat": 40.743,
+  "blurb": "A new village of streets marked out on farmland at the mouth of Newtown Creek. It was filling with factories. A steam ferry to New York met the Flushing trains here.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   },
+   {
+    "title": "Wikipedia, Long Island City",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Long_Island_City"
+   }
+  ]
+ },
+ {
+  "name": "Westchester",
+  "borough": "Bronx",
+  "rank": 3,
+  "lon": -73.84324,
+  "lat": 40.84124,
+  "blurb": "A scattered village of about 1,000 people at the head of Westchester Creek. The town joined New York City in 1895.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Westchester Square, Bronx",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Westchester_Square,_Bronx"
+   },
+   {
+    "title": "Bolton, History of Westchester, vol. 2",
+    "source": "Bolton",
+    "url": "https://archive.org/details/historyofseveral02bo"
+   },
+   {
+    "title": "New York City Cemetery Project, Westchester Square",
+    "source": "New York City Cemetery Project",
+    "url": "https://nycemetery.wordpress.com/2021/01/18/st-peters-church-cemetery-friends-cemetery-westchester-square/"
+   }
+  ]
+ },
+ {
+  "name": "Eastchester",
+  "borough": "Bronx",
+  "rank": 3,
+  "lon": -73.8272,
+  "lat": 40.8895,
+  "blurb": "An old farm village. The part inside today’s city joined New York in 1895. St Paul’s Church, just north of the line, is now a national historic site.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Eastchester, New York",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Eastchester,_New_York"
+   },
+   {
+    "title": "National Park Service, Saint Paul’s Church",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/sapa/learn/historyculture/index.htm"
+   }
+  ]
+ },
+ {
+  "name": "Kingsbridge",
+  "borough": "Bronx",
+  "rank": 3,
+  "lon": -73.905,
+  "lat": 40.879,
+  "blurb": "A small village by the old bridge over Spuyten Duyvil Creek. The creek here has since been filled in, and the bridge is said to be buried under the street. It joined New York City in 1874.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Kingsbridge, Bronx",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kingsbridge,_Bronx"
+   },
+   {
+    "title": "The American Cyclopaedia (1879), New York (city)",
+    "source": "The American Cyclopaedia (1879)",
+    "url": "https://en.wikisource.org/wiki/The_American_Cyclop%C3%A6dia_(1879)/New_York_(city)"
+   }
+  ]
+ },
+ {
+  "name": "Fordham",
+  "borough": "Bronx",
+  "rank": 3,
+  "lon": -73.898,
+  "lat": 40.859,
+  "blurb": "A village that grew around its railroad station. The Catholic college beside it, opened in 1841, is now Fordham University. Edgar Allan Poe spent his last years in a cottage here. It joined New York City in 1874.",
+  "facts": [
+   "An earlier Fordham was begun in 1666 near today’s 225th Street and the Harlem River.",
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Fordham, Bronx",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Fordham,_Bronx"
+   },
+   {
+    "title": "Historic Structures, Fordham Manor Reformed Church",
+    "source": "Historic Structures",
+    "url": "https://www.historic-structures.com/ny/bronx/fordham_manor.php"
+   },
+   {
+    "title": "The American Cyclopaedia (1879), New York (city)",
+    "source": "The American Cyclopaedia (1879)",
+    "url": "https://en.wikisource.org/wiki/The_American_Cyclop%C3%A6dia_(1879)/New_York_(city)"
+   }
+  ]
+ },
+ {
+  "name": "Morrisania",
+  "borough": "Bronx",
+  "rank": 3,
+  "lon": -73.904,
+  "lat": 40.832,
+  "blurb": "A railroad village for people who worked in the city. Gouverneur Morris Jr. sold the land for it in 1848. It had 2,587 people by the 1860 gazetteer, and joined New York City in 1874.",
+  "facts": [
+   "Incorporated as a village in 1864.",
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Morrisania, Bronx",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Morrisania,_Bronx"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   },
+   {
+    "title": "The American Cyclopaedia (1879), New York (city)",
+    "source": "The American Cyclopaedia (1879)",
+    "url": "https://en.wikisource.org/wiki/The_American_Cyclop%C3%A6dia_(1879)/New_York_(city)"
+   }
+  ]
+ },
+ {
+  "name": "Mott Haven",
+  "borough": "Bronx",
+  "rank": 3,
+  "lon": -73.926,
+  "lat": 40.81,
+  "blurb": "An iron town across the river from Harlem. Jordan L. Mott bought the land for his iron works in 1849, and the village took his name. It joined New York City in 1874.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Mott Haven, Bronx",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Mott_Haven,_Bronx"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   },
+   {
+    "title": "The American Cyclopaedia (1879), New York (city)",
+    "source": "The American Cyclopaedia (1879)",
+    "url": "https://en.wikisource.org/wiki/The_American_Cyclop%C3%A6dia_(1879)/New_York_(city)"
+   }
+  ]
+ },
+ {
+  "name": "Richmond",
+  "borough": "Staten Island",
+  "rank": 3,
+  "lon": -74.1458,
+  "lat": 40.5713,
+  "blurb": "The county seat, a small village in the middle of the island. The courts sat here. Many of its old buildings are now a museum village.",
+  "facts": [],
+  "town": true,
+  "links": [
+   {
+    "title": "Bayles, History of Richmond County (1887)",
+    "source": "Bayles",
+    "url": "https://archive.org/details/historyofrichmon00bayl"
+   },
+   {
+    "title": "Clute, Annals of Staten Island (1877)",
+    "source": "Clute",
+    "url": "https://archive.org/details/annalsofstatenis00clut"
+   },
+   {
+    "title": "New York census by county, 1698-1771 (from O’Callaghan)",
+    "source": "New York census by county",
+    "url": "https://alansinger.net/wp-content/uploads/2020/01/1698-1771.new-york-co.-census.pdf"
+   }
+  ]
+ },
+ {
+  "name": "Tompkinsville",
+  "borough": "Staten Island",
+  "rank": 3,
+  "lon": -74.0762,
+  "lat": 40.6368,
+  "blurb": "A ferry village begun in 1815 by Daniel Tompkins, later Vice President. Ships stopped at the state quarantine hospital next door until neighbors burned it down in 1858.",
+  "facts": [
+   "Before the village, ships filled their water casks here. It was called the Watering Place.",
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Tompkinsville, Staten Island",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tompkinsville,_Staten_Island"
+   }
+  ]
+ },
+ {
+  "name": "Stapleton",
+  "borough": "Staten Island",
+  "rank": 3,
+  "lon": -74.078,
+  "lat": 40.627,
+  "blurb": "A harbor village with its own ferry, four churches and German breweries. Its streets were laid out in 1832 on land bought from the Vanderbilts. In July 1863 a mob wrecked the homes of Black families on McKeon Street.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Stapleton, Staten Island",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Stapleton,_Staten_Island"
+   },
+   {
+    "title": "Bayles, History of Richmond County (1887)",
+    "source": "Bayles",
+    "url": "https://archive.org/details/historyofrichmon00bayl"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   }
+  ]
+ },
+ {
+  "name": "New Brighton",
+  "borough": "Staten Island",
+  "rank": 3,
+  "lon": -74.093,
+  "lat": 40.643,
+  "blurb": "A resort and suburb on the harbor, with villas and the Pavilion Hotel. Thomas E. Davis began buying the shore for it in 1834. Ferries ran to Manhattan.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, New Brighton, Staten Island",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_Brighton,_Staten_Island"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   }
+  ]
+ },
+ {
+  "name": "Harlem",
+  "borough": "Manhattan",
+  "rank": 2,
+  "lon": -73.9365,
+  "lat": 40.8008,
+  "blurb": "No longer just farms: factories made rubber, candles, beer and carriages, and trains ran to the city. Third Avenue was the main street.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Pierce, New Harlem Past and Present (1903)",
+    "source": "Pierce",
+    "url": "https://archive.org/details/newharlempastpre01pier"
+   },
+   {
+    "title": "Wikipedia, History of Harlem",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/History_of_Harlem"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   }
+  ]
+ },
+ {
+  "name": "Bloomingdale",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -73.968,
+  "lat": 40.801,
+  "blurb": "A village just south of today’s 110th Street, on the Bloomingdale Road. The road became the Boulevard in 1868, and is now Broadway.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Upper West Side",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Upper_West_Side"
+   }
+  ]
+ },
+ {
+  "name": "Yorkville",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -73.956,
+  "lat": 40.7795,
+  "blurb": "A village that grew around the 86th Street railroad station after the 1830s. Many of the people living in the area were Irish and German. Horsecars ran down Second and Third Avenues from 1858.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Yorkville, Manhattan",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Yorkville,_Manhattan"
+   }
+  ]
+ },
+ {
+  "name": "Manhattanville",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -73.956,
+  "lat": 40.816,
+  "blurb": "A village founded in 1806 in the valley at 125th Street. It had a Hudson wharf, a railroad station, a convent, a Catholic college, and works making iron, paint and sugar.",
+  "facts": [
+   "Its first people included slave owners, enslaved people, Quaker abolitionists and free Black abolitionists.",
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Manhattanville, Manhattan",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Manhattanville,_Manhattan"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   }
+  ]
+ },
+ {
+  "name": "Carmansville",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -73.9445,
+  "lat": 40.8302,
+  "blurb": "A small working village started by the builder Richard Carman around 1840. It had a general store, a butcher and a druggist. Rich families had estates close by.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Audubon Park brief history",
+    "source": "Audubon Park brief history",
+    "url": "http://www.audubonparkny.com/AudubonParkBriefHistory.html"
+   },
+   {
+    "title": "The Hatching Cat, Carmansville",
+    "source": "The Hatching Cat",
+    "url": "https://hatchingcatnyc.com/2015/04/03/cows-charged-church-goers-carmansville/"
+   },
+   {
+    "title": "Gothamist, Where Was Carmansville?",
+    "source": "Gothamist",
+    "url": "https://gothamist.com/news/where-was-carmansville"
+   }
+  ]
+ },
+ {
+  "name": "Seneca Village",
+  "borough": "Manhattan",
+  "rank": 3,
+  "lon": -73.9689,
+  "lat": 40.784,
+  "blurb": "Until 1857 a village stood here, founded in 1825 by free Black New Yorkers. It had about 225 people, three churches and two schools. The city took the land and tore it down to make Central Park.",
+  "facts": [
+   "By 1855 a third of the people were Irish.",
+   "More than half of its Black residents owned property in 1850.",
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Seneca Village",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Seneca_Village"
+   }
+  ]
  }
 ]

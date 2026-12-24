@@ -88,5 +88,214 @@
   "lat": 40.743,
   "blurb": "Home port of the German liners.",
   "facts": []
+ },
+ {
+  "name": "Richmond",
+  "borough": "Staten Island",
+  "rank": 3,
+  "lon": -74.1458,
+  "lat": 40.5713,
+  "blurb": "Still a small village with the county courthouse. The courts sat here until 1919, then moved to St George. Staten Island had joined New York City in 1898.",
+  "facts": [],
+  "town": true,
+  "links": [
+   {
+    "title": "Bayles, History of Richmond County (1887)",
+    "source": "Bayles",
+    "url": "https://archive.org/details/historyofrichmon00bayl"
+   },
+   {
+    "title": "Clute, Annals of Staten Island (1877)",
+    "source": "Clute",
+    "url": "https://archive.org/details/annalsofstatenis00clut"
+   },
+   {
+    "title": "New York census by county, 1698-1771 (from O’Callaghan)",
+    "source": "New York census by county",
+    "url": "https://alansinger.net/wp-content/uploads/2020/01/1698-1771.new-york-co.-census.pdf"
+   }
+  ]
+ },
+ {
+  "name": "Little Neck",
+  "borough": "Queens",
+  "rank": 3,
+  "lon": -73.74,
+  "lat": 40.77,
+  "blurb": "A small village by the bay, in the city since 1898 but still far out in the country. Its little hard clams were served in New York’s best restaurants from the 1860s to the 1890s.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Queens Borough, New York City, 1910-1920 (Chamber of Commerce)",
+    "source": "Queens Borough",
+    "url": "https://archive.org/details/queensboroughnew00cham"
+   },
+   {
+    "title": "Wikipedia, Douglaston–Little Neck, Queens",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Douglaston–Little_Neck,_Queens"
+   }
+  ]
+ },
+ {
+  "name": "Queens Village",
+  "borough": "Queens",
+  "rank": 3,
+  "lon": -73.74,
+  "lat": 40.715,
+  "blurb": "A village near the city’s eastern edge, then often just called Queens. It was one of the borough’s larger places without a village government of its own.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Queens Borough, New York City, 1910-1920 (Chamber of Commerce)",
+    "source": "Queens Borough",
+    "url": "https://archive.org/details/queensboroughnew00cham"
+   },
+   {
+    "title": "Wikipedia, Queens Village, Queens",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Queens_Village,_Queens"
+   }
+  ]
+ },
+ {
+  "name": "Hollis",
+  "borough": "Queens",
+  "rank": 3,
+  "lon": -73.76,
+  "lat": 40.71,
+  "blurb": "A village east of Jamaica, in the city since 1898. By 1920 it had about 4,000 people.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Queens Borough, New York City, 1910-1920 (Chamber of Commerce)",
+    "source": "Queens Borough",
+    "url": "https://archive.org/details/queensboroughnew00cham"
+   }
+  ]
+ },
+ {
+  "name": "Springfield",
+  "borough": "Queens",
+  "rank": 3,
+  "lon": -73.77,
+  "lat": 40.66,
+  "blurb": "A farm village settled in 1660. The big change came in the 1920s, when houses replaced the fields and it became Springfield Gardens.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Queens Borough, New York City, 1910-1920 (Chamber of Commerce)",
+    "source": "Queens Borough",
+    "url": "https://archive.org/details/queensboroughnew00cham"
+   },
+   {
+    "title": "Wikipedia, Springfield Gardens, Queens",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Springfield_Gardens,_Queens"
+   }
+  ]
+ },
+ {
+  "name": "Whitestone",
+  "borough": "Queens",
+  "rank": 3,
+  "lon": -73.81,
+  "lat": 40.79,
+  "blurb": "A shore village with its own government until it joined the city in 1898. Rich New Yorkers had built mansions here. The fast growth came in the 1920s.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Queens Borough, New York City, 1910-1920 (Chamber of Commerce)",
+    "source": "Queens Borough",
+    "url": "https://archive.org/details/queensboroughnew00cham"
+   },
+   {
+    "title": "Wikipedia, Whitestone, Queens",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Whitestone,_Queens"
+   }
+  ]
+ },
+ {
+  "name": "College Point",
+  "borough": "Queens",
+  "rank": 3,
+  "lon": -73.835,
+  "lat": 40.785,
+  "blurb": "A factory town of mostly German families on the shore. It grew around Conrad Poppenhusen’s works, begun in 1854. It ran its own affairs until 1898.",
+  "facts": [
+   "The place is approximate: about here."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Queens Borough, New York City, 1910-1920 (Chamber of Commerce)",
+    "source": "Queens Borough",
+    "url": "https://archive.org/details/queensboroughnew00cham"
+   },
+   {
+    "title": "Wikipedia, College Point",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/College_Point"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   }
+  ]
+ },
+ {
+  "name": "Tottenville",
+  "borough": "Staten Island",
+  "rank": 3,
+  "lon": -74.243,
+  "lat": 40.506,
+  "blurb": "The village at the far south end of the city, and the end of the island’s railroad. People here fished for oysters and had built wooden boats.",
+  "facts": [
+   "Named Tottenville in 1869."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, Tottenville, Staten Island",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tottenville,_Staten_Island"
+   }
+  ]
+ },
+ {
+  "name": "City Island",
+  "borough": "Bronx",
+  "rank": 3,
+  "lon": -73.786,
+  "lat": 40.848,
+  "blurb": "A small island village at the city’s edge. Its people voted narrowly to join New York in 1895, in return for a new bridge to the mainland.",
+  "facts": [
+   "In 1761 Benjamin Palmer bought it, hoping to make it a great seaport."
+  ],
+  "town": true,
+  "links": [
+   {
+    "title": "Wikipedia, City Island, Bronx",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/City_Island,_Bronx"
+   }
+  ]
  }
 ]
