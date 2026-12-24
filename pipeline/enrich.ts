@@ -1,7 +1,7 @@
 // Optional extras for cards, fetched once and cached in data/:
 //   npm run enrich   business websites and addresses (OpenStreetMap via Overpass), preview images for links
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { CITY, CONTENT, DATA } from './city.ts';
+import { CITY, CONTENT, DATA, ERA } from './city.ts';
 
 const UA = 'clay-map-bake/1.0 (one-off map build)';
 export const BUSINESSES = `${DATA}/business.json`, IMAGES = 'data/og.json';
@@ -34,7 +34,8 @@ async function businesses() {
 async function images() {
   const have: Record<string, string> = existsSync(IMAGES) ? JSON.parse(readFileSync(IMAGES, 'utf8')) : {};
   const urls = new Set<string>();
-  for (const f of readdirSync(CONTENT).filter((q) => q.endsWith('.json'))) for (const m of readFileSync(`${CONTENT}/${f}`, 'utf8').matchAll(/"url":\s*"([^"]+)"/g)) urls.add(m[1]);
+  // (a past year's landmarks are partly in what all of them share)
+  for (const d of ERA ? [CONTENT, `content/${CITY.id}/eras`] : [CONTENT]) for (const f of readdirSync(d).filter((q) => q.endsWith('.json'))) for (const m of readFileSync(`${d}/${f}`, 'utf8').matchAll(/"url":\s*"([^"]+)"/g)) urls.add(m[1]);
   const queue = [...urls].filter((u) => !(u in have));
   console.log(`${urls.size} links, ${queue.length} to look at`);
   const host = (u: string) => { try { return new URL(u).host; } catch { return ''; } }, busy = new Map<string, number>();

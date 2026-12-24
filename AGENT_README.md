@@ -29,6 +29,29 @@ map made from newer data. The published tiles are the only exact copy; the input
 Tried on 2026-12-23 in an empty clone: `fetch`, `era/fetch`, all of 1609 and 1955, and a `near` bake of today's New York. Tile counts matched
 the table at the end. `enrich` and San Francisco were not run again.
 
+## Baking on GitHub's machines
+
+`.github/workflows/bake.yml` bakes any of the New York sets without a Mac, and publishes them if asked to. San Francisco stays as published.
+
+    gh workflow run bake.yml -f sets=all                       # a rehearsal: bake, check and compare; nothing is published
+    gh workflow run bake.yml -f sets=all -f publish=yes        # publish it too (only from main)
+    gh workflow run bake.yml -f sets=past                      # every year but today; or name some: sets="nyc 1911"
+    gh workflow run bake.yml -f sets=past -f branches="one two"  # main with these branches merged in, to try them together
+    gh run watch
+    gh run download RUN -p 'tiles-*' -D /tmp/new               # /tmp/new/tiles-1911/nyc-1911 …, kept for 14 days
+
+- What it reads is attached to the release [`bake-inputs`](https://github.com/nate-parrott/map/releases/tag/bake-inputs). `sources.tar.gz` is `data/` as
+  downloaded, so that two bakes differ only by the code (all but NYC Ferry's timetable, whose terms don't clearly allow passing it on: that is fetched each time). `-f sources=fresh` downloads everything again and, once published, keeps that instead.
+- `seeds.tar.gz` holds the shops, websites, link pictures and venue positions. The originals were only on the Mac that baked them:
+  `npx tsx tools/seeds.ts <checkout of gh-pages>/tiles` gets them back out of the published tiles. Links and venues that are new in
+  `content/` are looked up during the bake. After running `npm run enrich` from scratch, attach your own:
+  `tar czf seeds.tar.gz -C data nyc/business.json og.json geocode.json && gh release upload bake-inputs seeds.tar.gz --clobber`.
+- `tools/check-bake.ts` compares the new sets with the published ones (its table is on the run's page) and stops a set that is missing, has tiles
+  missing, is over 5% off the tile counts at the end of this file, or has lost over 15% of its shops, websites, pictures or stops. If a
+  bake is meant to have more tiles, change the table along with it.
+- Publishing replaces `gh-pages` with a single commit, and shares a queue with `page.yml`. If main moved on during the bake, the newest page is published.
+  If the push or the wait for the site fails, `gh run rerun RUN --failed` repeats only that part.
+
 ## Downloads (`data/`)
 
 | File | From | What happens to it | Ours dates from |
@@ -108,9 +131,13 @@ What the published bake came to, to compare with:
 
 | | tiles | size |
 |---|---|---|
-| nyc | 7,212 | 409 MB |
-| sf | 1,716 | 75 MB |
-| 1609 / 1660 / 1776 | 528 / 528 / 612 | 53 / 51 / 42 MB |
-| 1865 / 1911 / 1955 | 892 / 1,288 / 1,456 | 50 / 88 / 103 MB |
+| `nyc` | 7,212 | 409 MB |
+| `sf` | 1,716 | 75 MB |
+| `nyc-1609` | 528 | 53 MB |
+| `nyc-1660` | 528 | 51 MB |
+| `nyc-1776` | 612 | 42 MB |
+| `nyc-1865` | 892 | 50 MB |
+| `nyc-1911` | 1,288 | 88 MB |
+| `nyc-1955` | 1,456 | 103 MB |
 
 GitHub Pages allows a site about 1 GB; this one is at about 880 MB.
