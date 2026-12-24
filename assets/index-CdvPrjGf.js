@@ -1,4 +1,4 @@
-(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=40075016.686,t=e=>(e+180)/360,n=e=>{let t=Math.sin(e*Math.PI/180);return .5-Math.log((1+t)/(1-t))/(4*Math.PI)},r=e=>e*360-180,i=e=>Math.atan(Math.sinh(Math.PI*(1-2*e)))*180/Math.PI,a=t=>e*Math.cos(i(t)*Math.PI/180),o=()=>new Float32Array(16);function s(e,t){let n=o();for(let r=0;r<4;r++)for(let i=0;i<4;i++)n[r*4+i]=e[i]*t[r*4]+e[4+i]*t[r*4+1]+e[8+i]*t[r*4+2]+e[12+i]*t[r*4+3];return n}function c(e,t,n,r,i){let a=o(),s=1/Math.tan(e/2);return a[0]=s/t,a[5]=s,a[11]=-1,i?(a[10]=r/(n-r),a[14]=n*r/(n-r)):(a[10]=(r+n)/(n-r),a[14]=2*r*n/(n-r)),a}function l(e,t,n,r){let i=(e,t)=>e[0]*t[0]+e[1]*t[1]+e[2]*t[2];return new Float32Array([e[0],t[0],n[0],0,e[1],t[1],n[1],0,e[2],t[2],n[2],0,-i(e,r),-i(t,r),-i(n,r),1])}var u=(e,t)=>[e[1]*t[2]-e[2]*t[1],e[2]*t[0]-e[0]*t[2],e[0]*t[1]-e[1]*t[0]],d=e=>{let t=Math.hypot(...e)||1;return[e[0]/t,e[1]/t,e[2]/t]},f=(e,t,n)=>Math.max(t,Math.min(n,e)),p=(e,t,n)=>e+(t-e)*n,m=(e,t,n)=>{let r=f((n-e)/(t-e),0,1);return r*r*(3-2*r)},h=24*Math.PI/180,g=Math.PI/180,_=class e{x=.5;y=.5;zoom=12;bearing=0;tilt=0;width=1;height=1;minZoom=10.8;maxZoom=19;bounds={x0:0,y0:0,x1:1,y1:1};towers=()=>0;elevation;get gain(){return this.elevation?this.worldSize/a(this.y)*p(2.65,1.12,m(13,17,this.zoom)):0}get relief(){return this.elevation?this.height*.145:0}heightAt(e,t){if(!this.elevation)return 0;let n=this.worldSize,r=this.elevation.at(this.x+e/n,this.y-t/n)-this.elevation.at(this.x,this.y);return this.relief*Math.tanh(r*this.gain/this.relief)}get worldSize(){return 512*2**this.zoom}get pitch(){if(this.elevation)return f(p(p(34,46,m(11,15.5,this.zoom)),13,m(.08,.72,this.towers(this.x,this.y))*m(14,17.35,this.zoom))+this.tilt,0,58)*g;let e=m(14.6,16.4,this.zoom);return f(p(24,40,m(11,15.5,this.zoom))-(e&&19*e*this.towers(this.x,this.y))+this.tilt,0,58)*g}get distance(){return this.height/2/Math.tan(h/2)}get depths(){return[this.distance*.25,this.distance*3]}basis(){let e=this.bearing*g,t=this.pitch,n=[Math.cos(e),-Math.sin(e),0],r=[Math.sin(e),Math.cos(e),0],i=[-r[0]*Math.sin(t),-r[1]*Math.sin(t),Math.cos(t)];return{right:n,up:u(i,n),back:i,fwd2:r}}eye(){let{back:e}=this.basis(),t=this.distance;return[e[0]*t,e[1]*t,e[2]*t]}viewProj(e){let{right:t,up:n,back:r}=this.basis();return s(c(h,this.width/this.height,...this.depths,e),l(t,n,r,this.eye()))}ray(e,t){let{right:n,up:r,back:i}=this.basis(),a=Math.tan(h/2),o=(e/this.width*2-1)*a*(this.width/this.height),s=(1-t/this.height*2)*a;return{from:this.eye(),dir:[n[0]*o+r[0]*s-i[0],n[1]*o+r[1]*s-i[1],n[2]*o+r[2]*s-i[2]]}}plane(e,t){let{from:n,dir:r}=this.ray(e,t),i=-n[2]/Math.min(r[2],-.05);return[n[0]+r[0]*i,n[1]+r[1]*i]}ground(e,t){if(!this.elevation)return this.plane(e,t);let{from:n,dir:r}=this.ray(e,t),i=this.relief,a=e=>(e-n[2])/r[2],o=e=>n[2]+e*r[2]-this.heightAt(n[0]+e*r[0],n[1]+e*r[1]),s=a(i),c=a(-i),l=(c-s)/24;for(let e=1;e<=24;e++){if(o(s+l)<=0){c=s+l;break}s+=l}for(let e=0;e<14;e++){let e=(s+c)/2;o(e)>0?s=e:c=e}return[n[0]+r[0]*c,n[1]+r[1]*c]}toMercator(e,t){let[n,r]=this.ground(e,t),i=this.worldSize;return[this.x+n/i,this.y-r/i]}anchor(e,t,n){let r=this.worldSize;for(let i=0;i<(this.elevation?48:1);i++){let[a,o]=this.toWorld(...e),{from:s,dir:c}=this.ray(t,n),l=(this.heightAt(a,o)-s[2])/c[2],u=a-s[0]-c[0]*l,d=o-s[1]-c[1]*l,f=i===0?1:.72;if(this.x+=f*u/r,this.y-=f*d/r,this.clampCenter(),Math.abs(u)+Math.abs(d)<.02)break}}centerFor(t,n,r,i){let a=Object.assign(new e,this,{zoom:n,x:t[0],y:t[1]});for(let e=0;e<3;e++)a.anchor(t,r,i);return[a.x,a.y]}zoomAt(e,t,n){let r=this.toMercator(t,n);this.zoom=f(e,this.minZoom,this.maxZoom),this.anchor(r,t,n)}clampCenter(){this.x=f(this.x,this.bounds.x0,this.bounds.x1),this.y=f(this.y,this.bounds.y0,this.bounds.y1)}toWorld(e,t){let n=this.worldSize;return[(e-this.x)*n,(this.y-t)*n]}};function v(e,t,n,r,i,a){let o=e[3]*t+e[7]*n+e[11]*r+e[15];return[((e[0]*t+e[4]*n+e[8]*r+e[12])/o*.5+.5)*i,(.5-(e[1]*t+e[5]*n+e[9]*r+e[13])/o*.5)*a,o]}function y(e,t){if(t<=e[0][0])return e[0][1];for(let n=1;n<e.length;n++)if(t<=e[n][0]){let[r,i]=e[n-1],[a,o]=e[n];return i+(o-i)*(t-r)/(a-r)}return e[e.length-1][1]}var b=(e,t)=>512*2**e/t,x=[[11,4.4],[11.5,6.2],[12,8.8],[12.4,11.6],[12.8,15.3],[13.2,20.1],[13.6,26.4],[14,27.5],[14.5,26.5],[15,24],[15.4,21.5],[15.7,19.5],[16,19],[16.5,22.5],[17,28],[17.5,35],[18,47],[19,90]],S=[[11,18],[13,24],[14,28],[15,28],[15.7,24],[16,23.5],[17,28],[17.5,35],[18,47],[19,90]],C=[[11,.42],[14,.5],[15,.58],[16,.74],[17,.92],[18,1]],w=[[11,1.35],[15,1.3],[17,1.15],[19,1]];function T(e,t){let n=b(e,t);return{unit:Math.max(y(x,e)/10,n),prop:Math.max(y(S,e)/10,n),pow:y(C,e),heightBoost:y(w,e)}}var E=e=>{let t=Math.max(0,Math.min(1,(e-15.9)/1.4));return 24*2**(5*(1-t*t*(3-2*t)))},D=(e,t,n=!1)=>{let r=Math.max(0,Math.min(1,n?(t-14)/1.6:t-17));return e+(1-e)*r*r*(3-2*r)},O=(e,t)=>10*(e/10)**t,ee=[[11,2.6],[12,3.6],[13,4.8],[14,6.2],[15,7.8],[16,10.5],[17,15],[18,24],[19,44]];function k(e,t,n=e){let r=E(e),i=T(n,t);return r<700?O(r,i.pow)*i.unit*i.heightBoost:0}function A(e,t,n,r=t){let i=T(r,n),a=i.unit*D(e.fit,t,e.early),o=e.seed*.381966,s=k(t,n,r)*(.82+.36*(o-Math.floor(o))),c=O(e.h,i.pow)*a*i.heightBoost;return{wide:O(e.w,i.pow)*a,roof:s?Math.min(c,s):c}}var te=(e,t,n,r)=>Math.max(y(ee,e)*n,b(e,r)*t),j=[[11,2.8],[13,3.5],[14.5,4.4],[16,5.2],[17,5.9],[18,7],[19,9]],M=e=>y(j,e),ne=[[11,2.8],[12,3.4],[12.8,6],[13,6.4],[14,7.4],[14.5,7],[15.5,5.5],[16,5.2],[17,5.9],[18,7],[19,9]],re=e=>y(ne,e),ie=[[11,.95],[13,1.35],[14.5,1.9],[16,2.5],[17,3.2],[18,4.6],[19,8]],ae=[[11,1.5],[12,2.1],[13,3.1],[14,3.7],[15,4.1],[16,4.6],[17,5.4],[18,6.6],[19,9]],oe=e=>y(ae,e),se=(e,t,n)=>Math.max(y(ie,e),b(e,n)*t),N=17.4,ce=.74,P=2.9,F=(e,t,n,r)=>Math.min(Math.max(M(e)*t,b(e,r)),n/6.9),le=(e,t)=>Math.max(M(e)*.6,b(e,t)*2.2),ue=(e,t,n,r)=>{let i=Math.max(0,n/2-3.4*r);return Math.max(-i,Math.min(i,e*n/t))},I=(e,t,n,r,i=0,a)=>({name:e,color:t,casing:n,width:r,profile:i,paved:a}),de=e=>{let t=Math.max(0,Math.min(1,(e-15.3)/.8));return t*t*(3-2*t)},fe=e=>({...e,name:`${e.name}Shops`,color:`#ffd9a0`,casing:`#d98f4c`,paved:`#9b8a80`,pavement:`#f0cda0`,width:e.width.map(([e,t],n)=>[n===0?e-.7:e,t*(e<15?1.35:e<16?1.22:1.1)])}),pe=e=>[e,fe(e)],me=[I(`path`,`#f3e2bd`,`#b59a6c`,[[14,0],[14.6,1],[16,2.6],[18,7],[19,12]]),I(`service`,`#fdf3df`,`#c7ab85`,[[14.8,0],[15.4,1.3],[16,2.6],[17,6.4],[18,13],[19,25]],4,`#a8a29b`),...pe(I(`minor`,`#fff8ea`,`#cdb08a`,[[13.3,0],[14,2],[14.5,3.6],[15,5.4],[15.5,8],[16,11.5],[16.5,18],[17,26],[18,47],[19,86]],4,`#8d898a`)),...pe(I(`tertiary`,`#fffaf0`,`#cbaa82`,[[11.9,0],[12.8,1.6],[13.4,2.6],[14,4],[15,7.2],[16,14],[16.5,21],[17,30],[18,54],[19,98]],5,`#858183`)),...pe(I(`secondary`,`#fff3d2`,`#cfa56c`,[[10.6,0],[11.4,1.2],[12,2.2],[13,3.5],[14,5.4],[15,9],[16,16.5],[16.5,24],[17,34],[18,61],[19,112]],5,`#828082`)),...pe(I(`primary`,`#ffe6ac`,`#d29a56`,[[9.5,0],[11,2],[12,3],[13,4.4],[14,6.6],[15,10.4],[16,18],[16.5,26],[17,36],[18,65],[19,120]],5,`#807e81`)),I(`link`,`#ffd27f`,`#cf8a45`,[[11.8,0],[13,2],[14,3.4],[15,5.4],[16,10],[17,18],[18,32],[19,58]],4,`#8a8689`),I(`motorway`,`#ffc45f`,`#cc7c34`,[[9,1],[11,3.4],[12,4.4],[13,6],[14,8],[15,11.5],[16,19],[17,33],[18,60],[19,110]],6,`#7d7b7f`),{name:`rail`,color:`#8f7a68`,casing:`#6d5a4c`,width:[[11,0],[12.5,1.4],[14,2.6],[16,5],[18,13],[19,24]],profile:2},{name:`ferry`,color:`#f4fbf6`,casing:`#3e93a6`,width:[[10,.9],[13,1.4],[16,2.6],[19,5]],profile:3},{name:`runway`,color:`#cfc6bd`,casing:`#a79c92`,width:[[10,1.5],[12,4],[14,11],[16,40],[18,150]],profile:0},{name:`crossing`,color:`#f1ece2`,casing:`#f1ece2`,width:[[10,1]],profile:7}],he=Object.fromEntries(me.map((e,t)=>[e.name,t])),ge=[`#2f6fd0`,`#f5822c`,`#6cbe45`,`#a7713c`,`#9a9ea3`,`#fbc531`,`#e8463c`,`#1f9d5b`,`#b04bb5`],_e=[[10.5,1.4],[12,2.2],[14,3.4],[16,5.4],[18,9],[19,14]],ve=me.length;for(let e of ge)me.push({name:`transit${e}`,color:e,casing:`#5b4636`,width:_e,profile:1});var ye=(e,t)=>y(me[e].width,t),be=[{name:`water`,color:`#56b8c8`,bevel:0,pattern:1},{name:`land`,color:`#f3dfbd`,bevel:4.5,pattern:0},{name:`residential`,color:`#f4dcb6`,bevel:0,pattern:0},{name:`industrial`,color:`#e3cdbb`,bevel:0,pattern:0},{name:`commercial`,color:`#f6d3ac`,bevel:0,pattern:0},{name:`park`,color:`#a6ce72`,bevel:3.4,pattern:2},{name:`grass`,color:`#bcdb82`,bevel:1.6,pattern:2},{name:`wood`,color:`#83b860`,bevel:1.6,pattern:2},{name:`cemetery`,color:`#a8c88b`,bevel:3,pattern:2},{name:`pitch`,color:`#8fd08a`,bevel:1.2,pattern:3},{name:`sand`,color:`#fbe3a0`,bevel:2,pattern:4},{name:`wetland`,color:`#9cc29a`,bevel:.8,pattern:2},{name:`plaza`,color:`#f2d8bb`,bevel:0,pattern:0},{name:`campus`,color:`#f5d7a6`,bevel:0,pattern:0},{name:`hospital`,color:`#f6cfc0`,bevel:0,pattern:0},{name:`railyard`,color:`#d8c6b4`,bevel:0,pattern:0},{name:`airport`,color:`#dccfbd`,bevel:2,pattern:0},{name:`pier`,color:`#e0bd8c`,bevel:1.5,pattern:5},{name:`rock`,color:`#cdbba8`,bevel:1.5,pattern:0},{name:`farm`,color:`#d9bf74`,bevel:.8,pattern:6},{name:`crop`,color:`#bfc476`,bevel:.8,pattern:7}],xe=Object.fromEntries(be.map((e,t)=>[e.name,t])),Se=e=>Math.min(16.6,e+3.2),Ce=.3;function we(e){let t=parseInt(e.slice(1),16);return[(t>>16&255)/255,(t>>8&255)/255,(t&255)/255]}var Te=()=>({time:0,sun:.8,cloud:0,rain:0,snow:0,ground:0,fog:0,wet:0,wind:.4,focus:0,turn:0,dim:0}),L=(e,t,n)=>[e[0]+(t[0]-e[0])*n,e[1]+(t[1]-e[1])*n,e[2]+(t[2]-e[2])*n],Ee=(e,t,n)=>{let r=Math.max(0,Math.min(1,(n-e)/(t-e)));return r*r*(3-2*r)},De=e=>e[0]*.3+e[1]*.59+e[2]*.11,R={key:[1.62,1.22,.78],sky:[.47,.5,.68],bounce:[.58,.42,.32],land:[1.02,.985,.9],vivid:1.1},Oe={key:[1.42,.92,.52],sky:[.5,.48,.62],bounce:[.52,.38,.34]},ke={key:[.1,.14,.3],sky:[.055,.08,.19],bounce:[.16,.08,.05],water:[.02,.055,.125],land:[.135,.15,.29],park:[.1,.21,.2],road:[.98,.66,.33],paving:[.62,.46,.36],casing:[.3,.17,.13],lamps:[[1,.36,.06],[1,.54,.17]],lit:.5,glow:1.5,street:[1.5,.72,.24],pools:.34,near:[1,.92,.8],far:[.66,.72,.92],edges:.5,vivid:1.12,signs:.55,lines:.3,shadow:.2},Ae={key:[.56,.57,.6],sky:[.66,.7,.77],bounce:[.42,.4,.4]};function je(e){return 1-Ee(-.14,.06,e.sun)}var Me=(e,t)=>e.dim*Math.min(1,t*(1-t)*5);function Ne(e){let t=je(e),n=Ee(.42,.08,e.sun)*(1-t),r=Math.min(1,e.cloud*.75+e.fog*.6)*(1-t),i=e=>L(L(L(R[e],Oe[e],n),Ae[e],r),ke[e],t),a=ke,o=Me(e,t),s=(e,t)=>t?[e[0]*t[0],e[1]*t[1],e[2]*t[2]]:e,c=e.look?.vivid??R.vivid,l=[...a.lamps[0],a.lit,...a.lamps[1],a.glow,...a.street,a.pools,...a.near,c+(a.vivid-c)*t,...a.far,a.edges,a.signs,a.lines,a.shadow,e.dim];return{key:s(i(`key`),e.look?.key),sky:s(s(i(`sky`),e.look?.sky),[1+.3*o,1-.04*o,1+.28*o]),bounce:s(i(`bounce`),e.look?.bounce),night:t,gold:n,lamps:l}}function Pe(e,t,n){let r=we(e),{night:i,gold:a}=Ne(t);if(n===`transit`)return L(r,[r[0]*.95,r[1]*.95,r[2]*1.02],i);n===`land`&&r[1]<=r[0]*1.06&&(r=[r[0]*R.land[0],r[1]*R.land[1],r[2]*R.land[2]].map(e=>Math.min(1,e))),n!==`water`&&t.ground>0&&(r=L(r,n===`road`||n===`paving`?[.82,.83,.86]:n===`casing`?[.62,.62,.66]:[.93,.95,.98],t.ground*(n===`paving`?.42:n===`road`?.55:.86))),n===`water`&&t.ground>0&&(r=L(r,[.45,.62,.72],t.ground*.5)),a>0&&(r=L(r,[r[0]*1.03,r[1]*.93,r[2]*.82],a*.8));let o=Math.min(1,t.cloud*.5+t.fog*.5);if(o>0){let e=De(r);r=L(r,[e*.93,e*.95,e*.98],o*.32)}if(i>0){let e=De(r),{land:a,park:o,road:s,paving:c}=ke,l=e=>[r[0]*e[0],r[1]*e[1],r[2]*e[2]],u=[r[0]*.8+e*.2,r[1]*.8+e*.2,r[2]*.6+e*.4],d=r[1]>r[0]*1.06?o:a,f=n===`water`?ke.water:n===`casing`?ke.casing:n===`road`?l(s):n===`paving`?l(c):[u[0]*d[0],u[1]*d[1],u[2]*d[2]];n===`paving`&&r[0]>r[2]*1.14&&(f[0]*=1.22,f[1]*=1.08,f[2]*=.9),r=L(r,f,i);let p=Me(t,i);r=L(r,[r[0]*1.12,r[1]*.87,r[2]*1.1],p)}return r}var Fe=2300,Ie=.4,Le=1.35;function Re(e,t,n){let r=t-e.x,i=n-e.y;return(e.r-Math.hypot(r,i)-13*Math.sin(r*.021+1.3*Math.sin(i*.013))-11*Math.sin(i*.027-r*.011))*e.k}function ze(e,t,n,r){let i=Re(e,t,n);if(e.leaving){let e=f((i+Le-.7*r)/.85,0,1);return 1-e*e}let a=f((i+.3-.75*r)/1.25,0,1)-1;return 1+2.3*a*a*a+1.3*a*a}function Be(e,t,n,r){let i=f(e.x,t,t+r),a=f(e.y,n-r,n),o=Math.hypot(i-e.x,a-e.y),s=Math.hypot(Math.max(e.x-t,t+r-e.x),Math.max(n-e.y,e.y-n+r)),c=e.leaving===e.k>0?s+26:o-26,l=(e.r-c)*e.k;return e.leaving?l<.36:l>-.4}var Ve=class{from;to;x;y;forward;t=0;pace=1;odd=!1;r=NaN;constructor(e,t,n,r,i){this.from=e,this.to=t,this.x=n,this.y=r,this.forward=i}get part(){return Math.min(1,this.t/Fe)}hurry(){this.pace=2.4}step(e,t){this.t+=t*this.pace,this.odd=!this.odd;let{part:n}=this,[r,i]=e.toWorld(this.x,this.y),a=e.width,o=e.height,s=Math.max(...[[0,0],[a,0],[0,o],[a,o]].map(([t,n])=>{let a=e.plane(t,n);return Math.hypot(a[0]-r,a[1]-i)})),c=s*Ie,l=this.forward?n-.06*Math.sin(n*Math.PI*2):1-(1-n)**1.3,u=(s+3.05*c)*l,d=this.forward?u-Le*c:s+Le*c-u,f=(this.forward?1:-1)/c,p=d-this.r||0;return this.r=d,this.from.wave={leaving:!0,x:r,y:i,r:d,k:f,part:n,hush:m(0,.14,n),turn:this.odd,ahead:p},this.to.wave={leaving:!1,x:r,y:i,r:d,k:f,part:n,hush:1-m(.84,1,n),turn:!this.odd,ahead:p},n>=1&&(this.to.wave=null),n<1}},He={nyc:{birth:{},hide:[],fill:{zooms:[11.5,12,12.5,13,13.5],ahead:2,room:95}},sf:{birth:{},hide:[],fill:{zooms:[],ahead:0,room:95}}},Ue=[653,654,655,656],We=[1582,1583,1584],z=Ue.length*256,Ge=We.length*256,Ke=Ue[0]/4096,qe=We[0]/4096,Je=1048576,Ye=class{pixels=new Uint8Array(z*Ge*4);constructor(e){let t=new Float32Array(e.length);for(let n=0;n<4;n++){for(let n=1;n<e.length-1;n++)t[n]=(e[n-1]+2*e[n]+e[n+1])/4;for(let n=z;n<e.length-z;n++)e[n]=(t[n-z]+2*t[n]+t[n+z])/4}for(let t=0;t<e.length;t++){let n=t%z,r=Math.floor(t/z),i=Math.min(1,n/40,r/40,(z-1-n)/40,(Ge-1-r)/40),a=Math.round(4*e[t]*i);this.pixels[t*4]=a>>8,this.pixels[t*4+1]=a&255,this.pixels[t*4+3]=255}}at(e,t){let n=(e-Ke)*Je-.5,r=(t-qe)*Je-.5;if(n<0||r<0||n>=z-1||r>=Ge-1)return 0;let i=Math.floor(n),a=Math.floor(r),o=n-i,s=r-a,c=e=>this.pixels[4*e]*64+this.pixels[4*e+1]*.25,l=a*z+i;return(1-s)*((1-o)*c(l)+o*c(l+1))+s*((1-o)*c(l+z)+o*c(l+z+1))}},Xe=2048,Ze=4096,Qe=256,$e=128,et=160,tt=130,nt=class{device;raster;scale;tex;vb;ib;glyphs=new Map;shelf={x:0,y:0,h:0};shown=new Set;quads=0;ground=0;above=0;budget=0;starved=!1;thrifty=!1;fading=!1;fades=new Map;theme=`day`;boxes=[];verts=new Float32Array(Qe*16);groundVerts=new Float32Array(2048);groundBuf;dispose(){for(let e of[this.tex,this.vb,this.ib,this.groundBuf])e.destroy()}constructor(e,t,n){this.device=e,this.raster=t,this.scale=n,this.tex=e.createTexture(Xe,Ze,`rgba8`,`linear-clamp`),this.vb=e.createBuffer(`vertex`,this.verts.byteLength),this.groundBuf=e.createBuffer(`vertex`,this.groundVerts.byteLength);let r=new Uint16Array(Qe*6);for(let e=0;e<Qe;e++)r.set([0,1,2,2,1,3].map(t=>t+e*4),e*6);this.ib=e.createBuffer(`index`,r)}glyph(e){let t=this.glyphs.get(e);if(t?.theme===this.theme)return t;if((t||this.thrifty||e.kind===`street`||e.kind===`track`)&&this.budget--<=0)return this.starved=!0,t??null;let n=this.raster(e,this.scale,this.theme),r=this.shelf;return t&&t.w===n.width&&t.h===n.height?(this.device.writeTexture(this.tex,t.u,t.v,t.w,t.h,n.data),t.theme=this.theme,t):(r.x+n.width>Xe&&(r.x=0,r.y+=r.h+2,r.h=0),r.y+n.height>Ze?(this.clear(),null):(this.device.writeTexture(this.tex,r.x,r.y,n.width,n.height,n.data),t={u:r.x,v:r.y,w:n.width,h:n.height,theme:this.theme},r.x+=n.width+2,r.h=Math.max(r.h,n.height),this.glyphs.set(e,t),t))}clear(){this.glyphs.clear(),this.shelf={x:0,y:0,h:0}}has(e){return this.fades.has(e)}pick(e,t){return this.boxes.find(n=>e>=n.x0&&e<=n.x1&&t>=n.y0&&t<=n.y1)?.label??null}layoutGround(e){this.ground=this.above=0,this.budget=6,this.starved=!1,this.letter(e)}layoutAbove(e){let t=this.ground;this.letter(e,!0),this.above=this.ground-t}taken(e,t){let n=this.groundVerts;for(let r=0;r<=6;r++){let i=r/6,a=((e[0]+e[4])*(1-i)+(e[2]+e[6])*i)/2,o=((e[1]+e[5])*(1-i)+(e[3]+e[7])*i)/2;for(let e of this.boxes)if(a>e.x0-5&&a<e.x1+5&&o>e.y0-5&&o<e.y1+5)return!0;for(let e=t;e<this.ground;e++)for(let t=0;t<=6;t++){let r=t/6,i=e*16;if(Math.hypot(((n[i]+n[i+8])*(1-r)+(n[i+4]+n[i+12])*r)/2-a,((n[i+1]+n[i+9])*(1-r)+(n[i+5]+n[i+13])*r)/2-o)<17)return!0}}return!1}letter(e,t=!1){let n=this.ground;for(let r of e){if(this.ground>=$e)break;let e=this.glyph(r.label);if(!e)continue;let i=r.place(e.w/this.scale,e.h/this.scale);if(!i||t&&this.taken(i,n))continue;let a=e.u/Xe,o=e.v/Ze,s=(e.u+e.w)/Xe,c=(e.v+e.h)/Ze;this.groundVerts.set([i[0],i[1],a,o,i[2],i[3],s,o,i[4],i[5],a,c,i[6],i[7],s,c],this.ground++*16)}this.ground>n&&this.device.writeBuffer(this.groundBuf,n*64,this.groundVerts.subarray(n*16,this.ground*16))}drawGround(e){this.ground<=this.above||(e.setTexture(0,this.tex),e.setVertexBuffer(0,this.groundBuf),e.setIndexBuffer(this.ib,`uint16`),e.drawIndexed((this.ground-this.above)*6))}setTheme(e){this.theme=e}layout(e,t,n,r=[],i=!1,a=16,o=[],s=[]){e.sort((e,t)=>rt(e)-rt(t)-(this.shown.has(e.label)?.3:0)+(this.shown.has(t.label)?.3:0));let c=[],l=new Set,u=new Map;for(let e of o)u.set(e.label,e);let d=[];this.boxes=[];let f=e=>t=>i||e?t:Math.round(t*this.scale)/this.scale;for(let i of e){if(u.set(i.label,i),d.length>=Qe)continue;let e=this.glyph(i.label);if(!e)continue;let a=e.w/this.scale,o=e.h/this.scale,p=i.label.kind===`train`,m=f(p),h=m(i.x-a/2),g=m(i.y-o/2);if(h>t||g>n||h+a<0||g+o<0)continue;let _=this.shown.has(i.label),v=(i.label.kind===`hood`?9:i.label.kind===`bullets`?2:i.label.kind===`ghost`?10:5)-(_?8:0),y=_?14:6;!p&&c.some(e=>h-v<e[2]&&h+a+v>e[0]&&g-v*.5<e[3]&&g+o+v*.5>e[1])||i.label.kind===`hood`&&r.some(e=>h+y<e[2]&&h+a-y>e[0]&&g+y<e[3]&&g+o-y>e[1])||(i.label.kind===`venue`||i.label.kind===`ghost`)&&i.rank>-2&&s.some(e=>h+y/2<e[2]&&h+a-y/2>e[0]&&g+y/2<e[3]&&g+o-y/2>e[1])||(p||c.push([h,g,h+a,g+o]),l.add(i.label),p||this.boxes.push({label:i.label,x0:h,y0:g,x1:h+a,y1:g+o}),d.push({label:i.label,g:e,x:h,y:g}))}let p=a/et,m=a/tt,h=[];this.fading=!1;for(let e of d){let t=this.fades.get(e.label);t?(t.a=Math.min(1,t.a+p),t.x=e.x,t.y=e.y):this.fades.set(e.label,{a:Math.min(1,p),x:e.x,y:e.y})}for(let[e,t]of this.fades){if(l.has(e)){t.a<1&&(this.fading=!0);continue}t.a-=m;let n=this.glyphs.get(e),r=u.get(e);if(t.a<=0||!n||e.kind===`train`&&!r)this.fades.delete(e);else{if(r){let i=f(e.kind===`train`);t.x=i(r.x-n.w/this.scale/2),t.y=i(r.y-n.h/this.scale/2)}this.fading=!0,h.push({label:e,g:n,x:t.x,y:t.y})}}let g=0;for(let e of[...h,...d]){if(g>=Qe)break;let{g:t,x:n,y:r}=e,i=t.w/this.scale,a=t.h/this.scale,o=this.fades.get(e.label).a,s=2*Math.round((1-o*o*(3-2*o))*255),c=t.u/Xe+s,l=t.v/Ze,u=(t.u+t.w)/Xe+s,d=(t.v+t.h)/Ze;this.verts.set([n,r,c,l,n+i,r,u,l,n,r+a,c,d,n+i,r+a,u,d],g*16),g++}this.shown=l,this.quads=g,g&&this.device.writeBuffer(this.vb,0,this.verts.subarray(0,g*16))}draw(e){this.above&&(e.setTexture(0,this.tex),e.setVertexBuffer(0,this.groundBuf),e.setIndexBuffer(this.ib,`uint16`),e.drawIndexed(this.above*6,(this.ground-this.above)*6)),this.quads&&(e.setTexture(0,this.tex),e.setVertexBuffer(0,this.vb),e.setIndexBuffer(this.ib,`uint16`),e.drawIndexed(this.quads*6))}},rt=e=>e.rank+{ghost:0,city:0,hood:-.5,park:.6,landmark:-.1,sign:.5,bullets:.7,venue:.9,pin:0,street:0,track:0,stop:.4,train:-9}[e.label.kind],it=class{samples=new Float32Array(16);low=1/0;high=-1/0;elapsed=0;cursor=0;advance(e,t){let n=Math.fround(e);for(this.low===1/0&&this.samples.fill(n),this.elapsed+=t;this.elapsed>=18;)this.samples[this.cursor]=n,this.cursor=(this.cursor+1)%this.samples.length,this.elapsed-=18;return this.low=Math.min(n,...this.samples),this.high=Math.max(n,...this.samples),this.low!==this.high}factor(e){if(e<this.low)return 1;if(e>=this.high)return 0;let t=0;for(let n of this.samples)n>e&&t++;return m(0,1,t/this.samples.length)}},at=e=>{let t=Math.sin(e*91.7+5.3)*43758.547;return t-Math.floor(t)},ot=1.7,st=14.3,ct=1.7,lt=(e,t)=>Math.max(e*2.5,t*2.1),ut=1.12,dt={street:0,kerb:0,water:1,rail:2};function ft(e,t,n,r){let i=e.vertexBytes,a=(t.byteLength-i)/2,o=new Uint8Array(t.byteLength+r.byteLength),s=new Uint8Array(t),c=new Uint8Array(r);o.set(s.subarray(0,i)),o.set(c.subarray(0,n.vertexBytes),i),o.set(s.subarray(i),i+n.vertexBytes),o.set(c.subarray(n.vertexBytes),t.byteLength+n.vertexBytes);let l=e=>({...e,vertexOffset:e.vertexOffset+i,indexOffset:e.indexOffset+a});for(let t of n.models)e.models.push({...t,hi:l(t.hi),lo:l(t.lo)});return e.vertexBytes=i+n.vertexBytes,o.buffer}var pt=class{mpw;runs;pool=[];look={anim:0,tint:[1,1,1],mark:0,front:1};spot=new Float64Array(2);constructor(e,t,n,r){this.mpw=r;let i=0;this.runs=e.lines.map(e=>{let a=new Float64Array(e.pts.length/2),o=[1,1,0,0];for(let t=0;t<a.length;t++){let n=e.pts[t*2],i=e.pts[t*2+1];t&&(a[t]=a[t-1]+Math.hypot(n-e.pts[t*2-2],i-e.pts[t*2-1])*r),o[0]=Math.min(o[0],n),o[1]=Math.min(o[1],i),o[2]=Math.max(o[2],n),o[3]=Math.max(o[3],i)}let s=Math.max(2,Math.round(a[a.length-1]*2/e.gap)),c={...e,id:n[e.model],along:a,box:o,count:s,first:i,r:t[n[e.model]].radius,after:(e.behind??[]).map(([e,t])=>[n[e],t])};return i+=s,c})}at(e,t){let n=e.along,r=1,i=n.length-1;for(;r<i;){let e=r+i>>1;n[e]<t?r=e+1:i=e}let a=Math.max(0,Math.min(1,(t-n[r-1])/(n[r]-n[r-1]||1)));this.spot[0]=e.pts[r*2-2]+(e.pts[r*2]-e.pts[r*2-2])*a,this.spot[1]=e.pts[r*2-1]+(e.pts[r*2+1]-e.pts[r*2-1])*a}room(e,t,n,r,i,a,o,s){let c=1;for(let l=0;l<s&&c>0;l++){let s=this.pool[l],u=(s.x-e)/i,d=(s.y-t)/i,f=a+s.r/i;if(s.on!==o||u*u+d*d>f*f)continue;let p=Math.abs(u*n+d*r),m=Math.abs(u*r-d*n),h=n*s.hx+r*s.hy,g=Math.abs(h)>.7,_=o===2?1.7:o?3.6:h<0?1.5:1.8;c=Math.min(c,Math.max(0,g?Math.max((p-f*.76)/1.4,(m-_)/.3):(Math.hypot(p,m)-f*.42)/1.5))}return c}step(e,t,n,r,i,a,o){let s=e.zoom,c=e.worldSize,l=b(s,this.mpw),u=se(s,0,this.mpw),d=Math.hypot(e.width,e.height)/c,f=0;for(let p of this.runs){let m=p.box,h=p.on??`street`,g=p.from??st;if(s<g||m[2]<e.x-d||m[0]>e.x+d||m[3]<e.y-d||m[1]>e.y+d)continue;let _=h===`rail`?lt(l,u):Math.max(l*(p.unit??ot),u*(h===`water`?1.15:1.45)),v=3*_/l,y=dt[h],b=ye(p.cls??he.primary,s),x=h===`street`?Math.max(.92*_,Math.min(b/2-_,Math.max(b*.1,1.4*_))):h===`kerb`?Math.max(.85*_,b/2-1.15*_):h===`rail`?ut*_:p.dock?2.2*_:5*_,S=p.along[p.along.length-1],C=S*2,w=2*Math.max(1,Math.round(S/p.stop)),T=C/w,E=T/p.speed,D=E+p.wait,O=Math.max(1,Math.round(T*l/(1.75*_))),ee=Math.min(1,.45*w/p.count);for(let u=0;u<p.count;u++){let d=Math.min(1,(s-g-ct*(u*.618034%1))/.2);if(d<=0)continue;let m=t/D+u*w/p.count+at(p.first)*w+(h===`rail`?u*.618034%1*ee:0),b=Math.floor(m),k=Math.min(1,(m-b)*D/E),A=k+Math.sin(k*2*Math.PI)/(2*Math.PI)*-.7,te=(b%w+A)*T%C,j=te>S,M=j?C-te:te,ne=Math.min(M,S-M);if(this.at(p,M),!r((this.spot[0]-e.x)*c,(e.y-this.spot[1])*c,3*p.r*_))continue;let re=p.dock?x*Math.min(1,ne/150):x,ie=this.look;this.lay(p,M,v,j,re,e);let ae=d*(p.dock?1:Math.min(1,ne*l/(p.r*3*_))),oe=this.x,se=this.y,N=this.hx,ce=this.hy,P=_*ae*this.room(oe,se,N,ce,_,p.r,y,f);if(P<=.02*_)continue;let F=this.pool[f]??(this.pool[f]={id:``,kind:`bygone`,label:``,route:``,x:0,y:0,top:0,reach:0,cars:[0,0],hx:0,hy:0,r:0,on:0});f++,F.id=`bygone:${p.first+u}`,F.label=p.label,F.note=p.note,F.x=F.cars[0]=oe,F.y=F.cars[1]=se,F.hx=N,F.hy=ce,F.r=p.r*_,F.on=y,F.top=3*P,F.reach=p.r*.9*P;let le=F.id===a;le&&n(o,oe,se,0,p.r*.94*P/5,{anim:4,tint:[1,.95,.8],lift:.5}),ie.anim=y===1?2+at(p.first+u)*.9:y===2?0:7+A*O%1*.999,ie.tint=p.tint,ie.mark=le?.2:0,ie.front=le?255:1,n(p.id,oe,se,Math.atan2(p.dock&&j?-ce:ce,p.dock&&j?-N:N),P,ie),i.push(F);for(let[t,r]of p.after){let i=r*_/l,a=j?M+i:M-i;a<0||a>S||(this.lay(p,a,v,j,x,e),n(t,this.x,this.y,Math.atan2(this.hy,this.hx),P,ie))}}}}x=0;y=0;hx=1;hy=0;lay(e,t,n,r,i,a){let o=e.along[e.along.length-1],s=a.worldSize;this.at(e,Math.min(o,t+n));let c=(this.spot[0]-a.x)*s,l=(a.y-this.spot[1])*s;this.at(e,Math.max(0,t-n));let u=(this.spot[0]-a.x)*s,d=(a.y-this.spot[1])*s,f=(Math.hypot(c-u,l-d)||1)*(r?-1:1);this.hx=(c-u)/f,this.hy=(l-d)/f,this.x=(c+u)/2+this.hy*i,this.y=(l+d)/2-this.hx*i}},mt={subway:0,el:1,rail:2,street:3,road:3},ht=14.9,gt=class{tracks;stations;labels;words;constructor(e,t){this.tracks=e,this.stations=t,this.labels=t.map(e=>({text:e.name,x:e.x,y:e.y,kind:`stop`,min:ht,max:24,rank:5})),this.words=e.map(e=>({text:e.name,x:0,y:0,kind:`track`,min:0,max:24,rank:9}))}station(e){return this.stations[this.labels.indexOf(e)]??null}lines(e){return e.lines.map(e=>this.tracks[e])}mesh(e){let t=[],n=[],r=[],[i,a]=e;for(let e of this.tracks)for(let o of e.ways){let s=we(e.color).map(e=>Math.round(e*255)),c=o.length/2,l=0;for(let u=0;u<c;u++){let d=(e,t)=>{let n=o[t*2]-o[e*2],r=o[t*2+1]-o[e*2+1],i=Math.hypot(n,r)||1;return[-r/i,n/i]},f=d(Math.max(0,u-1),Math.max(1,u)),p=d(Math.min(c-2,u),Math.min(c-1,u+1)),m=f[0]+p[0],h=f[1]+p[1],g=Math.hypot(m,h)||1,_=Math.min(1.6,2/g);u&&(l+=Math.hypot(o[u*2]-o[u*2-2],o[u*2+1]-o[u*2-1]));for(let n of[1,-1])t.push(o[u*2]-i,o[u*2+1]-a,m/g*(e.aside??0),h/g*(e.aside??0),m/g*_*n,h/g*_*n,n,l,e.under?0:mt[e.kind],0),r.push(...s);if(u){let e=t.length/10-4;n.push(e,e+1,e+2,e+1,e+3,e+2)}}}for(let e of this.stations){let o=we(this.tracks[e.lines[0]].color).map(e=>Math.round(e*255)),s=t.length/10;for(let[n,s]of[[-1,-1],[1,-1],[-1,1],[1,1]])t.push(e.x-i,e.y-a,0,0,n,s,0,0,4,0),r.push(...o);n.push(s,s+1,s+2,s+1,s+3,s+2)}let o=t.length/10,s=new Float32Array(t),c=new Uint8Array(s.buffer);for(let e=0;e<o;e++)c.set([r[e*3],r[e*3+1],r[e*3+2],255],e*40+36);return{vertices:s,indices:new Uint32Array(n)}}named(e,t){let n=e<13.7;this.tracks.forEach((r,i)=>{if(r.kind===`street`?e<15.4:r.kind===`road`&&e>16.4)return;let a=n?r.far:r.near;for(let e=0;e<a.length;e+=4)t(this.words[i],a[e],a[e+1],a[e+2],a[e+3])})}near(e){let t=new Map,n=(t,n)=>Math.floor(t/e)*2**24+Math.floor(n/e);for(let r of this.tracks)if(mt[r.kind]<3)for(let i of r.ways)for(let r=2;r<i.length;r+=2){let a=Math.ceil(Math.hypot(i[r]-i[r-2],i[r+1]-i[r-1])/e)||1;for(let e=0;e<=a;e++){let o=i[r-2]+(i[r]-i[r-2])*e/a,s=i[r-1]+(i[r+1]-i[r-1])*e/a,c=n(o,s),l=t.get(c);l?l.push(o,s):t.set(c,[o,s])}}let r=e*e*1.25;return(i,a)=>{for(let o=-1;o<=1;o++)for(let s=-1;s<=1;s++){let c=t.get(n(i+o*e,a+s*e));if(c){for(let e=0;e<c.length;e+=2)if((c[e]-i)**2+(c[e+1]-a)**2<r)return!0}}return!1}}pick(e,t,n,r){let i=13*n,a=null;for(let n of this.stations){let r=Math.hypot(n.x-e,n.y-t);r<i&&(i=r,a=n)}if(a)return{station:a,lines:this.lines(a)};let o=null;i=10*n;for(let n of this.tracks)if(mt[n.kind]<3||r>13.6)for(let r of n.ways)for(let a=2;a<r.length;a+=2){let s=r[a-2],c=r[a-1],l=r[a]-s,u=r[a+1]-c,d=Math.max(0,Math.min(1,((e-s)*l+(t-c)*u)/(l*l+u*u||1))),f=Math.hypot(s+l*d-e,c+u*d-t);f<i&&(i=f,o=n)}return o&&{lines:[o]}}},_t=class{net;known=new Map;constructor(e){this.net=e}step(e,t){let n=this.net.progress(e,t);if(n===null)return this.known.delete(e.id),null;let r=this.known.get(e.id);if(r&&r.stops!==e.stops){let t=Math.max(0,Math.min(r.stops.length-1,Math.floor(r.at)+1)),n=e.stops.findIndex(e=>e.id===r.stops[t].id);n<0?r=void 0:(r.at+=n-t,r.stops=e.stops)}if(!r||t-r.now>5||n-r.at>3)return r={stops:e.stops,at:n,v:this.speed(e,n,t),now:t},this.known.set(e.id,r),n;let i=Math.max(0,t-r.now);return r.now=t,r.v+=(this.speed(e,r.at,t)-r.v)*(1-Math.exp(-i/1.5)),r.at=Math.min(e.stops.length-1,r.at+r.v*i),r.at}speed(e,t,n){let r=e.stops.length,i=Math.max(0,Math.min(r-1,Math.floor(t)+1)),a=1/this.net.ride(e,i),o=r=>(r-t)/Math.max(1,e.stops[r].arr-n);return Math.min(a*2.5,Math.max(o(i),i+1<r?o(i+1)*.5:0))}forget(e){for(let t of this.known.keys())e.has(t)||this.known.delete(t)}},vt=(e,t,n)=>{let r=Math.max(0,Math.min(1,(n-e)/(t-e)));return r*r*(3-2*r)},yt=class{eased=new Map;sides=new Map;scratch=[];between(e,t,n,r){for(let i of r){if(i===e||i===t)continue;let r=this.sideOf(e,i,n),a=this.sideOf(i,t,0);if(r!==void 0&&a!==void 0&&r===a*(e.tx[n]*i.tx[0]+e.ty[n]*i.ty[0]<0?-1:1))return r}}sideOf(e,t,n){if(e.id<t.id)return this.sides.get(`${e.id}|${t.id}`);let r=this.sides.get(`${t.id}|${e.id}`);return r===void 0?void 0:r*(e.tx[n]*t.tx[0]+e.ty[n]*t.ty[0]<0?1:-1)}step(e,t,n,r){let i=[],a=new Set;for(let t=0;t<e.length;t++)for(let r=t+1;r<e.length;r++){let a=e[t].id>e[r].id,o=e[a?r:t],s=e[a?t:r],c=n*(o.n+s.n+2);Math.abs(o.x[0]-s.x[0])<c&&Math.abs(o.y[0]-s.y[0])<c&&i.push([o,s])}for(let r=0;r<12;r++)for(let[o,s]of i){let i=`${o.id}|${s.id}`;for(let c=0;c<o.n;c++)for(let l=0;l<s.n;l++){let u=o.tx[c],d=o.ty[c],f=s.tx[l],p=s.ty[l],m=u*f+d*p,h=Math.abs(m),g=Math.abs(u*p-d*f),_=d,v=-u,y=p,b=-f,x=o.x[c]-s.x[l],S=o.y[c]-s.y[l];if(Math.abs(x)>n*2.4||Math.abs(S)>n*2.4)continue;if(h<.55){if(r)continue;let e=o.id>s.id?o:s,i=e===o?c:l;e.up[i]=Math.max(e.up[i],t*1.4*(1-vt(n*.75,n*1.9,Math.hypot(x,S))));continue}let C=x+_*o.off[c]-y*s.off[l],w=S+v*o.off[c]-b*s.off[l],T=Math.abs(C*u+w*d),E=n*(.5+.5*h)+t*.5*g,D=1-vt(E*.98,E+n*.95,T);if(D<=0)continue;a.add(i);let O=C*_+w*v,ee=t*(.5+.5*h)+n*.5*g*Math.min(1,D*1.2)*.35+t*.12,k=this.sides.get(i);if(k===void 0){let n=x*_+S*v;k=Math.abs(n)>t*(m<0?.6:.12)?Math.sign(n):m<0||o.id>s.id?1:-1,k=this.between(o,s,c,e)??k,this.sides.set(i,k)}let A=(ee-O*k)*D*.5;A<=0||(o.off[c]+=k*A,s.off[l]-=k*A*(_*y+v*b))}}for(let e of this.sides.keys())a.has(e)||this.sides.delete(e);let o=new Set,s=1-Math.exp(-r/260);for(let n of e){o.add(n.id);let e=this.scratch;for(let t=0;t<n.n;t++)e[t]=(n.off[Math.max(0,t-1)]+n.off[t]*2+n.off[Math.min(n.n-1,t+1)])/4;let r=this.eased.get(n.id),i=!r||r.length!==n.n*2;i&&this.eased.set(n.id,r=new Float64Array(n.n*2));for(let a=0;a<n.n;a++){let o=Math.max(-3,Math.min(3,e[a]/t)),c=n.up[a]/t;i?(r[a]=o,r[n.n+a]=c):(r[a]+=(o-r[a])*s,r[n.n+a]+=(c-r[n.n+a])*s),n.off[a]=r[a]*t,n.up[a]=r[n.n+a]*t}}for(let e of this.eased.keys())o.has(e)||this.eased.delete(e)}},bt=class{known=new Map;sunk(e){return!this.known.get(e)?.on}step(e,t,n,r,i,a){let o=e=>e.id===i?0:this.known.get(e.id)?.on?1:2,s=[...e].sort((e,t)=>o(e)-o(t)||(e.id<t.id?-1:1)),c=[],l=new Map;for(let e of s){let o=this.known.get(e.id),s=o&&!o.on?1.45:1.15,u=null,d=!0;for(let r of c){let i=this.meet(e,r.t,t*s,n*s);if(i){if(!a||i===`cross`||u||r.pals){d=!1;break}u=r}}let f=d||e.id===i;f&&(c.push({t:e,pals:+!!u}),u&&u.pals++);let p=o?Math.max(0,Math.min(1,o.size+(f?1:-1)*r/260)):+!!f;this.known.set(e.id,{on:f,size:p}),l.set(e.id,p*p*(3-2*p))}for(let e of this.known.keys())l.has(e)||this.known.delete(e);return l}meet(e,t,n,r){let i=r*(e.n+t.n);if(Math.abs(e.x[0]-t.x[0])>i||Math.abs(e.y[0]-t.y[0])>i)return null;let a=null;for(let i=0;i<e.n;i++)for(let o=0;o<t.n;o++){let s=e.x[i]-t.x[o],c=e.y[i]-t.y[o],l=Math.abs(e.tx[i]*t.tx[o]+e.ty[i]*t.ty[o]),u=Math.sqrt(Math.max(0,1-l*l)),d=Math.abs(s*e.tx[i]+c*e.ty[i]),f=Math.abs(s*e.ty[i]-c*e.tx[i]);if(!(d>r*(.5+.5*l)+n*.5*u||f>n*(.5+.5*l)+r*.5*u)){if(l<.8)return`cross`;a=`pass`}}return a}};function xt(e,t){let n=e.course,r=e.t1-e.t0,i=t-e.t0;if(i>=r)return{x:e.x+n.vx1*(i-r),y:e.y+n.vy1*(i-r),vx:n.vx1,vy:n.vy1,up:e.up};let a=Math.max(0,i/r),o=a*a,s=o*a,c=2*s-3*o+1,l=s-2*o+a,u=s-o,d=(6*o-6*a)/r,f=3*o-4*a+1,p=3*o-2*a;return{x:c*e.fx+l*r*n.vx0+(1-c)*e.x+u*r*n.vx1,y:c*e.fy+l*r*n.vy0+(1-c)*e.y+u*r*n.vy1,vx:d*(e.fx-e.x)+f*n.vx0+p*n.vx1,vy:d*(e.fy-e.y)+f*n.vy0+p*n.vy1,up:n.up0+(e.up-n.up0)*a}}var St=[[.84,.28,.24],[.18,.44,.62],[.96,.92,.82],[.25,.62,.58]],Ct=e=>e-Math.floor(e),wt=(e,t)=>1.2*Math.max(1.5,b(e,t)*4.5),B=e=>Ct(Math.sin(e*127.1+3.7)*43758.547),Tt=class{m;net;mpw;ids;flocks=[0,1,2].map(e=>({x:0,y:0,a:0,n:5+e*2,seed:e*31+1,on:!1}));spots=[];pacer;passing=new yt;crowd=new bt;known=[];few=new Map;chosen=new Set;runs=new WeakMap;strips=[];live={trips:[],vehicles:new Map,planes:0,now:()=>Date.now()/1e3};drawn=[];berths=[];show={cars:!0,vehicles:!0,wildlife:!0,clouds:!0};selected=null;bygone=null;constructor(e,r,i,a,o=null){this.m=e,this.net=r,this.mpw=i,this.pacer=new _t(r),this.ids=Object.fromEntries(e.models.map((e,t)=>[e.name,t])),o&&(this.bygone=new pt(o,e.models,this.ids,i));let s=new Map;for(let t of e.runways){let e=s.get(t.airport);(!e||Math.hypot(t.x1-t.x0,t.y1-t.y0)>Math.hypot(e.x1-e.x0,e.y1-e.y0))&&s.set(t.airport,t)}this.strips=a?[...s.values(),{x0:t(a[0][0]),y0:n(a[0][1]),x1:t(a[1][0]),y1:n(a[1][1])}]:[]}step(e,t,n,r,i,a,o=()=>!0){let s=t.time,c=e.zoom,l=e.worldSize,u=this.mpw,d=je(t);this.drawn=[],this.berths=[];let f=(t,n)=>e.toWorld(t,n),p=(e,t)=>Math.atan2(-t,e),m=(e,t,n,i)=>e===this.selected?(r(this.ids.halo,t,n,0,i/5,{anim:4,tint:[1,.95,.8],lift:.5}),{mark:.2,front:255}):{mark:0},h=this.live.now();if(this.live.trips!==this.known&&(this.known=this.live.trips,this.pacer.forget(new Set(this.known.map(e=>e.id)))),c>10.6&&this.show.vehicles){let t=Math.max(0,Math.min(1,(c-12)/.4)),a=oe(c),s=c<13.6?2:c<15.6?3:4,u=y(_e,c)*1.02,d=Ot*a/l,p=[],g=[];for(let e of this.live.trips){let n=this.pacer.step(e,h);if(n===null||!this.net.locate(e,n,s,d,this.spots))continue;let[r,o]=f(this.spots[0].x,this.spots[0].y);if(!i(r,o,Ot*a*s))continue;g.push({id:e.id,x:r,y:o});let c=Math.max(t,this.few.get(e.id)??0);if(c<=0&&t<1)continue;let l=At(this.net.routes.get(this.net.canon(e.route))?.color??`#9a9ea3`),m={x:[],y:[],width:Math.max(u*1.35,1.45*a),tint:l,hidden:0},_={trip:e,berth:m,id:e.id,n:s,x:new Float64Array(s),y:new Float64Array(s),tx:new Float64Array(s),ty:new Float64Array(s),off:new Float64Array(s),up:new Float64Array(s)};this.spots.forEach((e,t)=>{let[n,r]=f(e.x,e.y);_.x[t]=n+e.ox*u,_.y[t]=r-e.oy*u,_.tx[t]=e.hx,_.ty[t]=-e.hy});let v=s*3;this.net.locate(e,n,v,d*s/v,this.spots);for(let e of this.spots){let[t,n]=f(e.x,e.y);m.x.push(t+e.ox*u),m.y.push(n-e.oy*u)}this.berths.push(m),p.push({..._,k:c})}t<1?this.pickFew(g,e,n,o):(this.few.clear(),this.chosen.clear());let _=this.crowd.step(p,2.5*a,Ot*a,n,this.selected,c>15.4),v=p.filter(e=>_.get(e.id)>0);this.passing.step(v,2.5*a,Ot*a,n);for(let e of p){let t=a*e.k*_.get(e.id);e.berth.hidden=1-e.k*_.get(e.id);let n=this.net.routes.get(this.net.canon(e.trip.route)),i=e.berth.tint,o=this.crowd.sunk(e.id),l=[];for(let t=0;t<s;t++)l.push(e.x[t]+e.ty[t]*e.off[t],e.y[t]-e.tx[t]*e.off[t]);let u=m(e.id,l[0],l[1],Ot*a*e.k*.8);for(let n=0;n<s;n++){let o=n===s-1,d=Math.atan2(e.off[Math.max(0,n-1)]-e.off[Math.min(s-1,n+1)],Ot*a*(n===0||o?1:2));r(this.ids[c<13.4?`train-far`:n===0||o?`train-cab`:`train-car`],l[n*2],l[n*2+1],Math.atan2(e.ty[n],e.tx[n])-d+(o?Math.PI:0),t,{tint:i,lift:.8+e.up[n],front:253,...u})}this.drawn.push({id:e.id,kind:`train`,label:`${n?.name??e.trip.route} train`,route:n?.id??``,x:l[0],y:l[1],top:3.6*t+e.up[0],reach:Ot*a*e.k*(o?.4:.6),cars:l,sunk:o})}}if(c>16.9&&this.show.vehicles&&this.show.cars&&this.traffic(c,s,a,f,r,i),this.bygone&&this.show.vehicles&&this.bygone.step(e,s,r,i,this.drawn,this.selected,this.ids.halo),this.show.vehicles)for(let e of this.live.vehicles.values()){if(e.kind===`plane`)continue;let t=e.kind===`bus`;if(c<(t?14.2:10.8))continue;let n=Math.max(0,Math.min(1.15,(h-e.t0)/(e.t1-e.t0))),[a,o]=f(e.fx+(e.x-e.fx)*n,e.fy+(e.y-e.fy)*n);if(!i(a,o,60))continue;let s=t?se(c,1.7,u)*.8*Math.min(1,(c-14.2)/.4):se(c,2.2,u)*1.15;r(this.ids[t?`bus`:`ferry-nyc`],a,o,p(e.hx,e.hy),s,{anim:t?0:2+B(e.id.length)*.9,...m(e.id,a,o,5*s)}),this.drawn.push({id:e.id,kind:e.kind,label:e.label,route:e.route,x:a,y:o,top:3*s,reach:4*s,cars:[a,o]})}let g=h/60%30;if(this.show.vehicles)for(let[e,t]of[[`fWhitehall`,`fStGeorge`],[`fStGeorge`,`fWhitehall`]]){let n=Math.min(1,g/25),a=n*n*(3-2*n)*.3+n*.7,o=this.net.along(e,t,a);if(!o)continue;let s=3e-6,[l,d]=f(o.x-o.hy*s*Math.sin(n*Math.PI),o.y+o.hx*s*Math.sin(n*Math.PI));if(!i(l,d,80))continue;let h=se(c,4.5,u)*1.15;r(this.ids[`ferry-si`],l,d,p(o.hx,o.hy),h,{anim:2.3,...m(`si:${t}`,l,d,9*h)}),this.drawn.push({id:`si:${t}`,kind:`ferry`,label:`Staten Island Ferry`,route:`si-ferry`,x:l,y:d,top:5*h,reach:7*h,cars:[l,d]})}if(this.show.wildlife&&d<.9&&t.rain<.6&&this.m.moorings.forEach(([e,t,n,a],o)=>{if(c<a)return;let[u,d]=f(e,t);if(!i(u,d,n*1.2*l))return;let m=.035+B(o)*.03,h=B(o+7)*6.283,g=e=>Math.sin(e*m+h)+.4*Math.sin(e*m*2.3+h*2),_=e=>Math.cos(e*m*.83+h*1.7)+.35*Math.sin(e*m*1.9+h),v=e+g(s)*n*.7,y=t+_(s)*n*.7,[b,x]=f(v,y);if(!i(b,x,40))return;let S=g(s+.5)-g(s),C=_(s+.5)-_(s),w=Math.min(1,(c-a)/.3)*(1.5+B(o+3)*.5)*Math.min(1.9,Math.max(1,2**((c-a)*.5)));r(this.ids.sailboat,b,x,p(S,C),w,{anim:2+B(o+11)*.99,tint:St[o%4]})}),this.show.wildlife&&c>12.2&&d<.5&&t.rain<.5&&t.snow<.5)for(let t of this.flocks){let i=Math.hypot(e.width,e.height)*.62,[a,o]=f(t.x,t.y);if(!t.on||Math.hypot(a,o)>i*1.25){let n=B(s*.37+t.seed)*6.283,r=(B(s*.11+t.seed*3)-.5)*i;if(t.a=n,a=-Math.cos(n)*i-Math.sin(n)*r,o=-Math.sin(n)*i+Math.cos(n)*r,!t.on){let e=B(t.seed)*i*1.6;a+=Math.cos(n)*e,o+=Math.sin(n)*e,t.on=!0}t.x=e.x+a/l,t.y=e.y-o/l}t.a+=Math.sin(s*.23+t.seed)*.0035*n*.06;let c=30*n/1e3;t.x+=Math.cos(t.a)*c/l,t.y-=Math.sin(t.a)*c/l;for(let e=0;e<t.n;e++){let n=e+1>>1,i=e&1?1:-1,c=-n*17+Math.sin(s*.8+e*2+t.seed)*6,l=i*n*13+Math.cos(s*.6+e*1.3)*5,u=Math.cos(t.a),d=Math.sin(t.a);r(this.ids.bird,a+c*u-l*d,o+c*d+l*u,t.a+Math.sin(s+e)*.12,2.5+B(e+t.seed)*.7,{lift:64+Math.sin(s*.7+e)*5,anim:3+B(e*3+t.seed)*.99,airborne:!0})}}let _=h-this.live.planes<90;if(_&&this.show.vehicles&&c>10.6)for(let e of this.live.vehicles.values()){if(e.kind!==`plane`)continue;let t=xt(e,h),[n,a]=f(t.x,t.y),o=1+150*(1-Math.exp(-t.up/7e3)),s=Math.hypot(t.vx,t.vy)*u<12;if(!i(n,a,180))continue;let l=wt(c,u);r(this.ids.plane,n,a,s?p(e.hx,e.hy):p(t.vx,t.vy),l,{lift:o,airborne:t.up>0,mark:e.id===this.selected?.2:0}),this.drawn.push({id:e.id,kind:`plane`,label:e.label,route:``,x:n,y:a,up:o,top:0,reach:3.5*l,cars:[n,a]})}!_&&this.show.wildlife&&c>10.6&&this.strips.forEach((e,t)=>{let n=Math.hypot(e.x1-e.x0,e.y1-e.y0),a=(e.x1-e.x0)/n,o=(e.y1-e.y0)/n;for(let l of[0,.5]){let d=Ct(s/46+t*.31+l),m=l===0,h=m?d:1-d,g=h<.2?(h/.2)**2*n*.75:n*.75+(h-.2)*n*5.5,_=m?1:-1,v=m?e.x0:e.x1,y=m?e.y0:e.y1,b=Math.max(0,h-.2),[x,S]=f(v+a*_*g,y+o*_*g);if(!i(x,S,150))continue;let C=Math.min(1,(1-h)*6,.25+h*20);r(this.ids.plane,x,S,p(a,o),wt(c,u)*C,{lift:1+Math.min(150,b*260),airborne:b>.02})}});let v=Math.min(1,t.cloud*1.1),b=Math.max(0,Math.min(1,(14.3-c)/.9));if(this.show.clouds&&v>.15&&b>0){let n=22e-5,a=s*26e-7*(.5+t.wind),o=e.width*.85/l,u=e.height*1.1/l;for(let t=Math.floor((e.y-u)/n);t<=(e.y+u)/n;t++)for(let s=Math.floor((e.x-o-a)/n);s<=(e.x+o-a)/n;s++){let e=s*71+t*913,o=Math.min(1,(c-10.2-B(e+2)*2.1)/.4)*b*Math.min(1,(v*.85-B(e))*8);if(o<=0)continue;let[l,u]=f((s+.15+B(e+1)*.7)*n+a,(t+.15+B(e+3)*.7)*n),d=.75+B(e+4)*.6;i(l,u,220)&&r(this.ids[B(e+5)<.5?`cloud-a`:`cloud-b`],l,u,B(e+6)*.9-.45,5.4*d*2**((c-12.4)*.4)*Math.min(1,o),{lift:130+d*30,airborne:!0,shadow:!1})}}}pickFew(e,t,n,r){let i=Math.min(t.width,t.height)*.42,a=Math.min(t.width,t.height)*.3,o=new Map(e.map(e=>[e.id,e]));for(let e of this.chosen){let t=o.get(e);t&&r(t.x,t.y,60)||this.chosen.delete(e)}if(this.chosen.size<2){let t=e.filter(e=>!this.chosen.has(e.id)&&Math.hypot(e.x,e.y)<i&&r(e.x,e.y,90)).sort((e,t)=>e.id<t.id?-1:1);for(let e of t){if(this.chosen.size>=2)break;[...this.chosen].every(t=>{let n=o.get(t);return Math.hypot(n.x-e.x,n.y-e.y)>a})&&this.chosen.add(e.id)}}for(let e of new Set([...this.few.keys(),...this.chosen])){let t=Math.max(0,Math.min(1,(this.few.get(e)??0)+(this.chosen.has(e)?1:-1)*n/400));t<=0&&!this.chosen.has(e)?this.few.delete(e):this.few.set(e,t)}}traffic(e,t,n,r,i,a){let o=b(e,this.mpw),s=Math.max(o*1.12,2.7);for(let o of n)o.head.drives.forEach(([n,c,l],u)=>{let d=1/2**o.z,f=o.x*13+o.y*57+u*7,p=this.runs.get(l);if(!p){p=new Float64Array(l.length/2);for(let e=1;e<p.length;e++)p[e]=p[e-1]+Math.hypot(l[e*2]-l[e*2-2],l[e*2+1]-l[e*2-1])*d*this.mpw;this.runs.set(l,p)}let m=p[p.length-1],h=Math.max(1,Math.floor(m/Et)),g=6+B(f)*4,_=ye(n,e),v=e=>{let t=Math.max(0,Math.min(m,e)),n=1;for(;n<p.length-1&&p[n]<t;)n++;let i=(t-p[n-1])/(p[n]-p[n-1]||1);return r((o.x+l[n*2-2]+(l[n*2]-l[n*2-2])*i)*d,(o.y+l[n*2-1]+(l[n*2+1]-l[n*2-1])*i)*d)};for(let n=0;n<h;n++){let r=B(f+n*3.7+1),o=Math.min(1,(e-16.9-1.5*r**.6)/.15);if(o<=0)continue;let l=Ct(t*g/m+(n+r*.4)/h)*m,[u,d]=v(l+1.4),[p,y]=v(l-1.4),b=(u+p)/2,x=(d+y)/2;if(!a(b,x,20))continue;let S=Math.hypot(u-p,d-y)||1,C=(u-p)/S,w=(d-y)/S,T=_*(c?B(f+2)<.5?-.1:.1:.14),E=Dt[Math.floor(B(f+n*5.1+3)*Dt.length)];i(this.ids.car,b+w*T,x-C*T,Math.atan2(w,C),s*o*Math.min(1,l/9,(m-l)/9),{tint:E})}})}},Et=85,Dt=[[.93,.92,.89],[.2,.21,.24],[.55,.58,.62],[.72,.2,.18],[.2,.36,.58],[.98,.76,.16],[.98,.76,.16],[.35,.5,.42],[.85,.83,.78]],Ot=5.9,kt=new Map;function At(e){let t=kt.get(e);if(!t){let n=parseInt(e.slice(1),16);kt.set(e,t=[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255])}return t}function jt(e,t,n){let r=e.kind===`landmark`?te(t,e.unitMeters,e.scale,n):(e.base===void 0?M:re)(t)*e.scale;return Math.min(e.radius,9)*r}var Mt=(e,t)=>!!e.away&&t>=e.away[0]&&t<=e.away[1];function Nt(e,t,n,r){let i=e.map(e=>e.birth),a=new Set,o=e=>[e.id,`${e.kind}:${e.id}`],s=new Set(n.hide);if(e.forEach((e,t)=>{if(o(e).some(e=>s.has(e))){e.birth=99,a.add(t);return}let r=o(e).map(e=>n.birth[e]).find(e=>e!==void 0);r!==void 0&&(e.birth=r,a.add(t))}),n.fill.ahead>0)for(let t of n.fill.zooms){let i=512*2**t,o=e.filter(e=>e.birth<=t&&!Mt(e,t)&&!e.span),s=o.map(e=>jt(e,t,r)),c=e.map((e,t)=>t).filter(r=>{let i=e[r];return!a.has(r)&&i.birth>t&&i.birth<=t+n.fill.ahead&&!i.span&&!i.away});c.sort((t,n)=>e[t].rank-e[n].rank||e[t].birth-e[n].birth);for(let a of c){let c=e[a],l=jt(c,t,r),u=!0;for(let e=0;e<o.length&&u;e++){let t=o[e];Math.hypot(t.x-c.x,t.y-c.y)*i<Math.max(n.fill.room,l+s[e]+12)&&(u=!1)}u&&(c.birth=t,o.push(c),s.push(l))}}let c=0;e.forEach((e,t)=>{e.birth!==i[t]&&(c++,e.birth<i[t]?e.full=Math.max(e.full??i[t],e.birth):e.full!==void 0&&e.full<e.birth&&(e.full=void 0))});for(let n of t)if(n.node!==void 0){let t=e[n.node].birth-i[n.node];t&&n.min<90&&(n.min=Math.min(90,Math.max(e[n.node].birth,n.min+t)))}return c}var Pt=class{data;labels=[];marked=!1;selected=!1;matched=!1;hovered=!1;show=0;pop=0;lift=0;sx=0;sy=0;top=0;half=0;seen=!1;hidden=!1;temporary=!1;local=!1;constructor(e){this.data=e}},Ft=(e,t,n)=>{let r=e+(t-e)*n;return Math.abs(r-t)<.004?t:r},It=class{manifest;rise;nodes;byId=new Map;labels;searching=!1;dropped;ghosts=!0;constructor(e,t,n,r=0){this.manifest=e,this.rise=t,n&&Nt(e.nodes,e.labels,n,r),this.dropped=this.modelIndex(`pin-drop`),this.nodes=e.nodes.map(e=>new Pt(e));for(let e of this.nodes)this.byId.set(e.data.id,e);this.labels=[];for(let t of e.labels)t.node===void 0?this.labels.push(t):this.nodes[t.node].labels.push(t)}modelIndex(e){return this.manifest.models.findIndex(t=>t.name===e)}add(e,t,n,r,i,a={}){let o=this.byId.get(e);if(o)return o;let s=this.modelIndex(n),c=this.manifest.models[s],l=new Pt({id:e,kind:`venue`,name:t,model:s,x:r,y:i,rot:0,birth:99,rank:2,height:c.height,radius:c.radius,scale:1,unitMeters:0,span:0,...a});return l.temporary=!0,l.labels=[{text:t,x:r,y:i,kind:n===`pin-drop`?`pin`:`venue`,min:0,max:24,rank:0}],this.nodes.push(l),this.byId.set(e,l),l}adopted=new Map;listed=new Map;toldBy=new Map;shops(e,t){let n=new Set(t>16.1?e.filter(e=>e.head?.pois.length).map(e=>e.key):[]);for(let[e,t]of this.adopted)if(!n.has(e)){for(let e of t)e.local=!1,e.temporary=!0,this.forced(e)||this.remove(e);for(let t of this.toldBy.get(e)??[])this.listed.delete(t);this.adopted.delete(e),this.toldBy.delete(e)}for(let t of e){if(!n.has(t.key)||this.adopted.has(t.key))continue;let e=1/2**t.z,r=[],i=t.head.hosts.map(([e,t,n,r,i,a,o])=>({id:e,w:t,h:n,seed:r,fit:i,early:!!a,born:o})),a=[];for(let[n,o,s,c,l,u,d,f,p,m,h,g,_]of t.head.pois){let v=(t.x+c)*e,y=(t.y+l)*e,b=i[m];if(b){let e=[n,o,s,v,y,u,f,p,h],t=this.listed.get(b.id);t?t.push(e):(this.listed.set(b.id,[e]),a.push(b.id))}if(d>=99)continue;let x=this.add(n,o,`pin-${s}`,v,y),S={x:v,y,kind:`venue`,max:24,rank:4};x.temporary=!1,x.local=!0,Object.assign(x.data,{venue:s,x:v,y,rot:u,birth:d,rank:4,scale:b||g>=0?ce:.9,host:b,along:h,base:g<0?void 0:g,website:f,address:p}),x.labels=[{...S,text:o,min:d+.35,max:_?N:24}],_&&x.labels.push({...S,text:`${o} +${_}`,min:Math.max(d+.35,N+.001)}),r.push(x)}this.adopted.set(t.key,r),this.toldBy.set(t.key,a)}}occupants(e){let t=e.host?.id??e.id,n=new Map;for(let e of[...this.listed.get(t)??[],...this.manifest.tenants[t]??[]])n.set(e[0],e);if(e.host)for(let{data:e}of this.nodes)e.host?.id===t&&e.venue&&n.set(e.id,[e.id,e.name,e.venue,e.x,e.y,e.rot,e.website??``,e.address??``,e.along??0]);return n.delete(e.id),[...n.values()].sort((e,t)=>e[1].localeCompare(t[1]))}occupant(e,t){let[n,r,i,a,o,s,c,l,u]=e;return this.add(n,r,`pin-${i}`,a,o,{venue:i,rot:s,website:c,address:l,...t.host?{scale:ce,host:t.host,along:u}:{scale:.9}})}remove(e){let t=this.nodes.indexOf(e);t>=0&&this.nodes.splice(t,1),this.byId.delete(e.data.id)}unit(e,t,n){let r=e.data,i=r.base!==void 0&&this.manifest.bases[r.base].lot,a=r.kind===`landmark`||r.kind===`ghost`?te(t,r.unitMeters,r.scale,n):r.base===void 0||i||this.hosted(r,t)?M(t)*r.scale:Math.max(re(t)*r.scale,b(t,n)*1.45);return this.ease(r,t)*a*(1+e.pop*.42)}hosted(e,t){return e.host?e.base===void 0?1:Math.max(0,Math.min(1,(t-e.host.born)/.15)):0}ease(e,t){return e.full===void 0||t>=e.full?1:.66+.34*Math.max(0,(t-e.birth)/(e.full-e.birth))**2}due(e,t){if(this.rise)return+(t>e.birth&&(!e.away||t<e.away[0]||t>e.away[1]));let n=e=>Math.max(0,Math.min(1,(t-e)/Ce));return e.away?Math.max(n(e.birth)*(1-n(e.away[0]-Ce)),n(e.away[1])):n(e.birth)}forced(e){return e.marked||e.selected||e.matched}step(e,t){let n=!1,r=1-Math.exp(-e/70),i=this.nodes.filter(e=>e.data.host&&this.forced(e)).map(e=>e.data);for(let a=this.nodes.length-1;a>=0;a--){let o=this.nodes[a],s=o.data,c=this.forced(o)?1:this.due(s,t);c&&s.host&&!this.forced(o)&&i.some(e=>e.host.id===s.host.id&&Math.abs(e.along-s.along)<8)&&(c=0),this.searching&&s.kind===`venue`&&!this.forced(o)&&(c=0),s.kind===`ghost`&&(!this.ghosts||(this.searching||o.hidden)&&!this.forced(o))&&(c=0);let l=s.model===this.dropped,u=l?0:o.selected?1:o.matched?.5:o.hovered?.35:0,d=l?0:(o.selected?10:0)+(o.marked?11:0)+(o.matched?4:0);this.rise?(o.show+=Math.sign(c-o.show)*Math.min(Math.abs(c-o.show),e/280),n||=o.show!==c):Math.abs(c-o.show)>.02&&o.show!==c?(o.show=Ft(o.show,c,r),n||=o.show!==c):o.show=c,o.pop=Ft(o.pop,u,r),o.lift=Ft(o.lift,d,r),(o.pop!==u||o.lift!==d)&&(n=!0),o.temporary&&c===0&&o.show===0&&this.remove(o)}return n}pick(e,t){let n=null,r=1e9;for(let i of this.nodes){if(!i.seen||i.show<.3||e<i.sx-i.half-5||e>i.sx+i.half+5||t<i.top-5||t>i.sy+i.half*.6+5)continue;let a=Math.hypot(e-i.sx,t-(i.sy+i.top)/2)/(i.half+10)+(i.data.span?1.5:0)+(i.data.kind===`ghost`?2:0);a<r&&(r=a,n=i)}return n}},Lt={above:.96,cast:.98},Rt=[5,7,18];function zt(e,t,n){let r=new Int8Array(t),i=new Uint16Array(t,e.vertexBytes),a=new Int16Array(t),o=[],s=[],c=[],l=(e,t)=>{let r=e.reduce((e,[t])=>e+t,0)*t,a=o.length;for(let[t,n]of e.sort((e,t)=>t[0]-e[0])){if(r<=0)break;r-=t,o.push(i[n],i[n+1],i[n+2])}return{indexOffset:n+a,indexCount:o.length-a}};for(let{lo:t}of e.models){let e=(e,n)=>{let o=t.vertexOffset+i[e]*24;return r[o+n]/127*Rt[n]+a[o/2+2+n]/256},n=[],o=[];for(let r=t.indexOffset;r<t.indexOffset+t.indexCount;r+=3){let[t,i,a,s,c,l]=[1,2].flatMap(t=>[0,1,2].map(n=>e(r+t,n)-e(r,n))),u=t*c-i*s,d=Math.hypot(i*l-a*c,a*s-t*l,u);u>1e-4&&n.push([u,r]),d>1e-4&&o.push([d,r])}s.push(l(n,Lt.above)),c.push(l(o,Lt.cast))}return{above:s,cast:c,indices:Uint16Array.from(o)}}var Bt=4.5,Vt={subway:3,ferry:14},Ht=e=>e.replace(/[NS]$/,``),Ut=(e,t)=>e<t?`${e}|${t}`:`${t}|${e}`,Wt=class{m;stations;routes=new Map;stationOf=new Map;seg=new Map;len=new Map;edges;before;constructor(e){this.m=e;let t=e.transit;this.stations=t.stations,this.before=t.before;for(let e of t.routes)this.routes.set(e.id,e);t.stations.forEach((e,t)=>e.stops.forEach(e=>this.stationOf.set(e,t))),this.edges=t.stations.map(()=>[]);for(let e of t.segments){this.seg.set(Ut(e.a,e.b),e);let t=this.stationOf.get(e.a),n=this.stationOf.get(e.b);if(t!==void 0&&n!==void 0)for(let r of e.routes)this.edges[t].push({to:n,route:r,t:e.t,seg:e}),this.edges[n].push({to:t,route:r,t:e.t,seg:e})}}lengths(e){let t=this.len.get(e);if(t)return t;let n=e.pts.length/4;t=new Float64Array(n);for(let r=1;r<n;r++)t[r]=t[r-1]+Math.hypot(e.pts[r*4]-e.pts[r*4-4],e.pts[r*4+1]-e.pts[r*4-3]);return this.len.set(e,t),t}at(e,t,n){let r=this.lengths(e),i=r.length,a=r[i-1],o=Math.max(0,Math.min(a,t?n:a-n)),s=1;for(;s<i-1&&r[s]<o;)s++;let c=(o-r[s-1])/(r[s]-r[s-1]||1),l=e.pts,u=(s-1)*4,d=s*4,f=t?1:-1,p=(l[d]-l[u])*f,m=(l[d+1]-l[u+1])*f,h=Math.hypot(p,m)||1;return{x:l[u]+(l[d]-l[u])*c,y:l[u+1]+(l[d+1]-l[u+1])*c,ox:l[u+2]+(l[d+2]-l[u+2])*c,oy:l[u+3]+(l[d+3]-l[u+3])*c,hx:p/h,hy:m/h}}canon(e){return e===`FX`?`F`:e.replace(`X`,``)}stationAt(e){return this.stationOf.get(Ht(e))}progress(e,t){let n=e.stops.findIndex(e=>Math.max(e.arr,e.dep)>t);if(n<0)return null;let r=e.stops[n],i=n>0?e.stops[n-1].dep:r.arr-(this.leg(e,0)?.seg.t??90);return n-1+Math.max(0,Math.min(1,(t-i)/Math.max(20,r.arr-i)))}ride(e,t){return Math.max(20,this.leg(e,t)?.seg.t??90)}leg(e,t){let n=e.stops[t],r=t>0?e.stops[t-1].id:this.before[`${this.canon(e.route)}|${n.id}`];if(!r)return null;let i=Ht(r),a=this.seg.get(Ut(i,Ht(n.id)));return a?{seg:a,from:i}:null}locate(e,t,n,r,i){i.length=0;let a=Math.max(0,Math.min(e.stops.length-1,Math.floor(t)+1)),o=this.leg(e,a);if(!o)return!1;let{seg:s,from:c}=o,l=this.lengths(s),u=l[l.length-1],d=Math.max(0,Math.min(1,t-(a-1)));d=d*d*(3-2*d)*.55+d*.45;let f=d*u,p=(a>1?e.stops[a-2].id:a===1?this.before[`${this.canon(e.route)}|${e.stops[0].id}`]:void 0)??(a===0?this.before[`${this.canon(e.route)}|${this.before[`${this.canon(e.route)}|${e.stops[0].id}`]}`]:void 0),m=p?this.seg.get(Ut(Ht(p),c)):void 0,h=e=>{if(e>=0||!m)return this.at(s,s.a===c,e);let t=this.lengths(m);return this.at(m,m.b===c,t[t.length-1]+e)};for(let e=0;e<n;e++){let t=f-r*(e+.5),n=h(t+r*.34),a=h(t-r*.34),o=n.x-a.x,s=n.y-a.y,c=Math.hypot(o,s);i.push({x:(n.x+a.x)/2,y:(n.y+a.y)/2,ox:(n.ox+a.ox)/2,oy:(n.oy+a.oy)/2,hx:c>1e-12?o/c:n.hx,hy:c>1e-12?s/c:n.hy})}return!0}along(e,t,n){let r=this.seg.get(Ut(e,t));if(!r)return null;let i=this.lengths(r);return this.at(r,r.a===e,n*i[i.length-1])}reach(e){let t=new Map,n=new Map,r=[],i=e=>{let n=`${e.s}|${e.r}`;if((t.get(n)??1e9)<=e.cost)return;t.set(n,e.cost);let i=r.push(e)-1;for(;i>0;){let e=i-1>>1;if(r[e].cost<=r[i].cost)break;[r[e],r[i]]=[r[i],r[e]],i=e}},a=()=>{let e=r[0],t=r.pop();if(r.length){r[0]=t;let e=0;for(;;){let t=e*2+1;if(t>=r.length||(t+1<r.length&&r[t+1].cost<r[t].cost&&t++,r[e].cost<=r[t].cost))break;[r[e],r[t]]=[r[t],r[e]],e=t}}return e};for(i({cost:0,stops:0,legs:[],s:e,r:``});r.length;){let e=a();if(!(e.cost>(t.get(`${e.s}|${e.r}`)??1e9))){n.has(e.s)||n.set(e.s,{minutes:e.cost,stops:e.stops,legs:e.legs,transfers:Math.max(0,e.legs.length-1)});for(let t of this.edges[e.s]){let n=t.route!==e.r,r=n?Vt[this.routes.get(t.route).mode]+(e.r?Bt:0):0,a=n?[...e.legs,{route:t.route,to:t.to}]:[...e.legs.slice(0,-1),{route:t.route,to:t.to}];i({cost:e.cost+t.t/60+r,stops:e.stops+1,legs:a,s:t.to,r:t.route})}}}return n}highlight(e,t){let n=new Set(this.stations[e].routes),r=new Map,i=new Map,a=new Set([e]),o=new Set,s=(e,t,n,r,i)=>{let a=new Map([[t,i]]),o=[t];for(;o.length;){let t=o.shift();for(let i of this.edges[t])if(i.route===e){let s=this.lengths(i.seg),c=a.get(t),l=this.stationOf.get(i.seg.a)===t;n.has(i.seg)||n.set(i.seg,{route:e,d:l?c:-(c+s[s.length-1])}),a.has(i.to)||(a.set(i.to,c+s[s.length-1]),r.add(i.to),o.push(i.to))}}};for(let t of n)s(t,e,r,a,0);for(let e of a)for(let t of this.stations[e].routes)n.has(t)||s(t,e,i,o,1e-5);let c=[],l=[],u=[],d=(e,n,r,i)=>{let a=e.pts,o=a.length/4,s=this.lengths(e),d=we(this.routes.get(n).color);for(let e=0;e<o;e++){let n=Math.max(0,e-1)*4,f=Math.min(o-1,e+1)*4,p=-(a[f+1]-a[n+1]),m=a[f]-a[n],h=Math.hypot(p,m)||1;p/=h,m/=h;let g=r>=0?r+s[e]:-r-s[e];for(let n of[1,-1])c.push(a[e*4]-t[0],a[e*4+1]-t[1],a[e*4+2],a[e*4+3],p*n,m*n,n,g,i,0),u.push(d[0],d[1],d[2]);if(e){let e=c.length/10-4;l.push(e,e+1,e+2,e+1,e+3,e+2)}}};for(let[e,t]of i)r.has(e)||d(e,t.route,t.d,.3);for(let[e,t]of r)d(e,t.route,t.d,1);let f=new ArrayBuffer(c.length/10*40),p=new Float32Array(f),m=new Uint8Array(f);for(let e=0;e<c.length/10;e++){for(let t=0;t<9;t++)p[e*10+t]=c[e*10+t];for(let t=0;t<3;t++)m[e*40+36+t]=Math.round(u[e*3+t]*255);m[e*40+39]=255}return{vertices:new Uint8Array(f),indices:Uint32Array.from(l),directStops:a,secondStops:o}}},Gt=(e,t,n)=>t*e.n>=e.x&&t*e.n<e.x+1&&n*e.n>=e.y&&n*e.n<e.y+1,Kt=150,qt=10,Jt=15e3,Yt=1.75,Xt=5,Zt=200;function Qt(e,t,n,r,i){let a=new Uint8Array(e*e);if(!i)return a.fill(1);let o=xe.water,s=new Int16Array(t,n),c=new Uint8Array(t,n),l=new Uint32Array(t,r,i),u=e/8192,d=0;for(let t=0;t<i;t+=3){if(c[l[t]*8+4]!==o)continue;let n=[0,1,2].map(e=>s[l[t+e]*4]*u),r=[0,1,2].map(e=>s[l[t+e]*4+1]*u),i=t=>Math.max(0,Math.min(e-1,Math.floor(t)));d+=Math.abs((n[1]-n[0])*(r[2]-r[0])-(n[2]-n[0])*(r[1]-r[0]))/2;for(let t=i(Math.min(...r));t<=i(Math.max(...r));t++)for(let o=i(Math.min(...n));o<=i(Math.max(...n));o++){if(a[t*e+o])continue;let i=!1;for(let e=0;e<3&&!i;e++){let a=e,s=(e+1)%3,c=(e+2)%3,l=r[a]-r[s],u=n[s]-n[a],d=Math.sign(l*(n[c]-n[a])+u*(r[c]-r[a]));i=[0,1,2,3].every(e=>d*(l*(o+(e&1)-n[a])+u*(t+(e>>1)-r[a]))<=0)}i||(a[t*e+o]=1)}}return d<e*e*.004?a.fill(0):a}function $t(e,t,n,r,i,a){let o=new Int16Array(t,n),s=new Uint8Array(t,n),c=new Uint32Array(t,r,i),l=1/2**e.z,u=(t,n,r)=>a((e.x+(o[t*8]+(o[n*8]-o[t*8])*r)/8192)*l,(e.y+(o[t*8+1]+(o[n*8+1]-o[t*8+1])*r)/8192)*l);for(let e=0;e<i;e+=6){let t=c[e],n=c[e+4];s[t*16+8]===he.rail&&u(t,n,0)&&u(t,n,.5)&&u(t,n,1)&&c.fill(t,e,e+6)}}async function en(e,t,n){let r=await fetch(e,{signal:n});if(!r.ok||!r.body)throw Error(`${e}: ${r.status}`);let i=Number(r.headers.get(`Content-Length`)),a=0,o=r.body;return t&&i&&(o=o.pipeThrough(new TransformStream({transform(e,n){a+=e.byteLength,t(Math.min(1,a/i)),n.enqueue(e)}}))),new Response(o.pipeThrough(new DecompressionStream(`gzip`))).arrayBuffer()}var tn=class{device;base;manifest;all=new Map;roots=[];visible=[];parts=[];missing=0;part=0;lost=0;frame=0;loading=0;ready=new Set;wanted=[];inView=()=>!0;onLoad=()=>{};covered=null;constructor(e,t,n){this.device=e,this.base=t,this.manifest=n;for(let e of n.tiles){let[t,n,r]=e.split(`/`).map(Number);this.all.set(e,{key:e,z:t,x:n,y:r,state:`idle`,children:[],parent:null,lastUsed:0,lastDrawn:0,priority:0})}for(let e of this.all.values()){let t=this.all.get(`${e.z-1}/${e.x>>1}/${e.y>>1}`);t?(e.parent=t,t.children.push(e)):this.roots.push(e)}}update(e,t,n){this.frame++,this.visible=[],this.parts=[],this.wanted=[],this.missing=this.lost=0;let r=0,i=0,a=e.worldSize,o=e.distance,s=e.eye(),c=(n,r=0,i=0,o=1,s=1.12)=>{let c=1/2**n.z,[l,u]=e.toWorld((n.x+r)*c,(n.y+i)*c),d=c*a*o,f=!0,p=!0,m=!0,h=!0;for(let e=0;e<8;e++){let n=l+(e&1?d:0),r=u-(e&2?d:0),i=e&4?130:0,a=t[0]*n+t[4]*r+t[8]*i+t[12],o=t[1]*n+t[5]*r+t[9]*i+t[13],c=t[3]*n+t[7]*r+t[11]*i+t[15],g=Math.abs(c)*s;a>-g&&(f=!1),a<g&&(p=!1),o>-g&&(m=!1),o<g&&(h=!1)}return!(f||p||m||h)};this.inView=c;let l=t=>{if(t.children.length<4)return 0;let r=1/2**t.z,[i,l]=e.toWorld((t.x+.5)*r,(t.y+.5)*r),u=r*a/2,d=Math.max(Math.abs(s[0]-i)-u,0),f=Math.max(Math.abs(s[1]-l)-u,0),p=Math.max(0,Math.log2(Math.hypot(d,f,s[2])/o)-.12);return t.z<Math.floor(e.zoom-p+1e-6)?2:t.z<Math.floor(n-p+1e-6)&&t.children.every(e=>e.state===`ready`||!c(e))?1:0},u=(e,t)=>{e.state===`idle`&&e.lastUsed!==this.frame&&(e.priority=t,this.wanted.push(e)),e.lastUsed=this.frame},d=(e,t=1,n=0,r=0)=>{e.lastDrawn!==this.frame&&this.visible.push(e),e.lastUsed=e.lastDrawn=this.frame,this.parts.push({t:e,n:t,x:n,y:r})},f=(e,t)=>c(e)&&(e.state===`ready`||(l(e)?e.children.some(e=>f(e,t)):t>0&&e.children.some(e=>f(e,t-1)))),p=(e,t,n)=>{if(!c(e))return;let r=l(e),i=r?n:n-1;if(!r&&e.state===`ready`)d(e);else if((r||n>0)&&e.children.some(e=>f(e,i))){let n=e.state===`ready`?e:t;for(let t of e.children)p(t,n,i)}else if(e.state===`ready`)d(e);else if(t){let n=2**(e.z-t.z);d(t,n,e.x-t.x*n,e.y-t.y*n)}},m=(e,t,n)=>{if(!c(e,0,0,1,t))return;let a=l(e);if(u(e,a===2?n+100-e.z:n),a!==2&&!n&&(r++,i+=e.state===`ready`?1:e.got??0,e.state===`failed`?this.lost++:e.state!==`ready`&&this.missing++),a)for(let r of e.children)m(r,t,n)};for(let e of this.roots)p(e,null,2),m(e,1.12,0);this.part=r?i/r:1;for(let e of this.roots)m(e,Yt,Zt);this.pump(),this.evict()}pump(){for(this.wanted.sort((e,t)=>e.priority-t.priority);this.loading<qt&&this.wanted.length;){let e=this.wanted.shift();if(e.state===`idle`){if(e.priority>=Zt&&this.loading>=Xt)break;e.state=`loading`,e.got=0,this.loading++,en(`${this.base}/${e.key}.clay?v=${this.manifest.version}`,t=>{e.got=t},this.stop.signal).then(t=>{this.gone||this.upload(e,t)}).catch(t=>{e.state=`failed`,this.gone||(console.warn(t),this.later(e))}).finally(()=>{this.loading--,this.onLoad()})}}}later(e){e.misses=(e.misses??0)+1,setTimeout(()=>{!this.gone&&e.state===`failed`&&(e.state=`idle`,this.onLoad())},Math.min(Jt,1e3*2**e.misses))}upload(e,t){let n=new DataView(t);if(n.getUint32(0,!0)!==0x59414c43)throw Error(`${e.key}: not a clay tile`);let r=n.getUint32(8,!0),i=12+r,a=JSON.parse(new TextDecoder().decode(new Uint8Array(t,12,r))),o=e=>new Uint8Array(t,i+a.sections[e][0],a.sections[e][1]),s=this.device;e.head=a,e.wet=Qt(a.cells,t,i+a.sections.fillV[0],i+a.sections.fillI[0],a.fillCount),a.fillCount&&(e.fillV=s.createBuffer(`vertex`,o(`fillV`)),e.fillI=s.createBuffer(`index`,o(`fillI`))),a.edgeCount&&(e.edgeV=s.createBuffer(`vertex`,o(`edgeV`)),e.edgeI=s.createBuffer(`index`,o(`edgeI`))),this.covered&&a.sections.lineI[1]&&$t(e,t,i+a.sections.lineV[0],i+a.sections.lineI[0],a.sections.lineI[1]/4,this.covered),a.sections.lineI[1]&&(e.lineV=s.createBuffer(`vertex`,o(`lineV`)),e.lineI=s.createBuffer(`index`,o(`lineI`)));let c=o(`inst`);if(c.byteLength){e.inst=s.createBuffer(`vertex`,c);let t=e.things=new Float32Array(c.slice().buffer);e.runs=a.runs.map(e=>({proto:e.proto,cell:e.cell,offset:e.start*48,births:Float32Array.from({length:e.count},(n,r)=>t[(e.start+r)*48/4+3])}))}else e.runs=[];e.state=`ready`,e.misses=0,this.ready.add(e)}free(e){for(let t of[`fillV`,`fillI`,`edgeV`,`edgeI`,`lineV`,`lineI`,`inst`])e[t]?.destroy(),e[t]=void 0;e.things=void 0,e.state=`idle`,this.ready.delete(e)}gone=!1;stop=new AbortController;dispose(){this.gone=!0,this.stop.abort(),this.wanted=[],this.onLoad=()=>{};for(let e of[...this.ready])this.free(e)}evict(){if(this.ready.size<=Kt)return;let e=[...this.ready];e.sort((e,t)=>e.lastUsed-t.lastUsed);for(let t of e.slice(0,e.length-Kt)){if(t.lastUsed>=this.frame-1)break;this.free(t)}}},nn=150,rn=140,an=396,on=652,sn=668,cn=672,ln=696,un=704,dn=6144,fn=256,pn=384,mn=.0125,hn=.24,gn=1.25,_n=16.4,vn=17.6,yn=14.6,bn=14,xn=150,Sn=.6,Cn=[{stride:24,step:`vertex`,attributes:[{location:0,format:`snorm8x4`,offset:0},{location:1,format:`sint16x4`,offset:4},{location:2,format:`snorm8x4`,offset:12},{location:3,format:`unorm8x4`,offset:16},{location:4,format:`sint16x2`,offset:20}]},{stride:48,step:`instance`,attributes:[{location:5,format:`float32x4`,offset:0},{location:6,format:`float32x4`,offset:16},{location:7,format:`unorm8x4`,offset:32},{location:8,format:`uint8x4`,offset:36},{location:9,format:`float32x2`,offset:40}]}],wn=[{stride:8,step:`vertex`,attributes:[{location:0,format:`sint16x2`,offset:0},{location:1,format:`uint8x4`,offset:4}]}],Tn=[{stride:12,step:`vertex`,attributes:[{location:0,format:`sint16x2`,offset:0},{location:1,format:`snorm8x4`,offset:4},{location:2,format:`uint8x4`,offset:8}]}],En=[{stride:16,step:`vertex`,attributes:[{location:0,format:`sint16x2`,offset:0},{location:1,format:`snorm8x4`,offset:4},{location:2,format:`uint8x4`,offset:8},{location:3,format:`uint16x2`,offset:12}]}],Dn=[{stride:40,step:`vertex`,attributes:[{location:0,format:`float32x2`,offset:0},{location:1,format:`float32x2`,offset:8},{location:2,format:`float32x2`,offset:16},{location:3,format:`float32x3`,offset:24},{location:4,format:`unorm8x4`,offset:36}]}],On=[{stride:28,step:`vertex`,attributes:[{location:0,format:`float32x2`,offset:0},{location:1,format:`float32x2`,offset:8},{location:2,format:`float32x2`,offset:16},{location:3,format:`unorm8x4`,offset:24}]}],kn=[{stride:16,step:`vertex`,attributes:[{location:0,format:`float32x2`,offset:0},{location:1,format:`float32x2`,offset:8}]}],An={msaa:!0,shadow:2048,shadowSoft:2,occlusion:!0,shadeEvery:2,hold:0,mesh:1,detail:!0,trees:!0,grain:!0,mirror:!0,weather:!0,streets:!0,vehicles:!0,wildlife:!0,clouds:!0},jn=384,Mn={constant:8,slope:4},Nn=4,Pn=2,Fn=24,In=40,Ln=[[13,80],[15,190]],Rn=1,zn=1.25,Bn=1.5,Vn=5,Hn=[1,1,1],Un=[1,.7,.16],Wn=new WeakMap;function Gn(e){let t=(t,n,r,i,a,o,s)=>e.createPipeline({label:t,shader:n,buffers:r,blend:i,depth:a,cull:o,depthBias:s});return{terrain:t(`terrain`,`terrain`,[{stride:8,step:`vertex`,attributes:[{location:0,format:`float32x2`,offset:0}]}],`none`,`test-write`,`none`),fill:t(`fill`,`fill`,wn,`none`,`test`,`none`,Mn),fillOver:t(`fill over`,`fill`,wn,`alpha`,`test`,`none`,Mn),edge:t(`edge`,`edge`,Tn,`alpha`,`test`,`none`,Mn),line:t(`line`,`line`,En,`alpha`,`test`,`none`,Mn),ground:t(`ground`,`ground`,[],`multiply`,`test`,`none`,Mn),model:t(`model`,`model`,Cn,`none`,`test-write`,`back`),rising:t(`rising`,`model`,Cn,`alpha`,`test-write`,`back`),plain:t(`model plain`,`model_plain`,Cn,`none`,`test-write`,`back`),plainRising:t(`rising plain`,`model_plain`,Cn,`alpha`,`test-write`,`back`),ghostDepth:t(`ghost depth`,`ghost`,Cn,`keep`,`test-write`,`back`),ghost:t(`ghost`,`ghost`,Cn,`alpha`,`test`,`back`),ghostLine:t(`ghost line`,`ghost`,Cn,`alpha`,`test-write`,`front`),mirror:t(`mirror`,`model_mirror`,Cn,`none`,`test-write`,`front`),shadow:t(`shadow`,`model_shadow`,Cn,`none`,`test-write`,`back`,{constant:3,slope:2}),occl:t(`occlusion`,`model_occl`,Cn,`none`,`test-write`,`back`),blur:t(`blur`,`blur`,[],`none`,`off`,`none`),route:t(`route`,`route`,Dn,`alpha`,`test`,`none`,Mn),bygone:t(`bygone`,`bygone`,Dn,`alpha`,`test`,`none`,Mn),berth:t(`berth`,`berth`,On,`alpha`,`test`,`none`,Mn),weather:t(`weather`,`weather`,[],`alpha`,`off`,`none`),label:t(`label`,`label`,kn,`alpha`,`off`,`none`),lensIn:t(`lens in`,`lens_in`,[],`none`,`off`,`none`),lensBlur:t(`lens blur`,`lens_blur`,[],`none`,`off`,`none`),lensOut:t(`lens out`,`lens_out`,[],`none`,`off`,`none`),lettering:t(`lettering`,`label`,kn,`alpha`,`test`,`none`,Mn)}}var Kn=new Set([`1660`,`1776`,`1865`,`1911`,`1955`]);async function qn(e){try{let t=await fetch(`${e}.json`);if(!t.ok)throw Error(`${t.status}`);let n=await t.json(),r=await fetch(`${e}.bin?v=${n.version}`),i=await r.arrayBuffer();if(!r.ok||i.byteLength!==n.bytes)throw Error(`${r.status}, ${i.byteLength} bytes`);return{data:n,bin:i}}catch(e){return console.warn(`no traffic`,e),null}}var Jn=class e{device;manifest;q;city;era;tiles;labels;pipes;elevationTex;hills=null;surface;painting=!1;frameBuf;drawBuf;frame=new Float32Array(un);draws=new Float32Array(pn*fn/4);drawCount=0;shadowTex;occlTex;occlTmp;occlDepth;grainTex;mirror=null;mirrorKey=``;mirrorAge=0;modelV;modelI;slim;dynBuf;dynData=new ArrayBuffer(dn*48);dyn=[];berthV=null;berthI=null;berthRoom=0;berthCount=0;tracks=null;trackV=null;trackI=null;trackCount=0;routeV=null;routeI=null;routeCount=0;scene;net;life;ghosts=null;env=Te();wave=null;miniature=!1;photo=null;halo;entrance;mpw;batches=[];foliage=new Set;props=new Set;trains=new Set;bygone;shadeKey=``;shadeAge=0;shadeReach=0;shade={x:0,y:0,ws:1,light:o(),occl:o()};sheetKey=``;sheetAge=0;sheet={x:0,y:0,ws:1,vp:o()};last={x:0,y:0,ws:1};words=new Map;signs=new Map;tints=new Map;growth=new it;grown=NaN;sized=0;stood=``;static async create(t,n,r,i,a,o,s,c=null,l){let u=await(await fetch(`${n}/map.json`,{signal:l})).json();s(.35);let d=await en(`${n}/models.bin?v=${u.version}`,e=>s(.35+.65*e),l),f=c&&Kn.has(c.id)?await qn(n.replace(/tiles\/([^/]+)$/,`life/$1`)):null;return new e(t,n,u,f?ft(u,d,f.data,f.bin):d,r,i,a,o,c,f?.data)}constructor(e,t,n,r,i,o,s,c,l=null,u=null){if(this.device=e,this.manifest=n,this.q=s,this.city=c,this.era=l,this.env.look=l?.look,this.mpw=a(n.center[1]),n.models.forEach((e,t)=>{/^(tree|conifer|bush|graves|umbrella|headstone|obelisk)/.test(e.name)&&this.foliage.add(t),(this.foliage.has(t)||/^(mausoleum|sailboat)$/.test(e.name))&&this.props.add(t),e.name.startsWith(`train`)&&this.trains.add(t)}),this.tiles=new tn(e,t,n),this.scene=new It(n,c.rise,He[c.id],this.mpw),this.net=new Wt(n),this.life=new Tt(n,this.net,this.mpw,l&&l.year<1945?null:c.runway,u),this.bygone=n.models.length-(u?.models.length??0),this.halo=this.scene.modelIndex(`halo`),this.entrance=this.scene.modelIndex(`entrance`),this.labels=new nt(e,i,o),u?.tracks){this.tracks=new gt(u.tracks,u.stations??[]),this.tiles.covered=this.tracks.near(26/this.mpw);let t=this.tracks.mesh(n.center);this.trackV=e.createBuffer(`vertex`,t.vertices),this.trackI=e.createBuffer(`index`,t.indices),this.trackCount=t.indices.length,this.scene.labels.push(...this.tracks.labels)}this.pipes=Wn.get(e)??Gn(e),Wn.set(e,this.pipes),this.elevationTex=e.createTexture(1,1,`rgba8`,`linear-clamp`),this.frameBuf=e.createBuffer(`uniform`,un*4),this.drawBuf=e.createBuffer(`uniform`,pn*fn),this.shadowTex=this.makeShadow(),this.occlTex=e.createTexture(jn,jn,`rgba8`,`linear-clamp`),this.occlTmp=e.createTexture(jn,jn,`rgba8`,`linear-clamp`),this.occlDepth=e.createTexture(jn,jn,`depth24`,`linear-clamp`),this.grainTex=e.createTexture(256,256,`rgba8`,`linear-repeat`,{mipmaps:!0}),e.writeTexture(this.grainTex,0,0,256,256,$n(256)),e.generateMipmaps(this.grainTex),this.modelV=e.createBuffer(`vertex`,new Uint8Array(r,0,n.vertexBytes));let d=new Uint16Array(r,n.vertexBytes),f=zt(n,r,d.length),p=new Uint16Array(d.length+f.indices.length);p.set(d),p.set(f.indices,d.length),this.modelI=e.createBuffer(`index`,p),this.slim=f,this.dynBuf=e.createBuffer(`vertex`,this.dynData.byteLength),be.forEach((e,t)=>{this.frame.set([e.pattern,0,0,0],rn+t*4+128)})}dispose(){this.tiles.dispose(),this.labels.dispose(),this.develop();for(let e of[this.elevationTex,this.shadowTex,this.occlTex,this.occlTmp,this.occlDepth,this.grainTex,this.mirror?.color,this.mirror?.depth,this.surface])e?.destroy();for(let e of[this.frameBuf,this.drawBuf,this.modelV,this.modelI,this.dynBuf,this.berthV,this.berthI,this.routeV,this.routeI,this.trackV,this.trackI,this.hills?.v,this.hills?.i,this.hills?.frame])e?.destroy()}haunt(e){this.ghosts=e;for(let t of e.nodes)this.scene.byId.has(t.data.id)||(this.scene.nodes.push(t),this.scene.byId.set(t.data.id,t),this.manifest.cards[t.data.id]=e.of(t.data.id).card)}gone(e){return this.ghosts?.of(e)}before(e){return!this.scene.ghosts||e.kind===`ghost`?[]:this.ghosts?.before(e,this.mpw)??[]}prepare(e){return this.tiles.update(e,e.viewProj(this.device.clipZ===`zero-to-one`),e.zoom),this.tiles.missing}setElevation(e){this.elevationTex.destroy(),this.elevationTex=this.device.createTexture(z,Ge,`rgba8`,`linear-clamp`),this.device.writeTexture(this.elevationTex,0,0,z,Ge,e.pixels),this.hills={count:0,frame:this.device.createBuffer(`uniform`,un*4),size:``}}mesh(e){let t=this.hills,n=`${e.width}x${e.height}`,r=this.device;if(t.size===n)return t;let i=e.width*zn,a=e.height*Bn,o=Math.max(Vn,Math.sqrt(i*a/6e4)),s=Math.ceil(i/o),c=Math.ceil(a/o),l=[],u=[];for(let e=0;e<=c;e++)for(let t=0;t<=s;t++){l.push((t*2/s-1)*zn/Bn,e*2/c-1);let n=e*(s+1)+t;t&&e&&u.push(n-s-2,n-s-1,n-1,n-1,n-s-1,n)}return t.v?.destroy(),t.i?.destroy(),t.v=r.createBuffer(`vertex`,new Float32Array(l)),t.i=r.createBuffer(`index`,new Uint16Array(u)),t.count=u.length,t.size=n,t}film(e,t){let n=Math.round(e.width*t),r=Math.round(e.height*t),i=this.photo;if(i&&i.sharp.width===n&&i.sharp.height===r)return i;this.develop();let a=Math.min(1,gn/t),o=(e,t)=>this.device.createTexture(Math.round(n*e),Math.round(r*e),t,`linear-clamp`);return this.photo={sharp:o(1,`rgba8`),depth:o(1,`depth24`),small:o(a,`rgba8`),blurred:o(a,`rgba8`)}}blurred(e){return this.miniature===`always`?1:this.miniature?m(_n,vn,e):0}develop(){if(this.photo)for(let e of Object.values(this.photo))e.destroy();this.photo=null}towers=(e,t)=>{let n=this.manifest.tall,r=(e-n.x)/n.cell-.5,i=(t-n.y)/n.cell-.5,a=Math.floor(r),o=Math.floor(i),s=(e,t)=>e<0||t<0||e>=n.cols||t>=n.rows?0:(n.digits.charCodeAt(t*n.cols+e)-48)/9;return p(p(s(a,o),s(a+1,o),r-a),p(s(a,o+1),s(a+1,o+1),r-a),i-o)};makeShadow(){let e=this.q.shadow||64;return this.device.createTexture(e,e,`depth24`,`compare`)}setQuality(e){let t=(e.shadow||64)!==this.shadowTex.width;this.q={...e},Object.assign(this.life.show,{vehicles:e.vehicles,wildlife:e.wildlife,clouds:e.clouds}),t&&(this.shadowTex.destroy(),this.shadowTex=this.makeShadow()),this.shadeKey=this.sheetKey=this.mirrorKey=``}focusStation(e){if(this.routeV?.destroy(),this.routeI?.destroy(),this.routeV=this.routeI=null,this.routeCount=0,e===null)return null;let t=this.net.highlight(e,this.manifest.center);return t.indices.length&&(this.routeV=this.device.createBuffer(`vertex`,t.vertices),this.routeI=this.device.createBuffer(`index`,t.indices),this.routeCount=t.indices.length),t}relabel(){this.labels.clear()}pickLabel(e,t){return this.labels.pick(e,t)}nodeOf(e){return this.scene.nodes.find(t=>t.labels.includes(e))??null}pushDraw(e){return this.drawCount>=pn?383:(this.draws.set(e,this.drawCount*fn/4),this.drawCount++)}ease(e,t){let n=e-this.grown;if(!(Math.abs(n)<2))this.grown=e;else{let r=f(n*Math.exp(-t/xn),-.6,Sn);this.grown=Math.abs(r)<.002?e:e-r}this.sized=e-(e-this.grown)*(1-m(16.2,17.4,e))}get held(){return this.city.rise?this.growth.high:this.grown-this.q.hold}scaleOf(e){let t=e.children.length||e.z>=this.manifest.maxLevel?this.sized:Math.min(this.sized,Se(e.z)),n=T(t,this.mpw),r=2**(this.sized-t);return{unit:n.unit*r,prop:n.prop*r,pow:n.pow,heightBoost:n.heightBoost}}pickThing(e,t,n){let{from:a,dir:o}=e.ray(t,n),s=e.worldSize,c=this.cut(e.zoom)||1/0,l=this.held,u=e=>(e-a[2])/Math.min(o[2],-.05),d=u(700+e.relief),p=a[0]+o[0]*d,m=a[1]+o[1]*d,h=o[0]*(u(-e.relief)-d),g=o[1]*(u(-e.relief)-d),_=h*h+g*g||1,v=null,y=1/0;for(let t of this.tiles.parts){let{t:n}=t;if(!n.things)continue;let u=n.things,d=1/2**n.z,[b,x]=e.toWorld(n.x*d,n.y*d),S=this.scaleOf(n);for(let C of n.runs){if(!this.q.trees&&this.foliage.has(C.proto))continue;let w=this.manifest.models[C.proto],T=Qn(C.births,l);for(let E=0;E<T;E++){let T=(C.offset+E*48)/4,ee=b+u[T]*d*s,k=x-u[T+1]*d*s,A=u[T+4],te=u[T+5],j=A>0,M=f(((ee-p)*h+(k-m)*g)/_,0,1),ne=j?Math.max(10,A,te)*S.unit*1.5:w.radius*u[T+7]*S.prop*1.5;if(Math.hypot(ee-p-h*M,k-m-g*M)>ne||!Gt(t,u[T],u[T+1]))continue;let re=Math.floor(u[T+11]),ie=re===5||re===6?D(u[T+11]-re,e.zoom,re===6):1,ae=this.city.rise?this.growth.factor(u[T+3]):Math.min(1,(l-u[T+3])/Ce),oe=this.city.rise?.76+.24*ae:ae;if(ae<.1)continue;let se=e=>O(e,S.pow)*S.unit*ie*oe,N=j?se(A)/2:w.radius*u[T+7]*S.prop*oe,ce=[-N,j?0:-N,0],P=[N,j?se(te):N,j?Math.min(c,se(u[T+6])*S.heightBoost*ae/oe):w.height*u[T+7]*S.prop*ae],F=Math.cos(u[T+2]),le=Math.sin(u[T+2]),ue=a[0]-ee,I=a[1]-k,de=[ue*F+I*le,-ue*le+I*F,a[2]-e.heightAt(ee,k)],fe=[o[0]*F+o[1]*le,-o[0]*le+o[1]*F,o[2]],pe=0,me=y;for(let e=0;e<3;e++){let t=1/(fe[e]||1e-9),n=(ce[e]-de[e])*t,r=(P[e]-de[e])*t;pe=Math.max(pe,Math.min(n,r)),me=Math.min(me,Math.max(n,r))}pe<me&&(y=pe,v={name:w.name,lat:i((n.y+u[T+1])*d),lon:r((n.x+u[T])*d)})}}}return v}cut(e){return k(e,this.mpw,this.sized)}met=new WeakSet;fresh=1/0;warm(e,t){this.wave={leaving:!1,x:0,y:0,r:-1e6,k:.001,hush:1,part:0,turn:!0,ahead:0},this.fresh=1,this.labels.thrifty=!0,this.scene.step(1e3,e.zoom);let n=this.stage(e,t,16,!1);this.device.pass({label:`warm`,clearDepth:!0},e=>{n.land(e),n.solid(e),n.flat(e),n.names(e)}),this.device.endFrame();let r=this.fresh<0||this.labels.starved||this.tiles.missing>0;return this.wave=null,this.fresh=1/0,this.labels.thrifty=!1,r}render(e,t,n,r=null){let i=this.device;i.beginFrame(),r?.photo&&(this.develop(),this.photo=r.photo,r.photo=null);let a=[...r?[r.stage(e,t,n,!1)]:[],this.stage(e,t,n,!0)],o=a[a.length-1],{film:s,lens:c,sea:l}=o;if(i.pass({label:`main`,target:s?{color:s.sharp,depth:s.depth,samples:this.q.msaa?t>2?2:4:1}:void 0,clearColor:[...l,1],clearDepth:!0},e=>{if(a.some(e=>e.fading))for(let t of a)t.land(e);for(let t of a)t.solid(e);for(let t of a)t.flat(e);for(let t of a)t.gone(e);if(o.sky(e),!s)for(let t of a)t.names(e)}),s){let e=(e,t,...n)=>{e.setPipeline(t),this.bind(e,c),n.forEach((t,n)=>e.setTexture(n,t)),e.draw(3)};i.pass({label:`lens in`,target:{color:s.small}},t=>e(t,this.pipes.lensIn,s.sharp,s.depth)),i.pass({label:`lens blur`,target:{color:s.blurred}},t=>e(t,this.pipes.lensBlur,s.small)),i.pass({label:`lens out`},t=>{e(t,this.pipes.lensOut,s.sharp,s.depth,s.blurred);for(let e of a)e.names(t)})}return i.endFrame(),!!r||o.busy}stage(e,t,n,r){let i=this.env,a=Ne(i),c=this.device,l=c.clipZ===`zero-to-one`,u=e.viewProj(l),f=e.worldSize;this.ease(e.zoom,n);let h=e.elevation&&this.hills?this.mesh(e):null,g=h?zn:1,_=h?Bn:1,v=u.slice();for(let e=0;e<16;e+=4)v[e]/=g,v[e+1]/=_;this.tiles.update(e,v,this.grown),this.scene.shops(this.tiles.visible,e.zoom);let x=this.grown-this.q.hold,S=this.city.rise&&this.growth.advance(x,n),C=this.scene.step(n,this.grown)||this.grown!==e.zoom||S;this.frame.set(this.growth.samples,on),this.frame[sn]=+!!this.city.rise,this.drawCount=0,this.batches=[];let w=this.held,T=this.city.rise?[this.growth.low,w]:[w,Ce],E=1/this.q.mesh,D=[];if(this.q.mirror&&!h)for(let t of this.tiles.visible){let n=t.head.cells,r=1/2**t.z,i=r/n*f;t.wet.forEach((a,o)=>{let s=o%n,c=Math.floor(o/n);a&&this.tiles.inView(t,s/n,c/n,1/n)&&D.push(...e.toWorld((t.x+s/n)*r,(t.y+c/n)*r),i)})}let O=y(Ln,e.zoom),ee=(e,t,n)=>{for(let r=0;r<D.length;r+=3)if(D[r]<e+n+O&&D[r]+D[r+2]>e-O&&D[r+1]>t-n-O&&D[r+1]-D[r+2]<t+O)return!0;return!1},k=[],{wave:A}=this,te=this.fresh<1/0;for(let{t,n,x:r,y:i}of this.tiles.parts){let a=1/2**t.z,[o,s]=e.toWorld(t.x*a,t.y*a);if(te){if(!this.met.has(t)&&--this.fresh<0)continue;this.met.add(t)}else if(A&&!Be(A,o+r/n*a*f,s-i/n*a*f,a*f/n))continue;let c=n>1?n+128*(r+128*i):0,{unit:l,prop:u,pow:d,heightBoost:p}=this.scaleOf(t),m=(e,t=l)=>[o,s,a*f,0,t,t,d,p,...T,e,c],h=this.pushDraw(m(0)),g=this.pushDraw(m(1)),_=u===l?h:this.pushDraw(m(0,u));k.push({t,d:h,casing:g,props:_});let v=t.head.cells,y=Array.from({length:v*v},(e,c)=>{let l=c%v,u=Math.floor(c/v);return l*n<(r+1)*v&&(l+1)*n>r*v&&u*n<(i+1)*v&&(u+1)*n>i*v&&(!A||te||Be(A,o+l/v*a*f,s-u/v*a*f,a*f/v))&&this.tiles.inView(t,l/v,u/v,1/v)}),b=y.map((e,t)=>e&&D.length>0&&ee(o+t%v/v*a*f,s-Math.floor(t/v)/v*a*f,a*f/v));if(t.inst)for(let e of t.runs){if(!y[e.cell]||!this.q.trees&&this.foliage.has(e.proto))continue;let n=this.props.has(e.proto),r=n?_:h,i=Qn(e.births,w);if(!i)continue;let a=this.batches[this.batches.length-1],o=i===e.births.length;a&&a.full&&a.draw===r&&a.wet===b[e.cell]&&a.model===e.proto&&a.offset+a.count*48===e.offset?(a.count+=i,a.full=o):this.batches.push({model:e.proto,airborne:!1,shadow:!0,coarse:(n?u:l)<(n?3:2.85)*E,buffer:t.inst,offset:e.offset,count:i,draw:r,wet:b[e.cell],full:o})}}let j=b(e.zoom,this.mpw);this.collect(e,u,j,i,n),this.batches.sort((e,t)=>e.model-t.model),this.ghosts?.collect(e,u,this.scene,this.sized,this.mpw,A?A.leaving?1-m(0,.2,A.part):m(.8,1,A.part):1,this.cut(e.zoom)||1e6,e=>this.pushDraw(e));let{right:M,fwd2:ne}=e.basis(),re=Math.cos(i.turn),ie=Math.sin(i.turn),ae=-.6*re-.16*ie,oe=-.16*re+.6*ie,N=d([ae*M[0]+oe*ne[0],ae*M[1]+oe*ne[1],p(.86,.46,a.gold)-.09*(1-re)]),ce=e.width*(g-1)/2,P=e.height*(_-1)/2,F=[e.plane(-ce,-P),e.plane(e.width+ce,-P),e.plane(-ce,e.height+P),e.plane(e.width+ce,e.height+P)],le=Math.min(...F.map(e=>e[0])),ue=Math.max(...F.map(e=>e[0])),I=Math.min(...F.map(e=>e[1])),fe=Math.max(...F.map(e=>e[1])),pe=`${e.zoom},${e.bearing},${e.tilt},${e.width},${e.height},${this.tiles.parts.map(e=>`${e.t.key}/${e.n}`)}`,he=`${pe},${N}`,ge=t=>Math.hypot(e.x-t.x,e.y-t.y)*f,xe=this.last.ws===f?ge(this.last):0,Se=[(e.x-this.last.x)*f,-(e.y-this.last.y)*f],we=A?A.turn||!this.shadeKey:C||he!==this.shadeKey||++this.shadeAge>=(xe?Nn:this.q.shadeEvery)||ge(this.shade)>this.shadeReach;this.last={x:e.x,y:e.y,ws:f};let Te=new Float32Array([.5,0,0,0,0,l?-.5:.5,0,0,0,0,l?1:.5,0,.5,.5,l?0:.5,1]);if(we){this.shadeKey=he,this.shadeAge=0,this.shadeReach=Fn;let t=F,[n,r,i,a]=[le,ue,I,fe];if(xe*3>Fn&&xe<200){let[e,o]=Se.map(e=>e*3);t=[...F,...F.map(([t,n])=>[t+e,n+o])],n+=Math.min(0,e),r+=Math.max(0,e),i+=Math.min(0,o),a+=Math.max(0,o),this.shadeReach+=xe*3}let s=r-n+140,c=a-i+140,u=o();u[0]=2/s,u[5]=2/c,u[10]=l?-.0025:-.005,u[12]=-(n+r)/2*u[0],u[13]=-(i+a)/2*u[5],u[14]=1,u[15]=1,this.shade={...this.last,light:this.lightMatrix(N,t,e),occl:u}}let{light:L,occl:Ee}=this.shade,De=Zn(this.shade,e),R=this.frame;R.set(u,0),R.set(L,16),R.set(s(Te,s(L,De)),32),R.set(Ee,48),R.set(s(Te,s(Ee,De)),64),R.set([...e.eye(),(e.x-Ke)*Je/z],80),R.set([...N,1/this.shadowTex.width],84),R.set([...a.key,(e.y-qe)*Je/Ge],88),R.set([...a.sky,Je/z/f],92),R.set([...a.bounce,e.elevation?.at(e.x,e.y)??0],96);let Oe=de(e.zoom);R.set([e.zoom,nn,t,Oe],100);let ke=Math.floor(e.zoom),Ae=e.zoom-ke,je=t=>{let n=512*2**t/256;return[Xn(e.x*n),Xn(-e.y*n),2**(t-e.zoom)/256]},Me=je(ke),Fe=je(ke+1);R.set([...Me,Ae],104),R.set([...Fe,e.gain],108),R.set([le-4,I-4,ue+4,fe+4],112),R.set([e.width,e.height,this.cut(e.zoom),_],116);let Ie=i.time%4e3;R.set([Ie,a.night,i.wet,i.ground],120),R.set([i.cloud,i.fog,i.wind,i.focus],124),R.set([i.rain,i.snow,this.q.shadow?this.q.shadowSoft:0,+!!this.q.grain],128);let Le=i.time*.0035*(.4+i.wind),Re=t=>{let n=512*2**t/1500;return[Xn(e.x*n-Le),Xn(-e.y*n+Le*.4),2**(t-e.zoom)/1500]};R.set([...Re(ke),Ae],132),R.set([...Re(ke+1),+!!D.length],136),R.set(a.lamps,cn),R.set(A?[A.x,A.y,A.r,A.k,A.leaving?1:2,A.hush,0,0]:[0,0,0,0,0,0,0,0],ln),be.forEach((e,t)=>R.set([...Pe(i.look?.fills[e.name]??e.color,i,e.name===`water`?`water`:`land`),e.bevel],rn+t*4)),me.forEach((t,n)=>{let r=n>=ve,a=an+n*4,o=r||t.name===`rail`||t.profile===7?void 0:i.look,s=this.era&&this.era.year<1920&&t.profile>4&&t.profile<7?4:t.profile,c=o?.pavement??(t.profile===6?t.casing:t.pavement??`#e3dacb`),l=Pe(o?.road??t.color,i,r?`transit`:t.profile===7?`paving`:`road`),u=Pe(o?.casing??t.casing,i,`casing`);t.paved&&Oe>0&&(l=Yn(l,Pe(o?.paved??t.paved,i,`paving`),Oe),u=Yn(u,Pe(c,i,`paving`),Oe)),R.set([...l,ye(n,e.zoom)],a),R.set([...u,s],a+128)});let ze=1/jn,Ve=+!!l,He=this.pushDraw([0,0,0,0,0,0,0,0,ze,0,0,Ve]),Ue=this.pushDraw([0,0,0,0,0,0,0,0,0,ze,0,Ve]),[We,Ye]=e.toWorld(this.manifest.center[0],this.manifest.center[1]),Xe=y(_e,e.zoom)*1.15,Ze=this.pushDraw([We,Ye,f,0,Xe,0,0,0,0,0,1,0]),Qe=this.pushDraw([We,Ye,f,0,Xe,0,0,0,0,0,0,0]),$e=this.trackV?this.pushDraw([We,Ye,f,0,Xe,lt(b(e.zoom,this.mpw),se(e.zoom,0,this.mpw)),0,0,0,0,0,0]):0,et=this.blurred(e.zoom),tt=r&&et>0?this.film(e,t):null;tt||this.develop();let nt=t=>{let[n,r]=e.plane(e.width/2,t);return Math.abs(n*ne[0]+r*ne[1])},rt=tt?this.pushDraw([1/tt.small.width,1/tt.small.height,mn*tt.small.height,et,...e.depths,ne[0],ne[1],1/nt(e.height),1/nt(0),hn,Ve]):0,it=!1,at=0;if(h){let n=`${pe},${t},${this.routeCount}`;it=C||n!==this.sheetKey||ge(this.sheet)>In||!this.surface||++this.sheetAge>=Pn&&(!we||this.sheetAge>Pn),it&&(this.sheetKey=n,this.sheetAge=0,this.sheet={...this.last,vp:v});let r=s(this.sheet.vp,Zn(this.sheet,e));at=this.pushDraw([r[0],r[4],r[12],0,r[1],r[5],r[13],0,r[3],r[7],r[15],0])}this.layoutLabels(e,u,a.night>.5?`night`:`day`,n);let ot=t=>{let[n,r]=e.plane(0,t);return(u[2]*n+u[6]*r+u[14])/(u[3]*n+u[7]*r+u[15])},st=ot(e.height),ct=ot(0);if(R[670]=h?0:(st+ct)/2,R[671]=h?0:(ct-st)/2,c.writeBuffer(this.frameBuf,0,R),h){R.set(v,0),R[139]=0,R[119]=1/_,R[669]=_/g-1,c.writeBuffer(h.frame,0,R),R[669]=0;let n=Math.min(t,4096/Math.max(g*e.width,_*e.height)),r=Math.ceil(e.width*n*g),i=Math.ceil(e.height*n*_);this.surface&&this.surface.width===r&&this.surface.height===i||(this.surface?.destroy(),this.surface=c.createTexture(r,i,`rgba8`,`linear-clamp`))}if(c.writeBuffer(this.drawBuf,0,this.draws.subarray(0,this.drawCount*fn/4)),we){let t=e=>c.writeBuffer(this.frameBuf,2792,new Float32Array([e])),n=A?.leaving&&A.ahead;n&&t(A.r+A.ahead),this.q.shadow&&c.pass({label:`shadow`,target:{depth:this.shadowTex},clearDepth:!0},t=>{t.setPipeline(this.pipes.shadow),this.drawModels(t,!0,!0,!0,!1,e.zoom<17?this.slim.cast:null)}),c.pass({label:`occlusion`,target:{color:this.occlTex,depth:this.occlDepth},clearColor:[0,0,0,0],clearDepth:!0},e=>{this.q.occlusion&&(e.setPipeline(this.pipes.occl),this.drawModels(e,!0,!1,!1,!1,this.slim.above))});for(let[e,t,n]of[[this.occlTex,this.occlTmp,He],[this.occlTmp,this.occlTex,Ue]])c.pass({label:`blur`,target:{color:t}},t=>{t.setPipeline(this.pipes.blur),this.bind(t,n),t.setTexture(0,e),t.draw(3)});n&&t(A.r)}if(D.length){let n=Math.min(1,Rn/t),r=Math.round(e.width*t*n),i=Math.round(e.height*t*n),a=`${pe},${e.x},${e.y},${r}`;(this.mirror?.color.width!==r||this.mirror.color.height!==i)&&(this.mirror?.color.destroy(),this.mirror?.depth.destroy(),this.mirror={color:c.createTexture(r,i,`rgba8`,`linear-clamp`),depth:c.createTexture(r,i,`depth24`,`linear-clamp`)},this.mirrorKey=``),(A?!A.turn||!this.mirrorKey:C||a!==this.mirrorKey||++this.mirrorAge>=this.q.shadeEvery)&&(this.mirrorKey=a,this.mirrorAge=0,c.pass({label:`mirror`,target:this.mirror,clearColor:[0,0,0,0],clearDepth:!0},e=>{e.setPipeline(this.pipes.mirror),this.drawModels(e,!0,!1,!1,!0)}))}else this.mirror&&=(this.mirror.color.destroy(),this.mirror.depth.destroy(),null);let ut=Pe(i.look?.fills.water??be[0].color,i,`water`),dt=e=>{e.setPipeline(this.pipes.label),this.bind(e,0),this.labels.draw(e)},ft=e=>{e.setPipeline(A&&!A.leaving?this.pipes.fillOver:this.pipes.fill);for(let{t,d:n}of k)t.fillV&&(this.bind(e,n),e.setVertexBuffer(0,t.fillV),e.setIndexBuffer(t.fillI,`uint32`),e.drawIndexed(t.head.fillCount))},pt=e=>{e.setTexture(2,this.grainTex),e.setTexture(4,this.mirror?.color??this.grainTex),ft(e),e.setPipeline(this.pipes.edge);for(let{t,d:n}of k)t.edgeV&&(this.bind(e,n),e.setVertexBuffer(0,t.edgeV),e.setIndexBuffer(t.edgeI,`uint32`),e.drawIndexed(t.head.edgeCount));e.setPipeline(this.pipes.line);for(let t of[`low`,`high`,`transit`])for(let n of[!0,!1])for(let r of k){let i=r.t.head.lines[t];r.t.lineV&&i[1]&&(this.bind(e,n?r.casing:r.d),e.setVertexBuffer(0,r.t.lineV),e.setIndexBuffer(r.t.lineI,`uint32`),e.drawIndexed(i[1],i[0]))}if(this.trackV&&(e.setPipeline(this.pipes.bygone),this.bind(e,$e),e.setVertexBuffer(0,this.trackV),e.setIndexBuffer(this.trackI,`uint32`),e.drawIndexed(this.trackCount)),e.setTexture(0,this.shadowTex),e.setTexture(1,this.occlTex),e.setPipeline(this.pipes.ground),this.bind(e,0),e.draw(6),e.setPipeline(this.pipes.lettering),this.bind(e,0),this.labels.drawGround(e),this.routeV){e.setPipeline(this.pipes.route),e.setVertexBuffer(0,this.routeV),e.setIndexBuffer(this.routeI,`uint32`);for(let t of[Ze,Qe])this.bind(e,t),e.drawIndexed(this.routeCount)}this.berthCount&&(e.setPipeline(this.pipes.berth),this.bind(e,0),e.setVertexBuffer(0,this.berthV),e.setIndexBuffer(this.berthI,`uint32`),e.drawIndexed(this.berthCount))};it&&(this.painting=!0,c.pass({label:`surface`,target:{color:this.surface},clearColor:[...ut,1]},pt),this.painting=!1);let mt=S||this.dyn.some(e=>(e.show??1)<1),ht=e=>{e.setTexture(0,this.shadowTex),e.setTexture(1,this.occlTex),e.setTexture(2,this.grainTex),e.setTexture(3,this.elevationTex),e.setTexture(4,this.mirror?.color??this.grainTex)};return{film:tt,lens:rt,sea:ut,fading:mt&&!h,busy:C||this.labels.starved||this.labels.fading||ge(this.shade)>0||!!h&&ge(this.sheet)>0,land:e=>{ht(e),ft(e)},solid:e=>{e.setTexture(3,this.elevationTex),h&&(e.setPipeline(this.pipes.terrain),this.bind(e,at),e.setTexture(0,this.surface),e.setVertexBuffer(0,h.v),e.setIndexBuffer(h.i,`uint16`),e.drawIndexed(h.count)),ht(e),e.setPipeline(this.q.detail?mt?this.pipes.rising:this.pipes.model:mt?this.pipes.plainRising:this.pipes.plain),this.drawModels(e,!1)},flat:e=>{h||pt(e)},gone:e=>{if(this.ghosts?.any)for(let[t,n]of[[this.pipes.ghostDepth,!1],[this.pipes.ghost,!1],[this.pipes.ghostLine,!0]])e.setTexture(3,this.elevationTex),e.setPipeline(t),this.ghosts.draws(e,n,(e,t)=>this.bind(e,t))},sky:e=>{this.q.weather&&i.rain+i.snow+i.fog>.02&&(e.setTexture(2,this.grainTex),e.setPipeline(this.pipes.weather),this.bind(e,0),e.draw(3))},names:dt}}bind(e,t){e.setUniforms(0,this.painting?this.hills.frame:this.frameBuf,0,un*4),e.setUniforms(1,this.drawBuf,t*fn,48)}drawModels(e,t=!0,n=!0,r=!1,i=!1,a=null){e.setIndexBuffer(this.modelI,`uint16`);for(let o of this.batches){if(o.airborne&&!n||r&&!o.shadow||i&&!o.wet)continue;let s=this.manifest.models[o.model],c=t||o.coarse?s.lo:s.hi,{indexCount:l,indexOffset:u}=a?.[o.model]??c;l&&(this.bind(e,o.draw),e.setVertexBuffer(0,this.modelV,c.vertexOffset),e.setVertexBuffer(1,o.buffer,o.offset),e.drawIndexed(l,u,o.count))}}near(e,t,n,r,i){let[a,o]=v(e,n,r,t.heightAt(n,r),t.width,t.height),s=i+60;return a>-s&&a<t.width+s&&o>-s&&o<t.height+s}lightMatrix(e,t,n){let r=[0,1,0],i=d([r[1]*e[2]-r[2]*e[1],r[2]*e[0]-r[0]*e[2],r[0]*e[1]-r[1]*e[0]]),a=[e[1]*i[2]-e[2]*i[1],e[2]*i[0]-e[0]*i[2],e[0]*i[1]-e[1]*i[0]],s=(e,t)=>e[0]*t[0]+e[1]*t[1]+e[2]*t[2],c=1e9,l=-1e9,u=1e9,f=-1e9,p=1e9,m=-1e9;for(let[n,r]of t)for(let t of[0,260]){let o=[n,r,t],d=s(o,i),h=s(o,a),g=s(o,e);t===0&&(c=Math.min(c,d),l=Math.max(l,d),u=Math.min(u,h),f=Math.max(f,h)),p=Math.min(p,g),m=Math.max(m,g)}c-=30,l+=60,u-=60,f+=60;let h=(l-c)/this.shadowTex.width,g=(f-u)/this.shadowTex.width,_=n.worldSize,v=n.x*_,y=-n.y*_,b=(e,t,n)=>Math.floor((e+t)/n)*n-t,x=l-c,S=f-u;c=b(c,(v*i[0]+y*i[1])%(h*65536),h),u=b(u,(v*a[0]+y*a[1])%(g*65536),g);let C=this.device.clipZ===`zero-to-one`,w=m-p+80,T=o(),E=2/x,D=2/S,O=(C?-1:-2)/w;for(let t=0;t<3;t++)T[t*4]=i[t]*E,T[t*4+1]=a[t]*D,T[t*4+2]=e[t]*O;return T[12]=-(c+x/2)*E,T[13]=-(u+S/2)*D,T[14]=C?(m+40)/w:(m+40)/w*2-1,T[15]=1,T}collect(e,t,n,r,i){let a=this.dyn,o=e.zoom,s=-e.bearing*Math.PI/180;a.length=0;let c=(n,r,i)=>this.near(t,e,n,r,i),l=(e,t,n,r,i,o={})=>{a.length<dn&&i>0&&a.push({model:e,x:t,y:n,rot:r,unit:i,span:0,lift:o.lift??0,anim:o.anim??0,tint:o.tint??Hn,mark:o.mark??0,airborne:!!o.airborne,front:o.front??1,shadow:o.shadow??!0})},u=[];for(let r of this.scene.nodes){let i=r.data;if(i.kind===`ghost`||(r.seen=!1,r.show<=.01))continue;let[d,f]=e.toWorld(i.x,i.y),p=a.length,h=this.city.rise?m(0,1,r.show):1,g=this.city.rise?1:r.show,_=this.scene.unit(r,this.sized,this.mpw)*g,y=Math.max(i.span*n*.6,i.radius*_)+i.height*_;if(!c(d,f,y))continue;let b=i.model===this.scene.dropped,x=b?0:r.marked?.42:r.selected?.22:r.matched?.14:r.hovered?.1:0,S=this.scene.forced(r),C=this.scene.hosted(i,this.sized),w=0,T=i.height;if(i.venue&&i.host&&C>0){let e=this.manifest.trades[i.venue],t=Math.cos(i.rot),a=Math.sin(i.rot),c=A(i.host,o,this.mpw,this.sized),u=F(this.sized,i.scale,c.wide,this.mpw),p=(ue(i.along,i.host.w,c.wide,u)-i.along*n)*C,m=S?255:254;d+=t*p,f+=a*p,C<1&&l(this.manifest.bases[i.base].model,d,f,i.rot,_*(1-C),{tint:i.tint?[i.tint[0]/255,i.tint[1]/255,i.tint[2]/255]:Hn,front:m}),l(e.front,d,f,i.rot,u*g,{tint:this.tint(e.color),front:m,mark:x});let v=i.base===void 0?0:this.manifest.bases[i.base].top*_,y=(3.1+(P-3.1)*C)*_;d-=a*y,f+=t*y,w=v+(c.roof-v)*C,T=6.2,l(i.model,d,f,s,_,{lift:r.lift+w*h,front:255,mark:x,tint:Un})}else if(i.venue&&i.base!==void 0&&this.manifest.bases[i.base].lot){let e=this.manifest.bases[i.base],t=le(this.sized,this.mpw)*g;l(e.model,d,f,i.rot,t,{front:S?255:254,mark:x}),d-=Math.sin(i.rot)*1.2*t,f+=Math.cos(i.rot)*1.2*t,w=e.top*t,T=6.2,l(i.model,d,f,s,_,{lift:r.lift+w*h,front:255,mark:x*.5,tint:Un})}else if(i.venue&&i.base!==void 0){let e=this.manifest.bases[i.base],t=this.manifest.trades[i.venue],n=r.marked?Un:i.tint?[i.tint[0]/255,i.tint[1]/255,i.tint[2]/255]:Hn,a=S?255:254;l(e.model,d,f,i.rot,_,{tint:n,mark:x,lift:r.lift,front:a}),l(t.front,d,f,i.rot,_,{tint:this.tint(t.color),lift:r.lift,front:a}),d-=Math.sin(i.rot)*3.1*_,f+=Math.cos(i.rot)*3.1*_,l(i.model,d,f,s,_,{lift:r.lift+e.top*_*h,front:255,mark:x*.5,tint:Un})}else a.push({model:i.model,airborne:!1,x:d,y:f,rot:r.temporary?s:i.rot,span:i.span*g,unit:_,lift:r.lift,anim:0,tint:Un,mark:x,shadow:!0,front:i.kind!==`landmark`||!i.span&&S?255:1,tall:i.kind===`landmark`&&(i.span||!S)?i.height*_:void 0});(r.selected||r.marked)&&!i.span&&!b&&l(this.halo,d,f,0,Math.max(3.4,Math.min(i.radius,7))*_/4.4,{anim:r.selected?4:0,tint:r.marked?Un:[1,.95,.8],lift:.5+w,front:w?254:1});for(let e=p;e<a.length;e++)a[e].show=h;let E=e.heightAt(d,f)+w*h,[D,O]=v(t,d,f,E,e.width,e.height),[,ee]=v(t,d,f,E+T*_*h+r.lift,e.width,e.height);r.seen=!0,r.sx=D,r.sy=O,r.top=ee,r.half=i.span?Math.max(24,i.span*n*.22):Math.max(10,Math.min(i.radius,9)*_*.85),!i.span&&r.show>.5&&u.push(d,f)}if(o>16.2)for(let[t,r,i]of this.manifest.entrances){let[a,s]=e.toWorld(t,r);c(a,s,30)&&l(this.entrance,a,s,i,Math.max(2.6,n*1.4)*Math.min(1,(o-16.2)/.4))}this.life.step(e,r,i,l,c,this.tiles.visible,(e,t,n)=>{for(let r=0;r<u.length;r+=2)if(Math.abs(u[r]-e)<n&&Math.abs(u[r+1]-t)<n&&Math.hypot(u[r]-e,u[r+1]-t)<n)return!1;return!0}),this.layBerths(),this.wave&&this.tide(this.wave),a.sort((e,t)=>Number(e.airborne)-Number(t.airborne)||e.model-t.model||Number(e.shadow)-Number(t.shadow));let d=this.pushDraw([0,0,1,0,1,n,1,1,o,o,0,0]),f=new DataView(this.dynData);for(let e=0;e<a.length;e++){let t=a[e],n=e*48;f.setFloat32(n,t.x,!0),f.setFloat32(n+4,-t.y,!0),f.setFloat32(n+8,t.rot,!0),f.setFloat32(n+12,-(t.show??1),!0),f.setFloat32(n+16,t.span,!0),f.setFloat32(n+20,0,!0),f.setFloat32(n+24,0,!0),f.setFloat32(n+28,t.unit,!0);for(let e=0;e<3;e++)f.setUint8(n+32+e,t.tint[e]*255);f.setUint8(n+35,255*(1-t.mark)),f.setUint8(n+36,t.front),f.setUint8(n+37,1),f.setUint8(n+38,1),f.setUint8(n+39,t.model*37&255),f.setFloat32(n+40,t.lift,!0),f.setFloat32(n+44,t.anim,!0);let r=this.batches[this.batches.length-1];r&&r.buffer===this.dynBuf&&r.model===t.model&&r.airborne===t.airborne?r.count++:this.batches.push({model:t.model,coarse:t.unit<(t.model>=this.bygone?5:this.trains.has(t.model)?3.3:1.4),airborne:t.airborne,shadow:t.shadow,buffer:this.dynBuf,offset:n,count:1,draw:d,wet:!0,full:!1})}a.length&&this.device.writeBuffer(this.dynBuf,0,new Uint8Array(this.dynData,0,a.length*48))}tide(e){let t=0;for(let n of this.dyn){let r=n.airborne?e.leaving?1-m(.1,.5,e.part):m(.5,.9,e.part):ze(e,n.x,n.y,n.tall?.2:Xn(n.x*.013+n.y*.017));r<=.01||(n.tall?n.lift-=(1-Math.min(1,r))*(n.tall+4):(n.unit*=r,n.span*=r,n.lift*=r),this.dyn[t++]=n)}this.dyn.length=t}layBerths(){let e=this.life.berths,t=e.reduce((e,t)=>e+t.x.length+2,0);if(this.berthCount=0,!t)return;t>this.berthRoom&&(this.berthV?.destroy(),this.berthI?.destroy(),this.berthRoom=t*2,this.berthV=this.device.createBuffer(`vertex`,this.berthRoom*56),this.berthI=this.device.createBuffer(`index`,this.berthRoom*24));let n=new ArrayBuffer(t*56),r=new Float32Array(n),i=new Uint8Array(n),a=new Uint32Array(t*6),o=0;for(let{x:t,y:n,width:s,tint:c,hidden:l}of e){let e=t.length,u=s/2,d=Math.hypot(t[0]-t[1],n[0]-n[1])/2,f=0;for(let s=-1;s<=e;s++){let p=Math.max(0,Math.min(e-1,s)),m=Math.max(0,p-1),h=Math.min(e-1,p+1),g=t[h]-t[m],_=n[h]-n[m],v=Math.hypot(g,_)||1,y=s<0?-d/v:s===e?d/v:0;s>=0&&(f+=s===0||s===e?d:Math.hypot(t[s]-t[s-1],n[s]-n[s-1]));for(let e of[-1,1]){let a=o*7;r[a]=t[p]+g*y-_/v*u*e,r[a+1]=n[p]+_*y+g/v*u*e,r[a+2]=u*e,r[a+3]=f,r[a+5]=u;for(let e=0;e<3;e++)i[a*4+24+e]=c[e]*255;i[a*4+27]=l*255,o++}s>=0&&(a.set([o-4,o-3,o-2,o-3,o-1,o-2],this.berthCount),this.berthCount+=6)}for(let t=o-(e+2)*2;t<o;t++)r[t*7+4]=f}this.device.writeBuffer(this.berthV,0,i),this.device.writeBuffer(this.berthI,0,a)}tint(e){let t=this.tints.get(e);return t||this.tints.set(e,t=we(e)),t}layoutStreets(e,t){let n=[],r=e.zoom,i=b(r,this.mpw),a=e.width,o=e.height,{right:s,fwd2:c}=e.basis(),[l,u]=[o,0].map(t=>{let[n,r]=e.plane(a/2,t);return n*c[0]+r*c[1]}),d=(e,t)=>{let n=e*c[0]+t*c[1];return n>l*.42&&n<u*.42};if(r>16&&this.q.streets)for(let c of this.tiles.visible){let l=1/2**c.z;for(let[u,f,p,m,h,g]of c.head.streets){let _=ye(g,r);if(_<12.5)continue;let[y,b]=e.toWorld((c.x+f)*l,(c.y+p)*l);if(!this.near(t,e,y,b,40)||this.blurred(r)>.5&&!d(y,b))continue;let x=this.words.get(u);x||this.words.set(u,x={text:u,x:0,y:0,kind:`street`,min:16,max:24,rank:9});let S=Math.cos(m),C=Math.sin(m);S*s[0]+C*s[1]<0&&(S=-S,C=-C),n.push({label:x,place:(e,n)=>{let r=Math.max(.72,Math.min(1.5,_*.62/n)),s=e*r/2,c=n*r/2;if(s*2>h*i*.96)return null;let l=(e,n)=>v(t,y+S*e-C*n,b+C*e+S*n,0,a,o);return[l(-s,c),l(s,c),l(-s,-c),l(s,-c)].flatMap(e=>[e[0],e[1]])}})}}this.labels.layoutGround(n)}layoutTracks(e,t){if(!this.tracks)return;let n=[],r=e.zoom,i=b(r,this.mpw),a=e.width,o=e.height,{right:s}=e.basis();r>11.3&&this.tracks.named(r,(c,l,u,d,f)=>{let[p,m]=e.toWorld(l,u);if(!this.near(t,e,p,m,40))return;let h=Math.cos(d),g=-Math.sin(d);h*s[0]+g*s[1]<0&&(h=-h,g=-g),n.push({label:c,place:(e,n)=>{let s=e/2,c=n/2,l=c+y(_e,r)*.6+1;if(e>f*i*1.05)return null;let u=(e,n)=>v(t,p+h*e-g*n,m+g*e+h*n,0,a,o);return[u(-s,l+c),u(s,l+c),u(-s,l-c),u(s,l-c)].flatMap(e=>[e[0],e[1]])}})}),this.labels.layoutAbove(n)}layoutLabels(e,t,n,r){let i=e.zoom,a=e.width,o=e.height,s=[];if(this.labels.setTheme(n),this.layoutStreets(e,t),i>yn){for(let n of this.life.drawn)if(n.kind===`train`&&!n.sunk&&this.net.routes.has(n.route)){let r=this.signs.get(n.route);r||this.signs.set(n.route,r={text:n.route,x:0,y:0,kind:`train`,min:0,max:24,rank:0,routes:[n.route]});let[i,c]=v(t,n.x,n.y,e.heightAt(n.x,n.y)+n.top,a,o);i>-20&&c>-20&&i<a+20&&c<o+20&&s.push({label:r,x:i,y:c-4,rank:0})}}let c=[],l=e=>(i<e.min||i>e.max)&&this.labels.has(e);for(let n of this.scene.labels){let r=l(n);if(!r&&(i<n.min||i>n.max))continue;let[u,d]=e.toWorld(n.x,n.y);if(Math.abs(u)>a*1.6||Math.abs(d)>o*2.2)continue;let[f,p]=v(t,u,d,e.heightAt(u,d),a,o);f<-120||p<-30||f>a+120||p>o+30||(r?c:s).push({label:n,x:f,y:p,rank:n.rank})}let u=this.env.focus>.5;for(let t of this.scene.nodes){if(!t.seen||t.show<.5)continue;let n=this.scene.forced(t),r=t.data,a=this.scene.unit(t,this.sized,this.mpw),o=n?t.labels.find(e=>e.kind!==`bullets`):void 0;for(let l of o?[o]:t.labels){let d=!o&&(i<l.min||i>l.max||l.kind===`bullets`&&i<bn);if(d&&!this.labels.has(l))continue;let f=r.span?3*a:r.host||r.base!==void 0&&this.manifest.bases[r.base].lot?3.3*a:Math.min(r.radius,7)*.72*a;(d?c:s).push({label:l,x:t.sx,y:t.sy+f*Math.cos(e.pitch)+(l.kind===`sign`||l.kind===`bullets`?10:11),rank:n?-2:u&&r.station===void 0?9:l.rank})}}let d=i<13.5?this.scene.nodes.filter(e=>e.seen&&e.data.kind===`landmark`&&!e.data.span&&e.show>.5).map(e=>[e.sx-e.half*.7,e.top,e.sx+e.half*.7,e.sy]):[],f=`${e.x},${e.y},${e.zoom},${e.bearing},${e.tilt}`,p=i>17.4?this.scene.nodes.filter(e=>e.seen&&e.show>.5&&e.data.venue).map(e=>[e.sx-e.half*.55,e.top+(e.sy-e.top)*.3,e.sx+e.half*.55,e.sy]):[];this.labels.layout(s,a,o,d,f!==this.stood,r,c,p),this.layoutTracks(e,t),this.stood=f}},Yn=(e,t,n)=>[e[0]+(t[0]-e[0])*n,e[1]+(t[1]-e[1])*n,e[2]+(t[2]-e[2])*n],Xn=e=>e-Math.floor(e);function Zn(e,t){let n=o();return n[0]=n[5]=n[10]=e.ws/t.worldSize,n[12]=(t.x-e.x)*e.ws,n[13]=-(t.y-e.y)*e.ws,n[15]=1,n}function Qn(e,t){let n=0,r=e.length;for(;n<r;){let i=n+r>>1;e[i]<t?n=i+1:r=i}return n}function $n(e){let t=(e,t,n)=>{let r=e*374761393+t*668265263+n*0x7fffffff|0;return r=Math.imul(r^r>>>13,0x4bf19f61),((r^r>>>16)>>>0)/4294967296},n=(n,r,i,a)=>{let o=n/e*i,s=r/e*i,c=Math.floor(o),l=Math.floor(s),u=e=>e*e*e*(e*(e*6-15)+10),d=u(o-c),f=u(s-l),p=(e,n)=>t((e%i+i)%i,(n%i+i)%i,a);return(p(c,l)*(1-d)+p(c+1,l)*d)*(1-f)+(p(c,l+1)*(1-d)+p(c+1,l+1)*d)*f},r=(e,t,r,i,a)=>{let o=0,s=.5,c=0;for(let l=0;l<i;l++)o+=n(e,t,r<<l,a+l)*s,c+=s,s*=.5;return o/c},i=new Float32Array(e*e);for(let t=0;t<e;t++)for(let a=0;a<e;a++)i[t*e+a]=r(a,t,8,3,11)*.75+n(a,t,40,71)*.25;let a=new Uint8Array(e*e*4);for(let t=0;t<e;t++)for(let o=0;o<e;o++){let s=(t,n)=>i[(n+e)%e*e+(t+e)%e],c=(t*e+o)*4;a[c]=r(o,t,4,4,3)*255,a[c+1]=(n(o,t,64,31)*.55+n(o,t,24,47)*.45)*255,a[c+2]=127.5+Math.max(-1,Math.min(1,(s(o-1,t)-s(o+1,t))*7))*127,a[c+3]=127.5+Math.max(-1,Math.min(1,(s(o,t-1)-s(o,t+1))*7))*127}return a}var er={berth:{glsl:{vs:`#version 300 es
+(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=40075016.686,t=e=>(e+180)/360,n=e=>{let t=Math.sin(e*Math.PI/180);return .5-Math.log((1+t)/(1-t))/(4*Math.PI)},r=e=>e*360-180,i=e=>Math.atan(Math.sinh(Math.PI*(1-2*e)))*180/Math.PI,a=t=>e*Math.cos(i(t)*Math.PI/180),o=()=>new Float32Array(16);function s(e,t){let n=o();for(let r=0;r<4;r++)for(let i=0;i<4;i++)n[r*4+i]=e[i]*t[r*4]+e[4+i]*t[r*4+1]+e[8+i]*t[r*4+2]+e[12+i]*t[r*4+3];return n}function c(e,t,n,r,i){let a=o(),s=1/Math.tan(e/2);return a[0]=s/t,a[5]=s,a[11]=-1,i?(a[10]=r/(n-r),a[14]=n*r/(n-r)):(a[10]=(r+n)/(n-r),a[14]=2*r*n/(n-r)),a}function l(e,t,n,r){let i=(e,t)=>e[0]*t[0]+e[1]*t[1]+e[2]*t[2];return new Float32Array([e[0],t[0],n[0],0,e[1],t[1],n[1],0,e[2],t[2],n[2],0,-i(e,r),-i(t,r),-i(n,r),1])}var u=(e,t)=>[e[1]*t[2]-e[2]*t[1],e[2]*t[0]-e[0]*t[2],e[0]*t[1]-e[1]*t[0]],d=e=>{let t=Math.hypot(...e)||1;return[e[0]/t,e[1]/t,e[2]/t]},f=(e,t,n)=>Math.max(t,Math.min(n,e)),p=(e,t,n)=>e+(t-e)*n,m=(e,t,n)=>{let r=f((n-e)/(t-e),0,1);return r*r*(3-2*r)},h=24*Math.PI/180,g=Math.PI/180,_=class e{x=.5;y=.5;zoom=12;bearing=0;tilt=0;width=1;height=1;minZoom=10.8;maxZoom=19;bounds={x0:0,y0:0,x1:1,y1:1};towers=()=>0;elevation;get gain(){return this.elevation?this.worldSize/a(this.y)*p(2.65,1.12,m(13,17,this.zoom)):0}get relief(){return this.elevation?this.height*.145:0}heightAt(e,t){if(!this.elevation)return 0;let n=this.worldSize,r=this.elevation.at(this.x+e/n,this.y-t/n)-this.elevation.at(this.x,this.y);return this.relief*Math.tanh(r*this.gain/this.relief)}get worldSize(){return 512*2**this.zoom}get pitch(){if(this.elevation)return f(p(p(34,46,m(11,15.5,this.zoom)),13,m(.08,.72,this.towers(this.x,this.y))*m(14,17.35,this.zoom))+this.tilt,0,58)*g;let e=m(14.6,16.4,this.zoom);return f(p(24,40,m(11,15.5,this.zoom))-(e&&19*e*this.towers(this.x,this.y))+this.tilt,0,58)*g}get distance(){return this.height/2/Math.tan(h/2)}get depths(){return[this.distance*.25,this.distance*3]}basis(){let e=this.bearing*g,t=this.pitch,n=[Math.cos(e),-Math.sin(e),0],r=[Math.sin(e),Math.cos(e),0],i=[-r[0]*Math.sin(t),-r[1]*Math.sin(t),Math.cos(t)];return{right:n,up:u(i,n),back:i,fwd2:r}}eye(){let{back:e}=this.basis(),t=this.distance;return[e[0]*t,e[1]*t,e[2]*t]}viewProj(e){let{right:t,up:n,back:r}=this.basis();return s(c(h,this.width/this.height,...this.depths,e),l(t,n,r,this.eye()))}ray(e,t){let{right:n,up:r,back:i}=this.basis(),a=Math.tan(h/2),o=(e/this.width*2-1)*a*(this.width/this.height),s=(1-t/this.height*2)*a;return{from:this.eye(),dir:[n[0]*o+r[0]*s-i[0],n[1]*o+r[1]*s-i[1],n[2]*o+r[2]*s-i[2]]}}plane(e,t){let{from:n,dir:r}=this.ray(e,t),i=-n[2]/Math.min(r[2],-.05);return[n[0]+r[0]*i,n[1]+r[1]*i]}ground(e,t){if(!this.elevation)return this.plane(e,t);let{from:n,dir:r}=this.ray(e,t),i=this.relief,a=e=>(e-n[2])/r[2],o=e=>n[2]+e*r[2]-this.heightAt(n[0]+e*r[0],n[1]+e*r[1]),s=a(i),c=a(-i),l=(c-s)/24;for(let e=1;e<=24;e++){if(o(s+l)<=0){c=s+l;break}s+=l}for(let e=0;e<14;e++){let e=(s+c)/2;o(e)>0?s=e:c=e}return[n[0]+r[0]*c,n[1]+r[1]*c]}toMercator(e,t){let[n,r]=this.ground(e,t),i=this.worldSize;return[this.x+n/i,this.y-r/i]}anchor(e,t,n){let r=this.worldSize;for(let i=0;i<(this.elevation?48:1);i++){let[a,o]=this.toWorld(...e),{from:s,dir:c}=this.ray(t,n),l=(this.heightAt(a,o)-s[2])/c[2],u=a-s[0]-c[0]*l,d=o-s[1]-c[1]*l,f=i===0?1:.72;if(this.x+=f*u/r,this.y-=f*d/r,this.clampCenter(),Math.abs(u)+Math.abs(d)<.02)break}}centerFor(t,n,r,i){let a=Object.assign(new e,this,{zoom:n,x:t[0],y:t[1]});for(let e=0;e<3;e++)a.anchor(t,r,i);return[a.x,a.y]}zoomAt(e,t,n){let r=this.toMercator(t,n);this.zoom=f(e,this.minZoom,this.maxZoom),this.anchor(r,t,n)}clampCenter(){this.x=f(this.x,this.bounds.x0,this.bounds.x1),this.y=f(this.y,this.bounds.y0,this.bounds.y1)}toWorld(e,t){let n=this.worldSize;return[(e-this.x)*n,(this.y-t)*n]}};function v(e,t,n,r,i,a){let o=e[3]*t+e[7]*n+e[11]*r+e[15];return[((e[0]*t+e[4]*n+e[8]*r+e[12])/o*.5+.5)*i,(.5-(e[1]*t+e[5]*n+e[9]*r+e[13])/o*.5)*a,o]}function y(e,t){if(t<=e[0][0])return e[0][1];for(let n=1;n<e.length;n++)if(t<=e[n][0]){let[r,i]=e[n-1],[a,o]=e[n];return i+(o-i)*(t-r)/(a-r)}return e[e.length-1][1]}var b=(e,t)=>512*2**e/t,x=[[11,4.4],[11.5,6.2],[12,8.8],[12.4,11.6],[12.8,15.3],[13.2,20.1],[13.6,26.4],[14,27.5],[14.5,26.5],[15,24],[15.4,21.5],[15.7,19.5],[16,19],[16.5,22.5],[17,28],[17.5,35],[18,47],[19,90]],S=[[11,18],[13,24],[14,28],[15,28],[15.7,24],[16,23.5],[17,28],[17.5,35],[18,47],[19,90]],C=[[11,.42],[14,.5],[15,.58],[16,.74],[17,.92],[18,1]],w=[[11,1.35],[15,1.3],[17,1.15],[19,1]];function T(e,t){let n=b(e,t);return{unit:Math.max(y(x,e)/10,n),prop:Math.max(y(S,e)/10,n),pow:y(C,e),heightBoost:y(w,e)}}var E=e=>{let t=Math.max(0,Math.min(1,(e-15.9)/1.4));return 24*2**(5*(1-t*t*(3-2*t)))},D=(e,t,n=!1)=>{let r=Math.max(0,Math.min(1,n?(t-14)/1.6:t-17));return e+(1-e)*r*r*(3-2*r)},O=(e,t)=>10*(e/10)**t,ee=[[11,2.6],[12,3.6],[13,4.8],[14,6.2],[15,7.8],[16,10.5],[17,15],[18,24],[19,44]];function k(e,t,n=e){let r=E(e),i=T(n,t);return r<700?O(r,i.pow)*i.unit*i.heightBoost:0}function A(e,t,n,r=t){let i=T(r,n),a=i.unit*D(e.fit,t,e.early),o=e.seed*.381966,s=k(t,n,r)*(.82+.36*(o-Math.floor(o))),c=O(e.h,i.pow)*a*i.heightBoost;return{wide:O(e.w,i.pow)*a,roof:s?Math.min(c,s):c}}var te=(e,t,n,r)=>Math.max(y(ee,e)*n,b(e,r)*t),j=[[11,2.8],[13,3.5],[14.5,4.4],[16,5.2],[17,5.9],[18,7],[19,9]],M=e=>y(j,e),ne=[[11,2.8],[12,3.4],[12.8,6],[13,6.4],[14,7.4],[14.5,7],[15.5,5.5],[16,5.2],[17,5.9],[18,7],[19,9]],re=e=>y(ne,e),ie=[[11,.95],[13,1.35],[14.5,1.9],[16,2.5],[17,3.2],[18,4.6],[19,8]],ae=[[11,1.5],[12,2.1],[13,3.1],[14,3.7],[15,4.1],[16,4.6],[17,5.4],[18,6.6],[19,9]],oe=e=>y(ae,e),se=(e,t,n)=>Math.max(y(ie,e),b(e,n)*t),N=17.4,ce=.74,P=2.9,F=(e,t,n,r)=>Math.min(Math.max(M(e)*t,b(e,r)),n/6.9),le=(e,t)=>Math.max(M(e)*.6,b(e,t)*2.2),ue=(e,t,n,r)=>{let i=Math.max(0,n/2-3.4*r);return Math.max(-i,Math.min(i,e*n/t))},I=(e,t,n,r,i=0,a)=>({name:e,color:t,casing:n,width:r,profile:i,paved:a}),de=e=>{let t=Math.max(0,Math.min(1,(e-15.3)/.8));return t*t*(3-2*t)},fe=e=>({...e,name:`${e.name}Shops`,color:`#ffd9a0`,casing:`#d98f4c`,paved:`#9b8a80`,pavement:`#f0cda0`,width:e.width.map(([e,t],n)=>[n===0?e-.7:e,t*(e<15?1.35:e<16?1.22:1.1)])}),pe=e=>[e,fe(e)],me=[I(`path`,`#f3e2bd`,`#b59a6c`,[[14,0],[14.6,1],[16,2.6],[18,7],[19,12]]),I(`service`,`#fdf3df`,`#c7ab85`,[[14.8,0],[15.4,1.3],[16,2.6],[17,6.4],[18,13],[19,25]],4,`#a8a29b`),...pe(I(`minor`,`#fff8ea`,`#cdb08a`,[[13.3,0],[14,2],[14.5,3.6],[15,5.4],[15.5,8],[16,11.5],[16.5,18],[17,26],[18,47],[19,86]],4,`#8d898a`)),...pe(I(`tertiary`,`#fffaf0`,`#cbaa82`,[[11.9,0],[12.8,1.6],[13.4,2.6],[14,4],[15,7.2],[16,14],[16.5,21],[17,30],[18,54],[19,98]],5,`#858183`)),...pe(I(`secondary`,`#fff3d2`,`#cfa56c`,[[10.6,0],[11.4,1.2],[12,2.2],[13,3.5],[14,5.4],[15,9],[16,16.5],[16.5,24],[17,34],[18,61],[19,112]],5,`#828082`)),...pe(I(`primary`,`#ffe6ac`,`#d29a56`,[[9.5,0],[11,2],[12,3],[13,4.4],[14,6.6],[15,10.4],[16,18],[16.5,26],[17,36],[18,65],[19,120]],5,`#807e81`)),I(`link`,`#ffd27f`,`#cf8a45`,[[11.8,0],[13,2],[14,3.4],[15,5.4],[16,10],[17,18],[18,32],[19,58]],4,`#8a8689`),I(`motorway`,`#ffc45f`,`#cc7c34`,[[9,1],[11,3.4],[12,4.4],[13,6],[14,8],[15,11.5],[16,19],[17,33],[18,60],[19,110]],6,`#7d7b7f`),{name:`rail`,color:`#8f7a68`,casing:`#6d5a4c`,width:[[11,0],[12.5,1.4],[14,2.6],[16,5],[18,13],[19,24]],profile:2},{name:`ferry`,color:`#f4fbf6`,casing:`#3e93a6`,width:[[10,.9],[13,1.4],[16,2.6],[19,5]],profile:3},{name:`runway`,color:`#cfc6bd`,casing:`#a79c92`,width:[[10,1.5],[12,4],[14,11],[16,40],[18,150]],profile:0},{name:`crossing`,color:`#f1ece2`,casing:`#f1ece2`,width:[[10,1]],profile:7}],he=Object.fromEntries(me.map((e,t)=>[e.name,t])),ge=[`#2f6fd0`,`#f5822c`,`#6cbe45`,`#a7713c`,`#9a9ea3`,`#fbc531`,`#e8463c`,`#1f9d5b`,`#b04bb5`],_e=[[10.5,1.4],[12,2.2],[14,3.4],[16,5.4],[18,9],[19,14]],ve=me.length;for(let e of ge)me.push({name:`transit${e}`,color:e,casing:`#5b4636`,width:_e,profile:1});var ye=(e,t)=>y(me[e].width,t),be=[{name:`water`,color:`#56b8c8`,bevel:0,pattern:1},{name:`land`,color:`#f3dfbd`,bevel:4.5,pattern:0},{name:`residential`,color:`#f4dcb6`,bevel:0,pattern:0},{name:`industrial`,color:`#e3cdbb`,bevel:0,pattern:0},{name:`commercial`,color:`#f6d3ac`,bevel:0,pattern:0},{name:`park`,color:`#a6ce72`,bevel:3.4,pattern:2},{name:`grass`,color:`#bcdb82`,bevel:1.6,pattern:2},{name:`wood`,color:`#83b860`,bevel:1.6,pattern:2},{name:`cemetery`,color:`#a8c88b`,bevel:3,pattern:2},{name:`pitch`,color:`#8fd08a`,bevel:1.2,pattern:3},{name:`sand`,color:`#fbe3a0`,bevel:2,pattern:4},{name:`wetland`,color:`#9cc29a`,bevel:.8,pattern:2},{name:`plaza`,color:`#f2d8bb`,bevel:0,pattern:0},{name:`campus`,color:`#f5d7a6`,bevel:0,pattern:0},{name:`hospital`,color:`#f6cfc0`,bevel:0,pattern:0},{name:`railyard`,color:`#d8c6b4`,bevel:0,pattern:0},{name:`airport`,color:`#dccfbd`,bevel:2,pattern:0},{name:`pier`,color:`#e0bd8c`,bevel:1.5,pattern:5},{name:`rock`,color:`#cdbba8`,bevel:1.5,pattern:0},{name:`farm`,color:`#d9bf74`,bevel:.8,pattern:6},{name:`crop`,color:`#bfc476`,bevel:.8,pattern:7}],xe=Object.fromEntries(be.map((e,t)=>[e.name,t])),Se=e=>Math.min(16.6,e+3.2),Ce=.3;function we(e){let t=parseInt(e.slice(1),16);return[(t>>16&255)/255,(t>>8&255)/255,(t&255)/255]}var Te=()=>({time:0,sun:.8,cloud:0,rain:0,snow:0,ground:0,fog:0,wet:0,wind:.4,focus:0,turn:0,dim:0}),L=(e,t,n)=>[e[0]+(t[0]-e[0])*n,e[1]+(t[1]-e[1])*n,e[2]+(t[2]-e[2])*n],Ee=(e,t,n)=>{let r=Math.max(0,Math.min(1,(n-e)/(t-e)));return r*r*(3-2*r)},De=e=>e[0]*.3+e[1]*.59+e[2]*.11,R={key:[1.62,1.22,.78],sky:[.47,.5,.68],bounce:[.58,.42,.32],land:[1.02,.985,.9],vivid:1.1},Oe={key:[1.42,.92,.52],sky:[.5,.48,.62],bounce:[.52,.38,.34]},ke={key:[.1,.14,.3],sky:[.055,.08,.19],bounce:[.16,.08,.05],water:[.02,.055,.125],land:[.135,.15,.29],park:[.1,.21,.2],road:[.98,.66,.33],paving:[.62,.46,.36],casing:[.3,.17,.13],lamps:[[1,.36,.06],[1,.54,.17]],lit:.5,glow:1.5,street:[1.5,.72,.24],pools:.34,near:[1,.92,.8],far:[.66,.72,.92],edges:.5,vivid:1.12,signs:.55,lines:.3,shadow:.2},Ae={key:[.56,.57,.6],sky:[.66,.7,.77],bounce:[.42,.4,.4]};function je(e){return 1-Ee(-.14,.06,e.sun)}var Me=(e,t)=>e.dim*Math.min(1,t*(1-t)*5);function Ne(e){let t=je(e),n=Ee(.42,.08,e.sun)*(1-t),r=Math.min(1,e.cloud*.75+e.fog*.6)*(1-t),i=e=>L(L(L(R[e],Oe[e],n),Ae[e],r),ke[e],t),a=ke,o=Me(e,t),s=(e,t)=>t?[e[0]*t[0],e[1]*t[1],e[2]*t[2]]:e,c=e.look?.vivid??R.vivid,l=[...a.lamps[0],a.lit,...a.lamps[1],a.glow,...a.street,a.pools,...a.near,c+(a.vivid-c)*t,...a.far,a.edges,a.signs,a.lines,a.shadow,e.dim];return{key:s(i(`key`),e.look?.key),sky:s(s(i(`sky`),e.look?.sky),[1+.3*o,1-.04*o,1+.28*o]),bounce:s(i(`bounce`),e.look?.bounce),night:t,gold:n,lamps:l}}function Pe(e,t,n){let r=we(e),{night:i,gold:a}=Ne(t);if(n===`transit`)return L(r,[r[0]*.95,r[1]*.95,r[2]*1.02],i);n===`land`&&r[1]<=r[0]*1.06&&(r=[r[0]*R.land[0],r[1]*R.land[1],r[2]*R.land[2]].map(e=>Math.min(1,e))),n!==`water`&&t.ground>0&&(r=L(r,n===`road`||n===`paving`?[.82,.83,.86]:n===`casing`?[.62,.62,.66]:[.93,.95,.98],t.ground*(n===`paving`?.42:n===`road`?.55:.86))),n===`water`&&t.ground>0&&(r=L(r,[.45,.62,.72],t.ground*.5)),a>0&&(r=L(r,[r[0]*1.03,r[1]*.93,r[2]*.82],a*.8));let o=Math.min(1,t.cloud*.5+t.fog*.5);if(o>0){let e=De(r);r=L(r,[e*.93,e*.95,e*.98],o*.32)}if(i>0){let e=De(r),{land:a,park:o,road:s,paving:c}=ke,l=e=>[r[0]*e[0],r[1]*e[1],r[2]*e[2]],u=[r[0]*.8+e*.2,r[1]*.8+e*.2,r[2]*.6+e*.4],d=r[1]>r[0]*1.06?o:a,f=n===`water`?ke.water:n===`casing`?ke.casing:n===`road`?l(s):n===`paving`?l(c):[u[0]*d[0],u[1]*d[1],u[2]*d[2]];n===`paving`&&r[0]>r[2]*1.14&&(f[0]*=1.22,f[1]*=1.08,f[2]*=.9),r=L(r,f,i);let p=Me(t,i);r=L(r,[r[0]*1.12,r[1]*.87,r[2]*1.1],p)}return r}var Fe=2300,Ie=.4,Le=1.35;function Re(e,t,n){let r=t-e.x,i=n-e.y;return(e.r-Math.hypot(r,i)-13*Math.sin(r*.021+1.3*Math.sin(i*.013))-11*Math.sin(i*.027-r*.011))*e.k}function ze(e,t,n,r){let i=Re(e,t,n);if(e.leaving){let e=f((i+Le-.7*r)/.85,0,1);return 1-e*e}let a=f((i+.3-.75*r)/1.25,0,1)-1;return 1+2.3*a*a*a+1.3*a*a}function Be(e,t,n,r){let i=f(e.x,t,t+r),a=f(e.y,n-r,n),o=Math.hypot(i-e.x,a-e.y),s=Math.hypot(Math.max(e.x-t,t+r-e.x),Math.max(n-e.y,e.y-n+r)),c=e.leaving===e.k>0?s+26:o-26,l=(e.r-c)*e.k;return e.leaving?l<.36:l>-.4}var Ve=class{from;to;x;y;forward;t=0;pace=1;odd=!1;r=NaN;constructor(e,t,n,r,i){this.from=e,this.to=t,this.x=n,this.y=r,this.forward=i}get part(){return Math.min(1,this.t/Fe)}hurry(){this.pace=2.4}step(e,t){this.t+=t*this.pace,this.odd=!this.odd;let{part:n}=this,[r,i]=e.toWorld(this.x,this.y),a=e.width,o=e.height,s=Math.max(...[[0,0],[a,0],[0,o],[a,o]].map(([t,n])=>{let a=e.plane(t,n);return Math.hypot(a[0]-r,a[1]-i)})),c=s*Ie,l=this.forward?n-.06*Math.sin(n*Math.PI*2):1-(1-n)**1.3,u=(s+3.05*c)*l,d=this.forward?u-Le*c:s+Le*c-u,f=(this.forward?1:-1)/c,p=d-this.r||0;return this.r=d,this.from.wave={leaving:!0,x:r,y:i,r:d,k:f,part:n,hush:m(0,.14,n),turn:this.odd,ahead:p},this.to.wave={leaving:!1,x:r,y:i,r:d,k:f,part:n,hush:1-m(.84,1,n),turn:!this.odd,ahead:p},n>=1&&(this.to.wave=null),n<1}},He={nyc:{birth:{},hide:[],fill:{zooms:[11.5,12,12.5,13,13.5],ahead:2,room:95}},sf:{birth:{},hide:[],fill:{zooms:[],ahead:0,room:95}}},Ue=[653,654,655,656],We=[1582,1583,1584],z=Ue.length*256,Ge=We.length*256,Ke=Ue[0]/4096,qe=We[0]/4096,Je=1048576,Ye=class{pixels=new Uint8Array(z*Ge*4);constructor(e){let t=new Float32Array(e.length);for(let n=0;n<4;n++){for(let n=1;n<e.length-1;n++)t[n]=(e[n-1]+2*e[n]+e[n+1])/4;for(let n=z;n<e.length-z;n++)e[n]=(t[n-z]+2*t[n]+t[n+z])/4}for(let t=0;t<e.length;t++){let n=t%z,r=Math.floor(t/z),i=Math.min(1,n/40,r/40,(z-1-n)/40,(Ge-1-r)/40),a=Math.round(4*e[t]*i);this.pixels[t*4]=a>>8,this.pixels[t*4+1]=a&255,this.pixels[t*4+3]=255}}at(e,t){let n=(e-Ke)*Je-.5,r=(t-qe)*Je-.5;if(n<0||r<0||n>=z-1||r>=Ge-1)return 0;let i=Math.floor(n),a=Math.floor(r),o=n-i,s=r-a,c=e=>this.pixels[4*e]*64+this.pixels[4*e+1]*.25,l=a*z+i;return(1-s)*((1-o)*c(l)+o*c(l+1))+s*((1-o)*c(l+z)+o*c(l+z+1))}},Xe=2048,Ze=4096,Qe=256,$e=128,et=160,tt=130,nt=class{device;raster;scale;tex;vb;ib;glyphs=new Map;shelf={x:0,y:0,h:0};shown=new Set;quads=0;ground=0;above=0;budget=0;starved=!1;thrifty=!1;fading=!1;fades=new Map;theme=`day`;boxes=[];verts=new Float32Array(Qe*16);groundVerts=new Float32Array(2048);groundBuf;dispose(){for(let e of[this.tex,this.vb,this.ib,this.groundBuf])e.destroy()}constructor(e,t,n){this.device=e,this.raster=t,this.scale=n,this.tex=e.createTexture(Xe,Ze,`rgba8`,`linear-clamp`),this.vb=e.createBuffer(`vertex`,this.verts.byteLength),this.groundBuf=e.createBuffer(`vertex`,this.groundVerts.byteLength);let r=new Uint16Array(Qe*6);for(let e=0;e<Qe;e++)r.set([0,1,2,2,1,3].map(t=>t+e*4),e*6);this.ib=e.createBuffer(`index`,r)}glyph(e){let t=this.glyphs.get(e);if(t?.theme===this.theme)return t;if((t||this.thrifty||e.kind===`street`||e.kind===`track`)&&this.budget--<=0)return this.starved=!0,t??null;let n=this.raster(e,this.scale,this.theme),r=this.shelf;return t&&t.w===n.width&&t.h===n.height?(this.device.writeTexture(this.tex,t.u,t.v,t.w,t.h,n.data),t.theme=this.theme,t):(r.x+n.width>Xe&&(r.x=0,r.y+=r.h+2,r.h=0),r.y+n.height>Ze?(this.clear(),null):(this.device.writeTexture(this.tex,r.x,r.y,n.width,n.height,n.data),t={u:r.x,v:r.y,w:n.width,h:n.height,theme:this.theme},r.x+=n.width+2,r.h=Math.max(r.h,n.height),this.glyphs.set(e,t),t))}clear(){this.glyphs.clear(),this.shelf={x:0,y:0,h:0}}has(e){return this.fades.has(e)}pick(e,t){return this.boxes.find(n=>e>=n.x0&&e<=n.x1&&t>=n.y0&&t<=n.y1)?.label??null}layoutGround(e){this.ground=this.above=0,this.budget=6,this.starved=!1,this.letter(e)}layoutAbove(e){let t=this.ground;this.letter(e,!0),this.above=this.ground-t}taken(e,t){let n=this.groundVerts;for(let r=0;r<=6;r++){let i=r/6,a=((e[0]+e[4])*(1-i)+(e[2]+e[6])*i)/2,o=((e[1]+e[5])*(1-i)+(e[3]+e[7])*i)/2;for(let e of this.boxes)if(a>e.x0-5&&a<e.x1+5&&o>e.y0-5&&o<e.y1+5)return!0;for(let e=t;e<this.ground;e++)for(let t=0;t<=6;t++){let r=t/6,i=e*16;if(Math.hypot(((n[i]+n[i+8])*(1-r)+(n[i+4]+n[i+12])*r)/2-a,((n[i+1]+n[i+9])*(1-r)+(n[i+5]+n[i+13])*r)/2-o)<17)return!0}}return!1}letter(e,t=!1){let n=this.ground;for(let r of e){if(this.ground>=$e)break;let e=this.glyph(r.label);if(!e)continue;let i=r.place(e.w/this.scale,e.h/this.scale);if(!i||t&&this.taken(i,n))continue;let a=e.u/Xe,o=e.v/Ze,s=(e.u+e.w)/Xe,c=(e.v+e.h)/Ze;this.groundVerts.set([i[0],i[1],a,o,i[2],i[3],s,o,i[4],i[5],a,c,i[6],i[7],s,c],this.ground++*16)}this.ground>n&&this.device.writeBuffer(this.groundBuf,n*64,this.groundVerts.subarray(n*16,this.ground*16))}drawGround(e){this.ground<=this.above||(e.setTexture(0,this.tex),e.setVertexBuffer(0,this.groundBuf),e.setIndexBuffer(this.ib,`uint16`),e.drawIndexed((this.ground-this.above)*6))}setTheme(e){this.theme=e}layout(e,t,n,r=[],i=!1,a=16,o=[],s=[]){e.sort((e,t)=>rt(e)-rt(t)-(this.shown.has(e.label)?.3:0)+(this.shown.has(t.label)?.3:0));let c=[],l=new Set,u=new Map;for(let e of o)u.set(e.label,e);let d=[];this.boxes=[];let f=e=>t=>i||e?t:Math.round(t*this.scale)/this.scale;for(let i of e){if(u.set(i.label,i),d.length>=Qe)continue;let e=this.glyph(i.label);if(!e)continue;let a=e.w/this.scale,o=e.h/this.scale,p=i.label.kind===`train`,m=f(p),h=m(i.x-a/2),g=m(i.y-o/2);if(h>t||g>n||h+a<0||g+o<0)continue;let _=this.shown.has(i.label),v=(i.label.kind===`hood`?9:i.label.kind===`bullets`?2:i.label.kind===`ghost`?10:5)-(_?8:0),y=_?14:6;!p&&c.some(e=>h-v<e[2]&&h+a+v>e[0]&&g-v*.5<e[3]&&g+o+v*.5>e[1])||i.label.kind===`hood`&&r.some(e=>h+y<e[2]&&h+a-y>e[0]&&g+y<e[3]&&g+o-y>e[1])||(i.label.kind===`venue`||i.label.kind===`ghost`)&&i.rank>-2&&s.some(e=>h+y/2<e[2]&&h+a-y/2>e[0]&&g+y/2<e[3]&&g+o-y/2>e[1])||(p||c.push([h,g,h+a,g+o]),l.add(i.label),p||this.boxes.push({label:i.label,x0:h,y0:g,x1:h+a,y1:g+o}),d.push({label:i.label,g:e,x:h,y:g}))}let p=a/et,m=a/tt,h=[];this.fading=!1;for(let e of d){let t=this.fades.get(e.label);t?(t.a=Math.min(1,t.a+p),t.x=e.x,t.y=e.y):this.fades.set(e.label,{a:Math.min(1,p),x:e.x,y:e.y})}for(let[e,t]of this.fades){if(l.has(e)){t.a<1&&(this.fading=!0);continue}t.a-=m;let n=this.glyphs.get(e),r=u.get(e);if(t.a<=0||!n||e.kind===`train`&&!r)this.fades.delete(e);else{if(r){let i=f(e.kind===`train`);t.x=i(r.x-n.w/this.scale/2),t.y=i(r.y-n.h/this.scale/2)}this.fading=!0,h.push({label:e,g:n,x:t.x,y:t.y})}}let g=0;for(let e of[...h,...d]){if(g>=Qe)break;let{g:t,x:n,y:r}=e,i=t.w/this.scale,a=t.h/this.scale,o=this.fades.get(e.label).a,s=2*Math.round((1-o*o*(3-2*o))*255),c=t.u/Xe+s,l=t.v/Ze,u=(t.u+t.w)/Xe+s,d=(t.v+t.h)/Ze;this.verts.set([n,r,c,l,n+i,r,u,l,n,r+a,c,d,n+i,r+a,u,d],g*16),g++}this.shown=l,this.quads=g,g&&this.device.writeBuffer(this.vb,0,this.verts.subarray(0,g*16))}draw(e){this.above&&(e.setTexture(0,this.tex),e.setVertexBuffer(0,this.groundBuf),e.setIndexBuffer(this.ib,`uint16`),e.drawIndexed(this.above*6,(this.ground-this.above)*6)),this.quads&&(e.setTexture(0,this.tex),e.setVertexBuffer(0,this.vb),e.setIndexBuffer(this.ib,`uint16`),e.drawIndexed(this.quads*6))}},rt=e=>e.rank+{ghost:0,city:0,hood:-.5,park:.6,landmark:-.1,sign:.5,bullets:.7,venue:.9,pin:0,street:0,track:0,stop:.4,train:-9}[e.label.kind],it=class{samples=new Float32Array(16);low=1/0;high=-1/0;elapsed=0;cursor=0;advance(e,t){let n=Math.fround(e);for(this.low===1/0&&this.samples.fill(n),this.elapsed+=t;this.elapsed>=18;)this.samples[this.cursor]=n,this.cursor=(this.cursor+1)%this.samples.length,this.elapsed-=18;return this.low=Math.min(n,...this.samples),this.high=Math.max(n,...this.samples),this.low!==this.high}factor(e){if(e<this.low)return 1;if(e>=this.high)return 0;let t=0;for(let n of this.samples)n>e&&t++;return m(0,1,t/this.samples.length)}},at=e=>{let t=Math.sin(e*91.7+5.3)*43758.547;return t-Math.floor(t)},ot=1.7,st=14.3,ct=1.7,lt=(e,t)=>Math.max(e*2.5,t*2.1),ut=1.12,dt={street:0,kerb:0,water:1,rail:2};function ft(e,t,n,r){let i=e.vertexBytes,a=(t.byteLength-i)/2,o=new Uint8Array(t.byteLength+r.byteLength),s=new Uint8Array(t),c=new Uint8Array(r);o.set(s.subarray(0,i)),o.set(c.subarray(0,n.vertexBytes),i),o.set(s.subarray(i),i+n.vertexBytes),o.set(c.subarray(n.vertexBytes),t.byteLength+n.vertexBytes);let l=e=>({...e,vertexOffset:e.vertexOffset+i,indexOffset:e.indexOffset+a});for(let t of n.models)e.models.push({...t,hi:l(t.hi),lo:l(t.lo)});return e.vertexBytes=i+n.vertexBytes,o.buffer}var pt=class{mpw;runs;pool=[];look={anim:0,tint:[1,1,1],mark:0,front:1};spot=new Float64Array(2);constructor(e,t,n,r){this.mpw=r;let i=0;this.runs=e.lines.map(e=>{let a=new Float64Array(e.pts.length/2),o=[1,1,0,0];for(let t=0;t<a.length;t++){let n=e.pts[t*2],i=e.pts[t*2+1];t&&(a[t]=a[t-1]+Math.hypot(n-e.pts[t*2-2],i-e.pts[t*2-1])*r),o[0]=Math.min(o[0],n),o[1]=Math.min(o[1],i),o[2]=Math.max(o[2],n),o[3]=Math.max(o[3],i)}let s=Math.max(2,Math.round(a[a.length-1]*2/e.gap)),c={...e,id:n[e.model],along:a,box:o,count:s,first:i,r:t[n[e.model]].radius,after:(e.behind??[]).map(([e,t])=>[n[e],t])};return i+=s,c})}at(e,t){let n=e.along,r=1,i=n.length-1;for(;r<i;){let e=r+i>>1;n[e]<t?r=e+1:i=e}let a=Math.max(0,Math.min(1,(t-n[r-1])/(n[r]-n[r-1]||1)));this.spot[0]=e.pts[r*2-2]+(e.pts[r*2]-e.pts[r*2-2])*a,this.spot[1]=e.pts[r*2-1]+(e.pts[r*2+1]-e.pts[r*2-1])*a}room(e,t,n,r,i,a,o,s){let c=1;for(let l=0;l<s&&c>0;l++){let s=this.pool[l],u=(s.x-e)/i,d=(s.y-t)/i,f=a+s.r/i;if(s.on!==o||u*u+d*d>f*f)continue;let p=Math.abs(u*n+d*r),m=Math.abs(u*r-d*n),h=n*s.hx+r*s.hy,g=Math.abs(h)>.7,_=o===2?1.7:o?3.6:h<0?1.5:1.8;c=Math.min(c,Math.max(0,g?Math.max((p-f*.76)/1.4,(m-_)/.3):(Math.hypot(p,m)-f*.42)/1.5))}return c}step(e,t,n,r,i,a,o){let s=e.zoom,c=e.worldSize,l=b(s,this.mpw),u=se(s,0,this.mpw),d=Math.hypot(e.width,e.height)/c,f=0;for(let p of this.runs){let m=p.box,h=p.on??`street`,g=p.from??st;if(s<g||m[2]<e.x-d||m[0]>e.x+d||m[3]<e.y-d||m[1]>e.y+d)continue;let _=h===`rail`?lt(l,u):Math.max(l*(p.unit??ot),u*(h===`water`?1.15:1.45)),v=3*_/l,y=dt[h],b=ye(p.cls??he.primary,s),x=h===`street`?Math.max(.92*_,Math.min(b/2-_,Math.max(b*.1,1.4*_))):h===`kerb`?Math.max(.85*_,b/2-1.15*_):h===`rail`?ut*_:p.dock?2.2*_:5*_,S=p.along[p.along.length-1],C=S*2,w=2*Math.max(1,Math.round(S/p.stop)),T=C/w,E=T/p.speed,D=E+p.wait,O=Math.max(1,Math.round(T*l/(1.75*_))),ee=Math.min(1,.45*w/p.count);for(let u=0;u<p.count;u++){let d=Math.min(1,(s-g-ct*(u*.618034%1))/.2);if(d<=0)continue;let m=t/D+u*w/p.count+at(p.first)*w+(h===`rail`?u*.618034%1*ee:0),b=Math.floor(m),k=Math.min(1,(m-b)*D/E),A=k+Math.sin(k*2*Math.PI)/(2*Math.PI)*-.7,te=(b%w+A)*T%C,j=te>S,M=j?C-te:te,ne=Math.min(M,S-M);if(this.at(p,M),!r((this.spot[0]-e.x)*c,(e.y-this.spot[1])*c,3*p.r*_))continue;let re=p.dock?x*Math.min(1,ne/150):x,ie=this.look;this.lay(p,M,v,j,re,e);let ae=d*(p.dock?1:Math.min(1,ne*l/(p.r*3*_))),oe=this.x,se=this.y,N=this.hx,ce=this.hy,P=_*ae*this.room(oe,se,N,ce,_,p.r,y,f);if(P<=.02*_)continue;let F=this.pool[f]??(this.pool[f]={id:``,kind:`bygone`,label:``,route:``,x:0,y:0,top:0,reach:0,cars:[0,0],hx:0,hy:0,r:0,on:0});f++,F.id=`bygone:${p.first+u}`,F.label=p.label,F.note=p.note,F.x=F.cars[0]=oe,F.y=F.cars[1]=se,F.hx=N,F.hy=ce,F.r=p.r*_,F.on=y,F.top=3*P,F.reach=p.r*.9*P;let le=F.id===a;le&&n(o,oe,se,0,p.r*.94*P/5,{anim:4,tint:[1,.95,.8],lift:.5}),ie.anim=y===1?2+at(p.first+u)*.9:y===2?0:7+A*O%1*.999,ie.tint=p.tint,ie.mark=le?.2:0,ie.front=le?255:1,n(p.id,oe,se,Math.atan2(p.dock&&j?-ce:ce,p.dock&&j?-N:N),P,ie),i.push(F);for(let[t,r]of p.after){let i=r*_/l,a=j?M+i:M-i;a<0||a>S||(this.lay(p,a,v,j,x,e),n(t,this.x,this.y,Math.atan2(this.hy,this.hx),P,ie))}}}}x=0;y=0;hx=1;hy=0;lay(e,t,n,r,i,a){let o=e.along[e.along.length-1],s=a.worldSize;this.at(e,Math.min(o,t+n));let c=(this.spot[0]-a.x)*s,l=(a.y-this.spot[1])*s;this.at(e,Math.max(0,t-n));let u=(this.spot[0]-a.x)*s,d=(a.y-this.spot[1])*s,f=(Math.hypot(c-u,l-d)||1)*(r?-1:1);this.hx=(c-u)/f,this.hy=(l-d)/f,this.x=(c+u)/2+this.hy*i,this.y=(l+d)/2-this.hx*i}},mt={subway:0,el:1,rail:2,street:3,road:3},ht=14.9,gt=class{tracks;stations;labels;words;constructor(e,t){this.tracks=e,this.stations=t,this.labels=t.map(e=>({text:e.name,x:e.x,y:e.y,kind:`stop`,min:ht,max:24,rank:5})),this.words=e.map(e=>({text:e.name,x:0,y:0,kind:`track`,min:0,max:24,rank:9}))}station(e){return this.stations[this.labels.indexOf(e)]??null}lines(e){return e.lines.map(e=>this.tracks[e])}mesh(e){let t=[],n=[],r=[],[i,a]=e;for(let e of this.tracks)for(let o of e.ways){let s=we(e.color).map(e=>Math.round(e*255)),c=o.length/2,l=0;for(let u=0;u<c;u++){let d=(e,t)=>{let n=o[t*2]-o[e*2],r=o[t*2+1]-o[e*2+1],i=Math.hypot(n,r)||1;return[-r/i,n/i]},f=d(Math.max(0,u-1),Math.max(1,u)),p=d(Math.min(c-2,u),Math.min(c-1,u+1)),m=f[0]+p[0],h=f[1]+p[1],g=Math.hypot(m,h)||1,_=Math.min(1.6,2/g);u&&(l+=Math.hypot(o[u*2]-o[u*2-2],o[u*2+1]-o[u*2-1]));for(let n of[1,-1])t.push(o[u*2]-i,o[u*2+1]-a,m/g*(e.aside??0),h/g*(e.aside??0),m/g*_*n,h/g*_*n,n,l,e.under?0:mt[e.kind],0),r.push(...s);if(u){let e=t.length/10-4;n.push(e,e+1,e+2,e+1,e+3,e+2)}}}for(let e of this.stations){let o=we(this.tracks[e.lines[0]].color).map(e=>Math.round(e*255)),s=t.length/10;for(let[n,s]of[[-1,-1],[1,-1],[-1,1],[1,1]])t.push(e.x-i,e.y-a,0,0,n,s,0,0,4,0),r.push(...o);n.push(s,s+1,s+2,s+1,s+3,s+2)}let o=t.length/10,s=new Float32Array(t),c=new Uint8Array(s.buffer);for(let e=0;e<o;e++)c.set([r[e*3],r[e*3+1],r[e*3+2],255],e*40+36);return{vertices:s,indices:new Uint32Array(n)}}named(e,t){let n=e<13.7;this.tracks.forEach((r,i)=>{if(r.kind===`street`?e<15.4:r.kind===`road`&&e>16.4)return;let a=n?r.far:r.near;for(let e=0;e<a.length;e+=4)t(this.words[i],a[e],a[e+1],a[e+2],a[e+3])})}near(e){let t=new Map,n=(t,n)=>Math.floor(t/e)*2**24+Math.floor(n/e);for(let r of this.tracks)if(mt[r.kind]<3)for(let i of r.ways)for(let r=2;r<i.length;r+=2){let a=Math.ceil(Math.hypot(i[r]-i[r-2],i[r+1]-i[r-1])/e)||1;for(let e=0;e<=a;e++){let o=i[r-2]+(i[r]-i[r-2])*e/a,s=i[r-1]+(i[r+1]-i[r-1])*e/a,c=n(o,s),l=t.get(c);l?l.push(o,s):t.set(c,[o,s])}}let r=e*e*1.25;return(i,a)=>{for(let o=-1;o<=1;o++)for(let s=-1;s<=1;s++){let c=t.get(n(i+o*e,a+s*e));if(c){for(let e=0;e<c.length;e+=2)if((c[e]-i)**2+(c[e+1]-a)**2<r)return!0}}return!1}}pick(e,t,n,r){let i=13*n,a=null;for(let n of this.stations){let r=Math.hypot(n.x-e,n.y-t);r<i&&(i=r,a=n)}if(a)return{station:a,lines:this.lines(a)};let o=null;i=10*n;for(let n of this.tracks)if(mt[n.kind]<3||r>13.6)for(let r of n.ways)for(let a=2;a<r.length;a+=2){let s=r[a-2],c=r[a-1],l=r[a]-s,u=r[a+1]-c,d=Math.max(0,Math.min(1,((e-s)*l+(t-c)*u)/(l*l+u*u||1))),f=Math.hypot(s+l*d-e,c+u*d-t);f<i&&(i=f,o=n)}return o&&{lines:[o]}}},_t=class{net;known=new Map;constructor(e){this.net=e}step(e,t){let n=this.net.progress(e,t);if(n===null)return this.known.delete(e.id),null;let r=this.known.get(e.id);if(r&&r.stops!==e.stops){let t=Math.max(0,Math.min(r.stops.length-1,Math.floor(r.at)+1)),n=e.stops.findIndex(e=>e.id===r.stops[t].id);n<0?r=void 0:(r.at+=n-t,r.stops=e.stops)}if(!r||t-r.now>5||n-r.at>3)return r={stops:e.stops,at:n,v:this.speed(e,n,t),now:t},this.known.set(e.id,r),n;let i=Math.max(0,t-r.now);return r.now=t,r.v+=(this.speed(e,r.at,t)-r.v)*(1-Math.exp(-i/1.5)),r.at=Math.min(e.stops.length-1,r.at+r.v*i),r.at}speed(e,t,n){let r=e.stops.length,i=Math.max(0,Math.min(r-1,Math.floor(t)+1)),a=1/this.net.ride(e,i),o=r=>(r-t)/Math.max(1,e.stops[r].arr-n);return Math.min(a*2.5,Math.max(o(i),i+1<r?o(i+1)*.5:0))}forget(e){for(let t of this.known.keys())e.has(t)||this.known.delete(t)}},vt=(e,t,n)=>{let r=Math.max(0,Math.min(1,(n-e)/(t-e)));return r*r*(3-2*r)},yt=class{eased=new Map;sides=new Map;scratch=[];between(e,t,n,r){for(let i of r){if(i===e||i===t)continue;let r=this.sideOf(e,i,n),a=this.sideOf(i,t,0);if(r!==void 0&&a!==void 0&&r===a*(e.tx[n]*i.tx[0]+e.ty[n]*i.ty[0]<0?-1:1))return r}}sideOf(e,t,n){if(e.id<t.id)return this.sides.get(`${e.id}|${t.id}`);let r=this.sides.get(`${t.id}|${e.id}`);return r===void 0?void 0:r*(e.tx[n]*t.tx[0]+e.ty[n]*t.ty[0]<0?1:-1)}step(e,t,n,r){let i=[],a=new Set;for(let t=0;t<e.length;t++)for(let r=t+1;r<e.length;r++){let a=e[t].id>e[r].id,o=e[a?r:t],s=e[a?t:r],c=n*(o.n+s.n+2);Math.abs(o.x[0]-s.x[0])<c&&Math.abs(o.y[0]-s.y[0])<c&&i.push([o,s])}for(let r=0;r<12;r++)for(let[o,s]of i){let i=`${o.id}|${s.id}`;for(let c=0;c<o.n;c++)for(let l=0;l<s.n;l++){let u=o.tx[c],d=o.ty[c],f=s.tx[l],p=s.ty[l],m=u*f+d*p,h=Math.abs(m),g=Math.abs(u*p-d*f),_=d,v=-u,y=p,b=-f,x=o.x[c]-s.x[l],S=o.y[c]-s.y[l];if(Math.abs(x)>n*2.4||Math.abs(S)>n*2.4)continue;if(h<.55){if(r)continue;let e=o.id>s.id?o:s,i=e===o?c:l;e.up[i]=Math.max(e.up[i],t*1.4*(1-vt(n*.75,n*1.9,Math.hypot(x,S))));continue}let C=x+_*o.off[c]-y*s.off[l],w=S+v*o.off[c]-b*s.off[l],T=Math.abs(C*u+w*d),E=n*(.5+.5*h)+t*.5*g,D=1-vt(E*.98,E+n*.95,T);if(D<=0)continue;a.add(i);let O=C*_+w*v,ee=t*(.5+.5*h)+n*.5*g*Math.min(1,D*1.2)*.35+t*.12,k=this.sides.get(i);if(k===void 0){let n=x*_+S*v;k=Math.abs(n)>t*(m<0?.6:.12)?Math.sign(n):m<0||o.id>s.id?1:-1,k=this.between(o,s,c,e)??k,this.sides.set(i,k)}let A=(ee-O*k)*D*.5;A<=0||(o.off[c]+=k*A,s.off[l]-=k*A*(_*y+v*b))}}for(let e of this.sides.keys())a.has(e)||this.sides.delete(e);let o=new Set,s=1-Math.exp(-r/260);for(let n of e){o.add(n.id);let e=this.scratch;for(let t=0;t<n.n;t++)e[t]=(n.off[Math.max(0,t-1)]+n.off[t]*2+n.off[Math.min(n.n-1,t+1)])/4;let r=this.eased.get(n.id),i=!r||r.length!==n.n*2;i&&this.eased.set(n.id,r=new Float64Array(n.n*2));for(let a=0;a<n.n;a++){let o=Math.max(-3,Math.min(3,e[a]/t)),c=n.up[a]/t;i?(r[a]=o,r[n.n+a]=c):(r[a]+=(o-r[a])*s,r[n.n+a]+=(c-r[n.n+a])*s),n.off[a]=r[a]*t,n.up[a]=r[n.n+a]*t}}for(let e of this.eased.keys())o.has(e)||this.eased.delete(e)}},bt=class{known=new Map;sunk(e){return!this.known.get(e)?.on}step(e,t,n,r,i,a){let o=e=>e.id===i?0:this.known.get(e.id)?.on?1:2,s=[...e].sort((e,t)=>o(e)-o(t)||(e.id<t.id?-1:1)),c=[],l=new Map;for(let e of s){let o=this.known.get(e.id),s=o&&!o.on?1.45:1.15,u=null,d=!0;for(let r of c){let i=this.meet(e,r.t,t*s,n*s);if(i){if(!a||i===`cross`||u||r.pals){d=!1;break}u=r}}let f=d||e.id===i;f&&(c.push({t:e,pals:+!!u}),u&&u.pals++);let p=o?Math.max(0,Math.min(1,o.size+(f?1:-1)*r/260)):+!!f;this.known.set(e.id,{on:f,size:p}),l.set(e.id,p*p*(3-2*p))}for(let e of this.known.keys())l.has(e)||this.known.delete(e);return l}meet(e,t,n,r){let i=r*(e.n+t.n);if(Math.abs(e.x[0]-t.x[0])>i||Math.abs(e.y[0]-t.y[0])>i)return null;let a=null;for(let i=0;i<e.n;i++)for(let o=0;o<t.n;o++){let s=e.x[i]-t.x[o],c=e.y[i]-t.y[o],l=Math.abs(e.tx[i]*t.tx[o]+e.ty[i]*t.ty[o]),u=Math.sqrt(Math.max(0,1-l*l)),d=Math.abs(s*e.tx[i]+c*e.ty[i]),f=Math.abs(s*e.ty[i]-c*e.tx[i]);if(!(d>r*(.5+.5*l)+n*.5*u||f>n*(.5+.5*l)+r*.5*u)){if(l<.8)return`cross`;a=`pass`}}return a}};function xt(e,t){let n=e.course,r=e.t1-e.t0,i=t-e.t0;if(i>=r)return{x:e.x+n.vx1*(i-r),y:e.y+n.vy1*(i-r),vx:n.vx1,vy:n.vy1,up:e.up};let a=Math.max(0,i/r),o=a*a,s=o*a,c=2*s-3*o+1,l=s-2*o+a,u=s-o,d=(6*o-6*a)/r,f=3*o-4*a+1,p=3*o-2*a;return{x:c*e.fx+l*r*n.vx0+(1-c)*e.x+u*r*n.vx1,y:c*e.fy+l*r*n.vy0+(1-c)*e.y+u*r*n.vy1,vx:d*(e.fx-e.x)+f*n.vx0+p*n.vx1,vy:d*(e.fy-e.y)+f*n.vy0+p*n.vy1,up:n.up0+(e.up-n.up0)*a}}var St=[[.84,.28,.24],[.18,.44,.62],[.96,.92,.82],[.25,.62,.58]],Ct=e=>e-Math.floor(e),wt=(e,t)=>1.2*Math.max(1.5,b(e,t)*4.5),B=e=>Ct(Math.sin(e*127.1+3.7)*43758.547),Tt=class{m;net;mpw;ids;flocks=[0,1,2].map(e=>({x:0,y:0,a:0,n:5+e*2,seed:e*31+1,on:!1}));spots=[];pacer;passing=new yt;crowd=new bt;known=[];few=new Map;chosen=new Set;runs=new WeakMap;strips=[];live={trips:[],vehicles:new Map,planes:0,now:()=>Date.now()/1e3};drawn=[];berths=[];show={cars:!0,vehicles:!0,wildlife:!0,clouds:!0};selected=null;bygone=null;constructor(e,r,i,a,o=null){this.m=e,this.net=r,this.mpw=i,this.pacer=new _t(r),this.ids=Object.fromEntries(e.models.map((e,t)=>[e.name,t])),o&&(this.bygone=new pt(o,e.models,this.ids,i));let s=new Map;for(let t of e.runways){let e=s.get(t.airport);(!e||Math.hypot(t.x1-t.x0,t.y1-t.y0)>Math.hypot(e.x1-e.x0,e.y1-e.y0))&&s.set(t.airport,t)}this.strips=a?[...s.values(),{x0:t(a[0][0]),y0:n(a[0][1]),x1:t(a[1][0]),y1:n(a[1][1])}]:[]}step(e,t,n,r,i,a,o=()=>!0){let s=t.time,c=e.zoom,l=e.worldSize,u=this.mpw,d=je(t);this.drawn=[],this.berths=[];let f=(t,n)=>e.toWorld(t,n),p=(e,t)=>Math.atan2(-t,e),m=(e,t,n,i)=>e===this.selected?(r(this.ids.halo,t,n,0,i/5,{anim:4,tint:[1,.95,.8],lift:.5}),{mark:.2,front:255}):{mark:0},h=this.live.now();if(this.live.trips!==this.known&&(this.known=this.live.trips,this.pacer.forget(new Set(this.known.map(e=>e.id)))),c>10.6&&this.show.vehicles){let t=Math.max(0,Math.min(1,(c-12)/.4)),a=oe(c),s=c<13.6?2:c<15.6?3:4,u=y(_e,c)*1.02,d=Ot*a/l,p=[],g=[];for(let e of this.live.trips){let n=this.pacer.step(e,h);if(n===null||!this.net.locate(e,n,s,d,this.spots))continue;let[r,o]=f(this.spots[0].x,this.spots[0].y);if(!i(r,o,Ot*a*s))continue;g.push({id:e.id,x:r,y:o});let c=Math.max(t,this.few.get(e.id)??0);if(c<=0&&t<1)continue;let l=At(this.net.routes.get(this.net.canon(e.route))?.color??`#9a9ea3`),m={x:[],y:[],width:Math.max(u*1.35,1.45*a),tint:l,hidden:0},_={trip:e,berth:m,id:e.id,n:s,x:new Float64Array(s),y:new Float64Array(s),tx:new Float64Array(s),ty:new Float64Array(s),off:new Float64Array(s),up:new Float64Array(s)};this.spots.forEach((e,t)=>{let[n,r]=f(e.x,e.y);_.x[t]=n+e.ox*u,_.y[t]=r-e.oy*u,_.tx[t]=e.hx,_.ty[t]=-e.hy});let v=s*3;this.net.locate(e,n,v,d*s/v,this.spots);for(let e of this.spots){let[t,n]=f(e.x,e.y);m.x.push(t+e.ox*u),m.y.push(n-e.oy*u)}this.berths.push(m),p.push({..._,k:c})}t<1?this.pickFew(g,e,n,o):(this.few.clear(),this.chosen.clear());let _=this.crowd.step(p,2.5*a,Ot*a,n,this.selected,c>15.4),v=p.filter(e=>_.get(e.id)>0);this.passing.step(v,2.5*a,Ot*a,n);for(let e of p){let t=a*e.k*_.get(e.id);e.berth.hidden=1-e.k*_.get(e.id);let n=this.net.routes.get(this.net.canon(e.trip.route)),i=e.berth.tint,o=this.crowd.sunk(e.id),l=[];for(let t=0;t<s;t++)l.push(e.x[t]+e.ty[t]*e.off[t],e.y[t]-e.tx[t]*e.off[t]);let u=m(e.id,l[0],l[1],Ot*a*e.k*.8);for(let n=0;n<s;n++){let o=n===s-1,d=Math.atan2(e.off[Math.max(0,n-1)]-e.off[Math.min(s-1,n+1)],Ot*a*(n===0||o?1:2));r(this.ids[c<13.4?`train-far`:n===0||o?`train-cab`:`train-car`],l[n*2],l[n*2+1],Math.atan2(e.ty[n],e.tx[n])-d+(o?Math.PI:0),t,{tint:i,lift:.8+e.up[n],front:253,...u})}this.drawn.push({id:e.id,kind:`train`,label:`${n?.name??e.trip.route} train`,route:n?.id??``,x:l[0],y:l[1],top:3.6*t+e.up[0],reach:Ot*a*e.k*(o?.4:.6),cars:l,sunk:o})}}if(c>16.9&&this.show.vehicles&&this.show.cars&&this.traffic(c,s,a,f,r,i),this.bygone&&this.show.vehicles&&this.bygone.step(e,s,r,i,this.drawn,this.selected,this.ids.halo),this.show.vehicles)for(let e of this.live.vehicles.values()){if(e.kind===`plane`)continue;let t=e.kind===`bus`;if(c<(t?14.2:10.8))continue;let n=Math.max(0,Math.min(1.15,(h-e.t0)/(e.t1-e.t0))),[a,o]=f(e.fx+(e.x-e.fx)*n,e.fy+(e.y-e.fy)*n);if(!i(a,o,60))continue;let s=t?se(c,1.7,u)*.8*Math.min(1,(c-14.2)/.4):se(c,2.2,u)*1.15;r(this.ids[t?`bus`:`ferry-nyc`],a,o,p(e.hx,e.hy),s,{anim:t?0:2+B(e.id.length)*.9,...m(e.id,a,o,5*s)}),this.drawn.push({id:e.id,kind:e.kind,label:e.label,route:e.route,x:a,y:o,top:3*s,reach:4*s,cars:[a,o]})}let g=h/60%30;if(this.show.vehicles)for(let[e,t]of[[`fWhitehall`,`fStGeorge`],[`fStGeorge`,`fWhitehall`]]){let n=Math.min(1,g/25),a=n*n*(3-2*n)*.3+n*.7,o=this.net.along(e,t,a);if(!o)continue;let s=3e-6,[l,d]=f(o.x-o.hy*s*Math.sin(n*Math.PI),o.y+o.hx*s*Math.sin(n*Math.PI));if(!i(l,d,80))continue;let h=se(c,4.5,u)*1.15;r(this.ids[`ferry-si`],l,d,p(o.hx,o.hy),h,{anim:2.3,...m(`si:${t}`,l,d,9*h)}),this.drawn.push({id:`si:${t}`,kind:`ferry`,label:`Staten Island Ferry`,route:`si-ferry`,x:l,y:d,top:5*h,reach:7*h,cars:[l,d]})}if(this.show.wildlife&&d<.9&&t.rain<.6&&this.m.moorings.forEach(([e,t,n,a],o)=>{if(c<a)return;let[u,d]=f(e,t);if(!i(u,d,n*1.2*l))return;let m=.035+B(o)*.03,h=B(o+7)*6.283,g=e=>Math.sin(e*m+h)+.4*Math.sin(e*m*2.3+h*2),_=e=>Math.cos(e*m*.83+h*1.7)+.35*Math.sin(e*m*1.9+h),v=e+g(s)*n*.7,y=t+_(s)*n*.7,[b,x]=f(v,y);if(!i(b,x,40))return;let S=g(s+.5)-g(s),C=_(s+.5)-_(s),w=Math.min(1,(c-a)/.3)*(1.5+B(o+3)*.5)*Math.min(1.9,Math.max(1,2**((c-a)*.5)));r(this.ids.sailboat,b,x,p(S,C),w,{anim:2+B(o+11)*.99,tint:St[o%4]})}),this.show.wildlife&&c>12.2&&d<.5&&t.rain<.5&&t.snow<.5)for(let t of this.flocks){let i=Math.hypot(e.width,e.height)*.62,[a,o]=f(t.x,t.y);if(!t.on||Math.hypot(a,o)>i*1.25){let n=B(s*.37+t.seed)*6.283,r=(B(s*.11+t.seed*3)-.5)*i;if(t.a=n,a=-Math.cos(n)*i-Math.sin(n)*r,o=-Math.sin(n)*i+Math.cos(n)*r,!t.on){let e=B(t.seed)*i*1.6;a+=Math.cos(n)*e,o+=Math.sin(n)*e,t.on=!0}t.x=e.x+a/l,t.y=e.y-o/l}t.a+=Math.sin(s*.23+t.seed)*.0035*n*.06;let c=30*n/1e3;t.x+=Math.cos(t.a)*c/l,t.y-=Math.sin(t.a)*c/l;for(let e=0;e<t.n;e++){let n=e+1>>1,i=e&1?1:-1,c=-n*17+Math.sin(s*.8+e*2+t.seed)*6,l=i*n*13+Math.cos(s*.6+e*1.3)*5,u=Math.cos(t.a),d=Math.sin(t.a);r(this.ids.bird,a+c*u-l*d,o+c*d+l*u,t.a+Math.sin(s+e)*.12,2.5+B(e+t.seed)*.7,{lift:64+Math.sin(s*.7+e)*5,anim:3+B(e*3+t.seed)*.99,airborne:!0})}}let _=h-this.live.planes<90;if(_&&this.show.vehicles&&c>10.6)for(let e of this.live.vehicles.values()){if(e.kind!==`plane`)continue;let t=xt(e,h),[n,a]=f(t.x,t.y),o=1+150*(1-Math.exp(-t.up/7e3)),s=Math.hypot(t.vx,t.vy)*u<12;if(!i(n,a,180))continue;let l=wt(c,u);r(this.ids.plane,n,a,s?p(e.hx,e.hy):p(t.vx,t.vy),l,{lift:o,airborne:t.up>0,mark:e.id===this.selected?.2:0}),this.drawn.push({id:e.id,kind:`plane`,label:e.label,route:``,x:n,y:a,up:o,top:0,reach:3.5*l,cars:[n,a]})}!_&&this.show.wildlife&&c>10.6&&this.strips.forEach((e,t)=>{let n=Math.hypot(e.x1-e.x0,e.y1-e.y0),a=(e.x1-e.x0)/n,o=(e.y1-e.y0)/n;for(let l of[0,.5]){let d=Ct(s/46+t*.31+l),m=l===0,h=m?d:1-d,g=h<.2?(h/.2)**2*n*.75:n*.75+(h-.2)*n*5.5,_=m?1:-1,v=m?e.x0:e.x1,y=m?e.y0:e.y1,b=Math.max(0,h-.2),[x,S]=f(v+a*_*g,y+o*_*g);if(!i(x,S,150))continue;let C=Math.min(1,(1-h)*6,.25+h*20);r(this.ids.plane,x,S,p(a,o),wt(c,u)*C,{lift:1+Math.min(150,b*260),airborne:b>.02})}});let v=Math.min(1,t.cloud*1.1),b=Math.max(0,Math.min(1,(14.3-c)/.9));if(this.show.clouds&&v>.15&&b>0){let n=22e-5,a=s*26e-7*(.5+t.wind),o=e.width*.85/l,u=e.height*1.1/l;for(let t=Math.floor((e.y-u)/n);t<=(e.y+u)/n;t++)for(let s=Math.floor((e.x-o-a)/n);s<=(e.x+o-a)/n;s++){let e=s*71+t*913,o=Math.min(1,(c-10.2-B(e+2)*2.1)/.4)*b*Math.min(1,(v*.85-B(e))*8);if(o<=0)continue;let[l,u]=f((s+.15+B(e+1)*.7)*n+a,(t+.15+B(e+3)*.7)*n),d=.75+B(e+4)*.6;i(l,u,220)&&r(this.ids[B(e+5)<.5?`cloud-a`:`cloud-b`],l,u,B(e+6)*.9-.45,5.4*d*2**((c-12.4)*.4)*Math.min(1,o),{lift:130+d*30,airborne:!0,shadow:!1})}}}pickFew(e,t,n,r){let i=Math.min(t.width,t.height)*.42,a=Math.min(t.width,t.height)*.3,o=new Map(e.map(e=>[e.id,e]));for(let e of this.chosen){let t=o.get(e);t&&r(t.x,t.y,60)||this.chosen.delete(e)}if(this.chosen.size<2){let t=e.filter(e=>!this.chosen.has(e.id)&&Math.hypot(e.x,e.y)<i&&r(e.x,e.y,90)).sort((e,t)=>e.id<t.id?-1:1);for(let e of t){if(this.chosen.size>=2)break;[...this.chosen].every(t=>{let n=o.get(t);return Math.hypot(n.x-e.x,n.y-e.y)>a})&&this.chosen.add(e.id)}}for(let e of new Set([...this.few.keys(),...this.chosen])){let t=Math.max(0,Math.min(1,(this.few.get(e)??0)+(this.chosen.has(e)?1:-1)*n/400));t<=0&&!this.chosen.has(e)?this.few.delete(e):this.few.set(e,t)}}traffic(e,t,n,r,i,a){let o=b(e,this.mpw),s=Math.max(o*1.12,2.7);for(let o of n)o.head.drives.forEach(([n,c,l],u)=>{let d=1/2**o.z,f=o.x*13+o.y*57+u*7,p=this.runs.get(l);if(!p){p=new Float64Array(l.length/2);for(let e=1;e<p.length;e++)p[e]=p[e-1]+Math.hypot(l[e*2]-l[e*2-2],l[e*2+1]-l[e*2-1])*d*this.mpw;this.runs.set(l,p)}let m=p[p.length-1],h=Math.max(1,Math.floor(m/Et)),g=6+B(f)*4,_=ye(n,e),v=e=>{let t=Math.max(0,Math.min(m,e)),n=1;for(;n<p.length-1&&p[n]<t;)n++;let i=(t-p[n-1])/(p[n]-p[n-1]||1);return r((o.x+l[n*2-2]+(l[n*2]-l[n*2-2])*i)*d,(o.y+l[n*2-1]+(l[n*2+1]-l[n*2-1])*i)*d)};for(let n=0;n<h;n++){let r=B(f+n*3.7+1),o=Math.min(1,(e-16.9-1.5*r**.6)/.15);if(o<=0)continue;let l=Ct(t*g/m+(n+r*.4)/h)*m,[u,d]=v(l+1.4),[p,y]=v(l-1.4),b=(u+p)/2,x=(d+y)/2;if(!a(b,x,20))continue;let S=Math.hypot(u-p,d-y)||1,C=(u-p)/S,w=(d-y)/S,T=_*(c?B(f+2)<.5?-.1:.1:.14),E=Dt[Math.floor(B(f+n*5.1+3)*Dt.length)];i(this.ids.car,b+w*T,x-C*T,Math.atan2(w,C),s*o*Math.min(1,l/9,(m-l)/9),{tint:E})}})}},Et=85,Dt=[[.93,.92,.89],[.2,.21,.24],[.55,.58,.62],[.72,.2,.18],[.2,.36,.58],[.98,.76,.16],[.98,.76,.16],[.35,.5,.42],[.85,.83,.78]],Ot=5.9,kt=new Map;function At(e){let t=kt.get(e);if(!t){let n=parseInt(e.slice(1),16);kt.set(e,t=[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255])}return t}function jt(e,t,n){let r=e.kind===`landmark`?te(t,e.unitMeters,e.scale,n):(e.base===void 0?M:re)(t)*e.scale;return Math.min(e.radius,9)*r}var Mt=(e,t)=>!!e.away&&t>=e.away[0]&&t<=e.away[1];function Nt(e,t,n,r){let i=e.map(e=>e.birth),a=new Set,o=e=>[e.id,`${e.kind}:${e.id}`],s=new Set(n.hide);if(e.forEach((e,t)=>{if(o(e).some(e=>s.has(e))){e.birth=99,a.add(t);return}let r=o(e).map(e=>n.birth[e]).find(e=>e!==void 0);r!==void 0&&(e.birth=r,a.add(t))}),n.fill.ahead>0)for(let t of n.fill.zooms){let i=512*2**t,o=e.filter(e=>e.birth<=t&&!Mt(e,t)&&!e.span),s=o.map(e=>jt(e,t,r)),c=e.map((e,t)=>t).filter(r=>{let i=e[r];return!a.has(r)&&i.birth>t&&i.birth<=t+n.fill.ahead&&!i.span&&!i.away});c.sort((t,n)=>e[t].rank-e[n].rank||e[t].birth-e[n].birth);for(let a of c){let c=e[a],l=jt(c,t,r),u=!0;for(let e=0;e<o.length&&u;e++){let t=o[e];Math.hypot(t.x-c.x,t.y-c.y)*i<Math.max(n.fill.room,l+s[e]+12)&&(u=!1)}u&&(c.birth=t,o.push(c),s.push(l))}}let c=0;e.forEach((e,t)=>{e.birth!==i[t]&&(c++,e.birth<i[t]?e.full=Math.max(e.full??i[t],e.birth):e.full!==void 0&&e.full<e.birth&&(e.full=void 0))});for(let n of t)if(n.node!==void 0){let t=e[n.node].birth-i[n.node];t&&n.min<90&&(n.min=Math.min(90,Math.max(e[n.node].birth,n.min+t)))}return c}var Pt=class{data;labels=[];marked=!1;selected=!1;matched=!1;hovered=!1;show=0;pop=0;lift=0;sx=0;sy=0;top=0;half=0;seen=!1;hidden=!1;temporary=!1;local=!1;constructor(e){this.data=e}},Ft=(e,t,n)=>{let r=e+(t-e)*n;return Math.abs(r-t)<.004?t:r},It=class{manifest;rise;nodes;byId=new Map;labels;searching=!1;dropped;ghosts=!0;constructor(e,t,n,r=0){this.manifest=e,this.rise=t,n&&Nt(e.nodes,e.labels,n,r),this.dropped=this.modelIndex(`pin-drop`),this.nodes=e.nodes.map(e=>new Pt(e));for(let e of this.nodes)this.byId.set(e.data.id,e);this.labels=[];for(let t of e.labels)t.node===void 0?this.labels.push(t):this.nodes[t.node].labels.push(t)}modelIndex(e){return this.manifest.models.findIndex(t=>t.name===e)}add(e,t,n,r,i,a={}){let o=this.byId.get(e);if(o)return o;let s=this.modelIndex(n),c=this.manifest.models[s],l=new Pt({id:e,kind:`venue`,name:t,model:s,x:r,y:i,rot:0,birth:99,rank:2,height:c.height,radius:c.radius,scale:1,unitMeters:0,span:0,...a});return l.temporary=!0,l.labels=[{text:t,x:r,y:i,kind:n===`pin-drop`?`pin`:`venue`,min:0,max:24,rank:0}],this.nodes.push(l),this.byId.set(e,l),l}adopted=new Map;listed=new Map;toldBy=new Map;shops(e,t){let n=new Set(t>16.1?e.filter(e=>e.head?.pois.length).map(e=>e.key):[]);for(let[e,t]of this.adopted)if(!n.has(e)){for(let e of t)e.local=!1,e.temporary=!0,this.forced(e)||this.remove(e);for(let t of this.toldBy.get(e)??[])this.listed.delete(t);this.adopted.delete(e),this.toldBy.delete(e)}for(let t of e){if(!n.has(t.key)||this.adopted.has(t.key))continue;let e=1/2**t.z,r=[],i=t.head.hosts.map(([e,t,n,r,i,a,o])=>({id:e,w:t,h:n,seed:r,fit:i,early:!!a,born:o})),a=[];for(let[n,o,s,c,l,u,d,f,p,m,h,g,_]of t.head.pois){let v=(t.x+c)*e,y=(t.y+l)*e,b=i[m];if(b){let e=[n,o,s,v,y,u,f,p,h],t=this.listed.get(b.id);t?t.push(e):(this.listed.set(b.id,[e]),a.push(b.id))}if(d>=99)continue;let x=this.add(n,o,`pin-${s}`,v,y),S={x:v,y,kind:`venue`,max:24,rank:4};x.temporary=!1,x.local=!0,Object.assign(x.data,{venue:s,x:v,y,rot:u,birth:d,rank:4,scale:b||g>=0?ce:.9,host:b,along:h,base:g<0?void 0:g,website:f,address:p}),x.labels=[{...S,text:o,min:d+.35,max:_?N:24}],_&&x.labels.push({...S,text:`${o} +${_}`,min:Math.max(d+.35,N+.001)}),r.push(x)}this.adopted.set(t.key,r),this.toldBy.set(t.key,a)}}occupants(e){let t=e.host?.id??e.id,n=new Map;for(let e of[...this.listed.get(t)??[],...this.manifest.tenants[t]??[]])n.set(e[0],e);if(e.host)for(let{data:e}of this.nodes)e.host?.id===t&&e.venue&&n.set(e.id,[e.id,e.name,e.venue,e.x,e.y,e.rot,e.website??``,e.address??``,e.along??0]);return n.delete(e.id),[...n.values()].sort((e,t)=>e[1].localeCompare(t[1]))}occupant(e,t){let[n,r,i,a,o,s,c,l,u]=e;return this.add(n,r,`pin-${i}`,a,o,{venue:i,rot:s,website:c,address:l,...t.host?{scale:ce,host:t.host,along:u}:{scale:.9}})}remove(e){let t=this.nodes.indexOf(e);t>=0&&this.nodes.splice(t,1),this.byId.delete(e.data.id)}unit(e,t,n){let r=e.data,i=r.base!==void 0&&this.manifest.bases[r.base].lot,a=r.kind===`landmark`||r.kind===`ghost`?te(t,r.unitMeters,r.scale,n):r.base===void 0||i||this.hosted(r,t)?M(t)*r.scale:Math.max(re(t)*r.scale,b(t,n)*1.45);return this.ease(r,t)*a*(1+e.pop*.42)}hosted(e,t){return e.host?e.base===void 0?1:Math.max(0,Math.min(1,(t-e.host.born)/.15)):0}ease(e,t){return e.full===void 0||t>=e.full?1:.66+.34*Math.max(0,(t-e.birth)/(e.full-e.birth))**2}due(e,t){if(this.rise)return+(t>e.birth&&(!e.away||t<e.away[0]||t>e.away[1]));let n=e=>Math.max(0,Math.min(1,(t-e)/Ce));return e.away?Math.max(n(e.birth)*(1-n(e.away[0]-Ce)),n(e.away[1])):n(e.birth)}forced(e){return e.marked||e.selected||e.matched}step(e,t){let n=!1,r=1-Math.exp(-e/70),i=this.nodes.filter(e=>e.data.host&&this.forced(e)).map(e=>e.data);for(let a=this.nodes.length-1;a>=0;a--){let o=this.nodes[a],s=o.data,c=this.forced(o)?1:this.due(s,t);c&&s.host&&!this.forced(o)&&i.some(e=>e.host.id===s.host.id&&Math.abs(e.along-s.along)<8)&&(c=0),this.searching&&s.kind===`venue`&&!this.forced(o)&&(c=0),s.kind===`ghost`&&(!this.ghosts||(this.searching||o.hidden)&&!this.forced(o))&&(c=0);let l=s.model===this.dropped,u=l?0:o.selected?1:o.matched?.5:o.hovered?.35:0,d=l?0:(o.selected?10:0)+(o.marked?11:0)+(o.matched?4:0);this.rise?(o.show+=Math.sign(c-o.show)*Math.min(Math.abs(c-o.show),e/280),n||=o.show!==c):Math.abs(c-o.show)>.02&&o.show!==c?(o.show=Ft(o.show,c,r),n||=o.show!==c):o.show=c,o.pop=Ft(o.pop,u,r),o.lift=Ft(o.lift,d,r),(o.pop!==u||o.lift!==d)&&(n=!0),o.temporary&&c===0&&o.show===0&&this.remove(o)}return n}pick(e,t){let n=null,r=1e9;for(let i of this.nodes){if(!i.seen||i.show<.3||e<i.sx-i.half-5||e>i.sx+i.half+5||t<i.top-5||t>i.sy+i.half*.6+5)continue;let a=Math.hypot(e-i.sx,t-(i.sy+i.top)/2)/(i.half+10)+(i.data.span?1.5:0)+(i.data.kind===`ghost`?2:0);a<r&&(r=a,n=i)}return n}},Lt={above:.96,cast:.98},Rt=[5,7,18];function zt(e,t,n){let r=new Int8Array(t),i=new Uint16Array(t,e.vertexBytes),a=new Int16Array(t),o=[],s=[],c=[],l=(e,t)=>{let r=e.reduce((e,[t])=>e+t,0)*t,a=o.length;for(let[t,n]of e.sort((e,t)=>t[0]-e[0])){if(r<=0)break;r-=t,o.push(i[n],i[n+1],i[n+2])}return{indexOffset:n+a,indexCount:o.length-a}};for(let{lo:t}of e.models){let e=(e,n)=>{let o=t.vertexOffset+i[e]*24;return r[o+n]/127*Rt[n]+a[o/2+2+n]/256},n=[],o=[];for(let r=t.indexOffset;r<t.indexOffset+t.indexCount;r+=3){let[t,i,a,s,c,l]=[1,2].flatMap(t=>[0,1,2].map(n=>e(r+t,n)-e(r,n))),u=t*c-i*s,d=Math.hypot(i*l-a*c,a*s-t*l,u);u>1e-4&&n.push([u,r]),d>1e-4&&o.push([d,r])}s.push(l(n,Lt.above)),c.push(l(o,Lt.cast))}return{above:s,cast:c,indices:Uint16Array.from(o)}}var Bt=4.5,Vt={subway:3,ferry:14},Ht=e=>e.replace(/[NS]$/,``),Ut=(e,t)=>e<t?`${e}|${t}`:`${t}|${e}`,Wt=class{m;stations;routes=new Map;stationOf=new Map;seg=new Map;len=new Map;edges;before;constructor(e){this.m=e;let t=e.transit;this.stations=t.stations,this.before=t.before;for(let e of t.routes)this.routes.set(e.id,e);t.stations.forEach((e,t)=>e.stops.forEach(e=>this.stationOf.set(e,t))),this.edges=t.stations.map(()=>[]);for(let e of t.segments){this.seg.set(Ut(e.a,e.b),e);let t=this.stationOf.get(e.a),n=this.stationOf.get(e.b);if(t!==void 0&&n!==void 0)for(let r of e.routes)this.edges[t].push({to:n,route:r,t:e.t,seg:e}),this.edges[n].push({to:t,route:r,t:e.t,seg:e})}}lengths(e){let t=this.len.get(e);if(t)return t;let n=e.pts.length/4;t=new Float64Array(n);for(let r=1;r<n;r++)t[r]=t[r-1]+Math.hypot(e.pts[r*4]-e.pts[r*4-4],e.pts[r*4+1]-e.pts[r*4-3]);return this.len.set(e,t),t}at(e,t,n){let r=this.lengths(e),i=r.length,a=r[i-1],o=Math.max(0,Math.min(a,t?n:a-n)),s=1;for(;s<i-1&&r[s]<o;)s++;let c=(o-r[s-1])/(r[s]-r[s-1]||1),l=e.pts,u=(s-1)*4,d=s*4,f=t?1:-1,p=(l[d]-l[u])*f,m=(l[d+1]-l[u+1])*f,h=Math.hypot(p,m)||1;return{x:l[u]+(l[d]-l[u])*c,y:l[u+1]+(l[d+1]-l[u+1])*c,ox:l[u+2]+(l[d+2]-l[u+2])*c,oy:l[u+3]+(l[d+3]-l[u+3])*c,hx:p/h,hy:m/h}}canon(e){return e===`FX`?`F`:e.replace(`X`,``)}stationAt(e){return this.stationOf.get(Ht(e))}progress(e,t){let n=e.stops.findIndex(e=>Math.max(e.arr,e.dep)>t);if(n<0)return null;let r=e.stops[n],i=n>0?e.stops[n-1].dep:r.arr-(this.leg(e,0)?.seg.t??90);return n-1+Math.max(0,Math.min(1,(t-i)/Math.max(20,r.arr-i)))}ride(e,t){return Math.max(20,this.leg(e,t)?.seg.t??90)}leg(e,t){let n=e.stops[t],r=t>0?e.stops[t-1].id:this.before[`${this.canon(e.route)}|${n.id}`];if(!r)return null;let i=Ht(r),a=this.seg.get(Ut(i,Ht(n.id)));return a?{seg:a,from:i}:null}locate(e,t,n,r,i){i.length=0;let a=Math.max(0,Math.min(e.stops.length-1,Math.floor(t)+1)),o=this.leg(e,a);if(!o)return!1;let{seg:s,from:c}=o,l=this.lengths(s),u=l[l.length-1],d=Math.max(0,Math.min(1,t-(a-1)));d=d*d*(3-2*d)*.55+d*.45;let f=d*u,p=(a>1?e.stops[a-2].id:a===1?this.before[`${this.canon(e.route)}|${e.stops[0].id}`]:void 0)??(a===0?this.before[`${this.canon(e.route)}|${this.before[`${this.canon(e.route)}|${e.stops[0].id}`]}`]:void 0),m=p?this.seg.get(Ut(Ht(p),c)):void 0,h=e=>{if(e>=0||!m)return this.at(s,s.a===c,e);let t=this.lengths(m);return this.at(m,m.b===c,t[t.length-1]+e)};for(let e=0;e<n;e++){let t=f-r*(e+.5),n=h(t+r*.34),a=h(t-r*.34),o=n.x-a.x,s=n.y-a.y,c=Math.hypot(o,s);i.push({x:(n.x+a.x)/2,y:(n.y+a.y)/2,ox:(n.ox+a.ox)/2,oy:(n.oy+a.oy)/2,hx:c>1e-12?o/c:n.hx,hy:c>1e-12?s/c:n.hy})}return!0}along(e,t,n){let r=this.seg.get(Ut(e,t));if(!r)return null;let i=this.lengths(r);return this.at(r,r.a===e,n*i[i.length-1])}reach(e){let t=new Map,n=new Map,r=[],i=e=>{let n=`${e.s}|${e.r}`;if((t.get(n)??1e9)<=e.cost)return;t.set(n,e.cost);let i=r.push(e)-1;for(;i>0;){let e=i-1>>1;if(r[e].cost<=r[i].cost)break;[r[e],r[i]]=[r[i],r[e]],i=e}},a=()=>{let e=r[0],t=r.pop();if(r.length){r[0]=t;let e=0;for(;;){let t=e*2+1;if(t>=r.length||(t+1<r.length&&r[t+1].cost<r[t].cost&&t++,r[e].cost<=r[t].cost))break;[r[e],r[t]]=[r[t],r[e]],e=t}}return e};for(i({cost:0,stops:0,legs:[],s:e,r:``});r.length;){let e=a();if(!(e.cost>(t.get(`${e.s}|${e.r}`)??1e9))){n.has(e.s)||n.set(e.s,{minutes:e.cost,stops:e.stops,legs:e.legs,transfers:Math.max(0,e.legs.length-1)});for(let t of this.edges[e.s]){let n=t.route!==e.r,r=n?Vt[this.routes.get(t.route).mode]+(e.r?Bt:0):0,a=n?[...e.legs,{route:t.route,to:t.to}]:[...e.legs.slice(0,-1),{route:t.route,to:t.to}];i({cost:e.cost+t.t/60+r,stops:e.stops+1,legs:a,s:t.to,r:t.route})}}}return n}highlight(e,t){let n=new Set(this.stations[e].routes),r=new Map,i=new Map,a=new Set([e]),o=new Set,s=(e,t,n,r,i)=>{let a=new Map([[t,i]]),o=[t];for(;o.length;){let t=o.shift();for(let i of this.edges[t])if(i.route===e){let s=this.lengths(i.seg),c=a.get(t),l=this.stationOf.get(i.seg.a)===t;n.has(i.seg)||n.set(i.seg,{route:e,d:l?c:-(c+s[s.length-1])}),a.has(i.to)||(a.set(i.to,c+s[s.length-1]),r.add(i.to),o.push(i.to))}}};for(let t of n)s(t,e,r,a,0);for(let e of a)for(let t of this.stations[e].routes)n.has(t)||s(t,e,i,o,1e-5);let c=[],l=[],u=[],d=(e,n,r,i)=>{let a=e.pts,o=a.length/4,s=this.lengths(e),d=we(this.routes.get(n).color);for(let e=0;e<o;e++){let n=Math.max(0,e-1)*4,f=Math.min(o-1,e+1)*4,p=-(a[f+1]-a[n+1]),m=a[f]-a[n],h=Math.hypot(p,m)||1;p/=h,m/=h;let g=r>=0?r+s[e]:-r-s[e];for(let n of[1,-1])c.push(a[e*4]-t[0],a[e*4+1]-t[1],a[e*4+2],a[e*4+3],p*n,m*n,n,g,i,0),u.push(d[0],d[1],d[2]);if(e){let e=c.length/10-4;l.push(e,e+1,e+2,e+1,e+3,e+2)}}};for(let[e,t]of i)r.has(e)||d(e,t.route,t.d,.3);for(let[e,t]of r)d(e,t.route,t.d,1);let f=new ArrayBuffer(c.length/10*40),p=new Float32Array(f),m=new Uint8Array(f);for(let e=0;e<c.length/10;e++){for(let t=0;t<9;t++)p[e*10+t]=c[e*10+t];for(let t=0;t<3;t++)m[e*40+36+t]=Math.round(u[e*3+t]*255);m[e*40+39]=255}return{vertices:new Uint8Array(f),indices:Uint32Array.from(l),directStops:a,secondStops:o}}},Gt=(e,t,n)=>t*e.n>=e.x&&t*e.n<e.x+1&&n*e.n>=e.y&&n*e.n<e.y+1,Kt=150,qt=10,Jt=15e3,Yt=1.75,Xt=5,Zt=200;function Qt(e,t,n,r,i){let a=new Uint8Array(e*e);if(!i)return a.fill(1);let o=xe.water,s=new Int16Array(t,n),c=new Uint8Array(t,n),l=new Uint32Array(t,r,i),u=e/8192,d=0;for(let t=0;t<i;t+=3){if(c[l[t]*8+4]!==o)continue;let n=[0,1,2].map(e=>s[l[t+e]*4]*u),r=[0,1,2].map(e=>s[l[t+e]*4+1]*u),i=t=>Math.max(0,Math.min(e-1,Math.floor(t)));d+=Math.abs((n[1]-n[0])*(r[2]-r[0])-(n[2]-n[0])*(r[1]-r[0]))/2;for(let t=i(Math.min(...r));t<=i(Math.max(...r));t++)for(let o=i(Math.min(...n));o<=i(Math.max(...n));o++){if(a[t*e+o])continue;let i=!1;for(let e=0;e<3&&!i;e++){let a=e,s=(e+1)%3,c=(e+2)%3,l=r[a]-r[s],u=n[s]-n[a],d=Math.sign(l*(n[c]-n[a])+u*(r[c]-r[a]));i=[0,1,2,3].every(e=>d*(l*(o+(e&1)-n[a])+u*(t+(e>>1)-r[a]))<=0)}i||(a[t*e+o]=1)}}return d<e*e*.004?a.fill(0):a}function $t(e,t,n,r,i,a){let o=new Int16Array(t,n),s=new Uint8Array(t,n),c=new Uint32Array(t,r,i),l=1/2**e.z,u=(t,n,r)=>a((e.x+(o[t*8]+(o[n*8]-o[t*8])*r)/8192)*l,(e.y+(o[t*8+1]+(o[n*8+1]-o[t*8+1])*r)/8192)*l);for(let e=0;e<i;e+=6){let t=c[e],n=c[e+4];s[t*16+8]===he.rail&&u(t,n,0)&&u(t,n,.5)&&u(t,n,1)&&c.fill(t,e,e+6)}}async function en(e,t,n){let r=await fetch(e,{signal:n});if(!r.ok||!r.body)throw Error(`${e}: ${r.status}`);let i=Number(r.headers.get(`Content-Length`)),a=0,o=r.body;return t&&i&&(o=o.pipeThrough(new TransformStream({transform(e,n){a+=e.byteLength,t(Math.min(1,a/i)),n.enqueue(e)}}))),new Response(o.pipeThrough(new DecompressionStream(`gzip`))).arrayBuffer()}var tn=class{device;base;manifest;all=new Map;roots=[];visible=[];parts=[];missing=0;part=0;lost=0;frame=0;loading=0;ready=new Set;wanted=[];inView=()=>!0;onLoad=()=>{};covered=null;constructor(e,t,n){this.device=e,this.base=t,this.manifest=n;for(let e of n.tiles){let[t,n,r]=e.split(`/`).map(Number);this.all.set(e,{key:e,z:t,x:n,y:r,state:`idle`,children:[],parent:null,lastUsed:0,lastDrawn:0,priority:0})}for(let e of this.all.values()){let t=this.all.get(`${e.z-1}/${e.x>>1}/${e.y>>1}`);t?(e.parent=t,t.children.push(e)):this.roots.push(e)}}update(e,t,n){this.frame++,this.visible=[],this.parts=[],this.wanted=[],this.missing=this.lost=0;let r=0,i=0,a=e.worldSize,o=e.distance,s=e.eye(),c=(n,r=0,i=0,o=1,s=1.12)=>{let c=1/2**n.z,[l,u]=e.toWorld((n.x+r)*c,(n.y+i)*c),d=c*a*o,f=!0,p=!0,m=!0,h=!0;for(let e=0;e<8;e++){let n=l+(e&1?d:0),r=u-(e&2?d:0),i=e&4?130:0,a=t[0]*n+t[4]*r+t[8]*i+t[12],o=t[1]*n+t[5]*r+t[9]*i+t[13],c=t[3]*n+t[7]*r+t[11]*i+t[15],g=Math.abs(c)*s;a>-g&&(f=!1),a<g&&(p=!1),o>-g&&(m=!1),o<g&&(h=!1)}return!(f||p||m||h)};this.inView=c;let l=t=>{if(t.children.length<4)return 0;let r=1/2**t.z,[i,l]=e.toWorld((t.x+.5)*r,(t.y+.5)*r),u=r*a/2,d=Math.max(Math.abs(s[0]-i)-u,0),f=Math.max(Math.abs(s[1]-l)-u,0),p=Math.max(0,Math.log2(Math.hypot(d,f,s[2])/o)-.12);return t.z<Math.floor(e.zoom-p+1e-6)?2:t.z<Math.floor(n-p+1e-6)&&t.children.every(e=>e.state===`ready`||!c(e))?1:0},u=(e,t)=>{e.state===`idle`&&e.lastUsed!==this.frame&&(e.priority=t,this.wanted.push(e)),e.lastUsed=this.frame},d=(e,t=1,n=0,r=0)=>{e.lastDrawn!==this.frame&&this.visible.push(e),e.lastUsed=e.lastDrawn=this.frame,this.parts.push({t:e,n:t,x:n,y:r})},f=(e,t)=>c(e)&&(e.state===`ready`||(l(e)?e.children.some(e=>f(e,t)):t>0&&e.children.some(e=>f(e,t-1)))),p=(e,t,n)=>{if(!c(e))return;let r=l(e),i=r?n:n-1;if(!r&&e.state===`ready`)d(e);else if((r||n>0)&&e.children.some(e=>f(e,i))){let n=e.state===`ready`?e:t;for(let t of e.children)p(t,n,i)}else if(e.state===`ready`)d(e);else if(t){let n=2**(e.z-t.z);d(t,n,e.x-t.x*n,e.y-t.y*n)}},m=(e,t,n)=>{if(!c(e,0,0,1,t))return;let a=l(e);if(u(e,a===2?n+100-e.z:n),a!==2&&!n&&(r++,i+=e.state===`ready`?1:e.got??0,e.state===`failed`?this.lost++:e.state!==`ready`&&this.missing++),a)for(let r of e.children)m(r,t,n)};for(let e of this.roots)p(e,null,2),m(e,1.12,0);this.part=r?i/r:1;for(let e of this.roots)m(e,Yt,Zt);this.pump(),this.evict()}pump(){for(this.wanted.sort((e,t)=>e.priority-t.priority);this.loading<qt&&this.wanted.length;){let e=this.wanted.shift();if(e.state===`idle`){if(e.priority>=Zt&&this.loading>=Xt)break;e.state=`loading`,e.got=0,this.loading++,en(`${this.base}/${e.key}.clay?v=${this.manifest.version}`,t=>{e.got=t},this.stop.signal).then(t=>{this.gone||this.upload(e,t)}).catch(t=>{e.state=`failed`,this.gone||(console.warn(t),this.later(e))}).finally(()=>{this.loading--,this.onLoad()})}}}later(e){e.misses=(e.misses??0)+1,setTimeout(()=>{!this.gone&&e.state===`failed`&&(e.state=`idle`,this.onLoad())},Math.min(Jt,1e3*2**e.misses))}upload(e,t){let n=new DataView(t);if(n.getUint32(0,!0)!==0x59414c43)throw Error(`${e.key}: not a clay tile`);let r=n.getUint32(8,!0),i=12+r,a=JSON.parse(new TextDecoder().decode(new Uint8Array(t,12,r))),o=e=>new Uint8Array(t,i+a.sections[e][0],a.sections[e][1]),s=this.device;e.head=a,e.wet=Qt(a.cells,t,i+a.sections.fillV[0],i+a.sections.fillI[0],a.fillCount),a.fillCount&&(e.fillV=s.createBuffer(`vertex`,o(`fillV`)),e.fillI=s.createBuffer(`index`,o(`fillI`))),a.edgeCount&&(e.edgeV=s.createBuffer(`vertex`,o(`edgeV`)),e.edgeI=s.createBuffer(`index`,o(`edgeI`))),this.covered&&a.sections.lineI[1]&&$t(e,t,i+a.sections.lineV[0],i+a.sections.lineI[0],a.sections.lineI[1]/4,this.covered),a.sections.lineI[1]&&(e.lineV=s.createBuffer(`vertex`,o(`lineV`)),e.lineI=s.createBuffer(`index`,s.lead(new Uint32Array(t,i+a.sections.lineI[0],a.sections.lineI[1]/4))));let c=o(`inst`);if(c.byteLength){e.inst=s.createBuffer(`vertex`,c);let t=e.things=new Float32Array(c.slice().buffer);e.runs=a.runs.map(e=>({proto:e.proto,cell:e.cell,offset:e.start*48,births:Float32Array.from({length:e.count},(n,r)=>t[(e.start+r)*48/4+3])}))}else e.runs=[];e.state=`ready`,e.misses=0,this.ready.add(e)}free(e){for(let t of[`fillV`,`fillI`,`edgeV`,`edgeI`,`lineV`,`lineI`,`inst`])e[t]?.destroy(),e[t]=void 0;e.things=void 0,e.state=`idle`,this.ready.delete(e)}gone=!1;stop=new AbortController;dispose(){this.gone=!0,this.stop.abort(),this.wanted=[],this.onLoad=()=>{};for(let e of[...this.ready])this.free(e)}evict(){if(this.ready.size<=Kt)return;let e=[...this.ready];e.sort((e,t)=>e.lastUsed-t.lastUsed);for(let t of e.slice(0,e.length-Kt)){if(t.lastUsed>=this.frame-1)break;this.free(t)}}},nn=150,rn=140,an=396,on=652,sn=668,cn=672,ln=696,un=704,dn=6144,fn=256,pn=384,mn=.0125,hn=.24,gn=1.25,_n=16.4,vn=17.6,yn=14.6,bn=14,xn=150,Sn=.6,Cn=[{stride:24,step:`vertex`,attributes:[{location:0,format:`snorm8x4`,offset:0},{location:1,format:`sint16x4`,offset:4},{location:2,format:`snorm8x4`,offset:12},{location:3,format:`unorm8x4`,offset:16},{location:4,format:`sint16x2`,offset:20}]},{stride:48,step:`instance`,attributes:[{location:5,format:`float32x4`,offset:0},{location:6,format:`float32x4`,offset:16},{location:7,format:`unorm8x4`,offset:32},{location:8,format:`uint8x4`,offset:36},{location:9,format:`float32x2`,offset:40}]}],wn=[{stride:8,step:`vertex`,attributes:[{location:0,format:`sint16x2`,offset:0},{location:1,format:`uint8x4`,offset:4}]}],Tn=[{stride:12,step:`vertex`,attributes:[{location:0,format:`sint16x2`,offset:0},{location:1,format:`snorm8x4`,offset:4},{location:2,format:`uint8x4`,offset:8}]}],En=[{stride:16,step:`vertex`,attributes:[{location:0,format:`sint16x2`,offset:0},{location:1,format:`snorm8x4`,offset:4},{location:2,format:`uint8x4`,offset:8},{location:3,format:`uint16x2`,offset:12}]}],Dn=[{stride:40,step:`vertex`,attributes:[{location:0,format:`float32x2`,offset:0},{location:1,format:`float32x2`,offset:8},{location:2,format:`float32x2`,offset:16},{location:3,format:`float32x3`,offset:24},{location:4,format:`unorm8x4`,offset:36}]}],On=[{stride:28,step:`vertex`,attributes:[{location:0,format:`float32x2`,offset:0},{location:1,format:`float32x2`,offset:8},{location:2,format:`float32x2`,offset:16},{location:3,format:`unorm8x4`,offset:24}]}],kn=[{stride:16,step:`vertex`,attributes:[{location:0,format:`float32x2`,offset:0},{location:1,format:`float32x2`,offset:8}]}],An={msaa:!0,shadow:2048,shadowSoft:2,occlusion:!0,shadeEvery:2,hold:0,mesh:1,detail:!0,trees:!0,grain:!0,mirror:!0,weather:!0,streets:!0,vehicles:!0,wildlife:!0,clouds:!0},jn=384,Mn={constant:8,slope:4},Nn=4,Pn=2,Fn=24,In=40,Ln=[[13,80],[15,190]],Rn=1,zn=1.25,Bn=1.5,Vn=5,Hn=[1,1,1],Un=[1,.7,.16],Wn=new WeakMap;function Gn(e){let t=(t,n,r,i,a,o,s)=>e.createPipeline({label:t,shader:n,buffers:r,blend:i,depth:a,cull:o,depthBias:s});return{terrain:t(`terrain`,`terrain`,[{stride:8,step:`vertex`,attributes:[{location:0,format:`float32x2`,offset:0}]}],`none`,`test-write`,`none`),fill:t(`fill`,`fill`,wn,`none`,`test`,`none`,Mn),fillOver:t(`fill over`,`fill`,wn,`alpha`,`test`,`none`,Mn),edge:t(`edge`,`edge`,Tn,`alpha`,`test`,`none`,Mn),line:t(`line`,`line`,En,`alpha`,`test`,`none`,Mn),ground:t(`ground`,`ground`,[],`multiply`,`test`,`none`,Mn),model:t(`model`,`model`,Cn,`none`,`test-write`,`back`),rising:t(`rising`,`model`,Cn,`alpha`,`test-write`,`back`),plain:t(`model plain`,`model_plain`,Cn,`none`,`test-write`,`back`),plainRising:t(`rising plain`,`model_plain`,Cn,`alpha`,`test-write`,`back`),ghostDepth:t(`ghost depth`,`ghost`,Cn,`keep`,`test-write`,`back`),ghost:t(`ghost`,`ghost`,Cn,`alpha`,`test`,`back`),ghostLine:t(`ghost line`,`ghost`,Cn,`alpha`,`test-write`,`front`),mirror:t(`mirror`,`model_mirror`,Cn,`none`,`test-write`,`front`),shadow:t(`shadow`,`model_shadow`,Cn,`none`,`test-write`,`back`,{constant:3,slope:2}),occl:t(`occlusion`,`model_occl`,Cn,`none`,`test-write`,`back`),blur:t(`blur`,`blur`,[],`none`,`off`,`none`),route:t(`route`,`route`,Dn,`alpha`,`test`,`none`,Mn),bygone:t(`bygone`,`bygone`,Dn,`alpha`,`test`,`none`,Mn),berth:t(`berth`,`berth`,On,`alpha`,`test`,`none`,Mn),weather:t(`weather`,`weather`,[],`alpha`,`off`,`none`),label:t(`label`,`label`,kn,`alpha`,`off`,`none`),lensIn:t(`lens in`,`lens_in`,[],`none`,`off`,`none`),lensBlur:t(`lens blur`,`lens_blur`,[],`none`,`off`,`none`),lensOut:t(`lens out`,`lens_out`,[],`none`,`off`,`none`),lettering:t(`lettering`,`label`,kn,`alpha`,`test`,`none`,Mn)}}var Kn=new Set([`1660`,`1776`,`1865`,`1911`,`1955`]);async function qn(e){try{let t=await fetch(`${e}.json`);if(!t.ok)throw Error(`${t.status}`);let n=await t.json(),r=await fetch(`${e}.bin?v=${n.version}`),i=await r.arrayBuffer();if(!r.ok||i.byteLength!==n.bytes)throw Error(`${r.status}, ${i.byteLength} bytes`);return{data:n,bin:i}}catch(e){return console.warn(`no traffic`,e),null}}var Jn=class e{device;manifest;q;city;era;tiles;labels;pipes;elevationTex;hills=null;surface;painting=!1;frameBuf;drawBuf;frame=new Float32Array(un);draws=new Float32Array(pn*fn/4);drawCount=0;shadowTex;occlTex;occlTmp;occlDepth;grainTex;mirror=null;mirrorKey=``;mirrorAge=0;modelV;modelI;slim;dynBuf;dynData=new ArrayBuffer(dn*48);dyn=[];berthV=null;berthI=null;berthRoom=0;berthCount=0;tracks=null;trackV=null;trackI=null;trackCount=0;routeV=null;routeI=null;routeCount=0;scene;net;life;ghosts=null;env=Te();wave=null;miniature=!1;photo=null;halo;entrance;mpw;batches=[];foliage=new Set;props=new Set;trains=new Set;bygone;shadeKey=``;shadeAge=0;shadeReach=0;shade={x:0,y:0,ws:1,light:o(),occl:o()};sheetKey=``;sheetAge=0;sheet={x:0,y:0,ws:1,vp:o()};last={x:0,y:0,ws:1};words=new Map;signs=new Map;tints=new Map;growth=new it;grown=NaN;sized=0;stood=``;static async create(t,n,r,i,a,o,s,c=null,l){let u=await(await fetch(`${n}/map.json`,{signal:l})).json();s(.35);let d=await en(`${n}/models.bin?v=${u.version}`,e=>s(.35+.65*e),l),f=c&&Kn.has(c.id)?await qn(n.replace(/tiles\/([^/]+)$/,`life/$1`)):null;return new e(t,n,u,f?ft(u,d,f.data,f.bin):d,r,i,a,o,c,f?.data)}constructor(e,t,n,r,i,o,s,c,l=null,u=null){if(this.device=e,this.manifest=n,this.q=s,this.city=c,this.era=l,this.env.look=l?.look,this.mpw=a(n.center[1]),n.models.forEach((e,t)=>{/^(tree|conifer|bush|graves|umbrella|headstone|obelisk)/.test(e.name)&&this.foliage.add(t),(this.foliage.has(t)||/^(mausoleum|sailboat)$/.test(e.name))&&this.props.add(t),e.name.startsWith(`train`)&&this.trains.add(t)}),this.tiles=new tn(e,t,n),this.scene=new It(n,c.rise,He[c.id],this.mpw),this.net=new Wt(n),this.life=new Tt(n,this.net,this.mpw,l&&l.year<1945?null:c.runway,u),this.bygone=n.models.length-(u?.models.length??0),this.halo=this.scene.modelIndex(`halo`),this.entrance=this.scene.modelIndex(`entrance`),this.labels=new nt(e,i,o),u?.tracks){this.tracks=new gt(u.tracks,u.stations??[]),this.tiles.covered=this.tracks.near(26/this.mpw);let t=this.tracks.mesh(n.center);this.trackV=e.createBuffer(`vertex`,t.vertices),this.trackI=e.createBuffer(`index`,t.indices),this.trackCount=t.indices.length,this.scene.labels.push(...this.tracks.labels)}this.pipes=Wn.get(e)??Gn(e),Wn.set(e,this.pipes),this.elevationTex=e.createTexture(1,1,`rgba8`,`linear-clamp`),this.frameBuf=e.createBuffer(`uniform`,un*4),this.drawBuf=e.createBuffer(`uniform`,pn*fn),this.shadowTex=this.makeShadow(),this.occlTex=e.createTexture(jn,jn,`rgba8`,`linear-clamp`),this.occlTmp=e.createTexture(jn,jn,`rgba8`,`linear-clamp`),this.occlDepth=e.createTexture(jn,jn,`depth24`,`linear-clamp`),this.grainTex=e.createTexture(256,256,`rgba8`,`linear-repeat`,{mipmaps:!0}),e.writeTexture(this.grainTex,0,0,256,256,$n(256)),e.generateMipmaps(this.grainTex),this.modelV=e.createBuffer(`vertex`,new Uint8Array(r,0,n.vertexBytes));let d=new Uint16Array(r,n.vertexBytes),f=zt(n,r,d.length),p=new Uint16Array(d.length+f.indices.length);p.set(d),p.set(f.indices,d.length),this.modelI=e.createBuffer(`index`,e.lead(p)),this.slim=f,this.dynBuf=e.createBuffer(`vertex`,this.dynData.byteLength),be.forEach((e,t)=>{this.frame.set([e.pattern,0,0,0],rn+t*4+128)})}dispose(){this.tiles.dispose(),this.labels.dispose(),this.develop();for(let e of[this.elevationTex,this.shadowTex,this.occlTex,this.occlTmp,this.occlDepth,this.grainTex,this.mirror?.color,this.mirror?.depth,this.surface])e?.destroy();for(let e of[this.frameBuf,this.drawBuf,this.modelV,this.modelI,this.dynBuf,this.berthV,this.berthI,this.routeV,this.routeI,this.trackV,this.trackI,this.hills?.v,this.hills?.i,this.hills?.frame])e?.destroy()}haunt(e){this.ghosts=e;for(let t of e.nodes)this.scene.byId.has(t.data.id)||(this.scene.nodes.push(t),this.scene.byId.set(t.data.id,t),this.manifest.cards[t.data.id]=e.of(t.data.id).card)}gone(e){return this.ghosts?.of(e)}before(e){return!this.scene.ghosts||e.kind===`ghost`?[]:this.ghosts?.before(e,this.mpw)??[]}prepare(e){return this.tiles.update(e,e.viewProj(this.device.clipZ===`zero-to-one`),e.zoom),this.tiles.missing}setElevation(e){this.elevationTex.destroy(),this.elevationTex=this.device.createTexture(z,Ge,`rgba8`,`linear-clamp`),this.device.writeTexture(this.elevationTex,0,0,z,Ge,e.pixels),this.hills={count:0,frame:this.device.createBuffer(`uniform`,un*4),size:``}}mesh(e){let t=this.hills,n=`${e.width}x${e.height}`,r=this.device;if(t.size===n)return t;let i=e.width*zn,a=e.height*Bn,o=Math.max(Vn,Math.sqrt(i*a/6e4)),s=Math.ceil(i/o),c=Math.ceil(a/o),l=[],u=[];for(let e=0;e<=c;e++)for(let t=0;t<=s;t++){l.push((t*2/s-1)*zn/Bn,e*2/c-1);let n=e*(s+1)+t;t&&e&&u.push(n-s-2,n-s-1,n-1,n-1,n-s-1,n)}return t.v?.destroy(),t.i?.destroy(),t.v=r.createBuffer(`vertex`,new Float32Array(l)),t.i=r.createBuffer(`index`,new Uint16Array(u)),t.count=u.length,t.size=n,t}film(e,t){let n=Math.round(e.width*t),r=Math.round(e.height*t),i=this.photo;if(i&&i.sharp.width===n&&i.sharp.height===r)return i;this.develop();let a=Math.min(1,gn/t),o=(e,t)=>this.device.createTexture(Math.round(n*e),Math.round(r*e),t,`linear-clamp`);return this.photo={sharp:o(1,`rgba8`),depth:o(1,`depth24`),small:o(a,`rgba8`),blurred:o(a,`rgba8`)}}blurred(e){return this.miniature===`always`?1:this.miniature?m(_n,vn,e):0}develop(){if(this.photo)for(let e of Object.values(this.photo))e.destroy();this.photo=null}towers=(e,t)=>{let n=this.manifest.tall,r=(e-n.x)/n.cell-.5,i=(t-n.y)/n.cell-.5,a=Math.floor(r),o=Math.floor(i),s=(e,t)=>e<0||t<0||e>=n.cols||t>=n.rows?0:(n.digits.charCodeAt(t*n.cols+e)-48)/9;return p(p(s(a,o),s(a+1,o),r-a),p(s(a,o+1),s(a+1,o+1),r-a),i-o)};makeShadow(){let e=this.q.shadow||64;return this.device.createTexture(e,e,`depth24`,`compare`)}setQuality(e){let t=(e.shadow||64)!==this.shadowTex.width;this.q={...e},Object.assign(this.life.show,{vehicles:e.vehicles,wildlife:e.wildlife,clouds:e.clouds}),t&&(this.shadowTex.destroy(),this.shadowTex=this.makeShadow()),this.shadeKey=this.sheetKey=this.mirrorKey=``}focusStation(e){if(this.routeV?.destroy(),this.routeI?.destroy(),this.routeV=this.routeI=null,this.routeCount=0,e===null)return null;let t=this.net.highlight(e,this.manifest.center);return t.indices.length&&(this.routeV=this.device.createBuffer(`vertex`,t.vertices),this.routeI=this.device.createBuffer(`index`,t.indices),this.routeCount=t.indices.length),t}relabel(){this.labels.clear()}pickLabel(e,t){return this.labels.pick(e,t)}nodeOf(e){return this.scene.nodes.find(t=>t.labels.includes(e))??null}pushDraw(e){return this.drawCount>=pn?383:(this.draws.set(e,this.drawCount*fn/4),this.drawCount++)}ease(e,t){let n=e-this.grown;if(!(Math.abs(n)<2))this.grown=e;else{let r=f(n*Math.exp(-t/xn),-.6,Sn);this.grown=Math.abs(r)<.002?e:e-r}this.sized=e-(e-this.grown)*(1-m(16.2,17.4,e))}get held(){return this.city.rise?this.growth.high:this.grown-this.q.hold}scaleOf(e){let t=e.children.length||e.z>=this.manifest.maxLevel?this.sized:Math.min(this.sized,Se(e.z)),n=T(t,this.mpw),r=2**(this.sized-t);return{unit:n.unit*r,prop:n.prop*r,pow:n.pow,heightBoost:n.heightBoost}}pickThing(e,t,n){let{from:a,dir:o}=e.ray(t,n),s=e.worldSize,c=this.cut(e.zoom)||1/0,l=this.held,u=e=>(e-a[2])/Math.min(o[2],-.05),d=u(700+e.relief),p=a[0]+o[0]*d,m=a[1]+o[1]*d,h=o[0]*(u(-e.relief)-d),g=o[1]*(u(-e.relief)-d),_=h*h+g*g||1,v=null,y=1/0;for(let t of this.tiles.parts){let{t:n}=t;if(!n.things)continue;let u=n.things,d=1/2**n.z,[b,x]=e.toWorld(n.x*d,n.y*d),S=this.scaleOf(n);for(let C of n.runs){if(!this.q.trees&&this.foliage.has(C.proto))continue;let w=this.manifest.models[C.proto],T=Qn(C.births,l);for(let E=0;E<T;E++){let T=(C.offset+E*48)/4,ee=b+u[T]*d*s,k=x-u[T+1]*d*s,A=u[T+4],te=u[T+5],j=A>0,M=f(((ee-p)*h+(k-m)*g)/_,0,1),ne=j?Math.max(10,A,te)*S.unit*1.5:w.radius*u[T+7]*S.prop*1.5;if(Math.hypot(ee-p-h*M,k-m-g*M)>ne||!Gt(t,u[T],u[T+1]))continue;let re=Math.floor(u[T+11]),ie=re===5||re===6?D(u[T+11]-re,e.zoom,re===6):1,ae=this.city.rise?this.growth.factor(u[T+3]):Math.min(1,(l-u[T+3])/Ce),oe=this.city.rise?.76+.24*ae:ae;if(ae<.1)continue;let se=e=>O(e,S.pow)*S.unit*ie*oe,N=j?se(A)/2:w.radius*u[T+7]*S.prop*oe,ce=[-N,j?0:-N,0],P=[N,j?se(te):N,j?Math.min(c,se(u[T+6])*S.heightBoost*ae/oe):w.height*u[T+7]*S.prop*ae],F=Math.cos(u[T+2]),le=Math.sin(u[T+2]),ue=a[0]-ee,I=a[1]-k,de=[ue*F+I*le,-ue*le+I*F,a[2]-e.heightAt(ee,k)],fe=[o[0]*F+o[1]*le,-o[0]*le+o[1]*F,o[2]],pe=0,me=y;for(let e=0;e<3;e++){let t=1/(fe[e]||1e-9),n=(ce[e]-de[e])*t,r=(P[e]-de[e])*t;pe=Math.max(pe,Math.min(n,r)),me=Math.min(me,Math.max(n,r))}pe<me&&(y=pe,v={name:w.name,lat:i((n.y+u[T+1])*d),lon:r((n.x+u[T])*d)})}}}return v}cut(e){return k(e,this.mpw,this.sized)}met=new WeakSet;fresh=1/0;warm(e,t){this.wave={leaving:!1,x:0,y:0,r:-1e6,k:.001,hush:1,part:0,turn:!0,ahead:0},this.fresh=1,this.labels.thrifty=!0,this.scene.step(1e3,e.zoom);let n=this.stage(e,t,16,!1);this.device.pass({label:`warm`,clearDepth:!0},e=>{n.land(e),n.solid(e),n.flat(e),n.names(e)}),this.device.endFrame();let r=this.fresh<0||this.labels.starved||this.tiles.missing>0;return this.wave=null,this.fresh=1/0,this.labels.thrifty=!1,r}render(e,t,n,r=null){let i=this.device;i.beginFrame(),r?.photo&&(this.develop(),this.photo=r.photo,r.photo=null);let a=[...r?[r.stage(e,t,n,!1)]:[],this.stage(e,t,n,!0)],o=a[a.length-1],{film:s,lens:c,sea:l}=o;if(i.pass({label:`main`,target:s?{color:s.sharp,depth:s.depth,samples:this.q.msaa?t>2?2:4:1}:void 0,clearColor:[...l,1],clearDepth:!0},e=>{if(a.some(e=>e.fading))for(let t of a)t.land(e);for(let t of a)t.solid(e);for(let t of a)t.flat(e);for(let t of a)t.gone(e);if(o.sky(e),!s)for(let t of a)t.names(e)}),s){let e=(e,t,...n)=>{e.setPipeline(t),this.bind(e,c),n.forEach((t,n)=>e.setTexture(n,t)),e.draw(3)};i.pass({label:`lens in`,target:{color:s.small}},t=>e(t,this.pipes.lensIn,s.sharp,s.depth)),i.pass({label:`lens blur`,target:{color:s.blurred}},t=>e(t,this.pipes.lensBlur,s.small)),i.pass({label:`lens out`},t=>{e(t,this.pipes.lensOut,s.sharp,s.depth,s.blurred);for(let e of a)e.names(t)})}return i.endFrame(),!!r||o.busy}stage(e,t,n,r){let i=this.env,a=Ne(i),c=this.device,l=c.clipZ===`zero-to-one`,u=e.viewProj(l),f=e.worldSize;this.ease(e.zoom,n);let h=e.elevation&&this.hills?this.mesh(e):null,g=h?zn:1,_=h?Bn:1,v=u.slice();for(let e=0;e<16;e+=4)v[e]/=g,v[e+1]/=_;this.tiles.update(e,v,this.grown),this.scene.shops(this.tiles.visible,e.zoom);let x=this.grown-this.q.hold,S=this.city.rise&&this.growth.advance(x,n),C=this.scene.step(n,this.grown)||this.grown!==e.zoom||S;this.frame.set(this.growth.samples,on),this.frame[sn]=+!!this.city.rise,this.drawCount=0,this.batches=[];let w=this.held,T=this.city.rise?[this.growth.low,w]:[w,Ce],E=1/this.q.mesh,D=[];if(this.q.mirror&&!h)for(let t of this.tiles.visible){let n=t.head.cells,r=1/2**t.z,i=r/n*f;t.wet.forEach((a,o)=>{let s=o%n,c=Math.floor(o/n);a&&this.tiles.inView(t,s/n,c/n,1/n)&&D.push(...e.toWorld((t.x+s/n)*r,(t.y+c/n)*r),i)})}let O=y(Ln,e.zoom),ee=(e,t,n)=>{for(let r=0;r<D.length;r+=3)if(D[r]<e+n+O&&D[r]+D[r+2]>e-O&&D[r+1]>t-n-O&&D[r+1]-D[r+2]<t+O)return!0;return!1},k=[],{wave:A}=this,te=this.fresh<1/0;for(let{t,n,x:r,y:i}of this.tiles.parts){let a=1/2**t.z,[o,s]=e.toWorld(t.x*a,t.y*a);if(te){if(!this.met.has(t)&&--this.fresh<0)continue;this.met.add(t)}else if(A&&!Be(A,o+r/n*a*f,s-i/n*a*f,a*f/n))continue;let c=n>1?n+128*(r+128*i):0,{unit:l,prop:u,pow:d,heightBoost:p}=this.scaleOf(t),m=(e,t=l)=>[o,s,a*f,0,t,t,d,p,...T,e,c],h=this.pushDraw(m(0)),g=this.pushDraw(m(1)),_=u===l?h:this.pushDraw(m(0,u));k.push({t,d:h,casing:g,props:_});let v=t.head.cells,y=Array.from({length:v*v},(e,c)=>{let l=c%v,u=Math.floor(c/v);return l*n<(r+1)*v&&(l+1)*n>r*v&&u*n<(i+1)*v&&(u+1)*n>i*v&&(!A||te||Be(A,o+l/v*a*f,s-u/v*a*f,a*f/v))&&this.tiles.inView(t,l/v,u/v,1/v)}),b=y.map((e,t)=>e&&D.length>0&&ee(o+t%v/v*a*f,s-Math.floor(t/v)/v*a*f,a*f/v));if(t.inst)for(let e of t.runs){if(!y[e.cell]||!this.q.trees&&this.foliage.has(e.proto))continue;let n=this.props.has(e.proto),r=n?_:h,i=Qn(e.births,w);if(!i)continue;let a=this.batches[this.batches.length-1],o=i===e.births.length;a&&a.full&&a.draw===r&&a.wet===b[e.cell]&&a.model===e.proto&&a.offset+a.count*48===e.offset?(a.count+=i,a.full=o):this.batches.push({model:e.proto,airborne:!1,shadow:!0,coarse:(n?u:l)<(n?3:2.85)*E,buffer:t.inst,offset:e.offset,count:i,draw:r,wet:b[e.cell],full:o})}}let j=b(e.zoom,this.mpw);this.collect(e,u,j,i,n),this.batches.sort((e,t)=>e.model-t.model),this.ghosts?.collect(e,u,this.scene,this.sized,this.mpw,A?A.leaving?1-m(0,.2,A.part):m(.8,1,A.part):1,this.cut(e.zoom)||1e6,e=>this.pushDraw(e));let{right:M,fwd2:ne}=e.basis(),re=Math.cos(i.turn),ie=Math.sin(i.turn),ae=-.6*re-.16*ie,oe=-.16*re+.6*ie,N=d([ae*M[0]+oe*ne[0],ae*M[1]+oe*ne[1],p(.86,.46,a.gold)-.09*(1-re)]),ce=e.width*(g-1)/2,P=e.height*(_-1)/2,F=[e.plane(-ce,-P),e.plane(e.width+ce,-P),e.plane(-ce,e.height+P),e.plane(e.width+ce,e.height+P)],le=Math.min(...F.map(e=>e[0])),ue=Math.max(...F.map(e=>e[0])),I=Math.min(...F.map(e=>e[1])),fe=Math.max(...F.map(e=>e[1])),pe=`${e.zoom},${e.bearing},${e.tilt},${e.width},${e.height},${this.tiles.parts.map(e=>`${e.t.key}/${e.n}`)}`,he=`${pe},${N}`,ge=t=>Math.hypot(e.x-t.x,e.y-t.y)*f,xe=this.last.ws===f?ge(this.last):0,Se=[(e.x-this.last.x)*f,-(e.y-this.last.y)*f],we=A?A.turn||!this.shadeKey:C||he!==this.shadeKey||++this.shadeAge>=(xe?Nn:this.q.shadeEvery)||ge(this.shade)>this.shadeReach;this.last={x:e.x,y:e.y,ws:f};let Te=new Float32Array([.5,0,0,0,0,l?-.5:.5,0,0,0,0,l?1:.5,0,.5,.5,l?0:.5,1]);if(we){this.shadeKey=he,this.shadeAge=0,this.shadeReach=Fn;let t=F,[n,r,i,a]=[le,ue,I,fe];if(xe*3>Fn&&xe<200){let[e,o]=Se.map(e=>e*3);t=[...F,...F.map(([t,n])=>[t+e,n+o])],n+=Math.min(0,e),r+=Math.max(0,e),i+=Math.min(0,o),a+=Math.max(0,o),this.shadeReach+=xe*3}let s=r-n+140,c=a-i+140,u=o();u[0]=2/s,u[5]=2/c,u[10]=l?-.0025:-.005,u[12]=-(n+r)/2*u[0],u[13]=-(i+a)/2*u[5],u[14]=1,u[15]=1,this.shade={...this.last,light:this.lightMatrix(N,t,e),occl:u}}let{light:L,occl:Ee}=this.shade,De=Zn(this.shade,e),R=this.frame;R.set(u,0),R.set(L,16),R.set(s(Te,s(L,De)),32),R.set(Ee,48),R.set(s(Te,s(Ee,De)),64),R.set([...e.eye(),(e.x-Ke)*Je/z],80),R.set([...N,1/this.shadowTex.width],84),R.set([...a.key,(e.y-qe)*Je/Ge],88),R.set([...a.sky,Je/z/f],92),R.set([...a.bounce,e.elevation?.at(e.x,e.y)??0],96);let Oe=de(e.zoom);R.set([e.zoom,nn,t,Oe],100);let ke=Math.floor(e.zoom),Ae=e.zoom-ke,je=t=>{let n=512*2**t/256;return[Xn(e.x*n),Xn(-e.y*n),2**(t-e.zoom)/256]},Me=je(ke),Fe=je(ke+1);R.set([...Me,Ae],104),R.set([...Fe,e.gain],108),R.set([le-4,I-4,ue+4,fe+4],112),R.set([e.width,e.height,this.cut(e.zoom),_],116);let Ie=i.time%4e3;R.set([Ie,a.night,i.wet,i.ground],120),R.set([i.cloud,i.fog,i.wind,i.focus],124),R.set([i.rain,i.snow,this.q.shadow?this.q.shadowSoft:0,+!!this.q.grain],128);let Le=i.time*.0035*(.4+i.wind),Re=t=>{let n=512*2**t/1500;return[Xn(e.x*n-Le),Xn(-e.y*n+Le*.4),2**(t-e.zoom)/1500]};R.set([...Re(ke),Ae],132),R.set([...Re(ke+1),+!!D.length],136),R.set(a.lamps,cn),R.set(A?[A.x,A.y,A.r,A.k,A.leaving?1:2,A.hush,0,0]:[0,0,0,0,0,0,0,0],ln),be.forEach((e,t)=>R.set([...Pe(i.look?.fills[e.name]??e.color,i,e.name===`water`?`water`:`land`),e.bevel],rn+t*4)),me.forEach((t,n)=>{let r=n>=ve,a=an+n*4,o=r||t.name===`rail`||t.profile===7?void 0:i.look,s=this.era&&this.era.year<1920&&t.profile>4&&t.profile<7?4:t.profile,c=o?.pavement??(t.profile===6?t.casing:t.pavement??`#e3dacb`),l=Pe(o?.road??t.color,i,r?`transit`:t.profile===7?`paving`:`road`),u=Pe(o?.casing??t.casing,i,`casing`);t.paved&&Oe>0&&(l=Yn(l,Pe(o?.paved??t.paved,i,`paving`),Oe),u=Yn(u,Pe(c,i,`paving`),Oe)),R.set([...l,ye(n,e.zoom)],a),R.set([...u,s],a+128)});let ze=1/jn,Ve=+!!l,He=this.pushDraw([0,0,0,0,0,0,0,0,ze,0,0,Ve]),Ue=this.pushDraw([0,0,0,0,0,0,0,0,0,ze,0,Ve]),[We,Ye]=e.toWorld(this.manifest.center[0],this.manifest.center[1]),Xe=y(_e,e.zoom)*1.15,Ze=this.pushDraw([We,Ye,f,0,Xe,0,0,0,0,0,1,0]),Qe=this.pushDraw([We,Ye,f,0,Xe,0,0,0,0,0,0,0]),$e=this.trackV?this.pushDraw([We,Ye,f,0,Xe,lt(b(e.zoom,this.mpw),se(e.zoom,0,this.mpw)),0,0,0,0,0,0]):0,et=this.blurred(e.zoom),tt=r&&et>0?this.film(e,t):null;tt||this.develop();let nt=t=>{let[n,r]=e.plane(e.width/2,t);return Math.abs(n*ne[0]+r*ne[1])},rt=tt?this.pushDraw([1/tt.small.width,1/tt.small.height,mn*tt.small.height,et,...e.depths,ne[0],ne[1],1/nt(e.height),1/nt(0),hn,Ve]):0,it=!1,at=0;if(h){let n=`${pe},${t},${this.routeCount}`;it=C||n!==this.sheetKey||ge(this.sheet)>In||!this.surface||++this.sheetAge>=Pn&&(!we||this.sheetAge>Pn),it&&(this.sheetKey=n,this.sheetAge=0,this.sheet={...this.last,vp:v});let r=s(this.sheet.vp,Zn(this.sheet,e));at=this.pushDraw([r[0],r[4],r[12],0,r[1],r[5],r[13],0,r[3],r[7],r[15],0])}this.layoutLabels(e,u,a.night>.5?`night`:`day`,n);let ot=t=>{let[n,r]=e.plane(0,t);return(u[2]*n+u[6]*r+u[14])/(u[3]*n+u[7]*r+u[15])},st=ot(e.height),ct=ot(0);if(R[670]=h?0:(st+ct)/2,R[671]=h?0:(ct-st)/2,c.writeBuffer(this.frameBuf,0,R),h){R.set(v,0),R[139]=0,R[119]=1/_,R[669]=_/g-1,c.writeBuffer(h.frame,0,R),R[669]=0;let n=Math.min(t,4096/Math.max(g*e.width,_*e.height)),r=Math.ceil(e.width*n*g),i=Math.ceil(e.height*n*_);this.surface&&this.surface.width===r&&this.surface.height===i||(this.surface?.destroy(),this.surface=c.createTexture(r,i,`rgba8`,`linear-clamp`))}if(c.writeBuffer(this.drawBuf,0,this.draws.subarray(0,this.drawCount*fn/4)),we){let t=e=>c.writeBuffer(this.frameBuf,2792,new Float32Array([e])),n=A?.leaving&&A.ahead;n&&t(A.r+A.ahead),this.q.shadow&&c.pass({label:`shadow`,target:{depth:this.shadowTex},clearDepth:!0},t=>{t.setPipeline(this.pipes.shadow),this.drawModels(t,!0,!0,!0,!1,e.zoom<17?this.slim.cast:null)}),c.pass({label:`occlusion`,target:{color:this.occlTex,depth:this.occlDepth},clearColor:[0,0,0,0],clearDepth:!0},e=>{this.q.occlusion&&(e.setPipeline(this.pipes.occl),this.drawModels(e,!0,!1,!1,!1,this.slim.above))});for(let[e,t,n]of[[this.occlTex,this.occlTmp,He],[this.occlTmp,this.occlTex,Ue]])c.pass({label:`blur`,target:{color:t}},t=>{t.setPipeline(this.pipes.blur),this.bind(t,n),t.setTexture(0,e),t.draw(3)});n&&t(A.r)}if(D.length){let n=Math.min(1,Rn/t),r=Math.round(e.width*t*n),i=Math.round(e.height*t*n),a=`${pe},${e.x},${e.y},${r}`;(this.mirror?.color.width!==r||this.mirror.color.height!==i)&&(this.mirror?.color.destroy(),this.mirror?.depth.destroy(),this.mirror={color:c.createTexture(r,i,`rgba8`,`linear-clamp`),depth:c.createTexture(r,i,`depth24`,`linear-clamp`)},this.mirrorKey=``),(A?!A.turn||!this.mirrorKey:C||a!==this.mirrorKey||++this.mirrorAge>=this.q.shadeEvery)&&(this.mirrorKey=a,this.mirrorAge=0,c.pass({label:`mirror`,target:this.mirror,clearColor:[0,0,0,0],clearDepth:!0},e=>{e.setPipeline(this.pipes.mirror),this.drawModels(e,!0,!1,!1,!0)}))}else this.mirror&&=(this.mirror.color.destroy(),this.mirror.depth.destroy(),null);let ut=Pe(i.look?.fills.water??be[0].color,i,`water`),dt=e=>{e.setPipeline(this.pipes.label),this.bind(e,0),this.labels.draw(e)},ft=e=>{e.setPipeline(A&&!A.leaving?this.pipes.fillOver:this.pipes.fill);for(let{t,d:n}of k)t.fillV&&(this.bind(e,n),e.setVertexBuffer(0,t.fillV),e.setIndexBuffer(t.fillI,`uint32`),e.drawIndexed(t.head.fillCount))},pt=e=>{e.setTexture(2,this.grainTex),e.setTexture(4,this.mirror?.color??this.grainTex),ft(e),e.setPipeline(this.pipes.edge);for(let{t,d:n}of k)t.edgeV&&(this.bind(e,n),e.setVertexBuffer(0,t.edgeV),e.setIndexBuffer(t.edgeI,`uint32`),e.drawIndexed(t.head.edgeCount));e.setPipeline(this.pipes.line);for(let t of[`low`,`high`,`transit`])for(let n of[!0,!1])for(let r of k){let i=r.t.head.lines[t];r.t.lineV&&i[1]&&(this.bind(e,n?r.casing:r.d),e.setVertexBuffer(0,r.t.lineV),e.setIndexBuffer(r.t.lineI,`uint32`),e.drawIndexed(i[1],i[0]))}if(this.trackV&&(e.setPipeline(this.pipes.bygone),this.bind(e,$e),e.setVertexBuffer(0,this.trackV),e.setIndexBuffer(this.trackI,`uint32`),e.drawIndexed(this.trackCount)),e.setTexture(0,this.shadowTex),e.setTexture(1,this.occlTex),e.setPipeline(this.pipes.ground),this.bind(e,0),e.draw(6),e.setPipeline(this.pipes.lettering),this.bind(e,0),this.labels.drawGround(e),this.routeV){e.setPipeline(this.pipes.route),e.setVertexBuffer(0,this.routeV),e.setIndexBuffer(this.routeI,`uint32`);for(let t of[Ze,Qe])this.bind(e,t),e.drawIndexed(this.routeCount)}this.berthCount&&(e.setPipeline(this.pipes.berth),this.bind(e,0),e.setVertexBuffer(0,this.berthV),e.setIndexBuffer(this.berthI,`uint32`),e.drawIndexed(this.berthCount))};it&&(this.painting=!0,c.pass({label:`surface`,target:{color:this.surface},clearColor:[...ut,1]},pt),this.painting=!1);let mt=S||this.dyn.some(e=>(e.show??1)<1),ht=e=>{e.setTexture(0,this.shadowTex),e.setTexture(1,this.occlTex),e.setTexture(2,this.grainTex),e.setTexture(3,this.elevationTex),e.setTexture(4,this.mirror?.color??this.grainTex)};return{film:tt,lens:rt,sea:ut,fading:mt&&!h,busy:C||this.labels.starved||this.labels.fading||ge(this.shade)>0||!!h&&ge(this.sheet)>0,land:e=>{ht(e),ft(e)},solid:e=>{e.setTexture(3,this.elevationTex),h&&(e.setPipeline(this.pipes.terrain),this.bind(e,at),e.setTexture(0,this.surface),e.setVertexBuffer(0,h.v),e.setIndexBuffer(h.i,`uint16`),e.drawIndexed(h.count)),ht(e),e.setPipeline(this.q.detail?mt?this.pipes.rising:this.pipes.model:mt?this.pipes.plainRising:this.pipes.plain),this.drawModels(e,!1)},flat:e=>{h||pt(e)},gone:e=>{if(this.ghosts?.any)for(let[t,n]of[[this.pipes.ghostDepth,!1],[this.pipes.ghost,!1],[this.pipes.ghostLine,!0]])e.setTexture(3,this.elevationTex),e.setPipeline(t),this.ghosts.draws(e,n,(e,t)=>this.bind(e,t))},sky:e=>{this.q.weather&&i.rain+i.snow+i.fog>.02&&(e.setTexture(2,this.grainTex),e.setPipeline(this.pipes.weather),this.bind(e,0),e.draw(3))},names:dt}}bind(e,t){e.setUniforms(0,this.painting?this.hills.frame:this.frameBuf,0,un*4),e.setUniforms(1,this.drawBuf,t*fn,48)}drawModels(e,t=!0,n=!0,r=!1,i=!1,a=null){e.setIndexBuffer(this.modelI,`uint16`);for(let o of this.batches){if(o.airborne&&!n||r&&!o.shadow||i&&!o.wet)continue;let s=this.manifest.models[o.model],c=t||o.coarse?s.lo:s.hi,{indexCount:l,indexOffset:u}=a?.[o.model]??c;l&&(this.bind(e,o.draw),e.setVertexBuffer(0,this.modelV,c.vertexOffset),e.setVertexBuffer(1,o.buffer,o.offset),e.drawIndexed(l,u,o.count))}}near(e,t,n,r,i){let[a,o]=v(e,n,r,t.heightAt(n,r),t.width,t.height),s=i+60;return a>-s&&a<t.width+s&&o>-s&&o<t.height+s}lightMatrix(e,t,n){let r=[0,1,0],i=d([r[1]*e[2]-r[2]*e[1],r[2]*e[0]-r[0]*e[2],r[0]*e[1]-r[1]*e[0]]),a=[e[1]*i[2]-e[2]*i[1],e[2]*i[0]-e[0]*i[2],e[0]*i[1]-e[1]*i[0]],s=(e,t)=>e[0]*t[0]+e[1]*t[1]+e[2]*t[2],c=1e9,l=-1e9,u=1e9,f=-1e9,p=1e9,m=-1e9;for(let[n,r]of t)for(let t of[0,260]){let o=[n,r,t],d=s(o,i),h=s(o,a),g=s(o,e);t===0&&(c=Math.min(c,d),l=Math.max(l,d),u=Math.min(u,h),f=Math.max(f,h)),p=Math.min(p,g),m=Math.max(m,g)}c-=30,l+=60,u-=60,f+=60;let h=(l-c)/this.shadowTex.width,g=(f-u)/this.shadowTex.width,_=n.worldSize,v=n.x*_,y=-n.y*_,b=(e,t,n)=>Math.floor((e+t)/n)*n-t,x=l-c,S=f-u;c=b(c,(v*i[0]+y*i[1])%(h*65536),h),u=b(u,(v*a[0]+y*a[1])%(g*65536),g);let C=this.device.clipZ===`zero-to-one`,w=m-p+80,T=o(),E=2/x,D=2/S,O=(C?-1:-2)/w;for(let t=0;t<3;t++)T[t*4]=i[t]*E,T[t*4+1]=a[t]*D,T[t*4+2]=e[t]*O;return T[12]=-(c+x/2)*E,T[13]=-(u+S/2)*D,T[14]=C?(m+40)/w:(m+40)/w*2-1,T[15]=1,T}collect(e,t,n,r,i){let a=this.dyn,o=e.zoom,s=-e.bearing*Math.PI/180;a.length=0;let c=(n,r,i)=>this.near(t,e,n,r,i),l=(e,t,n,r,i,o={})=>{a.length<dn&&i>0&&a.push({model:e,x:t,y:n,rot:r,unit:i,span:0,lift:o.lift??0,anim:o.anim??0,tint:o.tint??Hn,mark:o.mark??0,airborne:!!o.airborne,front:o.front??1,shadow:o.shadow??!0})},u=[];for(let r of this.scene.nodes){let i=r.data;if(i.kind===`ghost`||(r.seen=!1,r.show<=.01))continue;let[d,f]=e.toWorld(i.x,i.y),p=a.length,h=this.city.rise?m(0,1,r.show):1,g=this.city.rise?1:r.show,_=this.scene.unit(r,this.sized,this.mpw)*g,y=Math.max(i.span*n*.6,i.radius*_)+i.height*_;if(!c(d,f,y))continue;let b=i.model===this.scene.dropped,x=b?0:r.marked?.42:r.selected?.22:r.matched?.14:r.hovered?.1:0,S=this.scene.forced(r),C=this.scene.hosted(i,this.sized),w=0,T=i.height;if(i.venue&&i.host&&C>0){let e=this.manifest.trades[i.venue],t=Math.cos(i.rot),a=Math.sin(i.rot),c=A(i.host,o,this.mpw,this.sized),u=F(this.sized,i.scale,c.wide,this.mpw),p=(ue(i.along,i.host.w,c.wide,u)-i.along*n)*C,m=S?255:254;d+=t*p,f+=a*p,C<1&&l(this.manifest.bases[i.base].model,d,f,i.rot,_*(1-C),{tint:i.tint?[i.tint[0]/255,i.tint[1]/255,i.tint[2]/255]:Hn,front:m}),l(e.front,d,f,i.rot,u*g,{tint:this.tint(e.color),front:m,mark:x});let v=i.base===void 0?0:this.manifest.bases[i.base].top*_,y=(3.1+(P-3.1)*C)*_;d-=a*y,f+=t*y,w=v+(c.roof-v)*C,T=6.2,l(i.model,d,f,s,_,{lift:r.lift+w*h,front:255,mark:x,tint:Un})}else if(i.venue&&i.base!==void 0&&this.manifest.bases[i.base].lot){let e=this.manifest.bases[i.base],t=le(this.sized,this.mpw)*g;l(e.model,d,f,i.rot,t,{front:S?255:254,mark:x}),d-=Math.sin(i.rot)*1.2*t,f+=Math.cos(i.rot)*1.2*t,w=e.top*t,T=6.2,l(i.model,d,f,s,_,{lift:r.lift+w*h,front:255,mark:x*.5,tint:Un})}else if(i.venue&&i.base!==void 0){let e=this.manifest.bases[i.base],t=this.manifest.trades[i.venue],n=r.marked?Un:i.tint?[i.tint[0]/255,i.tint[1]/255,i.tint[2]/255]:Hn,a=S?255:254;l(e.model,d,f,i.rot,_,{tint:n,mark:x,lift:r.lift,front:a}),l(t.front,d,f,i.rot,_,{tint:this.tint(t.color),lift:r.lift,front:a}),d-=Math.sin(i.rot)*3.1*_,f+=Math.cos(i.rot)*3.1*_,l(i.model,d,f,s,_,{lift:r.lift+e.top*_*h,front:255,mark:x*.5,tint:Un})}else a.push({model:i.model,airborne:!1,x:d,y:f,rot:r.temporary?s:i.rot,span:i.span*g,unit:_,lift:r.lift,anim:0,tint:Un,mark:x,shadow:!0,front:i.kind!==`landmark`||!i.span&&S?255:1,tall:i.kind===`landmark`&&(i.span||!S)?i.height*_:void 0});(r.selected||r.marked)&&!i.span&&!b&&l(this.halo,d,f,0,Math.max(3.4,Math.min(i.radius,7))*_/4.4,{anim:r.selected?4:0,tint:r.marked?Un:[1,.95,.8],lift:.5+w,front:w?254:1});for(let e=p;e<a.length;e++)a[e].show=h;let E=e.heightAt(d,f)+w*h,[D,O]=v(t,d,f,E,e.width,e.height),[,ee]=v(t,d,f,E+T*_*h+r.lift,e.width,e.height);r.seen=!0,r.sx=D,r.sy=O,r.top=ee,r.half=i.span?Math.max(24,i.span*n*.22):Math.max(10,Math.min(i.radius,9)*_*.85),!i.span&&r.show>.5&&u.push(d,f)}if(o>16.2)for(let[t,r,i]of this.manifest.entrances){let[a,s]=e.toWorld(t,r);c(a,s,30)&&l(this.entrance,a,s,i,Math.max(2.6,n*1.4)*Math.min(1,(o-16.2)/.4))}this.life.step(e,r,i,l,c,this.tiles.visible,(e,t,n)=>{for(let r=0;r<u.length;r+=2)if(Math.abs(u[r]-e)<n&&Math.abs(u[r+1]-t)<n&&Math.hypot(u[r]-e,u[r+1]-t)<n)return!1;return!0}),this.layBerths(),this.wave&&this.tide(this.wave),a.sort((e,t)=>Number(e.airborne)-Number(t.airborne)||e.model-t.model||Number(e.shadow)-Number(t.shadow));let d=this.pushDraw([0,0,1,0,1,n,1,1,o,o,0,0]),f=new DataView(this.dynData);for(let e=0;e<a.length;e++){let t=a[e],n=e*48;f.setFloat32(n,t.x,!0),f.setFloat32(n+4,-t.y,!0),f.setFloat32(n+8,t.rot,!0),f.setFloat32(n+12,-(t.show??1),!0),f.setFloat32(n+16,t.span,!0),f.setFloat32(n+20,0,!0),f.setFloat32(n+24,0,!0),f.setFloat32(n+28,t.unit,!0);for(let e=0;e<3;e++)f.setUint8(n+32+e,t.tint[e]*255);f.setUint8(n+35,255*(1-t.mark)),f.setUint8(n+36,t.front),f.setUint8(n+37,1),f.setUint8(n+38,1),f.setUint8(n+39,t.model*37&255),f.setFloat32(n+40,t.lift,!0),f.setFloat32(n+44,t.anim,!0);let r=this.batches[this.batches.length-1];r&&r.buffer===this.dynBuf&&r.model===t.model&&r.airborne===t.airborne?r.count++:this.batches.push({model:t.model,coarse:t.unit<(t.model>=this.bygone?5:this.trains.has(t.model)?3.3:1.4),airborne:t.airborne,shadow:t.shadow,buffer:this.dynBuf,offset:n,count:1,draw:d,wet:!0,full:!1})}a.length&&this.device.writeBuffer(this.dynBuf,0,new Uint8Array(this.dynData,0,a.length*48))}tide(e){let t=0;for(let n of this.dyn){let r=n.airborne?e.leaving?1-m(.1,.5,e.part):m(.5,.9,e.part):ze(e,n.x,n.y,n.tall?.2:Xn(n.x*.013+n.y*.017));r<=.01||(n.tall?n.lift-=(1-Math.min(1,r))*(n.tall+4):(n.unit*=r,n.span*=r,n.lift*=r),this.dyn[t++]=n)}this.dyn.length=t}layBerths(){let e=this.life.berths,t=e.reduce((e,t)=>e+t.x.length+2,0);if(this.berthCount=0,!t)return;t>this.berthRoom&&(this.berthV?.destroy(),this.berthI?.destroy(),this.berthRoom=t*2,this.berthV=this.device.createBuffer(`vertex`,this.berthRoom*56),this.berthI=this.device.createBuffer(`index`,this.berthRoom*24));let n=new ArrayBuffer(t*56),r=new Float32Array(n),i=new Uint8Array(n),a=new Uint32Array(t*6),o=0;for(let{x:t,y:n,width:s,tint:c,hidden:l}of e){let e=t.length,u=s/2,d=Math.hypot(t[0]-t[1],n[0]-n[1])/2,f=0;for(let s=-1;s<=e;s++){let p=Math.max(0,Math.min(e-1,s)),m=Math.max(0,p-1),h=Math.min(e-1,p+1),g=t[h]-t[m],_=n[h]-n[m],v=Math.hypot(g,_)||1,y=s<0?-d/v:s===e?d/v:0;s>=0&&(f+=s===0||s===e?d:Math.hypot(t[s]-t[s-1],n[s]-n[s-1]));for(let e of[-1,1]){let a=o*7;r[a]=t[p]+g*y-_/v*u*e,r[a+1]=n[p]+_*y+g/v*u*e,r[a+2]=u*e,r[a+3]=f,r[a+5]=u;for(let e=0;e<3;e++)i[a*4+24+e]=c[e]*255;i[a*4+27]=l*255,o++}s>=0&&(a.set([o-4,o-3,o-2,o-3,o-1,o-2],this.berthCount),this.berthCount+=6)}for(let t=o-(e+2)*2;t<o;t++)r[t*7+4]=f}this.device.writeBuffer(this.berthV,0,i),this.device.writeBuffer(this.berthI,0,a)}tint(e){let t=this.tints.get(e);return t||this.tints.set(e,t=we(e)),t}layoutStreets(e,t){let n=[],r=e.zoom,i=b(r,this.mpw),a=e.width,o=e.height,{right:s,fwd2:c}=e.basis(),[l,u]=[o,0].map(t=>{let[n,r]=e.plane(a/2,t);return n*c[0]+r*c[1]}),d=(e,t)=>{let n=e*c[0]+t*c[1];return n>l*.42&&n<u*.42};if(r>16&&this.q.streets)for(let c of this.tiles.visible){let l=1/2**c.z;for(let[u,f,p,m,h,g]of c.head.streets){let _=ye(g,r);if(_<12.5)continue;let[y,b]=e.toWorld((c.x+f)*l,(c.y+p)*l);if(!this.near(t,e,y,b,40)||this.blurred(r)>.5&&!d(y,b))continue;let x=this.words.get(u);x||this.words.set(u,x={text:u,x:0,y:0,kind:`street`,min:16,max:24,rank:9});let S=Math.cos(m),C=Math.sin(m);S*s[0]+C*s[1]<0&&(S=-S,C=-C),n.push({label:x,place:(e,n)=>{let r=Math.max(.72,Math.min(1.5,_*.62/n)),s=e*r/2,c=n*r/2;if(s*2>h*i*.96)return null;let l=(e,n)=>v(t,y+S*e-C*n,b+C*e+S*n,0,a,o);return[l(-s,c),l(s,c),l(-s,-c),l(s,-c)].flatMap(e=>[e[0],e[1]])}})}}this.labels.layoutGround(n)}layoutTracks(e,t){if(!this.tracks)return;let n=[],r=e.zoom,i=b(r,this.mpw),a=e.width,o=e.height,{right:s}=e.basis();r>11.3&&this.tracks.named(r,(c,l,u,d,f)=>{let[p,m]=e.toWorld(l,u);if(!this.near(t,e,p,m,40))return;let h=Math.cos(d),g=-Math.sin(d);h*s[0]+g*s[1]<0&&(h=-h,g=-g),n.push({label:c,place:(e,n)=>{let s=e/2,c=n/2,l=c+y(_e,r)*.6+1;if(e>f*i*1.05)return null;let u=(e,n)=>v(t,p+h*e-g*n,m+g*e+h*n,0,a,o);return[u(-s,l+c),u(s,l+c),u(-s,l-c),u(s,l-c)].flatMap(e=>[e[0],e[1]])}})}),this.labels.layoutAbove(n)}layoutLabels(e,t,n,r){let i=e.zoom,a=e.width,o=e.height,s=[];if(this.labels.setTheme(n),this.layoutStreets(e,t),i>yn){for(let n of this.life.drawn)if(n.kind===`train`&&!n.sunk&&this.net.routes.has(n.route)){let r=this.signs.get(n.route);r||this.signs.set(n.route,r={text:n.route,x:0,y:0,kind:`train`,min:0,max:24,rank:0,routes:[n.route]});let[i,c]=v(t,n.x,n.y,e.heightAt(n.x,n.y)+n.top,a,o);i>-20&&c>-20&&i<a+20&&c<o+20&&s.push({label:r,x:i,y:c-4,rank:0})}}let c=[],l=e=>(i<e.min||i>e.max)&&this.labels.has(e);for(let n of this.scene.labels){let r=l(n);if(!r&&(i<n.min||i>n.max))continue;let[u,d]=e.toWorld(n.x,n.y);if(Math.abs(u)>a*1.6||Math.abs(d)>o*2.2)continue;let[f,p]=v(t,u,d,e.heightAt(u,d),a,o);f<-120||p<-30||f>a+120||p>o+30||(r?c:s).push({label:n,x:f,y:p,rank:n.rank})}let u=this.env.focus>.5;for(let t of this.scene.nodes){if(!t.seen||t.show<.5)continue;let n=this.scene.forced(t),r=t.data,a=this.scene.unit(t,this.sized,this.mpw),o=n?t.labels.find(e=>e.kind!==`bullets`):void 0;for(let l of o?[o]:t.labels){let d=!o&&(i<l.min||i>l.max||l.kind===`bullets`&&i<bn);if(d&&!this.labels.has(l))continue;let f=r.span?3*a:r.host||r.base!==void 0&&this.manifest.bases[r.base].lot?3.3*a:Math.min(r.radius,7)*.72*a;(d?c:s).push({label:l,x:t.sx,y:t.sy+f*Math.cos(e.pitch)+(l.kind===`sign`||l.kind===`bullets`?10:11),rank:n?-2:u&&r.station===void 0?9:l.rank})}}let d=i<13.5?this.scene.nodes.filter(e=>e.seen&&e.data.kind===`landmark`&&!e.data.span&&e.show>.5).map(e=>[e.sx-e.half*.7,e.top,e.sx+e.half*.7,e.sy]):[],f=`${e.x},${e.y},${e.zoom},${e.bearing},${e.tilt}`,p=i>17.4?this.scene.nodes.filter(e=>e.seen&&e.show>.5&&e.data.venue).map(e=>[e.sx-e.half*.55,e.top+(e.sy-e.top)*.3,e.sx+e.half*.55,e.sy]):[];this.labels.layout(s,a,o,d,f!==this.stood,r,c,p),this.layoutTracks(e,t),this.stood=f}},Yn=(e,t,n)=>[e[0]+(t[0]-e[0])*n,e[1]+(t[1]-e[1])*n,e[2]+(t[2]-e[2])*n],Xn=e=>e-Math.floor(e);function Zn(e,t){let n=o();return n[0]=n[5]=n[10]=e.ws/t.worldSize,n[12]=(t.x-e.x)*e.ws,n[13]=-(t.y-e.y)*e.ws,n[15]=1,n}function Qn(e,t){let n=0,r=e.length;for(;n<r;){let i=n+r>>1;e[i]<t?n=i+1:r=i}return n}function $n(e){let t=(e,t,n)=>{let r=e*374761393+t*668265263+n*0x7fffffff|0;return r=Math.imul(r^r>>>13,0x4bf19f61),((r^r>>>16)>>>0)/4294967296},n=(n,r,i,a)=>{let o=n/e*i,s=r/e*i,c=Math.floor(o),l=Math.floor(s),u=e=>e*e*e*(e*(e*6-15)+10),d=u(o-c),f=u(s-l),p=(e,n)=>t((e%i+i)%i,(n%i+i)%i,a);return(p(c,l)*(1-d)+p(c+1,l)*d)*(1-f)+(p(c,l+1)*(1-d)+p(c+1,l+1)*d)*f},r=(e,t,r,i,a)=>{let o=0,s=.5,c=0;for(let l=0;l<i;l++)o+=n(e,t,r<<l,a+l)*s,c+=s,s*=.5;return o/c},i=new Float32Array(e*e);for(let t=0;t<e;t++)for(let a=0;a<e;a++)i[t*e+a]=r(a,t,8,3,11)*.75+n(a,t,40,71)*.25;let a=new Uint8Array(e*e*4);for(let t=0;t<e;t++)for(let o=0;o<e;o++){let s=(t,n)=>i[(n+e)%e*e+(t+e)%e],c=(t*e+o)*4;a[c]=r(o,t,4,4,3)*255,a[c+1]=(n(o,t,64,31)*.55+n(o,t,24,47)*.45)*255,a[c+2]=127.5+Math.max(-1,Math.min(1,(s(o-1,t)-s(o+1,t))*7))*127,a[c+3]=127.5+Math.max(-1,Math.min(1,(s(o,t-1)-s(o,t+1))*7))*127}return a}var er={berth:{glsl:{vs:`#version 300 es
 
 precision highp float;
 precision highp sampler2DShadow;
@@ -5580,6 +5580,7 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
     float shade = 0.0;
     float corner = 0.0;
     vec3 boards = vec3(0.0);
+    float lamp = 0.0;
     o_3.n = vec3(0.0, 0.0, 1.0);
     o_3.sun = 1.0;
     o_3.ao = 1.0;
@@ -5665,20 +5666,26 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
     if ((_e301 > 0.86)) {
         boards = vec3(0.42, 0.47, 0.44);
     }
-    bool _e308 = office;
-    if (_e308) {
+    float _e311 = _group_0_binding_0_vs.lamp_a.w;
+    float awake = (1.0 - (_e311 * 0.55));
+    lamp = (step(awake, fract((_e219 * 29.0))) * mix(1.0, 0.5, smoothstep(0.5, 3.6, length(q_4))));
+    bool _e329 = office;
+    if (_e329) {
         boards = mix(vec3(0.4, 0.25, 0.155), vec3(0.34, 0.235, 0.165), k2_1);
         vec2 pitch_1 = vec2(7.6, 5.4);
         vec2 u_4 = (turn ? q_4.yx : q_4);
         vec2 g_1 = floor((u_4 / pitch_1));
-        float _e327 = hash((g_1 + vec2(seed_3)));
-        bool rug = (_e327 > 0.72);
+        float _e348 = hash((g_1 + vec2(seed_3)));
+        bool rug = (_e348 > 0.72);
         vec2 d_3 = (abs((u_4 - ((g_1 + vec2(0.5)) * pitch_1))) - (rug ? vec2(2.2, 1.5) : vec2(2.5, 0.95)));
-        float _e352 = corner;
-        float there = (((smoothstep(px_1, -(px_1), max(d_3.x, d_3.y)) * step(0.32, _e327)) * step(0.8, _e352)) * mix(0.35, 0.9, smoothstep(0.35, 0.12, px_1)));
-        vec3 wood = mix(vec3(0.74, 0.55, 0.36), vec3(0.6, 0.4, 0.24), step(0.52, _e327));
-        vec3 _e374 = boards;
-        boards = mix(_e374, (rug ? mix(vec3(0.44, 0.13, 0.09), vec3(0.17, 0.26, 0.29), step(0.86, _e327)) : wood), there);
+        float _e368 = _group_0_binding_0_vs.lamp_a.w;
+        float _e377 = corner;
+        lamp = ((step((1.0 - (_e368 * 0.32)), fract((_e219 * 29.0))) * mix(0.3, 0.75, smoothstep(0.0, 7.0, _e377))) * (0.8 + ((0.2 * sin(((u_4.x * 0.21) + seed_3))) * cos(((u_4.y * 0.27) + (seed_3 * 1.7))))));
+        float _e411 = corner;
+        float there = (((smoothstep(px_1, -(px_1), max(d_3.x, d_3.y)) * step(0.32, _e348)) * step(0.8, _e411)) * mix(0.35, 0.9, smoothstep(0.35, 0.12, px_1)));
+        vec3 wood = mix(vec3(0.74, 0.55, 0.36), vec3(0.6, 0.4, 0.24), step(0.52, _e348));
+        vec3 _e433 = boards;
+        boards = mix(_e433, (rug ? mix(vec3(0.44, 0.13, 0.09), vec3(0.17, 0.26, 0.29), step(0.86, _e348)) : wood), there);
         float within = max((abs(at_2.x) - shaft.x), (abs(at_2.y) - shaft.y));
         float behind = max((abs(q_4.x) - shaft.x), (abs(q_4.y) - shaft.y));
         float wall_2 = smoothstep(px_1, -(px_1), behind);
@@ -5688,50 +5695,50 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
                 n_3 = vec3(sign(at_2.x), 0.0, 0.0);
             }
         }
-        float _e429 = side;
-        side = max(_e429, wall_2);
-        float _e431 = corner;
-        corner = min(_e431, behind);
-        float _e433 = shade;
-        shade = max(_e433, smoothstep((0.05 + px_1), (-0.05 - px_1), max((abs(thrown_1.x) - shaft.x), (abs(thrown_1.y) - shaft.y))));
+        float _e488 = side;
+        side = max(_e488, wall_2);
+        float _e490 = corner;
+        corner = min(_e490, behind);
+        float _e492 = shade;
+        shade = max(_e492, smoothstep((0.05 + px_1), (-0.05 - px_1), max((abs(thrown_1.x) - shaft.x), (abs(thrown_1.y) - shaft.y))));
         vec2 w_3 = (turn ? at_2.yx : at_2);
         float lifts = max(1.0, floor(((core.x * 2.0) / 2.6)));
         float c_6 = ((((w_3.x / core.x) * 0.5) + 0.5) * lifts);
         float hole = max(((((abs((fract(c_6) - 0.5)) * core.x) * 2.0) / lifts) - 0.95), (abs((abs(w_3.y) - (core.y * 0.5))) - min(0.95, ((core.y * 0.5) - 0.3))));
         float solid = smoothstep(px_1, -(px_1), within);
-        float _e496 = open;
-        open = (_e496 * (1.0 - solid));
+        float _e555 = open;
+        open = (_e555 * (1.0 - solid));
         o_3.base = mix(mix(clay, vec3(0.8, 0.7, 0.56), (solid * 0.5)), vec3(0.1, 0.08, 0.08), ((solid * smoothstep(px_1, -(px_1), hole)) * 0.85));
     } else {
         float rug_1 = (step(0.72, fract((_e219 * 7.0))) * step(1.7, min(hs_1.x, hs_1.y)));
-        vec3 _e529 = boards;
-        boards = mix(_e529, mix(vec3(0.6, 0.24, 0.17), vec3(0.24, 0.36, 0.42), step(0.5, k2_1)), ((0.7 * rug_1) * smoothstep(px_1, -(px_1), max((abs(q_4.x) - (hs_1.x * 0.6)), (abs(q_4.y) - (hs_1.y * 0.55))))));
+        vec3 _e588 = boards;
+        boards = mix(_e588, mix(vec3(0.6, 0.24, 0.17), vec3(0.24, 0.36, 0.42), step(0.5, k2_1)), ((0.7 * rug_1) * smoothstep(px_1, -(px_1), max((abs(q_4.x) - (hs_1.x * 0.6)), (abs(q_4.y) - (hs_1.y * 0.55))))));
     }
-    vec3 _e562 = o_3.base;
-    vec3 _e563 = boards;
-    float _e570 = side;
-    float _e572 = open;
-    o_3.base = mix(_e562, mix(_e563, mix(clay, vec3(0.85, 0.74, 0.6), 0.5), _e570), _e572);
-    vec3 _e576 = o_3.n;
-    vec3 _e577 = n_3;
-    float _e578 = side;
-    float _e579 = open;
-    o_3.n = mix(_e576, _e577, (_e578 * _e579));
-    float _e583 = shade;
-    float _e586 = side;
-    float _e589 = open;
-    o_3.sun = mix(1.0, mix((1.0 - _e583), 0.75, _e586), _e589);
-    float _e593 = corner;
-    float _e600 = side;
-    float _e603 = open;
-    o_3.ao = mix(1.0, mix(mix(0.6, 0.95, smoothstep(0.0, 1.2, _e593)), 0.8, _e600), _e603);
-    float _e607 = open;
-    float _e611 = _group_0_binding_0_vs.lamp_a.w;
-    float _e621 = corner;
+    vec3 _e621 = o_3.base;
+    vec3 _e622 = boards;
     float _e629 = side;
-    o_3.glow = ((_e607 * step((1.0 - (_e611 * 0.55)), fract((_e219 * 29.0)))) * mix((0.55 + (0.45 * smoothstep(0.0, 2.0, _e621))), 0.6, _e629));
-    Roof _e633 = o_3;
-    return _e633;
+    float _e631 = open;
+    o_3.base = mix(_e621, mix(_e622, mix(clay, vec3(0.85, 0.74, 0.6), 0.5), _e629), _e631);
+    vec3 _e635 = o_3.n;
+    vec3 _e636 = n_3;
+    float _e637 = side;
+    float _e638 = open;
+    o_3.n = mix(_e635, _e636, (_e637 * _e638));
+    float _e642 = shade;
+    float _e645 = side;
+    float _e648 = open;
+    o_3.sun = mix(1.0, mix((1.0 - _e642), 0.75, _e645), _e648);
+    float _e652 = corner;
+    float _e659 = side;
+    float _e662 = open;
+    o_3.ao = mix(1.0, mix(mix(0.6, 0.95, smoothstep(0.0, 1.2, _e652)), 0.8, _e659), _e662);
+    float _e666 = open;
+    float _e667 = lamp;
+    float _e669 = corner;
+    float _e677 = side;
+    o_3.glow = ((_e666 * _e667) * mix((0.6 + (0.4 * smoothstep(0.0, 1.6, _e669))), 0.8, _e677));
+    Roof _e681 = o_3;
+    return _e681;
 }
 
 void main() {
@@ -6537,6 +6544,7 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
     float shade = 0.0;
     float corner = 0.0;
     vec3 boards = vec3(0.0);
+    float lamp = 0.0;
     o_3.n = vec3(0.0, 0.0, 1.0);
     o_3.sun = 1.0;
     o_3.ao = 1.0;
@@ -6622,20 +6630,26 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
     if ((_e301 > 0.86)) {
         boards = vec3(0.42, 0.47, 0.44);
     }
-    bool _e308 = office;
-    if (_e308) {
+    float _e311 = _group_0_binding_0_fs.lamp_a.w;
+    float awake = (1.0 - (_e311 * 0.55));
+    lamp = (step(awake, fract((_e219 * 29.0))) * mix(1.0, 0.5, smoothstep(0.5, 3.6, length(q_2))));
+    bool _e329 = office;
+    if (_e329) {
         boards = mix(vec3(0.4, 0.25, 0.155), vec3(0.34, 0.235, 0.165), k2_1);
         vec2 pitch_1 = vec2(7.6, 5.4);
         vec2 u_1 = (turn ? q_2.yx : q_2);
         vec2 g_1 = floor((u_1 / pitch_1));
-        float _e327 = hash((g_1 + vec2(seed_3)));
-        bool rug = (_e327 > 0.72);
+        float _e348 = hash((g_1 + vec2(seed_3)));
+        bool rug = (_e348 > 0.72);
         vec2 d_2 = (abs((u_1 - ((g_1 + vec2(0.5)) * pitch_1))) - (rug ? vec2(2.2, 1.5) : vec2(2.5, 0.95)));
-        float _e352 = corner;
-        float there = (((smoothstep(px_1, -(px_1), max(d_2.x, d_2.y)) * step(0.32, _e327)) * step(0.8, _e352)) * mix(0.35, 0.9, smoothstep(0.35, 0.12, px_1)));
-        vec3 wood = mix(vec3(0.74, 0.55, 0.36), vec3(0.6, 0.4, 0.24), step(0.52, _e327));
-        vec3 _e374 = boards;
-        boards = mix(_e374, (rug ? mix(vec3(0.44, 0.13, 0.09), vec3(0.17, 0.26, 0.29), step(0.86, _e327)) : wood), there);
+        float _e368 = _group_0_binding_0_fs.lamp_a.w;
+        float _e377 = corner;
+        lamp = ((step((1.0 - (_e368 * 0.32)), fract((_e219 * 29.0))) * mix(0.3, 0.75, smoothstep(0.0, 7.0, _e377))) * (0.8 + ((0.2 * sin(((u_1.x * 0.21) + seed_3))) * cos(((u_1.y * 0.27) + (seed_3 * 1.7))))));
+        float _e411 = corner;
+        float there = (((smoothstep(px_1, -(px_1), max(d_2.x, d_2.y)) * step(0.32, _e348)) * step(0.8, _e411)) * mix(0.35, 0.9, smoothstep(0.35, 0.12, px_1)));
+        vec3 wood = mix(vec3(0.74, 0.55, 0.36), vec3(0.6, 0.4, 0.24), step(0.52, _e348));
+        vec3 _e433 = boards;
+        boards = mix(_e433, (rug ? mix(vec3(0.44, 0.13, 0.09), vec3(0.17, 0.26, 0.29), step(0.86, _e348)) : wood), there);
         float within = max((abs(at_2.x) - shaft.x), (abs(at_2.y) - shaft.y));
         float behind = max((abs(q_2.x) - shaft.x), (abs(q_2.y) - shaft.y));
         float wall_2 = smoothstep(px_1, -(px_1), behind);
@@ -6645,50 +6659,50 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
                 n_3 = vec3(sign(at_2.x), 0.0, 0.0);
             }
         }
-        float _e429 = side;
-        side = max(_e429, wall_2);
-        float _e431 = corner;
-        corner = min(_e431, behind);
-        float _e433 = shade;
-        shade = max(_e433, smoothstep((0.05 + px_1), (-0.05 - px_1), max((abs(thrown_1.x) - shaft.x), (abs(thrown_1.y) - shaft.y))));
+        float _e488 = side;
+        side = max(_e488, wall_2);
+        float _e490 = corner;
+        corner = min(_e490, behind);
+        float _e492 = shade;
+        shade = max(_e492, smoothstep((0.05 + px_1), (-0.05 - px_1), max((abs(thrown_1.x) - shaft.x), (abs(thrown_1.y) - shaft.y))));
         vec2 w_2 = (turn ? at_2.yx : at_2);
         float lifts = max(1.0, floor(((core.x * 2.0) / 2.6)));
         float c_5 = ((((w_2.x / core.x) * 0.5) + 0.5) * lifts);
         float hole = max(((((abs((fract(c_5) - 0.5)) * core.x) * 2.0) / lifts) - 0.95), (abs((abs(w_2.y) - (core.y * 0.5))) - min(0.95, ((core.y * 0.5) - 0.3))));
         float solid = smoothstep(px_1, -(px_1), within);
-        float _e496 = open;
-        open = (_e496 * (1.0 - solid));
+        float _e555 = open;
+        open = (_e555 * (1.0 - solid));
         o_3.base = mix(mix(clay, vec3(0.8, 0.7, 0.56), (solid * 0.5)), vec3(0.1, 0.08, 0.08), ((solid * smoothstep(px_1, -(px_1), hole)) * 0.85));
     } else {
         float rug_1 = (step(0.72, fract((_e219 * 7.0))) * step(1.7, min(hs_1.x, hs_1.y)));
-        vec3 _e529 = boards;
-        boards = mix(_e529, mix(vec3(0.6, 0.24, 0.17), vec3(0.24, 0.36, 0.42), step(0.5, k2_1)), ((0.7 * rug_1) * smoothstep(px_1, -(px_1), max((abs(q_2.x) - (hs_1.x * 0.6)), (abs(q_2.y) - (hs_1.y * 0.55))))));
+        vec3 _e588 = boards;
+        boards = mix(_e588, mix(vec3(0.6, 0.24, 0.17), vec3(0.24, 0.36, 0.42), step(0.5, k2_1)), ((0.7 * rug_1) * smoothstep(px_1, -(px_1), max((abs(q_2.x) - (hs_1.x * 0.6)), (abs(q_2.y) - (hs_1.y * 0.55))))));
     }
-    vec3 _e562 = o_3.base;
-    vec3 _e563 = boards;
-    float _e570 = side;
-    float _e572 = open;
-    o_3.base = mix(_e562, mix(_e563, mix(clay, vec3(0.85, 0.74, 0.6), 0.5), _e570), _e572);
-    vec3 _e576 = o_3.n;
-    vec3 _e577 = n_3;
-    float _e578 = side;
-    float _e579 = open;
-    o_3.n = mix(_e576, _e577, (_e578 * _e579));
-    float _e583 = shade;
-    float _e586 = side;
-    float _e589 = open;
-    o_3.sun = mix(1.0, mix((1.0 - _e583), 0.75, _e586), _e589);
-    float _e593 = corner;
-    float _e600 = side;
-    float _e603 = open;
-    o_3.ao = mix(1.0, mix(mix(0.6, 0.95, smoothstep(0.0, 1.2, _e593)), 0.8, _e600), _e603);
-    float _e607 = open;
-    float _e611 = _group_0_binding_0_fs.lamp_a.w;
-    float _e621 = corner;
+    vec3 _e621 = o_3.base;
+    vec3 _e622 = boards;
     float _e629 = side;
-    o_3.glow = ((_e607 * step((1.0 - (_e611 * 0.55)), fract((_e219 * 29.0)))) * mix((0.55 + (0.45 * smoothstep(0.0, 2.0, _e621))), 0.6, _e629));
-    Roof _e633 = o_3;
-    return _e633;
+    float _e631 = open;
+    o_3.base = mix(_e621, mix(_e622, mix(clay, vec3(0.85, 0.74, 0.6), 0.5), _e629), _e631);
+    vec3 _e635 = o_3.n;
+    vec3 _e636 = n_3;
+    float _e637 = side;
+    float _e638 = open;
+    o_3.n = mix(_e635, _e636, (_e637 * _e638));
+    float _e642 = shade;
+    float _e645 = side;
+    float _e648 = open;
+    o_3.sun = mix(1.0, mix((1.0 - _e642), 0.75, _e645), _e648);
+    float _e652 = corner;
+    float _e659 = side;
+    float _e662 = open;
+    o_3.ao = mix(1.0, mix(mix(0.6, 0.95, smoothstep(0.0, 1.2, _e652)), 0.8, _e659), _e662);
+    float _e666 = open;
+    float _e667 = lamp;
+    float _e669 = corner;
+    float _e677 = side;
+    o_3.glow = ((_e666 * _e667) * mix((0.6 + (0.4 * smoothstep(0.0, 1.6, _e669))), 0.8, _e677));
+    Roof _e681 = o_3;
+    return _e681;
 }
 
 void main() {
@@ -6852,22 +6866,23 @@ void main() {
         n = vec3(((_e330.n.x * c_7) - (_e330.n.y * s_4)), ((_e330.n.x * s_4) + (_e330.n.y * c_7)), _e330.n.z);
         vec3 _e351 = glow;
         vec4 _e354 = _group_0_binding_0_fs.lamp_a;
-        float _e362 = _group_0_binding_0_fs.lamp_b.w;
-        glow = (_e351 + ((((_e354.xyz * _e330.glow) * night) * _e362) * 0.45));
+        vec4 _e358 = _group_0_binding_0_fs.lamp_b;
+        float _e380 = _group_0_binding_0_fs.lamp_b.w;
+        glow = (_e351 + (((((mix(_e354.xyz, _e358.xyz, 0.6) * ((_e330.base * 0.6) + vec3(dot(_e330.base, vec3(0.2, 0.3, 0.1))))) * _e330.glow) * night) * _e380) * 0.8));
     }
     if ((i.material >= 1u)) {
         local_23 = (i.material <= 4u);
     } else {
         local_23 = false;
     }
-    bool _e376 = local_23;
-    if (_e376) {
+    bool _e394 = local_23;
+    if (_e394) {
         local_24 = !(sliced);
     } else {
         local_24 = false;
     }
-    bool _e381 = local_24;
-    if (_e381) {
+    bool _e399 = local_24;
+    if (_e399) {
         bool curtain = (i.material == 4u);
         float storeys = -(i.kit.x);
         vec2 cell_1 = floor(i.uv);
@@ -6877,14 +6892,14 @@ void main() {
         } else {
             local_25 = false;
         }
-        bool _e402 = local_25;
-        if (_e402) {
+        bool _e420 = local_25;
+        if (_e420) {
             local_26 = (cell_1.y < 0.5);
         } else {
             local_26 = false;
         }
-        bool _e409 = local_26;
-        if (_e409) {
+        bool _e427 = local_26;
+        if (_e427) {
             local_27 = (i.material <= 2u);
         } else {
             local_27 = false;
@@ -6897,51 +6912,51 @@ void main() {
         float r_1 = (curtain ? 0.03 : 0.07);
         float px_3 = max(max(fw.x, fw.y), 0.0001);
         float sharp = (1.0 - smoothstep(0.35, 0.75, px_3));
-        float _e446 = hash((cell_1 + vec2((i.seed * 3.1))));
-        float h2_ = fract((_e446 * 91.7));
-        float h3_ = fract((_e446 * 37.3));
+        float _e464 = hash((cell_1 + vec2((i.seed * 3.1))));
+        float h2_ = fract((_e464 * 91.7));
+        float h3_ = fract((_e464 * 37.3));
         if (DETAIL) {
             local_28 = curtain;
         } else {
             local_28 = false;
         }
-        bool _e459 = local_28;
-        if (_e459) {
-            vec3 _e461 = n;
-            vec3 back = reflect(-(v_13), _e461);
-            vec4 _e480 = textureLod(_group_1_binding_4_fs, vec2((((i.uv * vec2(0.021, 0.027)) + (back.xy * 0.22)) + vec2((i.seed * 0.37)))), 1.0);
-            sheen = _e480.x;
+        bool _e477 = local_28;
+        if (_e477) {
+            vec3 _e479 = n;
+            vec3 back = reflect(-(v_13), _e479);
+            vec4 _e498 = textureLod(_group_1_binding_4_fs, vec2((((i.uv * vec2(0.021, 0.027)) + (back.xy * 0.22)) + vec2((i.seed * 0.37)))), 1.0);
+            sheen = _e498.x;
         }
         if (curtain) {
             float up = clamp((i.uv.y / max(storeys, 6.0)), 0.0, 1.0);
-            float _e506 = sheen;
-            glass = mix(vec3(0.1, 0.22, 0.3), vec3(0.42, 0.62, 0.72), clamp((((up * 0.55) + ((_e446 - 0.5) * 0.28)) + (smoothstep(0.4, 0.66, _e506) * 0.55)), 0.0, 1.0));
-            vec3 _e517 = glass;
-            vec3 _e518 = base;
-            glass = mix(_e517, _e518, 0.22);
+            float _e524 = sheen;
+            glass = mix(vec3(0.1, 0.22, 0.3), vec3(0.42, 0.62, 0.72), clamp((((up * 0.55) + ((_e464 - 0.5) * 0.28)) + (smoothstep(0.4, 0.66, _e524) * 0.55)), 0.0, 1.0));
+            vec3 _e535 = glass;
+            vec3 _e536 = base;
+            glass = mix(_e535, _e536, 0.22);
         } else {
-            float _e534 = sheen;
-            glass = mix(vec3(0.06, 0.1, 0.14), vec3(0.24, 0.36, 0.44), clamp((((q_3.y * 0.9) + 0.35) + ((_e534 - 0.5) * 1.2)), 0.0, 1.0));
+            float _e552 = sheen;
+            glass = mix(vec3(0.06, 0.1, 0.14), vec3(0.24, 0.36, 0.44), clamp((((q_3.y * 0.9) + 0.35) + ((_e552 - 0.5) * 1.2)), 0.0, 1.0));
         }
         if (!(curtain)) {
-            vec3 _e545 = glass;
-            glass = mix(_e545, vec3(0.95, 0.6, 0.2), (step(0.88, _e446) * 0.65));
+            vec3 _e563 = glass;
+            glass = mix(_e563, vec3(0.95, 0.6, 0.2), (step(0.88, _e464) * 0.65));
         }
         if ((night > 0.0)) {
-            float _e562 = hash(vec2(i.seed, 4.7));
-            float first = ((0.6 * _e562) + (0.15 * h2_));
+            float _e580 = hash(vec2(i.seed, 4.7));
+            float first = ((0.6 * _e580) + (0.15 * h2_));
             dusk = smoothstep(first, (first + 0.25), night);
         }
-        float _e574 = _group_0_binding_0_fs.lamp_a.w;
-        float _e582 = dusk;
-        float lit = (step((1.0 - (_e574 * (curtain ? 0.71 : 1.0))), _e446) * _e582);
+        float _e592 = _group_0_binding_0_fs.lamp_a.w;
+        float _e600 = dusk;
+        float lit = (step((1.0 - (_e592 * (curtain ? 0.71 : 1.0))), _e464) * _e600);
         float cover_1 = (curtain ? 0.7 : 0.3);
-        vec4 _e589 = _group_0_binding_0_fs.lamp_a;
-        vec4 _e593 = _group_0_binding_0_fs.lamp_b;
-        vec3 lamp = mix(_e589.xyz, _e593.xyz, fract((_e446 * 7.3)));
+        vec4 _e607 = _group_0_binding_0_fs.lamp_a;
+        vec4 _e611 = _group_0_binding_0_fs.lamp_b;
+        vec3 lamp_1 = mix(_e607.xyz, _e611.xyz, fract((_e464 * 7.3)));
         vec3 shell = base;
-        vec3 _e600 = glass;
-        vec3 average = mix(shell, _e600, cover_1);
+        vec3 _e618 = glass;
+        vec3 average = mix(shell, _e618, cover_1);
         if ((sharp > 0.0)) {
             wall = shell;
             float near_1 = (1.0 - smoothstep(0.02, 0.06, px_3));
@@ -6950,33 +6965,33 @@ void main() {
             } else {
                 local_29 = false;
             }
-            bool _e615 = local_29;
-            if (_e615) {
+            bool _e633 = local_29;
+            if (_e633) {
                 if (street) {
-                    vec3 _e616 = wall;
-                    wall = mix(_e616, vec3(0.8, 0.7, 0.55), 0.32);
+                    vec3 _e634 = wall;
+                    wall = mix(_e634, vec3(0.8, 0.7, 0.55), 0.32);
                 }
                 if ((storeys > 3.5)) {
                     local_30 = (cell_1.y < 1.5);
                 } else {
                     local_30 = false;
                 }
-                bool _e639 = local_30;
-                if (_e639) {
+                bool _e657 = local_30;
+                if (_e657) {
                     local_31 = (i.uv.y < 1.5);
                 } else {
                     local_31 = false;
                 }
-                bool _e647 = local_31;
-                if (_e647) {
+                bool _e665 = local_31;
+                if (_e665) {
                     local_32 = (i.uv.y > 0.5);
                 } else {
                     local_32 = false;
                 }
-                bool _e655 = local_32;
-                float ledge = (abs((fract((i.uv.y + 0.5)) - 0.5)) - (_e655 ? 0.05 : 0.022));
-                vec3 _e660 = wall;
-                wall = (_e660 * (1.0 + (smoothstep(px_3, -(px_3), ledge) * 0.1)));
+                bool _e673 = local_32;
+                float ledge = (abs((fract((i.uv.y + 0.5)) - 0.5)) - (_e673 ? 0.05 : 0.022));
+                vec3 _e678 = wall;
+                wall = (_e678 * (1.0 + (smoothstep(px_3, -(px_3), ledge) * 0.1)));
                 vec2 bpx = vec2((fw.x * 6.0), (fw.y * 9.0));
                 float show = (near_1 * (1.0 - smoothstep(0.18, 0.45, max(bpx.x, bpx.y))));
                 if ((show > 0.0)) {
@@ -6985,35 +7000,35 @@ void main() {
                     float shove = (brick.x + ((0.5 * fract((course * 0.5))) * 2.0));
                     vec2 bond = vec2(fract(shove), fract(brick.y));
                     float joint = max(smoothstep((0.03 + bpx.x), 0.03, min(bond.x, (1.0 - bond.x))), smoothstep((0.06 + bpx.y), 0.06, min(bond.y, (1.0 - bond.y))));
-                    vec3 _e727 = wall;
-                    float _e730 = hash(vec2(floor(shove), course));
-                    wall = (_e727 * (1.0 + (show * ((0.1 * (_e730 - 0.5)) - (0.13 * joint)))));
+                    vec3 _e745 = wall;
+                    float _e748 = hash(vec2(floor(shove), course));
+                    wall = (_e745 * (1.0 + (show * ((0.1 * (_e748 - 0.5)) - (0.13 * joint)))));
                 }
             }
-            vec2 _e742 = half_size;
-            float _e743 = pane(q_3, _e742, r_1);
-            float inside_1 = smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e743);
+            vec2 _e760 = half_size;
+            float _e761 = pane(q_3, _e760, r_1);
+            float inside_1 = smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e761);
             if (!(curtain)) {
-                float trim = (smoothstep((px_3 * 0.6), (-(px_3) * 0.6), (_e743 - 0.07)) - inside_1);
-                vec3 _e760 = wall;
-                wall = mix(_e760, mix(shell, vec3(0.92, 0.86, 0.76), 0.6), (trim * 0.75));
+                float trim = (smoothstep((px_3 * 0.6), (-(px_3) * 0.6), (_e761 - 0.07)) - inside_1);
+                vec3 _e778 = wall;
+                wall = mix(_e778, mix(shell, vec3(0.92, 0.86, 0.76), 0.6), (trim * 0.75));
                 if (DETAIL) {
-                    float _e775 = half_size.y;
-                    local_33 = (q_3.y < (0.05 - _e775));
+                    float _e793 = half_size.y;
+                    local_33 = (q_3.y < (0.05 - _e793));
                 } else {
                     local_33 = false;
                 }
-                bool _e780 = local_33;
-                if (_e780) {
-                    float _e782 = half_size.y;
-                    float _e789 = half_size.x;
-                    float _e795 = pane((q_3 + vec2(0.0, (_e782 + 0.055))), vec2((_e789 + 0.07), 0.035), 0.02);
-                    vec3 _e796 = wall;
-                    wall = mix(_e796, mix(shell, vec3(0.95, 0.88, 0.76), 0.7), smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e795));
+                bool _e798 = local_33;
+                if (_e798) {
+                    float _e800 = half_size.y;
+                    float _e807 = half_size.x;
+                    float _e813 = pane((q_3 + vec2(0.0, (_e800 + 0.055))), vec2((_e807 + 0.07), 0.035), 0.02);
+                    vec3 _e814 = wall;
+                    wall = mix(_e814, mix(shell, vec3(0.95, 0.88, 0.76), 0.7), smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e813));
                 }
             } else {
-                vec3 _e810 = base;
-                wall = mix(_e810, vec3(0.86, 0.88, 0.86), 0.35);
+                vec3 _e828 = base;
+                wall = mix(_e828, vec3(0.86, 0.88, 0.86), 0.35);
             }
             if ((inside_1 > 0.0)) {
                 vec3 side_4 = (vec3(-(i.normal.y), i.normal.x, 0.0) * inversesqrt(max(dot(i.normal.xy, i.normal.xy), 1e-6)));
@@ -7025,121 +7040,121 @@ void main() {
                 } else {
                     local_34 = false;
                 }
-                bool _e854 = local_34;
-                if (_e854) {
-                    vec3 _e855 = n;
-                    float ln = dot(l_2, _e855);
-                    vec2 _e857 = p;
-                    vec3 _e863 = n;
-                    p = (_e857 - (clamp((vec2(dot(v_13, side_4), (v_13.z * 0.8)) / vec2(max(dot(v_13, _e863), 0.22))), vec2(-1.5), vec2(1.5)) * sink));
-                    float _e876 = clear;
-                    vec2 _e882 = p;
-                    vec2 _e883 = half_size;
-                    float _e884 = pane(_e882, _e883, r_1);
-                    clear = (_e876 * smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e884));
-                    vec2 _e896 = p;
-                    vec2 _e908 = half_size;
-                    float _e909 = pane((_e896 + ((vec2(dot(l_2, side_4), (l_2.z * 0.8)) / vec2(max(ln, 0.25))) * sink)), _e908, r_1);
-                    sun = (smoothstep(((px_3 * 0.6) + 0.02), ((-(px_3) * 0.6) - 0.02), _e909) * step(0.0, ln));
+                bool _e872 = local_34;
+                if (_e872) {
+                    vec3 _e873 = n;
+                    float ln = dot(l_2, _e873);
+                    vec2 _e875 = p;
+                    vec3 _e881 = n;
+                    p = (_e875 - (clamp((vec2(dot(v_13, side_4), (v_13.z * 0.8)) / vec2(max(dot(v_13, _e881), 0.22))), vec2(-1.5), vec2(1.5)) * sink));
+                    float _e894 = clear;
+                    vec2 _e900 = p;
+                    vec2 _e901 = half_size;
+                    float _e902 = pane(_e900, _e901, r_1);
+                    clear = (_e894 * smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e902));
+                    vec2 _e914 = p;
+                    vec2 _e926 = half_size;
+                    float _e927 = pane((_e914 + ((vec2(dot(l_2, side_4), (l_2.z * 0.8)) / vec2(max(ln, 0.25))) * sink)), _e926, r_1);
+                    sun = (smoothstep(((px_3 * 0.6) + 0.02), ((-(px_3) * 0.6) - 0.02), _e927) * step(0.0, ln));
                 }
                 if (curtain) {
-                    vec3 _e914 = glass;
-                    vec3 _e915 = base;
-                    float _e920 = p.y;
-                    glass = mix(_e914, (_e915 * 0.42), (smoothstep(px_3, -(px_3), (abs((_e920 + 0.36)) - 0.05)) * 0.5));
-                    vec3 _e930 = glow;
-                    float _e932 = clear;
-                    float _e937 = _group_0_binding_0_fs.lamp_b.w;
-                    glow = (_e930 + (((((lamp * lit) * _e932) * _e937) * sharp) * (0.8 + (0.4 * h2_))));
+                    vec3 _e932 = glass;
+                    vec3 _e933 = base;
+                    float _e938 = p.y;
+                    glass = mix(_e932, (_e933 * 0.42), (smoothstep(px_3, -(px_3), (abs((_e938 + 0.36)) - 0.05)) * 0.5));
+                    vec3 _e948 = glow;
+                    float _e950 = clear;
+                    float _e955 = _group_0_binding_0_fs.lamp_b.w;
+                    glow = (_e948 + (((((lamp_1 * lit) * _e950) * _e955) * sharp) * (0.8 + (0.4 * h2_))));
                 } else {
                     if (DETAIL) {
-                        float _e951 = p.y;
-                        float _e953 = half_size.y;
-                        float _e959 = half_size.y;
-                        float blind = ((step(0.42, h2_) * smoothstep(-(px_3), px_3, (_e951 - (_e953 - (((0.08 + (0.5 * h3_)) * _e959) * 2.0))))) * (street ? 0.0 : 1.0));
-                        vec3 _e971 = glass;
-                        glass = mix(_e971, mix(vec3(0.78, 0.7, 0.58), vec3(0.62, 0.5, 0.42), step(0.7, h3_)), (blind * 0.72));
-                        float _e987 = p.y;
-                        float _e992 = p.x;
+                        float _e969 = p.y;
+                        float _e971 = half_size.y;
+                        float _e977 = half_size.y;
+                        float blind = ((step(0.42, h2_) * smoothstep(-(px_3), px_3, (_e969 - (_e971 - (((0.08 + (0.5 * h3_)) * _e977) * 2.0))))) * (street ? 0.0 : 1.0));
+                        vec3 _e989 = glass;
+                        glass = mix(_e989, mix(vec3(0.78, 0.7, 0.58), vec3(0.62, 0.5, 0.42), step(0.7, h3_)), (blind * 0.72));
+                        float _e1005 = p.y;
+                        float _e1010 = p.x;
                         if (!(street)) {
                             local_35 = (h3_ > 0.5);
                         } else {
                             local_35 = true;
                         }
-                        bool _e1000 = local_35;
-                        float bar = min(abs((_e987 - 0.01)), (_e1000 ? abs(_e992) : 10.0));
-                        vec3 _e1004 = glass;
-                        glass = mix(_e1004, vec3(0.7, 0.63, 0.53), ((smoothstep((px_3 * 0.6), (-(px_3) * 0.6), (bar - 0.014)) * 0.75) * (1.0 - smoothstep(0.05, 0.12, px_3))));
-                        vec3 _e1026 = glow;
-                        float _e1028 = clear;
-                        float _e1033 = _group_0_binding_0_fs.lamp_b.w;
-                        vec2 _e1041 = p;
-                        glow = (_e1026 + ((((((lamp * lit) * _e1028) * _e1033) * (1.0 - (0.35 * blind))) * sharp) * (0.85 + (0.7 * (0.5 - clamp((length((_e1041 - vec2(0.0, 0.12))) * 1.6), 0.0, 1.0))))));
+                        bool _e1018 = local_35;
+                        float bar = min(abs((_e1005 - 0.01)), (_e1018 ? abs(_e1010) : 10.0));
+                        vec3 _e1022 = glass;
+                        glass = mix(_e1022, vec3(0.7, 0.63, 0.53), ((smoothstep((px_3 * 0.6), (-(px_3) * 0.6), (bar - 0.014)) * 0.75) * (1.0 - smoothstep(0.05, 0.12, px_3))));
+                        vec3 _e1044 = glow;
+                        float _e1046 = clear;
+                        float _e1051 = _group_0_binding_0_fs.lamp_b.w;
+                        vec2 _e1059 = p;
+                        glow = (_e1044 + ((((((lamp_1 * lit) * _e1046) * _e1051) * (1.0 - (0.35 * blind))) * sharp) * (0.85 + (0.7 * (0.5 - clamp((length((_e1059 - vec2(0.0, 0.12))) * 1.6), 0.0, 1.0))))));
                     } else {
-                        vec3 _e1060 = glow;
-                        float _e1062 = clear;
-                        float _e1067 = _group_0_binding_0_fs.lamp_b.w;
-                        glow = (_e1060 + ((((lamp * lit) * _e1062) * _e1067) * sharp));
+                        vec3 _e1078 = glow;
+                        float _e1080 = clear;
+                        float _e1085 = _group_0_binding_0_fs.lamp_b.w;
+                        glow = (_e1078 + ((((lamp_1 * lit) * _e1080) * _e1085) * sharp));
                     }
                 }
-                float _e1072 = p.y;
-                float _e1079 = p.y;
-                float _e1081 = half_size.y;
-                vec3 reveal = (shell * mix(0.5, 1.0, (smoothstep(0.12, -0.12, (_e1072 - q_3.y)) * step(_e1079, (-(_e1081) + r_1)))));
-                vec3 _e1090 = glass;
-                float _e1091 = sun;
-                glass = (_e1090 * mix(1.0, mix(0.55, 1.0, _e1091), (1.0 - night)));
-                vec3 _e1100 = wall;
-                vec3 _e1101 = glass;
-                float _e1102 = clear;
-                wall = mix(_e1100, mix(reveal, _e1101, _e1102), inside_1);
-                float _e1105 = gloss;
-                float _e1106 = clear;
-                gloss = mix(_e1105, 0.6, (_e1106 * sharp));
-                vec3 _e1110 = n;
-                n = normalize((_e1110 + (((vec3(0.0, 0.0, 0.1) + ((side_4 * (h2_ - 0.5)) * (curtain ? 0.05 : 0.0))) * inside_1) * sharp)));
-                vec3 _e1127 = n;
-                float fr = pow((1.0 - max(dot(_e1127, v_13), 0.0)), 3.0);
-                vec3 _e1135 = glow;
-                vec4 _e1138 = _group_0_binding_0_fs.sky_color;
-                float _e1140 = clear;
-                glow = (_e1135 + (((((_e1138.xyz * _e1140) * sharp) * (1.0 - night)) * fr) * (curtain ? 0.28 : 0.12)));
+                float _e1090 = p.y;
+                float _e1097 = p.y;
+                float _e1099 = half_size.y;
+                vec3 reveal = (shell * mix(0.5, 1.0, (smoothstep(0.12, -0.12, (_e1090 - q_3.y)) * step(_e1097, (-(_e1099) + r_1)))));
+                vec3 _e1108 = glass;
+                float _e1109 = sun;
+                glass = (_e1108 * mix(1.0, mix(0.55, 1.0, _e1109), (1.0 - night)));
+                vec3 _e1118 = wall;
+                vec3 _e1119 = glass;
+                float _e1120 = clear;
+                wall = mix(_e1118, mix(reveal, _e1119, _e1120), inside_1);
+                float _e1123 = gloss;
+                float _e1124 = clear;
+                gloss = mix(_e1123, 0.6, (_e1124 * sharp));
+                vec3 _e1128 = n;
+                n = normalize((_e1128 + (((vec3(0.0, 0.0, 0.1) + ((side_4 * (h2_ - 0.5)) * (curtain ? 0.05 : 0.0))) * inside_1) * sharp)));
+                vec3 _e1145 = n;
+                float fr = pow((1.0 - max(dot(_e1145, v_13), 0.0)), 3.0);
+                vec3 _e1153 = glow;
+                vec4 _e1156 = _group_0_binding_0_fs.sky_color;
+                float _e1158 = clear;
+                glow = (_e1153 + (((((_e1156.xyz * _e1158) * sharp) * (1.0 - night)) * fr) * (curtain ? 0.28 : 0.12)));
             }
-            vec3 _e1152 = wall;
-            base = mix(average, _e1152, sharp);
+            vec3 _e1170 = wall;
+            base = mix(average, _e1170, sharp);
         } else {
             base = average;
         }
-        vec3 _e1154 = glow;
-        float _e1155 = dusk;
-        float _e1163 = _group_0_binding_0_fs.lamp_b.w;
-        glow = (_e1154 + (((((lamp * _e1155) * cover_1) * 0.29) * _e1163) * (1.0 - sharp)));
+        vec3 _e1172 = glow;
+        float _e1173 = dusk;
+        float _e1181 = _group_0_binding_0_fs.lamp_b.w;
+        glow = (_e1172 + (((((lamp_1 * _e1173) * cover_1) * 0.29) * _e1181) * (1.0 - sharp)));
         if (DETAIL) {
             local_36 = (storeys > 0.0);
         } else {
             local_36 = false;
         }
-        bool _e1175 = local_36;
-        if (_e1175) {
-            vec3 _e1176 = base;
-            base = (_e1176 * mix(0.8, 1.0, smoothstep(0.0, (3.2 * i.kit.w), i.world.z)));
+        bool _e1193 = local_36;
+        if (_e1193) {
+            vec3 _e1194 = base;
+            base = (_e1194 * mix(0.8, 1.0, smoothstep(0.0, (3.2 * i.kit.w), i.world.z)));
         }
     }
     if ((i.material == 8u)) {
-        vec3 _e1192 = n;
-        vec4 _e1195 = _group_0_binding_0_fs.sun_dir;
-        float soft = (0.5 + (0.5 * dot(_e1192, normalize((_e1195.xyz + vec3(0.0, 0.0, 0.25))))));
-        vec3 _e1208 = n;
-        float rim_1 = pow((1.0 - max(dot(_e1208, v_13), 0.0)), 2.5);
+        vec3 _e1210 = n;
+        vec4 _e1213 = _group_0_binding_0_fs.sun_dir;
+        float soft = (0.5 + (0.5 * dot(_e1210, normalize((_e1213.xyz + vec3(0.0, 0.0, 0.25))))));
+        vec3 _e1226 = n;
+        float rim_1 = pow((1.0 - max(dot(_e1226, v_13), 0.0)), 2.5);
         vec3 lo = mix(vec3(0.7, 0.74, 0.86), vec3(0.16, 0.19, 0.32), night);
         vec3 hi = mix(vec3(1.0, 0.99, 0.965), vec3(0.42, 0.46, 0.62), night);
-        vec4 _e1251 = _group_0_binding_0_fs.sun_color;
-        cc = (mix(lo, hi, ((smoothstep(0.05, 0.95, soft) * mix(0.62, 1.0, i.color.w)) + (rim_1 * 0.22))) * mix(vec3(1.0), (normalize((_e1251.xyz + vec3(0.6))) * 1.73), 0.3));
-        vec3 _e1263 = cc;
-        float _e1267 = _group_0_binding_0_fs.fall.x;
-        cc = (_e1263 * (1.0 - (_e1267 * 0.18)));
-        vec3 _e1273 = cc;
-        _fs2p_location0 = (vec4(_e1273, 1.0) * i.opacity);
+        vec4 _e1269 = _group_0_binding_0_fs.sun_color;
+        cc = (mix(lo, hi, ((smoothstep(0.05, 0.95, soft) * mix(0.62, 1.0, i.color.w)) + (rim_1 * 0.22))) * mix(vec3(1.0), (normalize((_e1269.xyz + vec3(0.6))) * 1.73), 0.3));
+        vec3 _e1281 = cc;
+        float _e1285 = _group_0_binding_0_fs.fall.x;
+        cc = (_e1281 * (1.0 - (_e1285 * 0.18)));
+        vec3 _e1291 = cc;
+        _fs2p_location0 = (vec4(_e1291, 1.0) * i.opacity);
         return;
     }
     if ((i.cut.x > 0.0)) {
@@ -7147,43 +7162,43 @@ void main() {
     } else {
         local_37 = false;
     }
-    bool _e1286 = local_37;
-    if (_e1286) {
-        float _e1292 = _group_0_binding_0_fs.viewport.z;
-        float fade_1 = (i.cut.x * smoothstep((_e1292 * 0.45), 0.0, i.cut.y));
-        vec3 _e1300 = base;
-        base = mix(_e1300, vec3(0.74, 0.6, 0.45), (fade_1 * 0.65));
-        vec3 _e1308 = glow;
-        glow = (_e1308 * (1.0 - fade_1));
-        float _e1312 = gloss;
-        gloss = (_e1312 * (1.0 - fade_1));
+    bool _e1304 = local_37;
+    if (_e1304) {
+        float _e1310 = _group_0_binding_0_fs.viewport.z;
+        float fade_1 = (i.cut.x * smoothstep((_e1310 * 0.45), 0.0, i.cut.y));
+        vec3 _e1318 = base;
+        base = mix(_e1318, vec3(0.74, 0.6, 0.45), (fade_1 * 0.65));
+        vec3 _e1326 = glow;
+        glow = (_e1326 * (1.0 - fade_1));
+        float _e1330 = gloss;
+        gloss = (_e1330 * (1.0 - fade_1));
     }
-    vec3 _e1316 = n;
-    n = normalize((_e1316 + (vec3((_e70.zw - vec2(0.5)), ((_e70.x - 0.5) * 0.5)) * 0.2)));
-    vec3 _e1331 = base;
-    base = (_e1331 * (0.95 + (_e70.y * 0.1)));
+    vec3 _e1334 = n;
+    n = normalize((_e1334 + (vec3((_e70.zw - vec2(0.5)), ((_e70.x - 0.5) * 0.5)) * 0.2)));
+    vec3 _e1349 = base;
+    base = (_e1349 * (0.95 + (_e70.y * 0.1)));
     if ((i.material == 7u)) {
-        vec3 _e1341 = glow;
-        vec3 _e1342 = base;
-        glow = (_e1341 + (_e1342 * ((night * 1.5) + 0.12)));
+        vec3 _e1359 = glow;
+        vec3 _e1360 = base;
+        glow = (_e1359 + (_e1360 * ((night * 1.5) + 0.12)));
     }
-    float _e1352 = _group_0_binding_0_fs.env.w;
-    float _e1354 = n.z;
-    float snow = ((_e1352 * smoothstep(0.35, 0.75, (_e1354 + ((_e70.x - 0.5) * 0.5)))) * step(0.0, i.seed));
-    vec3 _e1369 = base;
-    base = mix(_e1369, vec3(0.9, 0.93, 0.97), snow);
-    vec3 _e1375 = base;
-    float _e1379 = _group_0_binding_0_fs.env.z;
-    base = (_e1375 * (1.0 - (_e1379 * 0.22)));
-    float _e1385 = gloss;
-    float _e1389 = _group_0_binding_0_fs.env.z;
-    gloss = (_e1385 + (_e1389 * 0.35));
+    float _e1370 = _group_0_binding_0_fs.env.w;
+    float _e1372 = n.z;
+    float snow = ((_e1370 * smoothstep(0.35, 0.75, (_e1372 + ((_e70.x - 0.5) * 0.5)))) * step(0.0, i.seed));
+    vec3 _e1387 = base;
+    base = mix(_e1387, vec3(0.9, 0.93, 0.97), snow);
     vec3 _e1393 = base;
-    base = mix(_e1393, (i.mark.xyz * i.mark.xyz), (i.mark.w * 0.62));
-    vec3 _e1404 = glow;
-    glow = (_e1404 + (((i.mark.xyz * i.mark.xyz) * i.mark.w) * 0.16));
-    vec3 _e1416 = n;
-    float nl = dot(_e1416, l_2);
+    float _e1397 = _group_0_binding_0_fs.env.z;
+    base = (_e1393 * (1.0 - (_e1397 * 0.22)));
+    float _e1403 = gloss;
+    float _e1407 = _group_0_binding_0_fs.env.z;
+    gloss = (_e1403 + (_e1407 * 0.35));
+    vec3 _e1411 = base;
+    base = mix(_e1411, (i.mark.xyz * i.mark.xyz), (i.mark.w * 0.62));
+    vec3 _e1422 = glow;
+    glow = (_e1422 + (((i.mark.xyz * i.mark.xyz) * i.mark.w) * 0.16));
+    vec3 _e1434 = n;
+    float nl = dot(_e1434, l_2);
     if (!((i.seed < 0.0))) {
         local_38 = (i.seed >= 1000.0);
     } else {
@@ -7195,98 +7210,98 @@ void main() {
     } else {
         local_39 = false;
     }
-    bool _e1437 = local_39;
-    if (_e1437) {
-        vec3 _e1439 = n;
-        float _e1443 = shadow_narrow((i.world + (_e1439 * 2.4)));
-        float _e1447 = _group_0_binding_0_fs.signs.w;
-        sh = mix(_e1443, 0.6, _e1447);
+    bool _e1455 = local_39;
+    if (_e1455) {
+        vec3 _e1457 = n;
+        float _e1461 = shadow_narrow((i.world + (_e1457 * 2.4)));
+        float _e1465 = _group_0_binding_0_fs.signs.w;
+        sh = mix(_e1461, 0.6, _e1465);
     }
-    float _e1450 = sh;
-    float _e1453 = cloud_shade(i.world.xy);
-    float _e1454 = local_sun;
-    sh = (_e1450 * (_e1453 * _e1454));
+    float _e1468 = sh;
+    float _e1471 = cloud_shade(i.world.xy);
+    float _e1472 = local_sun;
+    sh = (_e1468 * (_e1471 * _e1472));
     float wrap = clamp(((nl + 0.3) / 1.3), 0.0, 1.0);
-    float _e1465 = sh;
-    float key = ((wrap * wrap) * mix(0.3, 1.0, _e1465));
-    float _e1475 = sh;
-    float term = ((exp(((-(nl) * nl) * 14.0)) * _e1475) * 0.22);
-    vec3 _e1481 = n;
-    vec4 _e1486 = occlusion((i.world.xy + (_e1481.xy * 7.0)));
-    float crowd = (1.0 - ((pinned ? 0.15 : 0.62) * smoothstep(-4.0, 34.0, (_e1486.w - i.world.z))));
-    float _e1501 = local_ao;
-    float ao = ((baked * crowd) * _e1501);
-    vec4 _e1505 = _group_0_binding_0_fs.bounce_color;
-    vec4 _e1509 = _group_0_binding_0_fs.sky_color;
-    float _e1512 = n.z;
-    vec3 sky = mix(_e1505.xyz, _e1509.xyz, ((_e1512 * 0.5) + 0.5));
-    vec3 bounce = (((_e1486.xyz * (1.0 - (baked * 0.4))) * 0.5) * ((i.material == 9u) ? (1.0 - night) : 1.0));
-    vec3 _e1534 = base;
-    vec4 _e1537 = _group_0_binding_0_fs.sun_color;
-    c = (_e1534 * ((_e1537.xyz * (vec3(key) + (term * vec3(1.0, 0.45, 0.25)))) + ((sky + (bounce * sky)) * ao)));
+    float _e1483 = sh;
+    float key = ((wrap * wrap) * mix(0.3, 1.0, _e1483));
+    float _e1493 = sh;
+    float term = ((exp(((-(nl) * nl) * 14.0)) * _e1493) * 0.22);
+    vec3 _e1499 = n;
+    vec4 _e1504 = occlusion((i.world.xy + (_e1499.xy * 7.0)));
+    float crowd = (1.0 - ((pinned ? 0.15 : 0.62) * smoothstep(-4.0, 34.0, (_e1504.w - i.world.z))));
+    float _e1519 = local_ao;
+    float ao = ((baked * crowd) * _e1519);
+    vec4 _e1523 = _group_0_binding_0_fs.bounce_color;
+    vec4 _e1527 = _group_0_binding_0_fs.sky_color;
+    float _e1530 = n.z;
+    vec3 sky = mix(_e1523.xyz, _e1527.xyz, ((_e1530 * 0.5) + 0.5));
+    vec3 bounce = (((_e1504.xyz * (1.0 - (baked * 0.4))) * 0.5) * ((i.material == 9u) ? (1.0 - night) : 1.0));
+    vec3 _e1552 = base;
+    vec4 _e1555 = _group_0_binding_0_fs.sun_color;
+    c = (_e1552 * ((_e1555.xyz * (vec3(key) + (term * vec3(1.0, 0.45, 0.25)))) + ((sky + (bounce * sky)) * ao)));
     vec3 hv = normalize((l_2 + v_13));
-    vec3 _e1555 = c;
-    vec4 _e1558 = _group_0_binding_0_fs.sun_color;
-    vec3 _e1560 = n;
-    float _e1567 = gloss;
-    float _e1569 = sh;
-    c = (_e1555 + (((_e1558.xyz * pow(max(dot(_e1560, hv), 0.0), 22.0)) * _e1567) * _e1569));
-    vec3 _e1572 = n;
-    float fres = pow((1.0 - max(dot(_e1572, v_13), 0.0)), 3.5);
-    vec3 _e1580 = c;
-    vec4 _e1583 = _group_0_binding_0_fs.sky_color;
-    c = (_e1580 + (((_e1583.xyz * fres) * 0.16) * ao));
+    vec3 _e1573 = c;
+    vec4 _e1576 = _group_0_binding_0_fs.sun_color;
+    vec3 _e1578 = n;
+    float _e1585 = gloss;
+    float _e1587 = sh;
+    c = (_e1573 + (((_e1576.xyz * pow(max(dot(_e1578, hv), 0.0), 22.0)) * _e1585) * _e1587));
+    vec3 _e1590 = n;
+    float fres = pow((1.0 - max(dot(_e1590, v_13), 0.0)), 3.5);
+    vec3 _e1598 = c;
+    vec4 _e1601 = _group_0_binding_0_fs.sky_color;
+    c = (_e1598 + (((_e1601.xyz * fres) * 0.16) * ao));
     bool leafy = (i.material == 9u);
     if ((night > 0.0)) {
         local_40 = !(pinned);
     } else {
         local_40 = false;
     }
-    bool _e1599 = local_40;
-    if (_e1599) {
+    bool _e1617 = local_40;
+    if (_e1617) {
         local_41 = !(leafy);
     } else {
         local_41 = false;
     }
-    bool _e1604 = local_41;
-    if (_e1604) {
-        vec3 _e1605 = c;
-        vec3 _e1606 = base;
-        vec4 _e1609 = _group_0_binding_0_fs.street;
-        float _e1621 = _group_0_binding_0_fs.params.w;
-        float _e1629 = n.z;
-        c = (_e1605 + ((((_e1606 * _e1609.xyz) * night) * exp((-(max(i.world.z, 0.0)) / mix(24.0, 46.0, _e1621)))) * (1.0 - (0.7 * abs(_e1629)))));
+    bool _e1622 = local_41;
+    if (_e1622) {
+        vec3 _e1623 = c;
+        vec3 _e1624 = base;
+        vec4 _e1627 = _group_0_binding_0_fs.street;
+        float _e1639 = _group_0_binding_0_fs.params.w;
+        float _e1647 = n.z;
+        c = (_e1623 + ((((_e1624 * _e1627.xyz) * night) * exp((-(max(i.world.z, 0.0)) / mix(24.0, 46.0, _e1639)))) * (1.0 - (0.7 * abs(_e1647)))));
     }
-    vec3 _e1637 = c;
-    vec4 _e1640 = _group_0_binding_0_fs.sun_color;
-    float _e1646 = _group_0_binding_0_fs.far.w;
-    c = (_e1637 + (((((_e1640.xyz * fres) * _e1646) * night) * baked) * (leafy ? 0.25 : 1.0)));
+    vec3 _e1655 = c;
+    vec4 _e1658 = _group_0_binding_0_fs.sun_color;
+    float _e1664 = _group_0_binding_0_fs.far.w;
+    c = (_e1655 + (((((_e1658.xyz * fres) * _e1664) * night) * baked) * (leafy ? 0.25 : 1.0)));
     if (pinned) {
-        vec3 _e1655 = c;
-        vec3 _e1656 = base;
-        float _e1660 = _group_0_binding_0_fs.signs.x;
-        c = (_e1655 + ((_e1656 * _e1660) * night));
+        vec3 _e1673 = c;
+        vec3 _e1674 = base;
+        float _e1678 = _group_0_binding_0_fs.signs.x;
+        c = (_e1673 + ((_e1674 * _e1678) * night));
     }
-    vec3 _e1664 = c;
-    vec3 _e1665 = glow;
-    c = (_e1664 + _e1665);
-    vec3 _e1667 = c;
-    vec3 _e1668 = c;
-    vec3 _e1675 = c;
-    c = ((_e1667 * (vec3(1.0) + (_e1668 * 0.1))) / (vec3(1.0) + (_e1675 * 0.42)));
     vec3 _e1682 = c;
-    c = (pow(max(_e1682, vec3(0.0)), vec3(0.45454547)) * 1.06);
-    vec3 _e1691 = c;
-    vec3 _e1698 = c;
-    float _e1702 = _group_0_binding_0_fs.near.w;
-    c = max(mix(vec3(dot(_e1691, vec3(0.3, 0.59, 0.11))), _e1698, _e1702), vec3(0.0));
-    vec3 _e1707 = c;
-    float grey = dot(_e1707, vec3(0.3, 0.59, 0.11));
-    vec3 _e1713 = c;
-    float _e1728 = _group_0_binding_0_fs.sky.w;
-    c = mix(_e1713, (vec3(grey) * mix(vec3(0.92, 0.93, 0.98), vec3(0.75, 0.8, 0.95), night)), ((_e1728 * 0.55) * (1.0 - min(1.0, (i.mark.w * 4.0)))));
-    vec3 _e1741 = c;
-    _fs2p_location0 = (vec4(_e1741, 1.0) * i.opacity);
+    vec3 _e1683 = glow;
+    c = (_e1682 + _e1683);
+    vec3 _e1685 = c;
+    vec3 _e1686 = c;
+    vec3 _e1693 = c;
+    c = ((_e1685 * (vec3(1.0) + (_e1686 * 0.1))) / (vec3(1.0) + (_e1693 * 0.42)));
+    vec3 _e1700 = c;
+    c = (pow(max(_e1700, vec3(0.0)), vec3(0.45454547)) * 1.06);
+    vec3 _e1709 = c;
+    vec3 _e1716 = c;
+    float _e1720 = _group_0_binding_0_fs.near.w;
+    c = max(mix(vec3(dot(_e1709, vec3(0.3, 0.59, 0.11))), _e1716, _e1720), vec3(0.0));
+    vec3 _e1725 = c;
+    float grey = dot(_e1725, vec3(0.3, 0.59, 0.11));
+    vec3 _e1731 = c;
+    float _e1746 = _group_0_binding_0_fs.sky.w;
+    c = mix(_e1731, (vec3(grey) * mix(vec3(0.92, 0.93, 0.98), vec3(0.75, 0.8, 0.95), night)), ((_e1746 * 0.55) * (1.0 - min(1.0, (i.mark.w * 4.0)))));
+    vec3 _e1759 = c;
+    _fs2p_location0 = (vec4(_e1759, 1.0) * i.opacity);
     return;
 }
 
@@ -9338,6 +9353,7 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
     float shade = 0.0;
     float corner = 0.0;
     vec3 boards = vec3(0.0);
+    float lamp = 0.0;
     o_3.n = vec3(0.0, 0.0, 1.0);
     o_3.sun = 1.0;
     o_3.ao = 1.0;
@@ -9423,20 +9439,26 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
     if ((_e301 > 0.86)) {
         boards = vec3(0.42, 0.47, 0.44);
     }
-    bool _e308 = office;
-    if (_e308) {
+    float _e311 = _group_0_binding_0_vs.lamp_a.w;
+    float awake = (1.0 - (_e311 * 0.55));
+    lamp = (step(awake, fract((_e219 * 29.0))) * mix(1.0, 0.5, smoothstep(0.5, 3.6, length(q_4))));
+    bool _e329 = office;
+    if (_e329) {
         boards = mix(vec3(0.4, 0.25, 0.155), vec3(0.34, 0.235, 0.165), k2_1);
         vec2 pitch_1 = vec2(7.6, 5.4);
         vec2 u_4 = (turn ? q_4.yx : q_4);
         vec2 g_1 = floor((u_4 / pitch_1));
-        float _e327 = hash((g_1 + vec2(seed_3)));
-        bool rug = (_e327 > 0.72);
+        float _e348 = hash((g_1 + vec2(seed_3)));
+        bool rug = (_e348 > 0.72);
         vec2 d_3 = (abs((u_4 - ((g_1 + vec2(0.5)) * pitch_1))) - (rug ? vec2(2.2, 1.5) : vec2(2.5, 0.95)));
-        float _e352 = corner;
-        float there = (((smoothstep(px_1, -(px_1), max(d_3.x, d_3.y)) * step(0.32, _e327)) * step(0.8, _e352)) * mix(0.35, 0.9, smoothstep(0.35, 0.12, px_1)));
-        vec3 wood = mix(vec3(0.74, 0.55, 0.36), vec3(0.6, 0.4, 0.24), step(0.52, _e327));
-        vec3 _e374 = boards;
-        boards = mix(_e374, (rug ? mix(vec3(0.44, 0.13, 0.09), vec3(0.17, 0.26, 0.29), step(0.86, _e327)) : wood), there);
+        float _e368 = _group_0_binding_0_vs.lamp_a.w;
+        float _e377 = corner;
+        lamp = ((step((1.0 - (_e368 * 0.32)), fract((_e219 * 29.0))) * mix(0.3, 0.75, smoothstep(0.0, 7.0, _e377))) * (0.8 + ((0.2 * sin(((u_4.x * 0.21) + seed_3))) * cos(((u_4.y * 0.27) + (seed_3 * 1.7))))));
+        float _e411 = corner;
+        float there = (((smoothstep(px_1, -(px_1), max(d_3.x, d_3.y)) * step(0.32, _e348)) * step(0.8, _e411)) * mix(0.35, 0.9, smoothstep(0.35, 0.12, px_1)));
+        vec3 wood = mix(vec3(0.74, 0.55, 0.36), vec3(0.6, 0.4, 0.24), step(0.52, _e348));
+        vec3 _e433 = boards;
+        boards = mix(_e433, (rug ? mix(vec3(0.44, 0.13, 0.09), vec3(0.17, 0.26, 0.29), step(0.86, _e348)) : wood), there);
         float within = max((abs(at_2.x) - shaft.x), (abs(at_2.y) - shaft.y));
         float behind = max((abs(q_4.x) - shaft.x), (abs(q_4.y) - shaft.y));
         float wall_2 = smoothstep(px_1, -(px_1), behind);
@@ -9446,50 +9468,50 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
                 n_3 = vec3(sign(at_2.x), 0.0, 0.0);
             }
         }
-        float _e429 = side;
-        side = max(_e429, wall_2);
-        float _e431 = corner;
-        corner = min(_e431, behind);
-        float _e433 = shade;
-        shade = max(_e433, smoothstep((0.05 + px_1), (-0.05 - px_1), max((abs(thrown_1.x) - shaft.x), (abs(thrown_1.y) - shaft.y))));
+        float _e488 = side;
+        side = max(_e488, wall_2);
+        float _e490 = corner;
+        corner = min(_e490, behind);
+        float _e492 = shade;
+        shade = max(_e492, smoothstep((0.05 + px_1), (-0.05 - px_1), max((abs(thrown_1.x) - shaft.x), (abs(thrown_1.y) - shaft.y))));
         vec2 w_3 = (turn ? at_2.yx : at_2);
         float lifts = max(1.0, floor(((core.x * 2.0) / 2.6)));
         float c_6 = ((((w_3.x / core.x) * 0.5) + 0.5) * lifts);
         float hole = max(((((abs((fract(c_6) - 0.5)) * core.x) * 2.0) / lifts) - 0.95), (abs((abs(w_3.y) - (core.y * 0.5))) - min(0.95, ((core.y * 0.5) - 0.3))));
         float solid = smoothstep(px_1, -(px_1), within);
-        float _e496 = open;
-        open = (_e496 * (1.0 - solid));
+        float _e555 = open;
+        open = (_e555 * (1.0 - solid));
         o_3.base = mix(mix(clay, vec3(0.8, 0.7, 0.56), (solid * 0.5)), vec3(0.1, 0.08, 0.08), ((solid * smoothstep(px_1, -(px_1), hole)) * 0.85));
     } else {
         float rug_1 = (step(0.72, fract((_e219 * 7.0))) * step(1.7, min(hs_1.x, hs_1.y)));
-        vec3 _e529 = boards;
-        boards = mix(_e529, mix(vec3(0.6, 0.24, 0.17), vec3(0.24, 0.36, 0.42), step(0.5, k2_1)), ((0.7 * rug_1) * smoothstep(px_1, -(px_1), max((abs(q_4.x) - (hs_1.x * 0.6)), (abs(q_4.y) - (hs_1.y * 0.55))))));
+        vec3 _e588 = boards;
+        boards = mix(_e588, mix(vec3(0.6, 0.24, 0.17), vec3(0.24, 0.36, 0.42), step(0.5, k2_1)), ((0.7 * rug_1) * smoothstep(px_1, -(px_1), max((abs(q_4.x) - (hs_1.x * 0.6)), (abs(q_4.y) - (hs_1.y * 0.55))))));
     }
-    vec3 _e562 = o_3.base;
-    vec3 _e563 = boards;
-    float _e570 = side;
-    float _e572 = open;
-    o_3.base = mix(_e562, mix(_e563, mix(clay, vec3(0.85, 0.74, 0.6), 0.5), _e570), _e572);
-    vec3 _e576 = o_3.n;
-    vec3 _e577 = n_3;
-    float _e578 = side;
-    float _e579 = open;
-    o_3.n = mix(_e576, _e577, (_e578 * _e579));
-    float _e583 = shade;
-    float _e586 = side;
-    float _e589 = open;
-    o_3.sun = mix(1.0, mix((1.0 - _e583), 0.75, _e586), _e589);
-    float _e593 = corner;
-    float _e600 = side;
-    float _e603 = open;
-    o_3.ao = mix(1.0, mix(mix(0.6, 0.95, smoothstep(0.0, 1.2, _e593)), 0.8, _e600), _e603);
-    float _e607 = open;
-    float _e611 = _group_0_binding_0_vs.lamp_a.w;
-    float _e621 = corner;
+    vec3 _e621 = o_3.base;
+    vec3 _e622 = boards;
     float _e629 = side;
-    o_3.glow = ((_e607 * step((1.0 - (_e611 * 0.55)), fract((_e219 * 29.0)))) * mix((0.55 + (0.45 * smoothstep(0.0, 2.0, _e621))), 0.6, _e629));
-    Roof _e633 = o_3;
-    return _e633;
+    float _e631 = open;
+    o_3.base = mix(_e621, mix(_e622, mix(clay, vec3(0.85, 0.74, 0.6), 0.5), _e629), _e631);
+    vec3 _e635 = o_3.n;
+    vec3 _e636 = n_3;
+    float _e637 = side;
+    float _e638 = open;
+    o_3.n = mix(_e635, _e636, (_e637 * _e638));
+    float _e642 = shade;
+    float _e645 = side;
+    float _e648 = open;
+    o_3.sun = mix(1.0, mix((1.0 - _e642), 0.75, _e645), _e648);
+    float _e652 = corner;
+    float _e659 = side;
+    float _e662 = open;
+    o_3.ao = mix(1.0, mix(mix(0.6, 0.95, smoothstep(0.0, 1.2, _e652)), 0.8, _e659), _e662);
+    float _e666 = open;
+    float _e667 = lamp;
+    float _e669 = corner;
+    float _e677 = side;
+    o_3.glow = ((_e666 * _e667) * mix((0.6 + (0.4 * smoothstep(0.0, 1.6, _e669))), 0.8, _e677));
+    Roof _e681 = o_3;
+    return _e681;
 }
 
 void main() {
@@ -10295,6 +10317,7 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
     float shade = 0.0;
     float corner = 0.0;
     vec3 boards = vec3(0.0);
+    float lamp = 0.0;
     o_3.n = vec3(0.0, 0.0, 1.0);
     o_3.sun = 1.0;
     o_3.ao = 1.0;
@@ -10380,20 +10403,26 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
     if ((_e301 > 0.86)) {
         boards = vec3(0.42, 0.47, 0.44);
     }
-    bool _e308 = office;
-    if (_e308) {
+    float _e311 = _group_0_binding_0_fs.lamp_a.w;
+    float awake = (1.0 - (_e311 * 0.55));
+    lamp = (step(awake, fract((_e219 * 29.0))) * mix(1.0, 0.5, smoothstep(0.5, 3.6, length(q_2))));
+    bool _e329 = office;
+    if (_e329) {
         boards = mix(vec3(0.4, 0.25, 0.155), vec3(0.34, 0.235, 0.165), k2_1);
         vec2 pitch_1 = vec2(7.6, 5.4);
         vec2 u_1 = (turn ? q_2.yx : q_2);
         vec2 g_1 = floor((u_1 / pitch_1));
-        float _e327 = hash((g_1 + vec2(seed_3)));
-        bool rug = (_e327 > 0.72);
+        float _e348 = hash((g_1 + vec2(seed_3)));
+        bool rug = (_e348 > 0.72);
         vec2 d_2 = (abs((u_1 - ((g_1 + vec2(0.5)) * pitch_1))) - (rug ? vec2(2.2, 1.5) : vec2(2.5, 0.95)));
-        float _e352 = corner;
-        float there = (((smoothstep(px_1, -(px_1), max(d_2.x, d_2.y)) * step(0.32, _e327)) * step(0.8, _e352)) * mix(0.35, 0.9, smoothstep(0.35, 0.12, px_1)));
-        vec3 wood = mix(vec3(0.74, 0.55, 0.36), vec3(0.6, 0.4, 0.24), step(0.52, _e327));
-        vec3 _e374 = boards;
-        boards = mix(_e374, (rug ? mix(vec3(0.44, 0.13, 0.09), vec3(0.17, 0.26, 0.29), step(0.86, _e327)) : wood), there);
+        float _e368 = _group_0_binding_0_fs.lamp_a.w;
+        float _e377 = corner;
+        lamp = ((step((1.0 - (_e368 * 0.32)), fract((_e219 * 29.0))) * mix(0.3, 0.75, smoothstep(0.0, 7.0, _e377))) * (0.8 + ((0.2 * sin(((u_1.x * 0.21) + seed_3))) * cos(((u_1.y * 0.27) + (seed_3 * 1.7))))));
+        float _e411 = corner;
+        float there = (((smoothstep(px_1, -(px_1), max(d_2.x, d_2.y)) * step(0.32, _e348)) * step(0.8, _e411)) * mix(0.35, 0.9, smoothstep(0.35, 0.12, px_1)));
+        vec3 wood = mix(vec3(0.74, 0.55, 0.36), vec3(0.6, 0.4, 0.24), step(0.52, _e348));
+        vec3 _e433 = boards;
+        boards = mix(_e433, (rug ? mix(vec3(0.44, 0.13, 0.09), vec3(0.17, 0.26, 0.29), step(0.86, _e348)) : wood), there);
         float within = max((abs(at_2.x) - shaft.x), (abs(at_2.y) - shaft.y));
         float behind = max((abs(q_2.x) - shaft.x), (abs(q_2.y) - shaft.y));
         float wall_2 = smoothstep(px_1, -(px_1), behind);
@@ -10403,50 +10432,50 @@ Roof rooms(vec2 p_11, vec2 ext_1, float px_1, vec3 v_12, vec3 l_1, float seed_3,
                 n_3 = vec3(sign(at_2.x), 0.0, 0.0);
             }
         }
-        float _e429 = side;
-        side = max(_e429, wall_2);
-        float _e431 = corner;
-        corner = min(_e431, behind);
-        float _e433 = shade;
-        shade = max(_e433, smoothstep((0.05 + px_1), (-0.05 - px_1), max((abs(thrown_1.x) - shaft.x), (abs(thrown_1.y) - shaft.y))));
+        float _e488 = side;
+        side = max(_e488, wall_2);
+        float _e490 = corner;
+        corner = min(_e490, behind);
+        float _e492 = shade;
+        shade = max(_e492, smoothstep((0.05 + px_1), (-0.05 - px_1), max((abs(thrown_1.x) - shaft.x), (abs(thrown_1.y) - shaft.y))));
         vec2 w_2 = (turn ? at_2.yx : at_2);
         float lifts = max(1.0, floor(((core.x * 2.0) / 2.6)));
         float c_5 = ((((w_2.x / core.x) * 0.5) + 0.5) * lifts);
         float hole = max(((((abs((fract(c_5) - 0.5)) * core.x) * 2.0) / lifts) - 0.95), (abs((abs(w_2.y) - (core.y * 0.5))) - min(0.95, ((core.y * 0.5) - 0.3))));
         float solid = smoothstep(px_1, -(px_1), within);
-        float _e496 = open;
-        open = (_e496 * (1.0 - solid));
+        float _e555 = open;
+        open = (_e555 * (1.0 - solid));
         o_3.base = mix(mix(clay, vec3(0.8, 0.7, 0.56), (solid * 0.5)), vec3(0.1, 0.08, 0.08), ((solid * smoothstep(px_1, -(px_1), hole)) * 0.85));
     } else {
         float rug_1 = (step(0.72, fract((_e219 * 7.0))) * step(1.7, min(hs_1.x, hs_1.y)));
-        vec3 _e529 = boards;
-        boards = mix(_e529, mix(vec3(0.6, 0.24, 0.17), vec3(0.24, 0.36, 0.42), step(0.5, k2_1)), ((0.7 * rug_1) * smoothstep(px_1, -(px_1), max((abs(q_2.x) - (hs_1.x * 0.6)), (abs(q_2.y) - (hs_1.y * 0.55))))));
+        vec3 _e588 = boards;
+        boards = mix(_e588, mix(vec3(0.6, 0.24, 0.17), vec3(0.24, 0.36, 0.42), step(0.5, k2_1)), ((0.7 * rug_1) * smoothstep(px_1, -(px_1), max((abs(q_2.x) - (hs_1.x * 0.6)), (abs(q_2.y) - (hs_1.y * 0.55))))));
     }
-    vec3 _e562 = o_3.base;
-    vec3 _e563 = boards;
-    float _e570 = side;
-    float _e572 = open;
-    o_3.base = mix(_e562, mix(_e563, mix(clay, vec3(0.85, 0.74, 0.6), 0.5), _e570), _e572);
-    vec3 _e576 = o_3.n;
-    vec3 _e577 = n_3;
-    float _e578 = side;
-    float _e579 = open;
-    o_3.n = mix(_e576, _e577, (_e578 * _e579));
-    float _e583 = shade;
-    float _e586 = side;
-    float _e589 = open;
-    o_3.sun = mix(1.0, mix((1.0 - _e583), 0.75, _e586), _e589);
-    float _e593 = corner;
-    float _e600 = side;
-    float _e603 = open;
-    o_3.ao = mix(1.0, mix(mix(0.6, 0.95, smoothstep(0.0, 1.2, _e593)), 0.8, _e600), _e603);
-    float _e607 = open;
-    float _e611 = _group_0_binding_0_fs.lamp_a.w;
-    float _e621 = corner;
+    vec3 _e621 = o_3.base;
+    vec3 _e622 = boards;
     float _e629 = side;
-    o_3.glow = ((_e607 * step((1.0 - (_e611 * 0.55)), fract((_e219 * 29.0)))) * mix((0.55 + (0.45 * smoothstep(0.0, 2.0, _e621))), 0.6, _e629));
-    Roof _e633 = o_3;
-    return _e633;
+    float _e631 = open;
+    o_3.base = mix(_e621, mix(_e622, mix(clay, vec3(0.85, 0.74, 0.6), 0.5), _e629), _e631);
+    vec3 _e635 = o_3.n;
+    vec3 _e636 = n_3;
+    float _e637 = side;
+    float _e638 = open;
+    o_3.n = mix(_e635, _e636, (_e637 * _e638));
+    float _e642 = shade;
+    float _e645 = side;
+    float _e648 = open;
+    o_3.sun = mix(1.0, mix((1.0 - _e642), 0.75, _e645), _e648);
+    float _e652 = corner;
+    float _e659 = side;
+    float _e662 = open;
+    o_3.ao = mix(1.0, mix(mix(0.6, 0.95, smoothstep(0.0, 1.2, _e652)), 0.8, _e659), _e662);
+    float _e666 = open;
+    float _e667 = lamp;
+    float _e669 = corner;
+    float _e677 = side;
+    o_3.glow = ((_e666 * _e667) * mix((0.6 + (0.4 * smoothstep(0.0, 1.6, _e669))), 0.8, _e677));
+    Roof _e681 = o_3;
+    return _e681;
 }
 
 void main() {
@@ -10610,22 +10639,23 @@ void main() {
         n = vec3(((_e330.n.x * c_7) - (_e330.n.y * s_4)), ((_e330.n.x * s_4) + (_e330.n.y * c_7)), _e330.n.z);
         vec3 _e351 = glow;
         vec4 _e354 = _group_0_binding_0_fs.lamp_a;
-        float _e362 = _group_0_binding_0_fs.lamp_b.w;
-        glow = (_e351 + ((((_e354.xyz * _e330.glow) * night) * _e362) * 0.45));
+        vec4 _e358 = _group_0_binding_0_fs.lamp_b;
+        float _e380 = _group_0_binding_0_fs.lamp_b.w;
+        glow = (_e351 + (((((mix(_e354.xyz, _e358.xyz, 0.6) * ((_e330.base * 0.6) + vec3(dot(_e330.base, vec3(0.2, 0.3, 0.1))))) * _e330.glow) * night) * _e380) * 0.8));
     }
     if ((i.material >= 1u)) {
         local_23 = (i.material <= 4u);
     } else {
         local_23 = false;
     }
-    bool _e376 = local_23;
-    if (_e376) {
+    bool _e394 = local_23;
+    if (_e394) {
         local_24 = !(sliced);
     } else {
         local_24 = false;
     }
-    bool _e381 = local_24;
-    if (_e381) {
+    bool _e399 = local_24;
+    if (_e399) {
         bool curtain = (i.material == 4u);
         float storeys = -(i.kit.x);
         vec2 cell_1 = floor(i.uv);
@@ -10635,14 +10665,14 @@ void main() {
         } else {
             local_25 = false;
         }
-        bool _e402 = local_25;
-        if (_e402) {
+        bool _e420 = local_25;
+        if (_e420) {
             local_26 = (cell_1.y < 0.5);
         } else {
             local_26 = false;
         }
-        bool _e409 = local_26;
-        if (_e409) {
+        bool _e427 = local_26;
+        if (_e427) {
             local_27 = (i.material <= 2u);
         } else {
             local_27 = false;
@@ -10655,51 +10685,51 @@ void main() {
         float r_1 = (curtain ? 0.03 : 0.07);
         float px_3 = max(max(fw.x, fw.y), 0.0001);
         float sharp = (1.0 - smoothstep(0.35, 0.75, px_3));
-        float _e446 = hash((cell_1 + vec2((i.seed * 3.1))));
-        float h2_ = fract((_e446 * 91.7));
-        float h3_ = fract((_e446 * 37.3));
+        float _e464 = hash((cell_1 + vec2((i.seed * 3.1))));
+        float h2_ = fract((_e464 * 91.7));
+        float h3_ = fract((_e464 * 37.3));
         if (DETAIL) {
             local_28 = curtain;
         } else {
             local_28 = false;
         }
-        bool _e459 = local_28;
-        if (_e459) {
-            vec3 _e461 = n;
-            vec3 back = reflect(-(v_13), _e461);
-            vec4 _e480 = textureLod(_group_1_binding_4_fs, vec2((((i.uv * vec2(0.021, 0.027)) + (back.xy * 0.22)) + vec2((i.seed * 0.37)))), 1.0);
-            sheen = _e480.x;
+        bool _e477 = local_28;
+        if (_e477) {
+            vec3 _e479 = n;
+            vec3 back = reflect(-(v_13), _e479);
+            vec4 _e498 = textureLod(_group_1_binding_4_fs, vec2((((i.uv * vec2(0.021, 0.027)) + (back.xy * 0.22)) + vec2((i.seed * 0.37)))), 1.0);
+            sheen = _e498.x;
         }
         if (curtain) {
             float up = clamp((i.uv.y / max(storeys, 6.0)), 0.0, 1.0);
-            float _e506 = sheen;
-            glass = mix(vec3(0.1, 0.22, 0.3), vec3(0.42, 0.62, 0.72), clamp((((up * 0.55) + ((_e446 - 0.5) * 0.28)) + (smoothstep(0.4, 0.66, _e506) * 0.55)), 0.0, 1.0));
-            vec3 _e517 = glass;
-            vec3 _e518 = base;
-            glass = mix(_e517, _e518, 0.22);
+            float _e524 = sheen;
+            glass = mix(vec3(0.1, 0.22, 0.3), vec3(0.42, 0.62, 0.72), clamp((((up * 0.55) + ((_e464 - 0.5) * 0.28)) + (smoothstep(0.4, 0.66, _e524) * 0.55)), 0.0, 1.0));
+            vec3 _e535 = glass;
+            vec3 _e536 = base;
+            glass = mix(_e535, _e536, 0.22);
         } else {
-            float _e534 = sheen;
-            glass = mix(vec3(0.06, 0.1, 0.14), vec3(0.24, 0.36, 0.44), clamp((((q_3.y * 0.9) + 0.35) + ((_e534 - 0.5) * 1.2)), 0.0, 1.0));
+            float _e552 = sheen;
+            glass = mix(vec3(0.06, 0.1, 0.14), vec3(0.24, 0.36, 0.44), clamp((((q_3.y * 0.9) + 0.35) + ((_e552 - 0.5) * 1.2)), 0.0, 1.0));
         }
         if (!(curtain)) {
-            vec3 _e545 = glass;
-            glass = mix(_e545, vec3(0.95, 0.6, 0.2), (step(0.88, _e446) * 0.65));
+            vec3 _e563 = glass;
+            glass = mix(_e563, vec3(0.95, 0.6, 0.2), (step(0.88, _e464) * 0.65));
         }
         if ((night > 0.0)) {
-            float _e562 = hash(vec2(i.seed, 4.7));
-            float first = ((0.6 * _e562) + (0.15 * h2_));
+            float _e580 = hash(vec2(i.seed, 4.7));
+            float first = ((0.6 * _e580) + (0.15 * h2_));
             dusk = smoothstep(first, (first + 0.25), night);
         }
-        float _e574 = _group_0_binding_0_fs.lamp_a.w;
-        float _e582 = dusk;
-        float lit = (step((1.0 - (_e574 * (curtain ? 0.71 : 1.0))), _e446) * _e582);
+        float _e592 = _group_0_binding_0_fs.lamp_a.w;
+        float _e600 = dusk;
+        float lit = (step((1.0 - (_e592 * (curtain ? 0.71 : 1.0))), _e464) * _e600);
         float cover_1 = (curtain ? 0.7 : 0.3);
-        vec4 _e589 = _group_0_binding_0_fs.lamp_a;
-        vec4 _e593 = _group_0_binding_0_fs.lamp_b;
-        vec3 lamp = mix(_e589.xyz, _e593.xyz, fract((_e446 * 7.3)));
+        vec4 _e607 = _group_0_binding_0_fs.lamp_a;
+        vec4 _e611 = _group_0_binding_0_fs.lamp_b;
+        vec3 lamp_1 = mix(_e607.xyz, _e611.xyz, fract((_e464 * 7.3)));
         vec3 shell = base;
-        vec3 _e600 = glass;
-        vec3 average = mix(shell, _e600, cover_1);
+        vec3 _e618 = glass;
+        vec3 average = mix(shell, _e618, cover_1);
         if ((sharp > 0.0)) {
             wall = shell;
             float near_1 = (1.0 - smoothstep(0.02, 0.06, px_3));
@@ -10708,33 +10738,33 @@ void main() {
             } else {
                 local_29 = false;
             }
-            bool _e615 = local_29;
-            if (_e615) {
+            bool _e633 = local_29;
+            if (_e633) {
                 if (street) {
-                    vec3 _e616 = wall;
-                    wall = mix(_e616, vec3(0.8, 0.7, 0.55), 0.32);
+                    vec3 _e634 = wall;
+                    wall = mix(_e634, vec3(0.8, 0.7, 0.55), 0.32);
                 }
                 if ((storeys > 3.5)) {
                     local_30 = (cell_1.y < 1.5);
                 } else {
                     local_30 = false;
                 }
-                bool _e639 = local_30;
-                if (_e639) {
+                bool _e657 = local_30;
+                if (_e657) {
                     local_31 = (i.uv.y < 1.5);
                 } else {
                     local_31 = false;
                 }
-                bool _e647 = local_31;
-                if (_e647) {
+                bool _e665 = local_31;
+                if (_e665) {
                     local_32 = (i.uv.y > 0.5);
                 } else {
                     local_32 = false;
                 }
-                bool _e655 = local_32;
-                float ledge = (abs((fract((i.uv.y + 0.5)) - 0.5)) - (_e655 ? 0.05 : 0.022));
-                vec3 _e660 = wall;
-                wall = (_e660 * (1.0 + (smoothstep(px_3, -(px_3), ledge) * 0.1)));
+                bool _e673 = local_32;
+                float ledge = (abs((fract((i.uv.y + 0.5)) - 0.5)) - (_e673 ? 0.05 : 0.022));
+                vec3 _e678 = wall;
+                wall = (_e678 * (1.0 + (smoothstep(px_3, -(px_3), ledge) * 0.1)));
                 vec2 bpx = vec2((fw.x * 6.0), (fw.y * 9.0));
                 float show = (near_1 * (1.0 - smoothstep(0.18, 0.45, max(bpx.x, bpx.y))));
                 if ((show > 0.0)) {
@@ -10743,35 +10773,35 @@ void main() {
                     float shove = (brick.x + ((0.5 * fract((course * 0.5))) * 2.0));
                     vec2 bond = vec2(fract(shove), fract(brick.y));
                     float joint = max(smoothstep((0.03 + bpx.x), 0.03, min(bond.x, (1.0 - bond.x))), smoothstep((0.06 + bpx.y), 0.06, min(bond.y, (1.0 - bond.y))));
-                    vec3 _e727 = wall;
-                    float _e730 = hash(vec2(floor(shove), course));
-                    wall = (_e727 * (1.0 + (show * ((0.1 * (_e730 - 0.5)) - (0.13 * joint)))));
+                    vec3 _e745 = wall;
+                    float _e748 = hash(vec2(floor(shove), course));
+                    wall = (_e745 * (1.0 + (show * ((0.1 * (_e748 - 0.5)) - (0.13 * joint)))));
                 }
             }
-            vec2 _e742 = half_size;
-            float _e743 = pane(q_3, _e742, r_1);
-            float inside_1 = smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e743);
+            vec2 _e760 = half_size;
+            float _e761 = pane(q_3, _e760, r_1);
+            float inside_1 = smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e761);
             if (!(curtain)) {
-                float trim = (smoothstep((px_3 * 0.6), (-(px_3) * 0.6), (_e743 - 0.07)) - inside_1);
-                vec3 _e760 = wall;
-                wall = mix(_e760, mix(shell, vec3(0.92, 0.86, 0.76), 0.6), (trim * 0.75));
+                float trim = (smoothstep((px_3 * 0.6), (-(px_3) * 0.6), (_e761 - 0.07)) - inside_1);
+                vec3 _e778 = wall;
+                wall = mix(_e778, mix(shell, vec3(0.92, 0.86, 0.76), 0.6), (trim * 0.75));
                 if (DETAIL) {
-                    float _e775 = half_size.y;
-                    local_33 = (q_3.y < (0.05 - _e775));
+                    float _e793 = half_size.y;
+                    local_33 = (q_3.y < (0.05 - _e793));
                 } else {
                     local_33 = false;
                 }
-                bool _e780 = local_33;
-                if (_e780) {
-                    float _e782 = half_size.y;
-                    float _e789 = half_size.x;
-                    float _e795 = pane((q_3 + vec2(0.0, (_e782 + 0.055))), vec2((_e789 + 0.07), 0.035), 0.02);
-                    vec3 _e796 = wall;
-                    wall = mix(_e796, mix(shell, vec3(0.95, 0.88, 0.76), 0.7), smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e795));
+                bool _e798 = local_33;
+                if (_e798) {
+                    float _e800 = half_size.y;
+                    float _e807 = half_size.x;
+                    float _e813 = pane((q_3 + vec2(0.0, (_e800 + 0.055))), vec2((_e807 + 0.07), 0.035), 0.02);
+                    vec3 _e814 = wall;
+                    wall = mix(_e814, mix(shell, vec3(0.95, 0.88, 0.76), 0.7), smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e813));
                 }
             } else {
-                vec3 _e810 = base;
-                wall = mix(_e810, vec3(0.86, 0.88, 0.86), 0.35);
+                vec3 _e828 = base;
+                wall = mix(_e828, vec3(0.86, 0.88, 0.86), 0.35);
             }
             if ((inside_1 > 0.0)) {
                 vec3 side_4 = (vec3(-(i.normal.y), i.normal.x, 0.0) * inversesqrt(max(dot(i.normal.xy, i.normal.xy), 1e-6)));
@@ -10783,121 +10813,121 @@ void main() {
                 } else {
                     local_34 = false;
                 }
-                bool _e854 = local_34;
-                if (_e854) {
-                    vec3 _e855 = n;
-                    float ln = dot(l_2, _e855);
-                    vec2 _e857 = p;
-                    vec3 _e863 = n;
-                    p = (_e857 - (clamp((vec2(dot(v_13, side_4), (v_13.z * 0.8)) / vec2(max(dot(v_13, _e863), 0.22))), vec2(-1.5), vec2(1.5)) * sink));
-                    float _e876 = clear;
-                    vec2 _e882 = p;
-                    vec2 _e883 = half_size;
-                    float _e884 = pane(_e882, _e883, r_1);
-                    clear = (_e876 * smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e884));
-                    vec2 _e896 = p;
-                    vec2 _e908 = half_size;
-                    float _e909 = pane((_e896 + ((vec2(dot(l_2, side_4), (l_2.z * 0.8)) / vec2(max(ln, 0.25))) * sink)), _e908, r_1);
-                    sun = (smoothstep(((px_3 * 0.6) + 0.02), ((-(px_3) * 0.6) - 0.02), _e909) * step(0.0, ln));
+                bool _e872 = local_34;
+                if (_e872) {
+                    vec3 _e873 = n;
+                    float ln = dot(l_2, _e873);
+                    vec2 _e875 = p;
+                    vec3 _e881 = n;
+                    p = (_e875 - (clamp((vec2(dot(v_13, side_4), (v_13.z * 0.8)) / vec2(max(dot(v_13, _e881), 0.22))), vec2(-1.5), vec2(1.5)) * sink));
+                    float _e894 = clear;
+                    vec2 _e900 = p;
+                    vec2 _e901 = half_size;
+                    float _e902 = pane(_e900, _e901, r_1);
+                    clear = (_e894 * smoothstep((px_3 * 0.6), (-(px_3) * 0.6), _e902));
+                    vec2 _e914 = p;
+                    vec2 _e926 = half_size;
+                    float _e927 = pane((_e914 + ((vec2(dot(l_2, side_4), (l_2.z * 0.8)) / vec2(max(ln, 0.25))) * sink)), _e926, r_1);
+                    sun = (smoothstep(((px_3 * 0.6) + 0.02), ((-(px_3) * 0.6) - 0.02), _e927) * step(0.0, ln));
                 }
                 if (curtain) {
-                    vec3 _e914 = glass;
-                    vec3 _e915 = base;
-                    float _e920 = p.y;
-                    glass = mix(_e914, (_e915 * 0.42), (smoothstep(px_3, -(px_3), (abs((_e920 + 0.36)) - 0.05)) * 0.5));
-                    vec3 _e930 = glow;
-                    float _e932 = clear;
-                    float _e937 = _group_0_binding_0_fs.lamp_b.w;
-                    glow = (_e930 + (((((lamp * lit) * _e932) * _e937) * sharp) * (0.8 + (0.4 * h2_))));
+                    vec3 _e932 = glass;
+                    vec3 _e933 = base;
+                    float _e938 = p.y;
+                    glass = mix(_e932, (_e933 * 0.42), (smoothstep(px_3, -(px_3), (abs((_e938 + 0.36)) - 0.05)) * 0.5));
+                    vec3 _e948 = glow;
+                    float _e950 = clear;
+                    float _e955 = _group_0_binding_0_fs.lamp_b.w;
+                    glow = (_e948 + (((((lamp_1 * lit) * _e950) * _e955) * sharp) * (0.8 + (0.4 * h2_))));
                 } else {
                     if (DETAIL) {
-                        float _e951 = p.y;
-                        float _e953 = half_size.y;
-                        float _e959 = half_size.y;
-                        float blind = ((step(0.42, h2_) * smoothstep(-(px_3), px_3, (_e951 - (_e953 - (((0.08 + (0.5 * h3_)) * _e959) * 2.0))))) * (street ? 0.0 : 1.0));
-                        vec3 _e971 = glass;
-                        glass = mix(_e971, mix(vec3(0.78, 0.7, 0.58), vec3(0.62, 0.5, 0.42), step(0.7, h3_)), (blind * 0.72));
-                        float _e987 = p.y;
-                        float _e992 = p.x;
+                        float _e969 = p.y;
+                        float _e971 = half_size.y;
+                        float _e977 = half_size.y;
+                        float blind = ((step(0.42, h2_) * smoothstep(-(px_3), px_3, (_e969 - (_e971 - (((0.08 + (0.5 * h3_)) * _e977) * 2.0))))) * (street ? 0.0 : 1.0));
+                        vec3 _e989 = glass;
+                        glass = mix(_e989, mix(vec3(0.78, 0.7, 0.58), vec3(0.62, 0.5, 0.42), step(0.7, h3_)), (blind * 0.72));
+                        float _e1005 = p.y;
+                        float _e1010 = p.x;
                         if (!(street)) {
                             local_35 = (h3_ > 0.5);
                         } else {
                             local_35 = true;
                         }
-                        bool _e1000 = local_35;
-                        float bar = min(abs((_e987 - 0.01)), (_e1000 ? abs(_e992) : 10.0));
-                        vec3 _e1004 = glass;
-                        glass = mix(_e1004, vec3(0.7, 0.63, 0.53), ((smoothstep((px_3 * 0.6), (-(px_3) * 0.6), (bar - 0.014)) * 0.75) * (1.0 - smoothstep(0.05, 0.12, px_3))));
-                        vec3 _e1026 = glow;
-                        float _e1028 = clear;
-                        float _e1033 = _group_0_binding_0_fs.lamp_b.w;
-                        vec2 _e1041 = p;
-                        glow = (_e1026 + ((((((lamp * lit) * _e1028) * _e1033) * (1.0 - (0.35 * blind))) * sharp) * (0.85 + (0.7 * (0.5 - clamp((length((_e1041 - vec2(0.0, 0.12))) * 1.6), 0.0, 1.0))))));
+                        bool _e1018 = local_35;
+                        float bar = min(abs((_e1005 - 0.01)), (_e1018 ? abs(_e1010) : 10.0));
+                        vec3 _e1022 = glass;
+                        glass = mix(_e1022, vec3(0.7, 0.63, 0.53), ((smoothstep((px_3 * 0.6), (-(px_3) * 0.6), (bar - 0.014)) * 0.75) * (1.0 - smoothstep(0.05, 0.12, px_3))));
+                        vec3 _e1044 = glow;
+                        float _e1046 = clear;
+                        float _e1051 = _group_0_binding_0_fs.lamp_b.w;
+                        vec2 _e1059 = p;
+                        glow = (_e1044 + ((((((lamp_1 * lit) * _e1046) * _e1051) * (1.0 - (0.35 * blind))) * sharp) * (0.85 + (0.7 * (0.5 - clamp((length((_e1059 - vec2(0.0, 0.12))) * 1.6), 0.0, 1.0))))));
                     } else {
-                        vec3 _e1060 = glow;
-                        float _e1062 = clear;
-                        float _e1067 = _group_0_binding_0_fs.lamp_b.w;
-                        glow = (_e1060 + ((((lamp * lit) * _e1062) * _e1067) * sharp));
+                        vec3 _e1078 = glow;
+                        float _e1080 = clear;
+                        float _e1085 = _group_0_binding_0_fs.lamp_b.w;
+                        glow = (_e1078 + ((((lamp_1 * lit) * _e1080) * _e1085) * sharp));
                     }
                 }
-                float _e1072 = p.y;
-                float _e1079 = p.y;
-                float _e1081 = half_size.y;
-                vec3 reveal = (shell * mix(0.5, 1.0, (smoothstep(0.12, -0.12, (_e1072 - q_3.y)) * step(_e1079, (-(_e1081) + r_1)))));
-                vec3 _e1090 = glass;
-                float _e1091 = sun;
-                glass = (_e1090 * mix(1.0, mix(0.55, 1.0, _e1091), (1.0 - night)));
-                vec3 _e1100 = wall;
-                vec3 _e1101 = glass;
-                float _e1102 = clear;
-                wall = mix(_e1100, mix(reveal, _e1101, _e1102), inside_1);
-                float _e1105 = gloss;
-                float _e1106 = clear;
-                gloss = mix(_e1105, 0.6, (_e1106 * sharp));
-                vec3 _e1110 = n;
-                n = normalize((_e1110 + (((vec3(0.0, 0.0, 0.1) + ((side_4 * (h2_ - 0.5)) * (curtain ? 0.05 : 0.0))) * inside_1) * sharp)));
-                vec3 _e1127 = n;
-                float fr = pow((1.0 - max(dot(_e1127, v_13), 0.0)), 3.0);
-                vec3 _e1135 = glow;
-                vec4 _e1138 = _group_0_binding_0_fs.sky_color;
-                float _e1140 = clear;
-                glow = (_e1135 + (((((_e1138.xyz * _e1140) * sharp) * (1.0 - night)) * fr) * (curtain ? 0.28 : 0.12)));
+                float _e1090 = p.y;
+                float _e1097 = p.y;
+                float _e1099 = half_size.y;
+                vec3 reveal = (shell * mix(0.5, 1.0, (smoothstep(0.12, -0.12, (_e1090 - q_3.y)) * step(_e1097, (-(_e1099) + r_1)))));
+                vec3 _e1108 = glass;
+                float _e1109 = sun;
+                glass = (_e1108 * mix(1.0, mix(0.55, 1.0, _e1109), (1.0 - night)));
+                vec3 _e1118 = wall;
+                vec3 _e1119 = glass;
+                float _e1120 = clear;
+                wall = mix(_e1118, mix(reveal, _e1119, _e1120), inside_1);
+                float _e1123 = gloss;
+                float _e1124 = clear;
+                gloss = mix(_e1123, 0.6, (_e1124 * sharp));
+                vec3 _e1128 = n;
+                n = normalize((_e1128 + (((vec3(0.0, 0.0, 0.1) + ((side_4 * (h2_ - 0.5)) * (curtain ? 0.05 : 0.0))) * inside_1) * sharp)));
+                vec3 _e1145 = n;
+                float fr = pow((1.0 - max(dot(_e1145, v_13), 0.0)), 3.0);
+                vec3 _e1153 = glow;
+                vec4 _e1156 = _group_0_binding_0_fs.sky_color;
+                float _e1158 = clear;
+                glow = (_e1153 + (((((_e1156.xyz * _e1158) * sharp) * (1.0 - night)) * fr) * (curtain ? 0.28 : 0.12)));
             }
-            vec3 _e1152 = wall;
-            base = mix(average, _e1152, sharp);
+            vec3 _e1170 = wall;
+            base = mix(average, _e1170, sharp);
         } else {
             base = average;
         }
-        vec3 _e1154 = glow;
-        float _e1155 = dusk;
-        float _e1163 = _group_0_binding_0_fs.lamp_b.w;
-        glow = (_e1154 + (((((lamp * _e1155) * cover_1) * 0.29) * _e1163) * (1.0 - sharp)));
+        vec3 _e1172 = glow;
+        float _e1173 = dusk;
+        float _e1181 = _group_0_binding_0_fs.lamp_b.w;
+        glow = (_e1172 + (((((lamp_1 * _e1173) * cover_1) * 0.29) * _e1181) * (1.0 - sharp)));
         if (DETAIL) {
             local_36 = (storeys > 0.0);
         } else {
             local_36 = false;
         }
-        bool _e1175 = local_36;
-        if (_e1175) {
-            vec3 _e1176 = base;
-            base = (_e1176 * mix(0.8, 1.0, smoothstep(0.0, (3.2 * i.kit.w), i.world.z)));
+        bool _e1193 = local_36;
+        if (_e1193) {
+            vec3 _e1194 = base;
+            base = (_e1194 * mix(0.8, 1.0, smoothstep(0.0, (3.2 * i.kit.w), i.world.z)));
         }
     }
     if ((i.material == 8u)) {
-        vec3 _e1192 = n;
-        vec4 _e1195 = _group_0_binding_0_fs.sun_dir;
-        float soft = (0.5 + (0.5 * dot(_e1192, normalize((_e1195.xyz + vec3(0.0, 0.0, 0.25))))));
-        vec3 _e1208 = n;
-        float rim_1 = pow((1.0 - max(dot(_e1208, v_13), 0.0)), 2.5);
+        vec3 _e1210 = n;
+        vec4 _e1213 = _group_0_binding_0_fs.sun_dir;
+        float soft = (0.5 + (0.5 * dot(_e1210, normalize((_e1213.xyz + vec3(0.0, 0.0, 0.25))))));
+        vec3 _e1226 = n;
+        float rim_1 = pow((1.0 - max(dot(_e1226, v_13), 0.0)), 2.5);
         vec3 lo = mix(vec3(0.7, 0.74, 0.86), vec3(0.16, 0.19, 0.32), night);
         vec3 hi = mix(vec3(1.0, 0.99, 0.965), vec3(0.42, 0.46, 0.62), night);
-        vec4 _e1251 = _group_0_binding_0_fs.sun_color;
-        cc = (mix(lo, hi, ((smoothstep(0.05, 0.95, soft) * mix(0.62, 1.0, i.color.w)) + (rim_1 * 0.22))) * mix(vec3(1.0), (normalize((_e1251.xyz + vec3(0.6))) * 1.73), 0.3));
-        vec3 _e1263 = cc;
-        float _e1267 = _group_0_binding_0_fs.fall.x;
-        cc = (_e1263 * (1.0 - (_e1267 * 0.18)));
-        vec3 _e1273 = cc;
-        _fs2p_location0 = (vec4(_e1273, 1.0) * i.opacity);
+        vec4 _e1269 = _group_0_binding_0_fs.sun_color;
+        cc = (mix(lo, hi, ((smoothstep(0.05, 0.95, soft) * mix(0.62, 1.0, i.color.w)) + (rim_1 * 0.22))) * mix(vec3(1.0), (normalize((_e1269.xyz + vec3(0.6))) * 1.73), 0.3));
+        vec3 _e1281 = cc;
+        float _e1285 = _group_0_binding_0_fs.fall.x;
+        cc = (_e1281 * (1.0 - (_e1285 * 0.18)));
+        vec3 _e1291 = cc;
+        _fs2p_location0 = (vec4(_e1291, 1.0) * i.opacity);
         return;
     }
     if ((i.cut.x > 0.0)) {
@@ -10905,43 +10935,43 @@ void main() {
     } else {
         local_37 = false;
     }
-    bool _e1286 = local_37;
-    if (_e1286) {
-        float _e1292 = _group_0_binding_0_fs.viewport.z;
-        float fade_1 = (i.cut.x * smoothstep((_e1292 * 0.45), 0.0, i.cut.y));
-        vec3 _e1300 = base;
-        base = mix(_e1300, vec3(0.74, 0.6, 0.45), (fade_1 * 0.65));
-        vec3 _e1308 = glow;
-        glow = (_e1308 * (1.0 - fade_1));
-        float _e1312 = gloss;
-        gloss = (_e1312 * (1.0 - fade_1));
+    bool _e1304 = local_37;
+    if (_e1304) {
+        float _e1310 = _group_0_binding_0_fs.viewport.z;
+        float fade_1 = (i.cut.x * smoothstep((_e1310 * 0.45), 0.0, i.cut.y));
+        vec3 _e1318 = base;
+        base = mix(_e1318, vec3(0.74, 0.6, 0.45), (fade_1 * 0.65));
+        vec3 _e1326 = glow;
+        glow = (_e1326 * (1.0 - fade_1));
+        float _e1330 = gloss;
+        gloss = (_e1330 * (1.0 - fade_1));
     }
-    vec3 _e1316 = n;
-    n = normalize((_e1316 + (vec3((_e70.zw - vec2(0.5)), ((_e70.x - 0.5) * 0.5)) * 0.2)));
-    vec3 _e1331 = base;
-    base = (_e1331 * (0.95 + (_e70.y * 0.1)));
+    vec3 _e1334 = n;
+    n = normalize((_e1334 + (vec3((_e70.zw - vec2(0.5)), ((_e70.x - 0.5) * 0.5)) * 0.2)));
+    vec3 _e1349 = base;
+    base = (_e1349 * (0.95 + (_e70.y * 0.1)));
     if ((i.material == 7u)) {
-        vec3 _e1341 = glow;
-        vec3 _e1342 = base;
-        glow = (_e1341 + (_e1342 * ((night * 1.5) + 0.12)));
+        vec3 _e1359 = glow;
+        vec3 _e1360 = base;
+        glow = (_e1359 + (_e1360 * ((night * 1.5) + 0.12)));
     }
-    float _e1352 = _group_0_binding_0_fs.env.w;
-    float _e1354 = n.z;
-    float snow = ((_e1352 * smoothstep(0.35, 0.75, (_e1354 + ((_e70.x - 0.5) * 0.5)))) * step(0.0, i.seed));
-    vec3 _e1369 = base;
-    base = mix(_e1369, vec3(0.9, 0.93, 0.97), snow);
-    vec3 _e1375 = base;
-    float _e1379 = _group_0_binding_0_fs.env.z;
-    base = (_e1375 * (1.0 - (_e1379 * 0.22)));
-    float _e1385 = gloss;
-    float _e1389 = _group_0_binding_0_fs.env.z;
-    gloss = (_e1385 + (_e1389 * 0.35));
+    float _e1370 = _group_0_binding_0_fs.env.w;
+    float _e1372 = n.z;
+    float snow = ((_e1370 * smoothstep(0.35, 0.75, (_e1372 + ((_e70.x - 0.5) * 0.5)))) * step(0.0, i.seed));
+    vec3 _e1387 = base;
+    base = mix(_e1387, vec3(0.9, 0.93, 0.97), snow);
     vec3 _e1393 = base;
-    base = mix(_e1393, (i.mark.xyz * i.mark.xyz), (i.mark.w * 0.62));
-    vec3 _e1404 = glow;
-    glow = (_e1404 + (((i.mark.xyz * i.mark.xyz) * i.mark.w) * 0.16));
-    vec3 _e1416 = n;
-    float nl = dot(_e1416, l_2);
+    float _e1397 = _group_0_binding_0_fs.env.z;
+    base = (_e1393 * (1.0 - (_e1397 * 0.22)));
+    float _e1403 = gloss;
+    float _e1407 = _group_0_binding_0_fs.env.z;
+    gloss = (_e1403 + (_e1407 * 0.35));
+    vec3 _e1411 = base;
+    base = mix(_e1411, (i.mark.xyz * i.mark.xyz), (i.mark.w * 0.62));
+    vec3 _e1422 = glow;
+    glow = (_e1422 + (((i.mark.xyz * i.mark.xyz) * i.mark.w) * 0.16));
+    vec3 _e1434 = n;
+    float nl = dot(_e1434, l_2);
     if (!((i.seed < 0.0))) {
         local_38 = (i.seed >= 1000.0);
     } else {
@@ -10953,98 +10983,98 @@ void main() {
     } else {
         local_39 = false;
     }
-    bool _e1437 = local_39;
-    if (_e1437) {
-        vec3 _e1439 = n;
-        float _e1443 = shadow_narrow((i.world + (_e1439 * 2.4)));
-        float _e1447 = _group_0_binding_0_fs.signs.w;
-        sh = mix(_e1443, 0.6, _e1447);
+    bool _e1455 = local_39;
+    if (_e1455) {
+        vec3 _e1457 = n;
+        float _e1461 = shadow_narrow((i.world + (_e1457 * 2.4)));
+        float _e1465 = _group_0_binding_0_fs.signs.w;
+        sh = mix(_e1461, 0.6, _e1465);
     }
-    float _e1450 = sh;
-    float _e1453 = cloud_shade(i.world.xy);
-    float _e1454 = local_sun;
-    sh = (_e1450 * (_e1453 * _e1454));
+    float _e1468 = sh;
+    float _e1471 = cloud_shade(i.world.xy);
+    float _e1472 = local_sun;
+    sh = (_e1468 * (_e1471 * _e1472));
     float wrap = clamp(((nl + 0.3) / 1.3), 0.0, 1.0);
-    float _e1465 = sh;
-    float key = ((wrap * wrap) * mix(0.3, 1.0, _e1465));
-    float _e1475 = sh;
-    float term = ((exp(((-(nl) * nl) * 14.0)) * _e1475) * 0.22);
-    vec3 _e1481 = n;
-    vec4 _e1486 = occlusion((i.world.xy + (_e1481.xy * 7.0)));
-    float crowd = (1.0 - ((pinned ? 0.15 : 0.62) * smoothstep(-4.0, 34.0, (_e1486.w - i.world.z))));
-    float _e1501 = local_ao;
-    float ao = ((baked * crowd) * _e1501);
-    vec4 _e1505 = _group_0_binding_0_fs.bounce_color;
-    vec4 _e1509 = _group_0_binding_0_fs.sky_color;
-    float _e1512 = n.z;
-    vec3 sky = mix(_e1505.xyz, _e1509.xyz, ((_e1512 * 0.5) + 0.5));
-    vec3 bounce = (((_e1486.xyz * (1.0 - (baked * 0.4))) * 0.5) * ((i.material == 9u) ? (1.0 - night) : 1.0));
-    vec3 _e1534 = base;
-    vec4 _e1537 = _group_0_binding_0_fs.sun_color;
-    c = (_e1534 * ((_e1537.xyz * (vec3(key) + (term * vec3(1.0, 0.45, 0.25)))) + ((sky + (bounce * sky)) * ao)));
+    float _e1483 = sh;
+    float key = ((wrap * wrap) * mix(0.3, 1.0, _e1483));
+    float _e1493 = sh;
+    float term = ((exp(((-(nl) * nl) * 14.0)) * _e1493) * 0.22);
+    vec3 _e1499 = n;
+    vec4 _e1504 = occlusion((i.world.xy + (_e1499.xy * 7.0)));
+    float crowd = (1.0 - ((pinned ? 0.15 : 0.62) * smoothstep(-4.0, 34.0, (_e1504.w - i.world.z))));
+    float _e1519 = local_ao;
+    float ao = ((baked * crowd) * _e1519);
+    vec4 _e1523 = _group_0_binding_0_fs.bounce_color;
+    vec4 _e1527 = _group_0_binding_0_fs.sky_color;
+    float _e1530 = n.z;
+    vec3 sky = mix(_e1523.xyz, _e1527.xyz, ((_e1530 * 0.5) + 0.5));
+    vec3 bounce = (((_e1504.xyz * (1.0 - (baked * 0.4))) * 0.5) * ((i.material == 9u) ? (1.0 - night) : 1.0));
+    vec3 _e1552 = base;
+    vec4 _e1555 = _group_0_binding_0_fs.sun_color;
+    c = (_e1552 * ((_e1555.xyz * (vec3(key) + (term * vec3(1.0, 0.45, 0.25)))) + ((sky + (bounce * sky)) * ao)));
     vec3 hv = normalize((l_2 + v_13));
-    vec3 _e1555 = c;
-    vec4 _e1558 = _group_0_binding_0_fs.sun_color;
-    vec3 _e1560 = n;
-    float _e1567 = gloss;
-    float _e1569 = sh;
-    c = (_e1555 + (((_e1558.xyz * pow(max(dot(_e1560, hv), 0.0), 22.0)) * _e1567) * _e1569));
-    vec3 _e1572 = n;
-    float fres = pow((1.0 - max(dot(_e1572, v_13), 0.0)), 3.5);
-    vec3 _e1580 = c;
-    vec4 _e1583 = _group_0_binding_0_fs.sky_color;
-    c = (_e1580 + (((_e1583.xyz * fres) * 0.16) * ao));
+    vec3 _e1573 = c;
+    vec4 _e1576 = _group_0_binding_0_fs.sun_color;
+    vec3 _e1578 = n;
+    float _e1585 = gloss;
+    float _e1587 = sh;
+    c = (_e1573 + (((_e1576.xyz * pow(max(dot(_e1578, hv), 0.0), 22.0)) * _e1585) * _e1587));
+    vec3 _e1590 = n;
+    float fres = pow((1.0 - max(dot(_e1590, v_13), 0.0)), 3.5);
+    vec3 _e1598 = c;
+    vec4 _e1601 = _group_0_binding_0_fs.sky_color;
+    c = (_e1598 + (((_e1601.xyz * fres) * 0.16) * ao));
     bool leafy = (i.material == 9u);
     if ((night > 0.0)) {
         local_40 = !(pinned);
     } else {
         local_40 = false;
     }
-    bool _e1599 = local_40;
-    if (_e1599) {
+    bool _e1617 = local_40;
+    if (_e1617) {
         local_41 = !(leafy);
     } else {
         local_41 = false;
     }
-    bool _e1604 = local_41;
-    if (_e1604) {
-        vec3 _e1605 = c;
-        vec3 _e1606 = base;
-        vec4 _e1609 = _group_0_binding_0_fs.street;
-        float _e1621 = _group_0_binding_0_fs.params.w;
-        float _e1629 = n.z;
-        c = (_e1605 + ((((_e1606 * _e1609.xyz) * night) * exp((-(max(i.world.z, 0.0)) / mix(24.0, 46.0, _e1621)))) * (1.0 - (0.7 * abs(_e1629)))));
+    bool _e1622 = local_41;
+    if (_e1622) {
+        vec3 _e1623 = c;
+        vec3 _e1624 = base;
+        vec4 _e1627 = _group_0_binding_0_fs.street;
+        float _e1639 = _group_0_binding_0_fs.params.w;
+        float _e1647 = n.z;
+        c = (_e1623 + ((((_e1624 * _e1627.xyz) * night) * exp((-(max(i.world.z, 0.0)) / mix(24.0, 46.0, _e1639)))) * (1.0 - (0.7 * abs(_e1647)))));
     }
-    vec3 _e1637 = c;
-    vec4 _e1640 = _group_0_binding_0_fs.sun_color;
-    float _e1646 = _group_0_binding_0_fs.far.w;
-    c = (_e1637 + (((((_e1640.xyz * fres) * _e1646) * night) * baked) * (leafy ? 0.25 : 1.0)));
+    vec3 _e1655 = c;
+    vec4 _e1658 = _group_0_binding_0_fs.sun_color;
+    float _e1664 = _group_0_binding_0_fs.far.w;
+    c = (_e1655 + (((((_e1658.xyz * fres) * _e1664) * night) * baked) * (leafy ? 0.25 : 1.0)));
     if (pinned) {
-        vec3 _e1655 = c;
-        vec3 _e1656 = base;
-        float _e1660 = _group_0_binding_0_fs.signs.x;
-        c = (_e1655 + ((_e1656 * _e1660) * night));
+        vec3 _e1673 = c;
+        vec3 _e1674 = base;
+        float _e1678 = _group_0_binding_0_fs.signs.x;
+        c = (_e1673 + ((_e1674 * _e1678) * night));
     }
-    vec3 _e1664 = c;
-    vec3 _e1665 = glow;
-    c = (_e1664 + _e1665);
-    vec3 _e1667 = c;
-    vec3 _e1668 = c;
-    vec3 _e1675 = c;
-    c = ((_e1667 * (vec3(1.0) + (_e1668 * 0.1))) / (vec3(1.0) + (_e1675 * 0.42)));
     vec3 _e1682 = c;
-    c = (pow(max(_e1682, vec3(0.0)), vec3(0.45454547)) * 1.06);
-    vec3 _e1691 = c;
-    vec3 _e1698 = c;
-    float _e1702 = _group_0_binding_0_fs.near.w;
-    c = max(mix(vec3(dot(_e1691, vec3(0.3, 0.59, 0.11))), _e1698, _e1702), vec3(0.0));
-    vec3 _e1707 = c;
-    float grey = dot(_e1707, vec3(0.3, 0.59, 0.11));
-    vec3 _e1713 = c;
-    float _e1728 = _group_0_binding_0_fs.sky.w;
-    c = mix(_e1713, (vec3(grey) * mix(vec3(0.92, 0.93, 0.98), vec3(0.75, 0.8, 0.95), night)), ((_e1728 * 0.55) * (1.0 - min(1.0, (i.mark.w * 4.0)))));
-    vec3 _e1741 = c;
-    _fs2p_location0 = (vec4(_e1741, 1.0) * i.opacity);
+    vec3 _e1683 = glow;
+    c = (_e1682 + _e1683);
+    vec3 _e1685 = c;
+    vec3 _e1686 = c;
+    vec3 _e1693 = c;
+    c = ((_e1685 * (vec3(1.0) + (_e1686 * 0.1))) / (vec3(1.0) + (_e1693 * 0.42)));
+    vec3 _e1700 = c;
+    c = (pow(max(_e1700, vec3(0.0)), vec3(0.45454547)) * 1.06);
+    vec3 _e1709 = c;
+    vec3 _e1716 = c;
+    float _e1720 = _group_0_binding_0_fs.near.w;
+    c = max(mix(vec3(dot(_e1709, vec3(0.3, 0.59, 0.11))), _e1716, _e1720), vec3(0.0));
+    vec3 _e1725 = c;
+    float grey = dot(_e1725, vec3(0.3, 0.59, 0.11));
+    vec3 _e1731 = c;
+    float _e1746 = _group_0_binding_0_fs.sky.w;
+    c = mix(_e1731, (vec3(grey) * mix(vec3(0.92, 0.93, 0.98), vec3(0.75, 0.8, 0.95), night)), ((_e1746 * 0.55) * (1.0 - min(1.0, (i.mark.w * 4.0)))));
+    vec3 _e1759 = c;
+    _fs2p_location0 = (vec4(_e1759, 1.0) * i.opacity);
     return;
 }
 
@@ -12514,7 +12544,7 @@ void main() {
     return;
 }
 
-`},uniforms:[{name:`UB0_vs`,slot:0},{name:`UB0_fs`,slot:0}],textures:[{name:`_group_1_binding_4_fs`,slot:2}]}},tr={float32:{size:1,type:5126,norm:!1,int:!1},float32x2:{size:2,type:5126,norm:!1,int:!1},float32x3:{size:3,type:5126,norm:!1,int:!1},float32x4:{size:4,type:5126,norm:!1,int:!1},sint16x2:{size:2,type:5122,norm:!1,int:!0},sint16x4:{size:4,type:5122,norm:!1,int:!0},uint16x2:{size:2,type:5123,norm:!1,int:!0},snorm8x4:{size:4,type:5120,norm:!0,int:!1},unorm8x4:{size:4,type:5121,norm:!0,int:!1},uint8x4:{size:4,type:5121,norm:!1,int:!0}},nr=1,rr=class{gl;target;size;dynamic;onDestroy;id=nr++;handle;constructor(e,t,n,r,i){this.gl=e,this.target=t,this.size=n,this.dynamic=r,this.onDestroy=i,this.handle=e.createBuffer()}destroy(){this.onDestroy(this),this.gl.deleteBuffer(this.handle)}},ir=class{gl;width;height;format;release;id=nr++;handle;constructor(e,t,n,r,i){this.gl=e,this.width=t,this.height=n,this.format=r,this.release=i,this.handle=e.createTexture()}destroy(){this.release(this.id),this.gl.deleteTexture(this.handle)}},ar=class{desc;program;label;constructor(e,t){this.desc=e,this.program=t,this.label=e.label}},or=class{canvas;backend=`webgl2`;clipZ=`neg-one-to-one`;uniformAlignment;stats={draws:0,triangles:0};gl;fbos=new Map;vaos=new Map;vaosByBuffer=new Map;onLost=()=>{};timing=!1;gpuMs=null;timer;queries=[];measuring=!1;constructor(e,t=!0){this.canvas=e;let n=e.getContext(`webgl2`,{antialias:t,alpha:!1,depth:!0,powerPreference:`high-performance`,desynchronized:!1});if(!n)throw Error(`WebGL2 is not available`);this.gl=n,e.addEventListener(`webglcontextlost`,()=>this.onLost()),this.timer=n.getExtension(`EXT_disjoint_timer_query_webgl2`),this.uniformAlignment=Math.max(256,n.getParameter(n.UNIFORM_BUFFER_OFFSET_ALIGNMENT))}createBuffer(e,t){let n=this.gl,r=e===`vertex`?n.ARRAY_BUFFER:e===`index`?n.ELEMENT_ARRAY_BUFFER:n.UNIFORM_BUFFER,i=new rr(n,r,typeof t==`number`?t:t.byteLength,typeof t==`number`,e=>this.dropVaos(e.id));return n.bindVertexArray(null),n.bindBuffer(r,i.handle),typeof t==`number`?n.bufferData(r,t,n.DYNAMIC_DRAW):n.bufferData(r,t,e===`uniform`?n.DYNAMIC_DRAW:n.STATIC_DRAW),i}writeBuffer(e,t,n){let r=e;this.gl.bindVertexArray(null),this.gl.bindBuffer(r.target,r.handle),this.gl.bufferSubData(r.target,t,n)}createTexture(e,t,n,r,i){let a=this.gl,o=new ir(a,e,t,n,e=>{for(let[t,n]of this.fbos)if(t.split(`/`).includes(String(e))){a.deleteFramebuffer(n),this.fbos.delete(t);for(let e of this.smooth.get(t)?.buffers??[])a.deleteRenderbuffer(e);this.smooth.has(t)&&a.deleteFramebuffer(this.smooth.get(t).fbo),this.smooth.delete(t)}});a.activeTexture(a.TEXTURE0),a.bindTexture(a.TEXTURE_2D,o.handle);let s=n===`rgba8`?a.RGBA8:n===`depth24`?a.DEPTH_COMPONENT24:a.DEPTH_COMPONENT32F,c=i?.mipmaps?Math.floor(Math.log2(Math.max(e,t)))+1:1;a.texStorage2D(a.TEXTURE_2D,c,s,e,t);let l=r===`linear-repeat`?a.REPEAT:a.CLAMP_TO_EDGE,u=n===`rgba8`||r===`compare`;return a.texParameteri(a.TEXTURE_2D,a.TEXTURE_WRAP_S,l),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_WRAP_T,l),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_MAG_FILTER,u?a.LINEAR:a.NEAREST),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_MIN_FILTER,c>1?a.LINEAR_MIPMAP_LINEAR:u?a.LINEAR:a.NEAREST),r===`compare`&&(a.texParameteri(a.TEXTURE_2D,a.TEXTURE_COMPARE_MODE,a.COMPARE_REF_TO_TEXTURE),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_COMPARE_FUNC,a.LEQUAL)),o}writeTexture(e,t,n,r,i,a){let o=this.gl;o.activeTexture(o.TEXTURE0),o.bindTexture(o.TEXTURE_2D,e.handle),o.texSubImage2D(o.TEXTURE_2D,0,t,n,r,i,o.RGBA,o.UNSIGNED_BYTE,a)}generateMipmaps(e){this.gl.activeTexture(this.gl.TEXTURE0),this.gl.bindTexture(this.gl.TEXTURE_2D,e.handle),this.gl.generateMipmap(this.gl.TEXTURE_2D)}programs=new Map;createPipeline(e){let t=this.gl,n=this.programs.get(e.shader);if(n)return new ar(e,n);let r=er[e.shader];if(!r)throw Error(`Unknown shader ${e.shader}`);let i=t.createProgram(),a=(e,n)=>{let r=t.createShader(e);return t.shaderSource(r,n),t.compileShader(r),t.attachShader(i,r),r},o=a(t.VERTEX_SHADER,r.glsl.vs),s=a(t.FRAGMENT_SHADER,r.glsl.fs);if(t.linkProgram(i),!t.getProgramParameter(i,t.LINK_STATUS))throw Error(`${e.label}: ${t.getProgramInfoLog(i)}\n${t.getShaderInfoLog(o)}\n${t.getShaderInfoLog(s)}`);t.useProgram(i);for(let e of r.uniforms){let n=t.getUniformBlockIndex(i,e.name);n!==t.INVALID_INDEX&&t.uniformBlockBinding(i,n,e.slot)}for(let e of r.textures){let n=t.getUniformLocation(i,e.name);n&&t.uniform1i(n,e.slot)}return this.programs.set(e.shader,i),new ar(e,i)}resize(e,t){(this.canvas.width!==e||this.canvas.height!==t)&&(this.canvas.width=e,this.canvas.height=t)}beginFrame(){let e=this.gl;if(this.stats={draws:0,triangles:0},!this.timer)return;for(;this.queries.length&&e.getQueryParameter(this.queries[0],e.QUERY_RESULT_AVAILABLE);){let t=this.queries.shift(),n=e.getQueryParameter(t,e.QUERY_RESULT);e.getParameter(this.timer.GPU_DISJOINT_EXT)||(this.gpuMs=this.gpuMs===null?n/1e6:this.gpuMs*.8+n/1e6*.2),e.deleteQuery(t)}if(!this.timing){this.gpuMs=null;return}if(this.queries.length>4)return;let t=e.createQuery();e.beginQuery(this.timer.TIME_ELAPSED_EXT,t),this.queries.push(t),this.measuring=!0}endFrame(){this.gl.bindVertexArray(null),this.measuring&&=(this.gl.endQuery(this.timer.TIME_ELAPSED_EXT),!1)}pass(e,t){let n=this.gl,r=e.target?.color,i=e.target?.depth,a=r&&i&&e.target.samples>1,o=this.canvas.width,s=this.canvas.height;if(e.target){let t=r??i;o=t.width,s=t.height,n.bindFramebuffer(n.FRAMEBUFFER,a?this.smoothed(r,i,e.target.samples):this.framebuffer(r,i))}else n.bindFramebuffer(n.FRAMEBUFFER,null);n.viewport(0,0,o,s);let c=0;e.clearColor&&(n.clearColor(...e.clearColor),c|=n.COLOR_BUFFER_BIT),e.clearDepth&&(n.depthMask(!0),n.clearDepth(1),c|=n.DEPTH_BUFFER_BIT),c&&n.clear(c),t(new sr(this)),a?(n.bindFramebuffer(n.DRAW_FRAMEBUFFER,this.framebuffer(r,i)),n.blitFramebuffer(0,0,o,s,0,0,o,s,n.COLOR_BUFFER_BIT|n.DEPTH_BUFFER_BIT,n.NEAREST),n.invalidateFramebuffer(n.READ_FRAMEBUFFER,[n.COLOR_ATTACHMENT0,n.DEPTH_ATTACHMENT])):(!e.target||e.target.color)&&e.target?.depth&&e.target.color&&n.invalidateFramebuffer(n.FRAMEBUFFER,[n.DEPTH_ATTACHMENT])}framebuffer(e,t){let n=this.gl,r=`${e?.id??0}/${t?.id??0}`,i=this.fbos.get(r);return i||(i=n.createFramebuffer(),n.bindFramebuffer(n.FRAMEBUFFER,i),e?n.framebufferTexture2D(n.FRAMEBUFFER,n.COLOR_ATTACHMENT0,n.TEXTURE_2D,e.handle,0):(n.drawBuffers([n.NONE]),n.readBuffer(n.NONE)),t&&n.framebufferTexture2D(n.FRAMEBUFFER,n.DEPTH_ATTACHMENT,n.TEXTURE_2D,t.handle,0),this.fbos.set(r,i),i)}smooth=new Map;smoothed(e,t,n){let r=this.gl,i=`${e.id}/${t.id}`,a=this.smooth.get(i);if(a)return a.fbo;this.framebuffer(e,t);let o=r.createFramebuffer(),s=r.getParameter(r.MAX_SAMPLES);r.bindFramebuffer(r.FRAMEBUFFER,o);let c=[[r.RGBA8,r.COLOR_ATTACHMENT0],[r.DEPTH_COMPONENT24,r.DEPTH_ATTACHMENT]].map(([t,i])=>{let a=r.createRenderbuffer();return r.bindRenderbuffer(r.RENDERBUFFER,a),r.renderbufferStorageMultisample(r.RENDERBUFFER,Math.min(n,s),t,e.width,e.height),r.framebufferRenderbuffer(r.FRAMEBUFFER,i,r.RENDERBUFFER,a),a});return this.smooth.set(i,{fbo:o,buffers:c}),o}bindVao(e,t,n,r){let i=this.gl,a=`${r?.id??0}`;for(let r=0;r<e.length;r++)a+=`|${t[r].id}@${t[r].dynamic?``:n[r]}:${e[r].stride}:${e[r].attributes.length}`;let o=r=>{let a=e[r];i.bindBuffer(i.ARRAY_BUFFER,t[r].handle);for(let e of a.attributes){let t=tr[e.format];t.int?i.vertexAttribIPointer(e.location,t.size,t.type,a.stride,n[r]+e.offset):i.vertexAttribPointer(e.location,t.size,t.type,t.norm,a.stride,n[r]+e.offset)}},s=this.vaos.get(a);if(s){i.bindVertexArray(s.vao);for(let t=0;t<e.length;t++)s.at[t]!==n[t]&&(o(t),s.at[t]=n[t]);return}let c=i.createVertexArray();i.bindVertexArray(c),e.forEach((e,t)=>{o(t);for(let t of e.attributes)i.enableVertexAttribArray(t.location),i.vertexAttribDivisor(t.location,+(e.step===`instance`))}),r&&i.bindBuffer(i.ELEMENT_ARRAY_BUFFER,r.handle),this.vaos.set(a,{vao:c,at:n.slice(0,e.length)});for(let e of[...t,r])if(e){let t=this.vaosByBuffer.get(e.id);t||this.vaosByBuffer.set(e.id,t=new Set),t.add(a)}}dropVaos(e){for(let t of this.vaosByBuffer.get(e)??[]){let e=this.vaos.get(t);e&&(this.gl.deleteVertexArray(e.vao),this.vaos.delete(t))}this.vaosByBuffer.delete(e)}},sr=class{dev;pipeline=null;buffers=[];offsets=[];index;indexType=0;indexSize=2;dirty=!0;constructor(e){this.dev=e}setPipeline(e){if(e===this.pipeline)return;let t=this.dev.gl,n=e.desc;this.pipeline=e,this.dirty=!0,t.useProgram(this.pipeline.program),n.blend===`none`?t.disable(t.BLEND):(t.enable(t.BLEND),n.blend===`alpha`?t.blendFunc(t.ONE,t.ONE_MINUS_SRC_ALPHA):n.blend===`keep`?t.blendFunc(t.ZERO,t.ONE):t.blendFunc(t.ZERO,t.SRC_COLOR)),n.depth===`off`?t.disable(t.DEPTH_TEST):(t.enable(t.DEPTH_TEST),t.depthFunc(t.LEQUAL)),t.depthMask(n.depth===`test-write`),n.cull===`none`?t.disable(t.CULL_FACE):(t.enable(t.CULL_FACE),t.cullFace(n.cull===`back`?t.BACK:t.FRONT)),n.depthBias?(t.enable(t.POLYGON_OFFSET_FILL),t.polygonOffset(n.depthBias.slope,n.depthBias.constant)):t.disable(t.POLYGON_OFFSET_FILL)}uniforms=[];setUniforms(e,t,n,r){let i=this.uniforms[e];i&&i.buffer===t&&i.offset===n||(this.uniforms[e]={buffer:t,offset:n},this.dev.gl.bindBufferRange(this.dev.gl.UNIFORM_BUFFER,e,t.handle,n,r))}setTexture(e,t){let n=this.dev.gl;n.activeTexture(n.TEXTURE0+e),n.bindTexture(n.TEXTURE_2D,t.handle)}setVertexBuffer(e,t,n=0){(this.buffers[e]!==t||this.offsets[e]!==n)&&(this.buffers[e]=t,this.offsets[e]=n,this.dirty=!0)}setIndexBuffer(e,t){this.index!==e&&(this.dirty=!0),this.index=e,this.indexType=t===`uint16`?5123:5125,this.indexSize=t===`uint16`?2:4}bind(){this.dirty&&=(this.dev.bindVao(this.pipeline.desc.buffers,this.buffers,this.offsets,this.index),!1)}drawIndexed(e,t=0,n=1){e&&n&&(this.bind(),this.dev.gl.drawElementsInstanced(4,e,this.indexType,t*this.indexSize,n),this.dev.stats.draws++,this.dev.stats.triangles+=e/3*n)}draw(e){this.bind(),this.dev.gl.drawArrays(4,0,e),this.dev.stats.draws++,this.dev.stats.triangles+=e/3}},cr={nyc:{id:`nyc`,name:`New York`,path:``,listed:!0,center:{lon:-73.9795,lat:40.6695},opens:{lon:-73.9905,lat:40.7071,zoom:[13,13]},detail:{west:-74.265,south:40.49,east:-73.69,north:40.925},blurb:`New York as a little clay model, with its real trains, buses, ferries, planes and weather.`,timeZone:`America/New_York`,credits:[`MTA`,`NYC Ferry`,[`adsb.lol`,`https://www.adsb.lol`]],stations:{under:`Subway station`,elevated:`Elevated station`,cut:`Open-cut station`,ferry:`Ferry landing`},live:!0,hills:!1,rise:!0,runway:[[-74.18,40.6777],[-74.1665,40.705]],locality:(e,t,n)=>/jersey/i.test(e)||t<-74.03&&n>40.66?`NJ`:`${/manhattan/i.test(e)?`New York`:e}, NY`},sf:{id:`sf`,name:`San Francisco`,path:`sf`,listed:!1,center:{lon:-122.422,lat:37.776},opens:{lon:-122.422,lat:37.776,zoom:[12.7,13]},detail:{west:-122.525,south:37.702,east:-122.35,north:37.838},blurb:`San Francisco as a little clay model, with its real hills, Muni and BART lines, and weather.`,timeZone:`America/Los_Angeles`,credits:[`SFMTA`,`BART`,`AWS Terrain Tiles`],stations:{under:`Underground station`,elevated:`Elevated station`,cut:`Street stop`,ferry:`Ferry landing`},live:!1,hills:!0,rise:!0,runway:[[-122.39,37.613],[-122.355,37.628]],locality:()=>`San Francisco, CA`}},lr=e=>cr[/\/sf(\/|$)/.test(e)?`sf`:`nyc`],ur={road:`#e3c391`,casing:`#a67d4b`,paved:`#c29b69`,pavement:`#d3b27f`},dr=[{id:`1609`,year:1609,title:`Lenapehoking`,blurb:`Forest, salt marsh and Lenape villages, in the September Henry Hudson sailed in.`,opens:{lon:-73.9985,lat:40.7185,zoom:13.6},look:{key:[1,1.02,1],sky:[.96,1.04,1.02],bounce:[.86,1.05,.8],vivid:1.12,...ur,road:`#d9bd8c`,casing:`#8f7a4c`,fills:{water:`#4aa7ad`,land:`#c9cf8a`,grass:`#c3cf7c`,wood:`#6f9e52`,wetland:`#a9b873`,park:`#93b862`,sand:`#f0dca2`,farm:`#c9b765`,crop:`#b7bd62`,residential:`#cfc58a`}}},{id:`1660`,year:1660,title:`New Amsterdam`,blurb:`A Dutch trading town of some 1,500 people behind a wooden wall.`,opens:{lon:-74.0118,lat:40.7052,zoom:15.7},look:{key:[1.02,.99,.9],sky:[.98,1,.98],bounce:[1.05,.98,.85],vivid:1.02,...ur,fills:{water:`#4f9fa3`,land:`#d3ca8e`,grass:`#c2c97a`,wood:`#7a9f55`,wetland:`#aab475`,park:`#9cb765`,farm:`#d3b660`,crop:`#b9bb64`,residential:`#dcc796`,pier:`#b98f5c`}}},{id:`1776`,year:1776,title:`Revolution`,blurb:`July 1776: a British colonial port in open revolt, with a war fleet in the harbor.`,opens:{lon:-74.007,lat:40.709,zoom:14.7},look:{key:[1.03,1,.93],sky:[1,1,.98],bounce:[1.05,.98,.88],vivid:1,...ur,road:`#eed5a8`,casing:`#ab8555`,fills:{water:`#5aa3ad`,land:`#dcd39b`,grass:`#c9cf87`,wood:`#86a562`,wetland:`#afb880`,park:`#a4bc70`,farm:`#dcbd6b`,crop:`#bfc270`,residential:`#e6d2a6`,pier:`#bd9766`}}},{id:`1865`,year:1865,title:`Civil War city`,blurb:`Brownstone rows push north past 42nd Street; beyond them, farms and a half-planted Central Park.`,opens:{lon:-73.9925,lat:40.716,zoom:13.5},look:{key:[1.04,.98,.88],sky:[1.02,.98,.92],bounce:[1.05,.96,.86],vivid:.86,road:`#f3e3c4`,casing:`#b39068`,paved:`#a08d78`,pavement:`#cdb898`,fills:{water:`#6a9fa3`,land:`#ddd1a4`,grass:`#c6c78c`,wood:`#8ca068`,wetland:`#afb189`,park:`#a5b878`,farm:`#d7bd7c`,crop:`#bfbd7d`,residential:`#e8d6b2`,cemetery:`#a9b98a`,pier:`#b89a72`}}},{id:`1911`,year:1911,title:`Age of iron`,blurb:`Elevated trains, ocean liners, a new Penn Station, and Coney Island lit by a million bulbs.`,opens:{lon:-73.989,lat:40.742,zoom:13.9},look:{key:[1.04,.97,.86],sky:[1.02,.97,.9],bounce:[1.06,.95,.84],vivid:.78,road:`#f1e2c8`,casing:`#ab8a68`,paved:`#968a7e`,pavement:`#cbbba3`,fills:{water:`#7199a0`,land:`#e6d5b4`,residential:`#e7d3af`,industrial:`#d5c1ae`,commercial:`#e8cba6`,park:`#a5b57b`,grass:`#bcc58d`,wood:`#8a9f6b`,cemetery:`#a8b48c`,wetland:`#a6b392`,pier:`#b99f7c`}}},{id:`1955`,year:1955,title:`Subway Series`,blurb:`The Dodgers finally win, the Third Avenue El stops running, and the first Penn Station still stands.`,opens:{lon:-73.978,lat:40.748,zoom:13.6},look:{key:[1.06,.99,.9],sky:[.94,1.02,1.08],bounce:[1.08,.94,.86],vivid:1.2,road:`#fff3dc`,casing:`#c39a74`,paved:`#8b8785`,pavement:`#dcd0bd`,fills:{water:`#3fa9b5`,land:`#f0dcbc`,residential:`#f1d8b4`,industrial:`#dcc4b4`,commercial:`#f5cba6`,park:`#97c574`,grass:`#b2d183`,wood:`#7bad63`,pier:`#c9a57a`}}}],fr=e=>dr.find(t=>t.id===e)??null,pr=[0,15,15.3,15.7,16.1],mr=40,hr=60,gr=1.1,_r=class{device;set;nodes;v;i;at;data;out=[];draw=0;line=0;constructor(e,t,n,r){this.device=e,this.set=t,this.v=e.createBuffer(`vertex`,new Uint8Array(n,r,t.vertexBytes)),this.i=e.createBuffer(`index`,new Uint16Array(n,r+t.vertexBytes)),this.data=new ArrayBuffer(t.ghosts.length*48),this.at=e.createBuffer(`vertex`,this.data.byteLength),this.nodes=t.ghosts.map(e=>{let n=t.models[e.model],r=pr[e.rank],i=new Pt({id:e.id,kind:`ghost`,name:e.name,model:e.model,x:e.x,y:e.y,rot:e.rot,birth:r,rank:e.rank,height:n.height,radius:n.radius,scale:e.scale,unitMeters:e.unitMeters,span:e.span});return i.labels=[{text:`${e.name}\n${e.years}`,x:e.x,y:e.y,kind:`ghost`,min:r+.15,max:24,rank:mr+e.rank}],i})}of(e){return this.set.ghosts.find(t=>t.id===e)}before(e,t){let n=e.kind===`landmark`&&!e.span?e.radius*e.unitMeters:0;return this.nodes.flatMap(({data:r},i)=>{let a=(e.x-r.x)*t,o=(e.y-r.y)*t,s=Math.max(12,r.radius*r.unitMeters),c=Math.hypot(a,o),l=r.span?Math.abs(a*Math.cos(r.rot)-o*Math.sin(r.rot))<r.span/2&&Math.abs(a*Math.sin(r.rot)+o*Math.cos(r.rot))<15:c<Math.max(s,n)*.85;return l||e.kind===`station`&&!r.span&&c<Math.max(s+hr,s*2.05)?[{ghost:this.set.ghosts[i],beside:!l,far:c}]:[]}).sort((e,t)=>e.far-t.far).slice(0,2)}dispose(){for(let e of[this.v,this.i,this.at])e.destroy()}collect(e,t,n,r,i,a,o,s){let c=b(e.zoom,i),l=new DataView(this.data),u=e.width,d=e.height,f=null;this.out.length=0;for(let o of this.nodes){let s=o.data;if(o.seen=!1,e.zoom<s.birth-.5||a<=.01||!n.ghosts&&o.show<=.01)continue;let p=n.unit(o,r,i),[h,g]=e.toWorld(s.x,s.y),_=Math.max(s.span*c*.6,s.radius*p)+s.height*p+60,y=e.heightAt(h,g),[b,x]=v(t,h,g,y,u,d);if(b<-_||x<-_||b>u+_||x>d+_)continue;o.sx=b,o.sy=x,o.top=v(t,h,g,y+s.height*p,u,d)[1],o.half=s.span?Math.max(24,s.span*c*.22):Math.max(10,Math.min(s.radius,9)*p*.7),f??=n.nodes.filter(e=>e.seen&&e.show>.5&&!e.local&&(e.data.kind===`station`||e.data.kind===`venue`));let S=o.hidden?0:7,C=o.half*.85-S,w=o.top+S,T=x+o.half*.35-S;if(o.hidden=!s.span&&f.some(e=>Math.abs(e.sx-b)<C&&(e.sy+e.top)/2>w&&(e.sy+e.top)/2<T),o.show<=.01)continue;let E=this.out.length,D=E*48,O=m(0,1,o.show);[h,-g,s.rot,-O,s.span,0,0,p].forEach((e,t)=>l.setFloat32(D+t*4,e,!0)),l.setUint8(D+32,255*O*a),l.setUint8(D+33,0),l.setUint8(D+34,0),l.setUint8(D+35,255*(1-Math.min(1,o.pop))),l.setUint8(D+36,1),l.setUint8(D+37,1),l.setUint8(D+38,1),l.setUint8(D+39,0),l.setFloat32(D+40,0,!0),l.setFloat32(D+44,0,!0),o.seen=!0,this.out.push({model:s.model,coarse:p<1.4,slot:E})}this.out.length&&(this.device.writeBuffer(this.at,0,new Uint8Array(this.data,0,this.out.length*48)),this.draw=s([0,0,1,0,1,c,1,1,0,0,o,0]),this.line=s([0,0,1,0,1,c,1,1,gr,0,o,0]))}get any(){return this.out.length>0}draws(e,t,n){n(e,t?this.line:this.draw),e.setIndexBuffer(this.i,`uint16`);for(let t of this.out){let n=this.set.models[t.model],r=t.coarse?n.lo:n.hi;e.setVertexBuffer(0,this.v,r.vertexOffset),e.setVertexBuffer(1,this.at,t.slot*48),e.drawIndexed(r.indexCount,r.indexOffset,1)}}},vr=class{device;url;then;set=null;asked=null;constructor(e,t,n){this.device=e,this.url=t,this.then=n}look(e,t){this.set?e.haunt(this.set):t>=14.5&&this.fetch()}fetch(){return this.asked??=(async()=>{let e=await en(this.url),t=new DataView(e).getUint32(0,!0),n=JSON.parse(new TextDecoder().decode(new Uint8Array(e,4,t)));this.set=new _r(this.device,n,e,Math.ceil((4+t)/4)*4),this.then()})().catch(e=>console.warn(`no ghosts`,e))}};async function yr(){let e=document.createElement(`canvas`);e.width=z,e.height=Ge;let t=e.getContext(`2d`);await Promise.all(Ue.flatMap((e,n)=>We.map(async(r,i)=>{let a=new Image;a.src=`/terrain/${e}-${r}.png`,await a.decode(),t.drawImage(a,n*256,i*256)})));let n=t.getImageData(0,0,z,Ge).data;return new Ye(Float32Array.from({length:z*Ge},(e,t)=>Math.max(0,n[t*4]*256+n[t*4+1]+n[t*4+2]/256-32768)))}var br=20,xr=100,Sr=class{el;cam;dirty;pointers=new Map;grab=null;targetZoom=null;zoomAt={x:0,y:0};vel={x:0,y:0,z:0};trail=[];fling=!1;pinch=null;orbit=null;lastTap={t:0,x:0,y:0};tapZoom=null;pressed={t:0,x:0,y:0,moved:!1,button:0};flight=null;gesture=null;turning=!1;edge=null;onTap=()=>{};onDoubleTap=()=>{};onHover=()=>{};constructor(e,t,n){this.el=e,this.cam=t,this.dirty=n,e.addEventListener(`pointerdown`,this.down),e.addEventListener(`pointermove`,this.move),e.addEventListener(`pointerup`,this.up),e.addEventListener(`pointercancel`,this.up),e.addEventListener(`wheel`,this.wheel,{passive:!1}),e.addEventListener(`contextmenu`,e=>e.preventDefault()),e.addEventListener(`dblclick`,e=>{this.onDoubleTap(),e.pointerType!==`touch`&&this.zoomTo(this.cam.zoom+(e.shiftKey?-1:1),e.clientX,e.clientY)}),e.addEventListener(`gesturestart`,e=>{e.preventDefault(),this.pointers.size||(this.stop(),this.gesture={zoom:this.cam.zoom,bearing:this.cam.bearing,rotating:!1})}),e.addEventListener(`gesturechange`,e=>{e.preventDefault();let t=this.gesture,n=e;if(!t)return;let r=this.cam.toMercator(n.clientX,n.clientY);this.cam.zoom=f(t.zoom+Math.log2(n.scale),this.cam.minZoom,this.cam.maxZoom),this.turning&&Math.abs(n.rotation)>10&&(t.rotating=!0),t.rotating&&(this.cam.bearing=t.bearing-n.rotation),this.cam.anchor(r,n.clientX,n.clientY),this.dirty()}),e.addEventListener(`gestureend`,e=>{e.preventDefault(),this.gesture=null}),addEventListener(`keydown`,this.key)}zoomTo(e,t,n){this.targetZoom=f(e,this.cam.minZoom,this.cam.maxZoom),this.zoomAt={x:t,y:n},this.dirty()}flyTo(e,t,n){this.stop();let r=this.cam,i=Math.hypot(e-r.x,t-r.y)*r.worldSize;this.flight={x:e,y:t,z:f(n,r.minZoom,r.maxZoom),x0:r.x,y0:r.y,z0:r.zoom,t:0,ms:380+Math.min(700,i*.35+Math.abs(n-r.zoom)*110)},this.dirty()}get flying(){return this.flight!==null}stop(){this.fling=!1,this.targetZoom=null,this.flight=null}down=e=>{if(this.el.setPointerCapture(e.pointerId),this.stop(),this.pressed={t:performance.now(),x:e.clientX,y:e.clientY,moved:this.pointers.size>0,button:e.button},this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY}),this.pointers.size===1){if(this.turning&&(e.button===2||e.ctrlKey||e.button===0&&e.altKey)){this.orbit={x:e.clientX,y:e.clientY,bearing:this.cam.bearing,tilt:this.cam.tilt};return}let t=performance.now();this.edge=e.button===0&&e.clientX>=this.cam.width-br?{y:e.clientY,zoom:this.cam.zoom,zooming:!1}:null,e.pointerType===`touch`&&t-this.lastTap.t<300&&Math.hypot(e.clientX-this.lastTap.x,e.clientY-this.lastTap.y)<40&&(this.tapZoom={y:e.clientY,zoom:this.cam.zoom,x0:e.clientX,y0:e.clientY,moved:!1}),this.grab=this.cam.toMercator(e.clientX,e.clientY),this.trail=[{t,x:e.clientX,y:e.clientY}]}else this.pointers.size===2&&(this.tapZoom=this.edge=null,this.startPinch())};two(){let[e,t]=[...this.pointers.values()];return{cx:(e.x+t.x)/2,cy:(e.y+t.y)/2,dist:Math.hypot(e.x-t.x,e.y-t.y),angle:Math.atan2(t.y-e.y,t.x-e.x)*180/Math.PI}}startPinch(){let e=this.two();this.pinch={dist:e.dist,angle:e.angle,zoom:this.cam.zoom,bearing:this.cam.bearing,rotating:!1,m:this.cam.toMercator(e.cx,e.cy)},this.trail=[]}move=e=>{let t=this.pointers.get(e.pointerId);if(!t){this.onHover(e.clientX,e.clientY,e.pointerType);return}Math.hypot(e.clientX-this.pressed.x,e.clientY-this.pressed.y)>(e.pointerType===`touch`?9:4)&&(this.pressed.moved=!0),t.x=e.clientX,t.y=e.clientY;let n=this.cam;if(this.orbit)n.bearing=this.orbit.bearing+(e.clientX-this.orbit.x)*.35,n.tilt=f(this.orbit.tilt+(this.orbit.y-e.clientY)*.2,-40,20);else if(this.pinch&&this.pointers.size>=2){let e=this.two(),t=this.pinch,r=(e.angle-t.angle+540)%360-180;this.turning&&!t.rotating&&Math.abs(r)>12&&(t.rotating=!0,t.angle+=Math.sign(r)*12,r-=Math.sign(r)*12),n.zoom=f(t.zoom+Math.log2(e.dist/t.dist),n.minZoom,n.maxZoom),t.rotating&&(n.bearing=t.bearing-r),n.anchor(t.m,e.cx,e.cy)}else if(this.edge?.zooming||this.edge&&this.pressed.moved&&Math.abs(e.clientY-this.edge.y)>Math.abs(e.clientX-this.pressed.x)){let t=this.edge;t.zooming||(t.zooming=!0,t.y=e.clientY,this.tapZoom=null),n.zoom=f(t.zoom+(t.y-e.clientY)/xr,n.minZoom,n.maxZoom)}else if(this.tapZoom){let t=this.tapZoom;Math.abs(e.clientY-t.y)>6&&(t.moved=!0),t.moved&&n.zoomAt(t.zoom+(e.clientY-t.y)/110,t.x0,t.y0)}else if(this.grab&&this.pressed.moved){this.edge=null,n.anchor(this.grab,e.clientX,e.clientY);let t=performance.now();for(this.trail.push({t,x:e.clientX,y:e.clientY});this.trail.length>2&&t-this.trail[0].t>90;)this.trail.shift()}this.dirty()};up=e=>{if(!this.pointers.delete(e.pointerId))return;this.orbit=null;let t=e.type===`pointerup`&&!this.pressed.moved&&!this.pointers.size&&this.pressed.button===0&&performance.now()-this.pressed.t<450;if(this.pinch){if(this.pinch=null,this.pointers.size===1){let[e]=[...this.pointers.values()];this.grab=this.cam.toMercator(e.x,e.y),this.trail=[]}else this.grab=null;return}if(this.tapZoom){this.onDoubleTap(),this.tapZoom.moved||this.zoomTo(this.cam.zoom+1,e.clientX,e.clientY),this.tapZoom=null,this.grab=null,this.lastTap.t=0;return}if(this.edge?.zooming){this.edge=null,this.grab=null,this.lastTap.t=0;return}this.edge=null;let n=performance.now(),r=this.trail[0],i=this.trail[this.trail.length-1];this.grab&&r&&i&&n-i.t<50&&i.t-r.t>12&&(this.vel.x=(i.x-r.x)/(i.t-r.t),this.vel.y=(i.y-r.y)/(i.t-r.t),this.fling=Math.hypot(this.vel.x,this.vel.y)>.12,this.fling&&this.dirty()),r&&i&&Math.hypot(i.x-r.x,i.y-r.y)<8&&(this.lastTap={t:n,x:e.clientX,y:e.clientY}),this.grab=null,t&&this.onTap(e.clientX,e.clientY)};wheel=e=>{e.preventDefault(),this.fling=!1,this.flight=null;let t=e.deltaMode===1?18:e.deltaMode===2?400:1;if(e.ctrlKey)this.targetZoom=null,this.cam.zoomAt(this.cam.zoom-f(e.deltaY*t,-60,60)*.0125,e.clientX,e.clientY),this.dirty();else if(Cr(e))this.zoomTo((this.targetZoom??this.cam.zoom)-f(e.deltaY*t,-240,240)*.0032,e.clientX,e.clientY);else{this.targetZoom=null;let n=this.cam.toMercator(e.clientX,e.clientY);this.cam.anchor(n,e.clientX-e.deltaX*t,e.clientY-e.deltaY*t),this.dirty()}};key=e=>{if(e.target.closest?.(`input, textarea`))return;let{cam:t}=this,n=t.width/2,r=t.height/2,i=(e,i)=>{t.anchor(t.toMercator(n,r),n-e,r-i),this.dirty()};e.key===`+`||e.key===`=`?this.zoomTo((this.targetZoom??t.zoom)+.5,n,r):e.key===`-`?this.zoomTo((this.targetZoom??t.zoom)-.5,n,r):e.key===`ArrowLeft`?i(-90,0):e.key===`ArrowRight`?i(90,0):e.key===`ArrowUp`?i(0,-90):e.key===`ArrowDown`?i(0,90):e.key===`n`&&(t.bearing=0,t.tilt=0,this.dirty())};step(e){let t=this.cam,n=!1;if(this.flight){let r=this.flight;r.t=Math.min(1,r.t+e/r.ms);let i=r.t<.5?4*r.t**3:1-(-2*r.t+2)**3/2;t.zoom=r.z0+(r.z-r.z0)*i,t.x=r.x0+(r.x-r.x0)*i,t.y=r.y0+(r.y-r.y0)*i,t.clampCenter(),r.t>=1?this.flight=null:n=!0}if(this.targetZoom!==null){let r=this.targetZoom-t.zoom,i=1-Math.exp(-e/55);Math.abs(r)<.0015?(t.zoomAt(this.targetZoom,this.zoomAt.x,this.zoomAt.y),this.targetZoom=null):(t.zoomAt(t.zoom+r*i,this.zoomAt.x,this.zoomAt.y),n=!0)}if(this.fling){let r=t.width/2,i=t.height/2;t.anchor(t.toMercator(r,i),r+this.vel.x*e,i+this.vel.y*e);let a=Math.exp(-e/280);this.vel.x*=a,this.vel.y*=a,this.fling=Math.hypot(this.vel.x,this.vel.y)>.02,n||=this.fling}return n}};function Cr(e){if(e.deltaMode!==0)return!0;let t=e.wheelDeltaY;return e.deltaX!==0||t===void 0||t===0?!1:Math.abs(t)%120==0&&Math.abs(t+e.deltaY*3)>1}var wr=class{el=document.querySelector(`#loading`);bar=this.el?.querySelector(`[role=progressbar]`);part=0;most=0;constructor(){this.at(.1),addEventListener(`error`,this.fail),addEventListener(`unhandledrejection`,this.fail)}at(e){!this.bar||e<=this.part||(this.part=e,this.bar.style.setProperty(`--part`,`${(e*100).toFixed(1)}%`),this.bar.setAttribute(`aria-valuenow`,String(Math.round(e*100))))}tiles(e){this.el&&(this.most=Math.max(this.most,e),e?this.at(.7+.3*(1-e/this.most)):(this.el.remove(),this.el=null,delete document.documentElement.dataset.loading,removeEventListener(`error`,this.fail),removeEventListener(`unhandledrejection`,this.fail)))}fail=()=>{if(!this.el)return;this.el.querySelector(`p`).textContent=`The map didn’t load`,this.bar.hidden=!0;let e=this.el.querySelector(`button`);e.hidden=!1,e.onclick=()=>location.reload()}},Tr=`clay-map-perf`,V=(e,t,n)=>({key:e,label:t,options:[[!0,`On`],[!1,`Off`]],note:n}),Er=[[`Frame`,[{key:`resolution`,label:`Resolution`,options:[[0,`Screen`],[3,`3×`],[2,`2×`],[1.5,`1.5×`],[1.25,`1.25×`],[1,`1×`],[.75,`0.75×`]]},V(`auto`,`Lower it in motion if slow`),{key:`idle`,label:`Idle frame rate`,options:[[60,`60 fps`],[30,`30 fps`],[15,`15 fps`],[8,`8 fps`],[0,`1 fps`]]},V(`msaa`,`Smooth edges`,`reloads the page`)]],[`Light`,[{key:`shadow`,label:`Shadow detail`,options:[[4096,`4096`],[2048,`2048`],[1536,`1536`],[1024,`1024`],[512,`512`],[0,`No shadows`]]},{key:`shadowSoft`,label:`Shadow softness`,options:[[2,`Soft`],[1,`Fast`]]},{key:`shadeEvery`,label:`Idle shadows`,options:[[1,`Every frame`],[2,`Every 2nd`],[4,`Every 4th`],[15,`Every 15th`]]},V(`occlusion`,`Contact shading`),V(`grain`,`Clay texture`),V(`mirror`,`Reflections on water`)]],[`Objects`,[{key:`hold`,label:`Building and tree density`,options:[[0,`Full`],[.25,`A little less`],[.5,`Less`],[1,`Sparse`]]},{key:`mesh`,label:`Model detail`,options:[[4,`Always fine`],[1.5,`Finer`],[1,`Normal`],[.7,`Coarser`],[.1,`Always coarse`]]},V(`detail`,`Roof and window detail`),V(`trees`,`Trees and plants`),V(`streets`,`Street names`)]],[`Motion`,[V(`vehicles`,`Trains, buses, ferries`),V(`wildlife`,`Sailboats, gulls, planes`),V(`clouds`,`Clouds`),V(`weather`,`Rain, snow and fog`)]]],Dr=class{native;changed;open=!1;s;base;presets;el=document.querySelector(`#perf`);last=0;frames=0;cpu=0;active=0;slowest=0;constructor(e,t,n){this.native=t,this.changed=n,this.base={...e,resolution:0,auto:!0,idle:30},this.presets={Fast:{...this.base,resolution:1,shadow:1024,shadowSoft:1,shadeEvery:4,hold:.5,mesh:.7,detail:!1,grain:!1,mirror:!1,idle:15},Balanced:{...this.base,resolution:1.5,shadow:Math.min(1536,e.shadow),shadowSoft:1,shadeEvery:4,mesh:.7},Full:{...this.base}},this.s={...this.base};try{let e=JSON.parse(localStorage.getItem(Tr)??`{}`);for(let[,t]of Er)for(let n of t)n.options.some(([t])=>t===e[n.key])&&(this.s[n.key]=e[n.key])}catch{}this.build()}get ratio(){return this.s.resolution||Math.min(this.native,3)}toggle(e=!this.open){this.open=e,this.el.hidden=!e,document.querySelector(`#debug`).setAttribute(`aria-expanded`,String(e)),this.last=this.frames=this.cpu=this.active=this.slowest=0,e&&this.paint()}set(e){let t=this.s.msaa;Object.assign(this.s,e);try{localStorage.setItem(Tr,JSON.stringify(this.s))}catch{}this.paint(),this.s.msaa===t?this.changed():location.reload()}build(){this.el.innerHTML=`<h3>Performance<button class="reset">Reset</button></h3>
+`},uniforms:[{name:`UB0_vs`,slot:0},{name:`UB0_fs`,slot:0}],textures:[{name:`_group_1_binding_4_fs`,slot:2}]}},tr={float32:{size:1,type:5126,norm:!1,int:!1},float32x2:{size:2,type:5126,norm:!1,int:!1},float32x3:{size:3,type:5126,norm:!1,int:!1},float32x4:{size:4,type:5126,norm:!1,int:!1},sint16x2:{size:2,type:5122,norm:!1,int:!0},sint16x4:{size:4,type:5122,norm:!1,int:!0},uint16x2:{size:2,type:5123,norm:!1,int:!0},snorm8x4:{size:4,type:5120,norm:!0,int:!1},unorm8x4:{size:4,type:5121,norm:!0,int:!1},uint8x4:{size:4,type:5121,norm:!1,int:!0}},nr=1,rr=class{gl;target;size;dynamic;onDestroy;id=nr++;handle;constructor(e,t,n,r,i){this.gl=e,this.target=t,this.size=n,this.dynamic=r,this.onDestroy=i,this.handle=e.createBuffer()}destroy(){this.onDestroy(this),this.gl.deleteBuffer(this.handle)}},ir=class{gl;width;height;format;release;id=nr++;handle;constructor(e,t,n,r,i){this.gl=e,this.width=t,this.height=n,this.format=r,this.release=i,this.handle=e.createTexture()}destroy(){this.release(this.id),this.gl.deleteTexture(this.handle)}},ar=class{desc;program;label;constructor(e,t){this.desc=e,this.program=t,this.label=e.label}},or=class{canvas;backend=`webgl2`;clipZ=`neg-one-to-one`;uniformAlignment;flatFirst;stats={draws:0,triangles:0};gl;fbos=new Map;vaos=new Map;vaosByBuffer=new Map;onLost=()=>{};timing=!1;gpuMs=null;timer;queries=[];measuring=!1;constructor(e,t=!0){this.canvas=e;let n=e.getContext(`webgl2`,{antialias:t,alpha:!1,depth:!0,powerPreference:`high-performance`,desynchronized:!1});if(!n)throw Error(`WebGL2 is not available`);this.gl=n,e.addEventListener(`webglcontextlost`,()=>this.onLost());let r=n.getExtension(`WEBGL_provoking_vertex`);r?.provokingVertexWEBGL(r.FIRST_VERTEX_CONVENTION_WEBGL),this.flatFirst=!!r,this.timer=n.getExtension(`EXT_disjoint_timer_query_webgl2`),this.uniformAlignment=Math.max(256,n.getParameter(n.UNIFORM_BUFFER_OFFSET_ALIGNMENT))}createBuffer(e,t){let n=this.gl,r=e===`vertex`?n.ARRAY_BUFFER:e===`index`?n.ELEMENT_ARRAY_BUFFER:n.UNIFORM_BUFFER,i=new rr(n,r,typeof t==`number`?t:t.byteLength,typeof t==`number`,e=>this.dropVaos(e.id));return n.bindVertexArray(null),n.bindBuffer(r,i.handle),typeof t==`number`?n.bufferData(r,t,n.DYNAMIC_DRAW):n.bufferData(r,t,e===`uniform`?n.DYNAMIC_DRAW:n.STATIC_DRAW),i}lead(e){if(this.flatFirst)for(let t=0;t<e.length;t+=3){let n=e[t+2];e[t+2]=e[t+1],e[t+1]=e[t],e[t]=n}return e}writeBuffer(e,t,n){let r=e;this.gl.bindVertexArray(null),this.gl.bindBuffer(r.target,r.handle),this.gl.bufferSubData(r.target,t,n)}createTexture(e,t,n,r,i){let a=this.gl,o=new ir(a,e,t,n,e=>{for(let[t,n]of this.fbos)if(t.split(`/`).includes(String(e))){a.deleteFramebuffer(n),this.fbos.delete(t);for(let e of this.smooth.get(t)?.buffers??[])a.deleteRenderbuffer(e);this.smooth.has(t)&&a.deleteFramebuffer(this.smooth.get(t).fbo),this.smooth.delete(t)}});a.activeTexture(a.TEXTURE0),a.bindTexture(a.TEXTURE_2D,o.handle);let s=n===`rgba8`?a.RGBA8:n===`depth24`?a.DEPTH_COMPONENT24:a.DEPTH_COMPONENT32F,c=i?.mipmaps?Math.floor(Math.log2(Math.max(e,t)))+1:1;a.texStorage2D(a.TEXTURE_2D,c,s,e,t);let l=r===`linear-repeat`?a.REPEAT:a.CLAMP_TO_EDGE,u=n===`rgba8`||r===`compare`;return a.texParameteri(a.TEXTURE_2D,a.TEXTURE_WRAP_S,l),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_WRAP_T,l),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_MAG_FILTER,u?a.LINEAR:a.NEAREST),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_MIN_FILTER,c>1?a.LINEAR_MIPMAP_LINEAR:u?a.LINEAR:a.NEAREST),r===`compare`&&(a.texParameteri(a.TEXTURE_2D,a.TEXTURE_COMPARE_MODE,a.COMPARE_REF_TO_TEXTURE),a.texParameteri(a.TEXTURE_2D,a.TEXTURE_COMPARE_FUNC,a.LEQUAL)),o}writeTexture(e,t,n,r,i,a){let o=this.gl;o.activeTexture(o.TEXTURE0),o.bindTexture(o.TEXTURE_2D,e.handle),o.texSubImage2D(o.TEXTURE_2D,0,t,n,r,i,o.RGBA,o.UNSIGNED_BYTE,a)}generateMipmaps(e){this.gl.activeTexture(this.gl.TEXTURE0),this.gl.bindTexture(this.gl.TEXTURE_2D,e.handle),this.gl.generateMipmap(this.gl.TEXTURE_2D)}programs=new Map;createPipeline(e){let t=this.gl,n=this.programs.get(e.shader);if(n)return new ar(e,n);let r=er[e.shader];if(!r)throw Error(`Unknown shader ${e.shader}`);let i=t.createProgram(),a=(e,n)=>{let r=t.createShader(e);return t.shaderSource(r,n),t.compileShader(r),t.attachShader(i,r),r},o=a(t.VERTEX_SHADER,r.glsl.vs),s=a(t.FRAGMENT_SHADER,r.glsl.fs);if(t.linkProgram(i),!t.getProgramParameter(i,t.LINK_STATUS))throw Error(`${e.label}: ${t.getProgramInfoLog(i)}\n${t.getShaderInfoLog(o)}\n${t.getShaderInfoLog(s)}`);t.useProgram(i);for(let e of r.uniforms){let n=t.getUniformBlockIndex(i,e.name);n!==t.INVALID_INDEX&&t.uniformBlockBinding(i,n,e.slot)}for(let e of r.textures){let n=t.getUniformLocation(i,e.name);n&&t.uniform1i(n,e.slot)}return this.programs.set(e.shader,i),new ar(e,i)}resize(e,t){(this.canvas.width!==e||this.canvas.height!==t)&&(this.canvas.width=e,this.canvas.height=t)}beginFrame(){let e=this.gl;if(this.stats={draws:0,triangles:0},!this.timer)return;for(;this.queries.length&&e.getQueryParameter(this.queries[0],e.QUERY_RESULT_AVAILABLE);){let t=this.queries.shift(),n=e.getQueryParameter(t,e.QUERY_RESULT);e.getParameter(this.timer.GPU_DISJOINT_EXT)||(this.gpuMs=this.gpuMs===null?n/1e6:this.gpuMs*.8+n/1e6*.2),e.deleteQuery(t)}if(!this.timing){this.gpuMs=null;return}if(this.queries.length>4)return;let t=e.createQuery();e.beginQuery(this.timer.TIME_ELAPSED_EXT,t),this.queries.push(t),this.measuring=!0}endFrame(){this.gl.bindVertexArray(null),this.measuring&&=(this.gl.endQuery(this.timer.TIME_ELAPSED_EXT),!1)}pass(e,t){let n=this.gl,r=e.target?.color,i=e.target?.depth,a=r&&i&&e.target.samples>1,o=this.canvas.width,s=this.canvas.height;if(e.target){let t=r??i;o=t.width,s=t.height,n.bindFramebuffer(n.FRAMEBUFFER,a?this.smoothed(r,i,e.target.samples):this.framebuffer(r,i))}else n.bindFramebuffer(n.FRAMEBUFFER,null);n.viewport(0,0,o,s);let c=0;e.clearColor&&(n.clearColor(...e.clearColor),c|=n.COLOR_BUFFER_BIT),e.clearDepth&&(n.depthMask(!0),n.clearDepth(1),c|=n.DEPTH_BUFFER_BIT),c&&n.clear(c),t(new sr(this)),a?(n.bindFramebuffer(n.DRAW_FRAMEBUFFER,this.framebuffer(r,i)),n.blitFramebuffer(0,0,o,s,0,0,o,s,n.COLOR_BUFFER_BIT|n.DEPTH_BUFFER_BIT,n.NEAREST),n.invalidateFramebuffer(n.READ_FRAMEBUFFER,[n.COLOR_ATTACHMENT0,n.DEPTH_ATTACHMENT])):(!e.target||e.target.color)&&e.target?.depth&&e.target.color&&n.invalidateFramebuffer(n.FRAMEBUFFER,[n.DEPTH_ATTACHMENT])}framebuffer(e,t){let n=this.gl,r=`${e?.id??0}/${t?.id??0}`,i=this.fbos.get(r);return i||(i=n.createFramebuffer(),n.bindFramebuffer(n.FRAMEBUFFER,i),e?n.framebufferTexture2D(n.FRAMEBUFFER,n.COLOR_ATTACHMENT0,n.TEXTURE_2D,e.handle,0):(n.drawBuffers([n.NONE]),n.readBuffer(n.NONE)),t&&n.framebufferTexture2D(n.FRAMEBUFFER,n.DEPTH_ATTACHMENT,n.TEXTURE_2D,t.handle,0),this.fbos.set(r,i),i)}smooth=new Map;smoothed(e,t,n){let r=this.gl,i=`${e.id}/${t.id}`,a=this.smooth.get(i);if(a)return a.fbo;this.framebuffer(e,t);let o=r.createFramebuffer(),s=r.getParameter(r.MAX_SAMPLES);r.bindFramebuffer(r.FRAMEBUFFER,o);let c=[[r.RGBA8,r.COLOR_ATTACHMENT0],[r.DEPTH_COMPONENT24,r.DEPTH_ATTACHMENT]].map(([t,i])=>{let a=r.createRenderbuffer();return r.bindRenderbuffer(r.RENDERBUFFER,a),r.renderbufferStorageMultisample(r.RENDERBUFFER,Math.min(n,s),t,e.width,e.height),r.framebufferRenderbuffer(r.FRAMEBUFFER,i,r.RENDERBUFFER,a),a});return this.smooth.set(i,{fbo:o,buffers:c}),o}bindVao(e,t,n,r){let i=this.gl,a=`${r?.id??0}`;for(let r=0;r<e.length;r++)a+=`|${t[r].id}@${t[r].dynamic?``:n[r]}:${e[r].stride}:${e[r].attributes.length}`;let o=r=>{let a=e[r];i.bindBuffer(i.ARRAY_BUFFER,t[r].handle);for(let e of a.attributes){let t=tr[e.format];t.int?i.vertexAttribIPointer(e.location,t.size,t.type,a.stride,n[r]+e.offset):i.vertexAttribPointer(e.location,t.size,t.type,t.norm,a.stride,n[r]+e.offset)}},s=this.vaos.get(a);if(s){i.bindVertexArray(s.vao);for(let t=0;t<e.length;t++)s.at[t]!==n[t]&&(o(t),s.at[t]=n[t]);return}let c=i.createVertexArray();i.bindVertexArray(c),e.forEach((e,t)=>{o(t);for(let t of e.attributes)i.enableVertexAttribArray(t.location),i.vertexAttribDivisor(t.location,+(e.step===`instance`))}),r&&i.bindBuffer(i.ELEMENT_ARRAY_BUFFER,r.handle),this.vaos.set(a,{vao:c,at:n.slice(0,e.length)});for(let e of[...t,r])if(e){let t=this.vaosByBuffer.get(e.id);t||this.vaosByBuffer.set(e.id,t=new Set),t.add(a)}}dropVaos(e){for(let t of this.vaosByBuffer.get(e)??[]){let e=this.vaos.get(t);e&&(this.gl.deleteVertexArray(e.vao),this.vaos.delete(t))}this.vaosByBuffer.delete(e)}},sr=class{dev;pipeline=null;buffers=[];offsets=[];index;indexType=0;indexSize=2;dirty=!0;constructor(e){this.dev=e}setPipeline(e){if(e===this.pipeline)return;let t=this.dev.gl,n=e.desc;this.pipeline=e,this.dirty=!0,t.useProgram(this.pipeline.program),n.blend===`none`?t.disable(t.BLEND):(t.enable(t.BLEND),n.blend===`alpha`?t.blendFunc(t.ONE,t.ONE_MINUS_SRC_ALPHA):n.blend===`keep`?t.blendFunc(t.ZERO,t.ONE):t.blendFunc(t.ZERO,t.SRC_COLOR)),n.depth===`off`?t.disable(t.DEPTH_TEST):(t.enable(t.DEPTH_TEST),t.depthFunc(t.LEQUAL)),t.depthMask(n.depth===`test-write`),n.cull===`none`?t.disable(t.CULL_FACE):(t.enable(t.CULL_FACE),t.cullFace(n.cull===`back`?t.BACK:t.FRONT)),n.depthBias?(t.enable(t.POLYGON_OFFSET_FILL),t.polygonOffset(n.depthBias.slope,n.depthBias.constant)):t.disable(t.POLYGON_OFFSET_FILL)}uniforms=[];setUniforms(e,t,n,r){let i=this.uniforms[e];i&&i.buffer===t&&i.offset===n||(this.uniforms[e]={buffer:t,offset:n},this.dev.gl.bindBufferRange(this.dev.gl.UNIFORM_BUFFER,e,t.handle,n,r))}setTexture(e,t){let n=this.dev.gl;n.activeTexture(n.TEXTURE0+e),n.bindTexture(n.TEXTURE_2D,t.handle)}setVertexBuffer(e,t,n=0){(this.buffers[e]!==t||this.offsets[e]!==n)&&(this.buffers[e]=t,this.offsets[e]=n,this.dirty=!0)}setIndexBuffer(e,t){this.index!==e&&(this.dirty=!0),this.index=e,this.indexType=t===`uint16`?5123:5125,this.indexSize=t===`uint16`?2:4}bind(){this.dirty&&=(this.dev.bindVao(this.pipeline.desc.buffers,this.buffers,this.offsets,this.index),!1)}drawIndexed(e,t=0,n=1){e&&n&&(this.bind(),this.dev.gl.drawElementsInstanced(4,e,this.indexType,t*this.indexSize,n),this.dev.stats.draws++,this.dev.stats.triangles+=e/3*n)}draw(e){this.bind(),this.dev.gl.drawArrays(4,0,e),this.dev.stats.draws++,this.dev.stats.triangles+=e/3}},cr={nyc:{id:`nyc`,name:`New York`,path:``,listed:!0,center:{lon:-73.9795,lat:40.6695},opens:{lon:-73.9905,lat:40.7071,zoom:[13,13]},detail:{west:-74.265,south:40.49,east:-73.69,north:40.925},blurb:`New York as a little clay model, with its real trains, buses, ferries, planes and weather.`,timeZone:`America/New_York`,credits:[`MTA`,`NYC Ferry`,[`adsb.lol`,`https://www.adsb.lol`]],stations:{under:`Subway station`,elevated:`Elevated station`,cut:`Open-cut station`,ferry:`Ferry landing`},live:!0,hills:!1,rise:!0,runway:[[-74.18,40.6777],[-74.1665,40.705]],locality:(e,t,n)=>/jersey/i.test(e)||t<-74.03&&n>40.66?`NJ`:`${/manhattan/i.test(e)?`New York`:e}, NY`},sf:{id:`sf`,name:`San Francisco`,path:`sf`,listed:!1,center:{lon:-122.422,lat:37.776},opens:{lon:-122.422,lat:37.776,zoom:[12.7,13]},detail:{west:-122.525,south:37.702,east:-122.35,north:37.838},blurb:`San Francisco as a little clay model, with its real hills, Muni and BART lines, and weather.`,timeZone:`America/Los_Angeles`,credits:[`SFMTA`,`BART`,`AWS Terrain Tiles`],stations:{under:`Underground station`,elevated:`Elevated station`,cut:`Street stop`,ferry:`Ferry landing`},live:!1,hills:!0,rise:!0,runway:[[-122.39,37.613],[-122.355,37.628]],locality:()=>`San Francisco, CA`}},lr=e=>cr[/\/sf(\/|$)/.test(e)?`sf`:`nyc`],ur={road:`#e3c391`,casing:`#a67d4b`,paved:`#c29b69`,pavement:`#d3b27f`},dr=[{id:`1609`,year:1609,title:`Lenapehoking`,blurb:`Forest, salt marsh and Lenape villages, in the September Henry Hudson sailed in.`,opens:{lon:-73.9985,lat:40.7185,zoom:13.6},look:{key:[1,1.02,1],sky:[.96,1.04,1.02],bounce:[.86,1.05,.8],vivid:1.12,...ur,road:`#d9bd8c`,casing:`#8f7a4c`,fills:{water:`#4aa7ad`,land:`#c9cf8a`,grass:`#c3cf7c`,wood:`#6f9e52`,wetland:`#a9b873`,park:`#93b862`,sand:`#f0dca2`,farm:`#c9b765`,crop:`#b7bd62`,residential:`#cfc58a`}}},{id:`1660`,year:1660,title:`New Amsterdam`,blurb:`A Dutch trading town of some 1,500 people behind a wooden wall.`,opens:{lon:-74.0118,lat:40.7052,zoom:15.7},look:{key:[1.02,.99,.9],sky:[.98,1,.98],bounce:[1.05,.98,.85],vivid:1.02,...ur,fills:{water:`#4f9fa3`,land:`#d3ca8e`,grass:`#c2c97a`,wood:`#7a9f55`,wetland:`#aab475`,park:`#9cb765`,farm:`#d3b660`,crop:`#b9bb64`,residential:`#dcc796`,pier:`#b98f5c`}}},{id:`1776`,year:1776,title:`Revolution`,blurb:`July 1776: a British colonial port in open revolt, with a war fleet in the harbor.`,opens:{lon:-74.007,lat:40.709,zoom:14.7},look:{key:[1.03,1,.93],sky:[1,1,.98],bounce:[1.05,.98,.88],vivid:1,...ur,road:`#eed5a8`,casing:`#ab8555`,fills:{water:`#5aa3ad`,land:`#dcd39b`,grass:`#c9cf87`,wood:`#86a562`,wetland:`#afb880`,park:`#a4bc70`,farm:`#dcbd6b`,crop:`#bfc270`,residential:`#e6d2a6`,pier:`#bd9766`}}},{id:`1865`,year:1865,title:`Civil War city`,blurb:`Brownstone rows push north past 42nd Street; beyond them, farms and a half-planted Central Park.`,opens:{lon:-73.9925,lat:40.716,zoom:13.5},look:{key:[1.04,.98,.88],sky:[1.02,.98,.92],bounce:[1.05,.96,.86],vivid:.86,road:`#f3e3c4`,casing:`#b39068`,paved:`#a08d78`,pavement:`#cdb898`,fills:{water:`#6a9fa3`,land:`#ddd1a4`,grass:`#c6c78c`,wood:`#8ca068`,wetland:`#afb189`,park:`#a5b878`,farm:`#d7bd7c`,crop:`#bfbd7d`,residential:`#e8d6b2`,cemetery:`#a9b98a`,pier:`#b89a72`}}},{id:`1911`,year:1911,title:`Age of iron`,blurb:`Elevated trains, ocean liners, a new Penn Station, and Coney Island lit by a million bulbs.`,opens:{lon:-73.989,lat:40.742,zoom:13.9},look:{key:[1.04,.97,.86],sky:[1.02,.97,.9],bounce:[1.06,.95,.84],vivid:.78,road:`#f1e2c8`,casing:`#ab8a68`,paved:`#968a7e`,pavement:`#cbbba3`,fills:{water:`#7199a0`,land:`#e6d5b4`,residential:`#e7d3af`,industrial:`#d5c1ae`,commercial:`#e8cba6`,park:`#a5b57b`,grass:`#bcc58d`,wood:`#8a9f6b`,cemetery:`#a8b48c`,wetland:`#a6b392`,pier:`#b99f7c`}}},{id:`1955`,year:1955,title:`Subway Series`,blurb:`The Dodgers finally win, the Third Avenue El stops running, and the first Penn Station still stands.`,opens:{lon:-73.978,lat:40.748,zoom:13.6},look:{key:[1.06,.99,.9],sky:[.94,1.02,1.08],bounce:[1.08,.94,.86],vivid:1.2,road:`#fff3dc`,casing:`#c39a74`,paved:`#8b8785`,pavement:`#dcd0bd`,fills:{water:`#3fa9b5`,land:`#f0dcbc`,residential:`#f1d8b4`,industrial:`#dcc4b4`,commercial:`#f5cba6`,park:`#97c574`,grass:`#b2d183`,wood:`#7bad63`,pier:`#c9a57a`}}}],fr=e=>dr.find(t=>t.id===e)??null,pr=[0,15,15.3,15.7,16.1],mr=40,hr=60,gr=1.1,_r=class{device;set;nodes;v;i;at;data;out=[];draw=0;line=0;constructor(e,t,n,r){this.device=e,this.set=t,this.v=e.createBuffer(`vertex`,new Uint8Array(n,r,t.vertexBytes)),this.i=e.createBuffer(`index`,new Uint16Array(n,r+t.vertexBytes)),this.data=new ArrayBuffer(t.ghosts.length*48),this.at=e.createBuffer(`vertex`,this.data.byteLength),this.nodes=t.ghosts.map(e=>{let n=t.models[e.model],r=pr[e.rank],i=new Pt({id:e.id,kind:`ghost`,name:e.name,model:e.model,x:e.x,y:e.y,rot:e.rot,birth:r,rank:e.rank,height:n.height,radius:n.radius,scale:e.scale,unitMeters:e.unitMeters,span:e.span});return i.labels=[{text:`${e.name}\n${e.years}`,x:e.x,y:e.y,kind:`ghost`,min:r+.15,max:24,rank:mr+e.rank}],i})}of(e){return this.set.ghosts.find(t=>t.id===e)}before(e,t){let n=e.kind===`landmark`&&!e.span?e.radius*e.unitMeters:0;return this.nodes.flatMap(({data:r},i)=>{let a=(e.x-r.x)*t,o=(e.y-r.y)*t,s=Math.max(12,r.radius*r.unitMeters),c=Math.hypot(a,o),l=r.span?Math.abs(a*Math.cos(r.rot)-o*Math.sin(r.rot))<r.span/2&&Math.abs(a*Math.sin(r.rot)+o*Math.cos(r.rot))<15:c<Math.max(s,n)*.85;return l||e.kind===`station`&&!r.span&&c<Math.max(s+hr,s*2.05)?[{ghost:this.set.ghosts[i],beside:!l,far:c}]:[]}).sort((e,t)=>e.far-t.far).slice(0,2)}dispose(){for(let e of[this.v,this.i,this.at])e.destroy()}collect(e,t,n,r,i,a,o,s){let c=b(e.zoom,i),l=new DataView(this.data),u=e.width,d=e.height,f=null;this.out.length=0;for(let o of this.nodes){let s=o.data;if(o.seen=!1,e.zoom<s.birth-.5||a<=.01||!n.ghosts&&o.show<=.01)continue;let p=n.unit(o,r,i),[h,g]=e.toWorld(s.x,s.y),_=Math.max(s.span*c*.6,s.radius*p)+s.height*p+60,y=e.heightAt(h,g),[b,x]=v(t,h,g,y,u,d);if(b<-_||x<-_||b>u+_||x>d+_)continue;o.sx=b,o.sy=x,o.top=v(t,h,g,y+s.height*p,u,d)[1],o.half=s.span?Math.max(24,s.span*c*.22):Math.max(10,Math.min(s.radius,9)*p*.7),f??=n.nodes.filter(e=>e.seen&&e.show>.5&&!e.local&&(e.data.kind===`station`||e.data.kind===`venue`));let S=o.hidden?0:7,C=o.half*.85-S,w=o.top+S,T=x+o.half*.35-S;if(o.hidden=!s.span&&f.some(e=>Math.abs(e.sx-b)<C&&(e.sy+e.top)/2>w&&(e.sy+e.top)/2<T),o.show<=.01)continue;let E=this.out.length,D=E*48,O=m(0,1,o.show);[h,-g,s.rot,-O,s.span,0,0,p].forEach((e,t)=>l.setFloat32(D+t*4,e,!0)),l.setUint8(D+32,255*O*a),l.setUint8(D+33,0),l.setUint8(D+34,0),l.setUint8(D+35,255*(1-Math.min(1,o.pop))),l.setUint8(D+36,1),l.setUint8(D+37,1),l.setUint8(D+38,1),l.setUint8(D+39,0),l.setFloat32(D+40,0,!0),l.setFloat32(D+44,0,!0),o.seen=!0,this.out.push({model:s.model,coarse:p<1.4,slot:E})}this.out.length&&(this.device.writeBuffer(this.at,0,new Uint8Array(this.data,0,this.out.length*48)),this.draw=s([0,0,1,0,1,c,1,1,0,0,o,0]),this.line=s([0,0,1,0,1,c,1,1,gr,0,o,0]))}get any(){return this.out.length>0}draws(e,t,n){n(e,t?this.line:this.draw),e.setIndexBuffer(this.i,`uint16`);for(let t of this.out){let n=this.set.models[t.model],r=t.coarse?n.lo:n.hi;e.setVertexBuffer(0,this.v,r.vertexOffset),e.setVertexBuffer(1,this.at,t.slot*48),e.drawIndexed(r.indexCount,r.indexOffset,1)}}},vr=class{device;url;then;set=null;asked=null;constructor(e,t,n){this.device=e,this.url=t,this.then=n}look(e,t){this.set?e.haunt(this.set):t>=14.5&&this.fetch()}fetch(){return this.asked??=(async()=>{let e=await en(this.url),t=new DataView(e).getUint32(0,!0),n=JSON.parse(new TextDecoder().decode(new Uint8Array(e,4,t)));this.set=new _r(this.device,n,e,Math.ceil((4+t)/4)*4),this.then()})().catch(e=>console.warn(`no ghosts`,e))}};async function yr(){let e=document.createElement(`canvas`);e.width=z,e.height=Ge;let t=e.getContext(`2d`);await Promise.all(Ue.flatMap((e,n)=>We.map(async(r,i)=>{let a=new Image;a.src=`/terrain/${e}-${r}.png`,await a.decode(),t.drawImage(a,n*256,i*256)})));let n=t.getImageData(0,0,z,Ge).data;return new Ye(Float32Array.from({length:z*Ge},(e,t)=>Math.max(0,n[t*4]*256+n[t*4+1]+n[t*4+2]/256-32768)))}var br=20,xr=100,Sr=class{el;cam;dirty;pointers=new Map;grab=null;targetZoom=null;zoomAt={x:0,y:0};vel={x:0,y:0,z:0};trail=[];fling=!1;pinch=null;orbit=null;lastTap={t:0,x:0,y:0};tapZoom=null;pressed={t:0,x:0,y:0,moved:!1,button:0};flight=null;gesture=null;turning=!1;edge=null;onTap=()=>{};onDoubleTap=()=>{};onHover=()=>{};constructor(e,t,n){this.el=e,this.cam=t,this.dirty=n,e.addEventListener(`pointerdown`,this.down),e.addEventListener(`pointermove`,this.move),e.addEventListener(`pointerup`,this.up),e.addEventListener(`pointercancel`,this.up),e.addEventListener(`wheel`,this.wheel,{passive:!1}),e.addEventListener(`contextmenu`,e=>e.preventDefault()),e.addEventListener(`dblclick`,e=>{this.onDoubleTap(),e.pointerType!==`touch`&&this.zoomTo(this.cam.zoom+(e.shiftKey?-1:1),e.clientX,e.clientY)}),e.addEventListener(`gesturestart`,e=>{e.preventDefault(),this.pointers.size||(this.stop(),this.gesture={zoom:this.cam.zoom,bearing:this.cam.bearing,rotating:!1})}),e.addEventListener(`gesturechange`,e=>{e.preventDefault();let t=this.gesture,n=e;if(!t)return;let r=this.cam.toMercator(n.clientX,n.clientY);this.cam.zoom=f(t.zoom+Math.log2(n.scale),this.cam.minZoom,this.cam.maxZoom),this.turning&&Math.abs(n.rotation)>10&&(t.rotating=!0),t.rotating&&(this.cam.bearing=t.bearing-n.rotation),this.cam.anchor(r,n.clientX,n.clientY),this.dirty()}),e.addEventListener(`gestureend`,e=>{e.preventDefault(),this.gesture=null}),addEventListener(`keydown`,this.key)}zoomTo(e,t,n){this.targetZoom=f(e,this.cam.minZoom,this.cam.maxZoom),this.zoomAt={x:t,y:n},this.dirty()}flyTo(e,t,n){this.stop();let r=this.cam,i=Math.hypot(e-r.x,t-r.y)*r.worldSize;this.flight={x:e,y:t,z:f(n,r.minZoom,r.maxZoom),x0:r.x,y0:r.y,z0:r.zoom,t:0,ms:380+Math.min(700,i*.35+Math.abs(n-r.zoom)*110)},this.dirty()}get flying(){return this.flight!==null}stop(){this.fling=!1,this.targetZoom=null,this.flight=null}down=e=>{if(this.el.setPointerCapture(e.pointerId),this.stop(),this.pressed={t:performance.now(),x:e.clientX,y:e.clientY,moved:this.pointers.size>0,button:e.button},this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY}),this.pointers.size===1){if(this.turning&&(e.button===2||e.ctrlKey||e.button===0&&e.altKey)){this.orbit={x:e.clientX,y:e.clientY,bearing:this.cam.bearing,tilt:this.cam.tilt};return}let t=performance.now();this.edge=e.button===0&&e.clientX>=this.cam.width-br?{y:e.clientY,zoom:this.cam.zoom,zooming:!1}:null,e.pointerType===`touch`&&t-this.lastTap.t<300&&Math.hypot(e.clientX-this.lastTap.x,e.clientY-this.lastTap.y)<40&&(this.tapZoom={y:e.clientY,zoom:this.cam.zoom,x0:e.clientX,y0:e.clientY,moved:!1}),this.grab=this.cam.toMercator(e.clientX,e.clientY),this.trail=[{t,x:e.clientX,y:e.clientY}]}else this.pointers.size===2&&(this.tapZoom=this.edge=null,this.startPinch())};two(){let[e,t]=[...this.pointers.values()];return{cx:(e.x+t.x)/2,cy:(e.y+t.y)/2,dist:Math.hypot(e.x-t.x,e.y-t.y),angle:Math.atan2(t.y-e.y,t.x-e.x)*180/Math.PI}}startPinch(){let e=this.two();this.pinch={dist:e.dist,angle:e.angle,zoom:this.cam.zoom,bearing:this.cam.bearing,rotating:!1,m:this.cam.toMercator(e.cx,e.cy)},this.trail=[]}move=e=>{let t=this.pointers.get(e.pointerId);if(!t){this.onHover(e.clientX,e.clientY,e.pointerType);return}Math.hypot(e.clientX-this.pressed.x,e.clientY-this.pressed.y)>(e.pointerType===`touch`?9:4)&&(this.pressed.moved=!0),t.x=e.clientX,t.y=e.clientY;let n=this.cam;if(this.orbit)n.bearing=this.orbit.bearing+(e.clientX-this.orbit.x)*.35,n.tilt=f(this.orbit.tilt+(this.orbit.y-e.clientY)*.2,-40,20);else if(this.pinch&&this.pointers.size>=2){let e=this.two(),t=this.pinch,r=(e.angle-t.angle+540)%360-180;this.turning&&!t.rotating&&Math.abs(r)>12&&(t.rotating=!0,t.angle+=Math.sign(r)*12,r-=Math.sign(r)*12),n.zoom=f(t.zoom+Math.log2(e.dist/t.dist),n.minZoom,n.maxZoom),t.rotating&&(n.bearing=t.bearing-r),n.anchor(t.m,e.cx,e.cy)}else if(this.edge?.zooming||this.edge&&this.pressed.moved&&Math.abs(e.clientY-this.edge.y)>Math.abs(e.clientX-this.pressed.x)){let t=this.edge;t.zooming||(t.zooming=!0,t.y=e.clientY,this.tapZoom=null),n.zoom=f(t.zoom+(t.y-e.clientY)/xr,n.minZoom,n.maxZoom)}else if(this.tapZoom){let t=this.tapZoom;Math.abs(e.clientY-t.y)>6&&(t.moved=!0),t.moved&&n.zoomAt(t.zoom+(e.clientY-t.y)/110,t.x0,t.y0)}else if(this.grab&&this.pressed.moved){this.edge=null,n.anchor(this.grab,e.clientX,e.clientY);let t=performance.now();for(this.trail.push({t,x:e.clientX,y:e.clientY});this.trail.length>2&&t-this.trail[0].t>90;)this.trail.shift()}this.dirty()};up=e=>{if(!this.pointers.delete(e.pointerId))return;this.orbit=null;let t=e.type===`pointerup`&&!this.pressed.moved&&!this.pointers.size&&this.pressed.button===0&&performance.now()-this.pressed.t<450;if(this.pinch){if(this.pinch=null,this.pointers.size===1){let[e]=[...this.pointers.values()];this.grab=this.cam.toMercator(e.x,e.y),this.trail=[]}else this.grab=null;return}if(this.tapZoom){this.onDoubleTap(),this.tapZoom.moved||this.zoomTo(this.cam.zoom+1,e.clientX,e.clientY),this.tapZoom=null,this.grab=null,this.lastTap.t=0;return}if(this.edge?.zooming){this.edge=null,this.grab=null,this.lastTap.t=0;return}this.edge=null;let n=performance.now(),r=this.trail[0],i=this.trail[this.trail.length-1];this.grab&&r&&i&&n-i.t<50&&i.t-r.t>12&&(this.vel.x=(i.x-r.x)/(i.t-r.t),this.vel.y=(i.y-r.y)/(i.t-r.t),this.fling=Math.hypot(this.vel.x,this.vel.y)>.12,this.fling&&this.dirty()),r&&i&&Math.hypot(i.x-r.x,i.y-r.y)<8&&(this.lastTap={t:n,x:e.clientX,y:e.clientY}),this.grab=null,t&&this.onTap(e.clientX,e.clientY)};wheel=e=>{e.preventDefault(),this.fling=!1,this.flight=null;let t=e.deltaMode===1?18:e.deltaMode===2?400:1;if(e.ctrlKey)this.targetZoom=null,this.cam.zoomAt(this.cam.zoom-f(e.deltaY*t,-60,60)*.0125,e.clientX,e.clientY),this.dirty();else if(Cr(e))this.zoomTo((this.targetZoom??this.cam.zoom)-f(e.deltaY*t,-240,240)*.0032,e.clientX,e.clientY);else{this.targetZoom=null;let n=this.cam.toMercator(e.clientX,e.clientY);this.cam.anchor(n,e.clientX-e.deltaX*t,e.clientY-e.deltaY*t),this.dirty()}};key=e=>{if(e.target.closest?.(`input, textarea`))return;let{cam:t}=this,n=t.width/2,r=t.height/2,i=(e,i)=>{t.anchor(t.toMercator(n,r),n-e,r-i),this.dirty()};e.key===`+`||e.key===`=`?this.zoomTo((this.targetZoom??t.zoom)+.5,n,r):e.key===`-`?this.zoomTo((this.targetZoom??t.zoom)-.5,n,r):e.key===`ArrowLeft`?i(-90,0):e.key===`ArrowRight`?i(90,0):e.key===`ArrowUp`?i(0,-90):e.key===`ArrowDown`?i(0,90):e.key===`n`&&(t.bearing=0,t.tilt=0,this.dirty())};step(e){let t=this.cam,n=!1;if(this.flight){let r=this.flight;r.t=Math.min(1,r.t+e/r.ms);let i=r.t<.5?4*r.t**3:1-(-2*r.t+2)**3/2;t.zoom=r.z0+(r.z-r.z0)*i,t.x=r.x0+(r.x-r.x0)*i,t.y=r.y0+(r.y-r.y0)*i,t.clampCenter(),r.t>=1?this.flight=null:n=!0}if(this.targetZoom!==null){let r=this.targetZoom-t.zoom,i=1-Math.exp(-e/55);Math.abs(r)<.0015?(t.zoomAt(this.targetZoom,this.zoomAt.x,this.zoomAt.y),this.targetZoom=null):(t.zoomAt(t.zoom+r*i,this.zoomAt.x,this.zoomAt.y),n=!0)}if(this.fling){let r=t.width/2,i=t.height/2;t.anchor(t.toMercator(r,i),r+this.vel.x*e,i+this.vel.y*e);let a=Math.exp(-e/280);this.vel.x*=a,this.vel.y*=a,this.fling=Math.hypot(this.vel.x,this.vel.y)>.02,n||=this.fling}return n}};function Cr(e){if(e.deltaMode!==0)return!0;let t=e.wheelDeltaY;return e.deltaX!==0||t===void 0||t===0?!1:Math.abs(t)%120==0&&Math.abs(t+e.deltaY*3)>1}var wr=class{el=document.querySelector(`#loading`);bar=this.el?.querySelector(`[role=progressbar]`);part=0;most=0;constructor(){this.at(.1),addEventListener(`error`,this.fail),addEventListener(`unhandledrejection`,this.fail)}at(e){!this.bar||e<=this.part||(this.part=e,this.bar.style.setProperty(`--part`,`${(e*100).toFixed(1)}%`),this.bar.setAttribute(`aria-valuenow`,String(Math.round(e*100))))}tiles(e){this.el&&(this.most=Math.max(this.most,e),e?this.at(.7+.3*(1-e/this.most)):(this.el.remove(),this.el=null,delete document.documentElement.dataset.loading,removeEventListener(`error`,this.fail),removeEventListener(`unhandledrejection`,this.fail)))}fail=()=>{if(!this.el)return;this.el.querySelector(`p`).textContent=`The map didn’t load`,this.bar.hidden=!0;let e=this.el.querySelector(`button`);e.hidden=!1,e.onclick=()=>location.reload()}},Tr=`clay-map-perf`,V=(e,t,n)=>({key:e,label:t,options:[[!0,`On`],[!1,`Off`]],note:n}),Er=[[`Frame`,[{key:`resolution`,label:`Resolution`,options:[[0,`Screen`],[3,`3×`],[2,`2×`],[1.5,`1.5×`],[1.25,`1.25×`],[1,`1×`],[.75,`0.75×`]]},V(`auto`,`Lower it in motion if slow`),{key:`idle`,label:`Idle frame rate`,options:[[60,`60 fps`],[30,`30 fps`],[15,`15 fps`],[8,`8 fps`],[0,`1 fps`]]},V(`msaa`,`Smooth edges`,`reloads the page`)]],[`Light`,[{key:`shadow`,label:`Shadow detail`,options:[[4096,`4096`],[2048,`2048`],[1536,`1536`],[1024,`1024`],[512,`512`],[0,`No shadows`]]},{key:`shadowSoft`,label:`Shadow softness`,options:[[2,`Soft`],[1,`Fast`]]},{key:`shadeEvery`,label:`Idle shadows`,options:[[1,`Every frame`],[2,`Every 2nd`],[4,`Every 4th`],[15,`Every 15th`]]},V(`occlusion`,`Contact shading`),V(`grain`,`Clay texture`),V(`mirror`,`Reflections on water`)]],[`Objects`,[{key:`hold`,label:`Building and tree density`,options:[[0,`Full`],[.25,`A little less`],[.5,`Less`],[1,`Sparse`]]},{key:`mesh`,label:`Model detail`,options:[[4,`Always fine`],[1.5,`Finer`],[1,`Normal`],[.7,`Coarser`],[.1,`Always coarse`]]},V(`detail`,`Roof and window detail`),V(`trees`,`Trees and plants`),V(`streets`,`Street names`)]],[`Motion`,[V(`vehicles`,`Trains, buses, ferries`),V(`wildlife`,`Sailboats, gulls, planes`),V(`clouds`,`Clouds`),V(`weather`,`Rain, snow and fog`)]]],Dr=class{native;changed;open=!1;s;base;presets;el=document.querySelector(`#perf`);last=0;frames=0;cpu=0;active=0;slowest=0;constructor(e,t,n){this.native=t,this.changed=n,this.base={...e,resolution:0,auto:!0,idle:30},this.presets={Fast:{...this.base,resolution:1,shadow:1024,shadowSoft:1,shadeEvery:4,hold:.5,mesh:.7,detail:!1,grain:!1,mirror:!1,idle:15},Balanced:{...this.base,resolution:1.5,shadow:Math.min(1536,e.shadow),shadowSoft:1,shadeEvery:4,mesh:.7},Full:{...this.base}},this.s={...this.base};try{let e=JSON.parse(localStorage.getItem(Tr)??`{}`);for(let[,t]of Er)for(let n of t)n.options.some(([t])=>t===e[n.key])&&(this.s[n.key]=e[n.key])}catch{}this.build()}get ratio(){return this.s.resolution||Math.min(this.native,3)}toggle(e=!this.open){this.open=e,this.el.hidden=!e,document.querySelector(`#debug`).setAttribute(`aria-expanded`,String(e)),this.last=this.frames=this.cpu=this.active=this.slowest=0,e&&this.paint()}set(e){let t=this.s.msaa;Object.assign(this.s,e);try{localStorage.setItem(Tr,JSON.stringify(this.s))}catch{}this.paint(),this.s.msaa===t?this.changed():location.reload()}build(){this.el.innerHTML=`<h3>Performance<button class="reset">Reset</button></h3>
       <div class="nums"><div><b data-n="fps">–</b><span data-n="what">fps</span></div><div><b data-n="cpu">–</b><span>CPU ms</span></div><div><b data-n="gpu">–</b><span>GPU ms</span></div></div><pre></pre>
       <div class="seg"><div>${Object.keys(this.presets).map(e=>`<button data-p="${e}">${e}</button>`).join(``)}</div></div>`+Er.map(([e,t])=>`<h4>${e}</h4>${t.map(e=>`<div class="row"><label for="pf-${e.key}">${e.label}${e.note?` <small>${e.note}</small>`:``}</label>${typeof e.options[0][0]==`boolean`?`<label class="mark"><input type="checkbox" id="pf-${e.key}" data-k="${e.key}"><span></span></label>`:`<select id="pf-${e.key}" data-k="${e.key}">${e.options.map(([e,t])=>`<option value="${e}">${t}</option>`).join(``)}</select>`}</div>`).join(``)}`).join(``),this.el.onchange=e=>{let t=e.target,n=t.dataset.k;n&&this.set({[n]:t instanceof HTMLInputElement?t.checked:+t.value})},this.el.onclick=e=>{let t=e.target;t.closest(`.reset`)&&this.set(this.base);let n=t.closest(`[data-p]`);n&&this.set(this.presets[n.dataset.p])}}paint(){this.el.querySelectorAll(`[data-k]`).forEach(e=>{let t=this.s[e.dataset.k];e instanceof HTMLInputElement?e.checked=!!t:e.value=String(t)}),this.el.querySelectorAll(`[data-p]`).forEach(e=>{let t=this.presets[e.dataset.p];e.setAttribute(`aria-pressed`,String(Object.entries(t).every(([e,t])=>this.s[e]===t)))})}frame(e){if(!this.open)return;if(this.frames++,this.cpu+=e.cpu,this.active+=+!!e.acting,this.slowest=Math.max(this.slowest,e.gap),!this.last){this.last=e.t,this.frames=0,this.cpu=0;return}let t=e.t-this.last;if(t<500||!this.frames)return;let n=(e,t)=>{this.el.querySelector(`[data-n="${e}"]`).textContent=t};n(`fps`,(this.frames*1e3/t).toFixed(0)),n(`what`,`fps, ${this.active>this.frames/2?`moving`:`idle`}`),n(`cpu`,(this.cpu/this.frames).toFixed(1)),n(`gpu`,e.gpu===null?`n/a`:e.gpu.toFixed(1)),this.el.querySelector(`pre`).textContent=`${e.text()}\nslowest frame ${this.slowest.toFixed(0)} ms`,this.last=e.t,this.frames=this.cpu=this.active=this.slowest=0}},Or=class{full;auto;moving;gaps=[];before=0;settled=!1;constructor(e,t){this.full=e,this.auto=t,this.moving=e}next(e,t,n){if(t&&e<100&&this.gaps.push(e),this.auto&&!this.settled&&this.gaps.length>=24){let e=this.gaps.sort((e,t)=>e-t)[this.gaps.length>>1];this.gaps=[],e>20&&(this.before||=e,this.moving>2?this.moving=2:this.moving>1.5?this.moving=1.5:(this.settled=!0,e>this.before*.85&&(this.moving=this.full)))}return n>180?this.full:this.moving}},kr=4294967296,Ar=12,jr=32,Mr=new TextDecoder,Nr=0,Pr=1,Fr=2,Ir=5,Lr=class{constructor(e){this.buf=ArrayBuffer.isView(e)?e:new Uint8Array(e),this.dataView=new DataView(this.buf.buffer,this.buf.byteOffset,this.buf.byteLength),this.pos=0,this.type=0,this._valueStart=-1,this.length=this.buf.length}readFields(e,t,n=this.length){let r;for(;r=this.nextField(n);)e(r,t,this);return t}readMessage(e,t){return this.readFields(e,t,this.readVarint()+this.pos)}readFixed32(){let e=this.dataView.getUint32(this.pos,!0);return this.pos+=4,e}readSFixed32(){let e=this.dataView.getInt32(this.pos,!0);return this.pos+=4,e}readFixed64(){let e=this.dataView.getUint32(this.pos,!0)+this.dataView.getUint32(this.pos+4,!0)*kr;return this.pos+=8,e}readSFixed64(){let e=this.dataView.getUint32(this.pos,!0)+this.dataView.getInt32(this.pos+4,!0)*kr;return this.pos+=8,e}readFloat(){let e=this.dataView.getFloat32(this.pos,!0);return this.pos+=4,e}readDouble(){let e=this.dataView.getFloat64(this.pos,!0);return this.pos+=8,e}readVarint(e){let t=this.buf,n=t[this.pos++];if(n<128)return n;let r=n&127,i;return i=t[this.pos++],r|=(i&127)<<7,i<128||(i=t[this.pos++],r|=(i&127)<<14,i<128)||(i=t[this.pos++],r|=(i&127)<<21,i<128)?r:(i=t[this.pos],r|=(i&15)<<28,Rr(r,e,this))}readSVarint(){let e=this.readVarint();return e<4294967296?e>>>1^-(e&1):e%2==1?(e+1)/-2:e/2}readBoolean(){return!!this.readVarint()}readString(){let e=this.readVarint()+this.pos,t=this.pos;return this.pos=e,e-t>=(this.buf[t]<128?Ar:jr)?Mr.decode(this.buf.subarray(t,e)):Br(this.buf,t,e)}readBytes(){let e=this.readVarint()+this.pos,t=this.buf.subarray(this.pos,e);return this.pos=e,t}readPackedVarint(e=[],t){let n=this.readPackedEnd(),r=this.buf,i=this.pos;for(;i<n;){let n=r[i];if(n<128){e.push(n),i++;continue}let a=r[i+1];a<128?(e.push(n&127|a<<7),i+=2):(this.pos=i,e.push(this.readVarint(t)),i=this.pos)}return this.pos=i,e}readPackedSVarint(e=[]){let t=this.readPackedEnd();for(;this.pos<t;)e.push(this.readSVarint());return e}readPackedBoolean(e=[]){let t=this.readPackedEnd();for(;this.pos<t;)e.push(this.readBoolean());return e}readPackedFloat(e=[]){let t=this.readPackedEnd();for(;this.pos<t;)e.push(this.readFloat());return e}readPackedDouble(e=[]){let t=this.readPackedEnd();for(;this.pos<t;)e.push(this.readDouble());return e}readPackedFixed32(e=[]){let t=this.readPackedEnd();for(;this.pos<t;)e.push(this.readFixed32());return e}readPackedSFixed32(e=[]){let t=this.readPackedEnd();for(;this.pos<t;)e.push(this.readSFixed32());return e}readPackedFixed64(e=[]){let t=this.readPackedEnd();for(;this.pos<t;)e.push(this.readFixed64());return e}readPackedSFixed64(e=[]){let t=this.readPackedEnd();for(;this.pos<t;)e.push(this.readSFixed64());return e}readPackedEnd(){return this.type===Fr?this.readVarint()+this.pos:this.pos+1}nextField(e=this.length){if(this.pos===this._valueStart&&this.skip(this.type),this.pos>=e)return 0;let t=this.readVarint();return this.type=t&7,this._valueStart=this.pos,t>>>3}skip(e){let t=e&7;if(t===Nr)for(;this.buf[this.pos++]>127;);else if(t===Fr)this.pos=this.readVarint()+this.pos;else if(t===Ir)this.pos+=4;else if(t===Pr)this.pos+=8;else throw Error(`Unimplemented type: ${t}`)}};function Rr(e,t,n){let r=n.buf,i,a;if(a=r[n.pos++],i=(a&112)>>4,a<128||(a=r[n.pos++],i|=(a&127)<<3,a<128)||(a=r[n.pos++],i|=(a&127)<<10,a<128)||(a=r[n.pos++],i|=(a&127)<<17,a<128)||(a=r[n.pos++],i|=(a&127)<<24,a<128)||(a=r[n.pos++],i|=(a&1)<<31,a<128))return zr(e,i,t);throw Error(`Expected varint not more than 10 bytes`)}function zr(e,t,n){return n?t*4294967296+(e>>>0):(t>>>0)*4294967296+(e>>>0)}function Br(e,t,n){let r=``;for(let i=t;i<n;i++){let a=e[i];if(a>127){let r=e[i+1]^128,o=e[i+2]^128;if(a>=194&&a<224&&r<64&&i+1<n)a=(a&31)<<6|r,i++;else if((a&240)==224&&r<64&&o<64&&i+2<n&&(a=(a&15)<<12|r<<6|o)>=2048&&(a<55296||a>57343))i+=2;else return Mr.decode(e.subarray(t,n))}r+=String.fromCharCode(a)}return r}var Vr=[``,`-ace`,`-bdfm`,`-g`,`-jz`,`-nqrw`,`-l`,`-si`].map(e=>`https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs${e}`);function Hr(e,t,n){for(;e.pos<t;){let t=e.readVarint(),r=t>>3,i=t&7,a=e.pos;n[r]?.(e,i),e.pos===a&&e.skip(t)}}var H=(e,t)=>{Hr(e,e.readVarint()+e.pos,t)};function Ur(e,t){let n=t?t.stops.findIndex(t=>t.id===e.stops[0].id):-1;return n>0&&(e.stops=[...t.stops.slice(0,n).map(t=>t.dep>e.seen?{...t,arr:Math.min(t.arr,e.seen),dep:e.seen}:t),...e.stops]),e}var Wr={AAL:`American`,DAL:`Delta`,UAL:`United`,JBU:`JetBlue`,SWA:`Southwest`,ASA:`Alaska`,NKS:`Spirit`,FFT:`Frontier`,RPA:`Republic`,EDV:`Endeavor`,ENY:`Envoy`,JIA:`PSA`,GJS:`GoJet`,FDX:`FedEx`,UPS:`UPS`,BAW:`British Airways`,VIR:`Virgin Atlantic`,AFR:`Air France`,DLH:`Lufthansa`,KLM:`KLM`,EIN:`Aer Lingus`,IBE:`Iberia`,TAP:`TAP`,SWR:`Swiss`,ACA:`Air Canada`,UAE:`Emirates`,QTR:`Qatar Airways`,THY:`Turkish`,ELY:`El Al`,SIA:`Singapore Airlines`,JAL:`Japan Airlines`,ANA:`ANA`,KAL:`Korean Air`,AVA:`Avianca`,CMP:`Copa`,EJA:`NetJets`},Gr=6371,U=e=>e*Math.PI/180,Kr=(e,t)=>{let n=Math.sin(U(t.lat-e.lat)/2)**2+Math.cos(U(e.lat))*Math.cos(U(t.lat))*Math.sin(U(t.lon-e.lon)/2)**2;return 2*Gr*Math.asin(Math.min(1,Math.sqrt(n)))},qr=(e,t)=>{let n=Math.sin(U(t.lon-e.lon))*Math.cos(U(t.lat)),r=Math.cos(U(e.lat))*Math.sin(U(t.lat))-Math.sin(U(e.lat))*Math.cos(U(t.lat))*Math.cos(U(t.lon-e.lon));return(Math.atan2(n,r)*180/Math.PI+360)%360},Jr=(e,t)=>Math.abs((e-t+540)%360-180);function Yr(e,t){let{from:n,to:r}=e,i=Kr(n,r),a=Kr(n,t),o=Kr(r,t);if(!i||!Number.isFinite(i))return!1;let s=a/Gr,c=U(qr(n,t)),l=U(qr(n,r)),u=Math.abs(Math.asin(Math.max(-1,Math.min(1,Math.sin(s)*Math.sin(c-l)))))*Gr,d=Math.acos(Math.max(-1,Math.min(1,Math.cos(s)/Math.cos(u/Gr))))*Gr*Math.sign(Math.cos(c-l));if((d<0?a:d>i?o:u)>Math.max(120,i*.15))return!1;let f=t.up<12e3;return!(f&&a>80&&o>80||t.up>0&&t.climb!==null&&(f&&a<80&&o>80&&t.climb<-300||f&&o<80&&a>80&&t.climb>300)||t.up>0&&a>60&&o>60&&Jr(t.track,qr(t,r))>100)}var Xr=e=>{let t=/^([A-Z]{3})(\d.*)$/.exec(e);return t&&Wr[t[1]]?`${Wr[t[1]]} ${t[2]}`:e},Zr={B737:`Boeing 737-700`,B738:`Boeing 737-800`,B739:`Boeing 737-900`,B38M:`Boeing 737 MAX 8`,B39M:`Boeing 737 MAX 9`,B752:`Boeing 757-200`,B753:`Boeing 757-300`,B763:`Boeing 767-300`,B764:`Boeing 767-400`,B772:`Boeing 777-200`,B77W:`Boeing 777-300ER`,B77L:`Boeing 777-200LR`,B788:`Boeing 787-8`,B789:`Boeing 787-9`,B78X:`Boeing 787-10`,B748:`Boeing 747-8`,B744:`Boeing 747-400`,A319:`Airbus A319`,A320:`Airbus A320`,A321:`Airbus A321`,A20N:`Airbus A320neo`,A21N:`Airbus A321neo`,A332:`Airbus A330-200`,A333:`Airbus A330-300`,A339:`Airbus A330-900`,A343:`Airbus A340-300`,A346:`Airbus A340-600`,A359:`Airbus A350-900`,A35K:`Airbus A350-1000`,A388:`Airbus A380`,BCS1:`Airbus A220-100`,BCS3:`Airbus A220-300`,E170:`Embraer 170`,E75L:`Embraer 175`,E75S:`Embraer 175`,E190:`Embraer 190`,CRJ2:`CRJ200`,CRJ7:`CRJ700`,CRJ9:`CRJ900`,C172:`Cessna 172`,PC12:`Pilatus PC-12`},Qr=`https://map-feeds.nateparrott.com`,$r=class{city;tiles;onUpdate;data={trips:[],vehicles:new Map,planes:0,now:()=>Date.now()/1e3};updated={subway:0,bus:0,ferry:0};perFeed=new Map;timers=[];constructor(e,t,n){this.city=e,this.tiles=t,this.onUpdate=n}stop(){for(let e of this.timers)clearInterval(e);this.timers=[]}start(){let e=(e,t)=>{let n=()=>{document.hidden||t().then(this.onUpdate).catch(e=>console.info(`feed`,e.message))};n(),this.timers.push(window.setInterval(n,e))};e(2e4,async()=>{await Promise.allSettled(Vr.map(e=>this.subway(e))),this.data.trips=[...this.perFeed.values()].flatMap(e=>[...e.values()])}),e(3e4,()=>this.vehicles(`bus`,`${Qr}/bus`)),e(15e3,()=>this.vehicles(`ferry`,`${Qr}/ferry`)),this.data.planes=this.data.now(),e(3e4,()=>this.planes())}async get(e){let t=await fetch(e);if(!t.ok)throw Error(`${e}: ${t.status}`);return new Lr(new Uint8Array(await t.arrayBuffer()))}async subway(e){let t=await this.get(e),n=[],r=this.data.now();Hr(t,t.length,{2:t=>H(t,{3:t=>{let i=``,a=``,o=!1,s=[];H(t,{1:e=>H(e,{1:e=>{i=e.readString()},5:e=>{a=e.readString()},1001:e=>H(e,{2:e=>{o=!!e.readVarint()}})}),2:e=>{let t={id:``,arr:0,dep:0};H(e,{2:e=>H(e,{2:e=>{t.arr=e.readVarint(!0)}}),3:e=>H(e,{2:e=>{t.dep=e.readVarint(!0)}}),4:e=>{t.id=e.readString()}}),t.arr||=t.dep,t.dep||=t.arr,t.id&&s.push(t)}}),o&&s.length&&s[0].arr<r+600&&n.push(Ur({id:i,route:a===`SS`?`SI`:a,stops:s,seen:r},this.perFeed.get(e)?.get(i)))}})});let i=new Map(n.map(e=>[e.id,e]));for(let[t,n]of this.perFeed.get(e)??[])!i.has(t)&&r-n.seen<75&&n.stops[n.stops.length-1].arr>r&&i.set(t,n);this.perFeed.set(e,i),this.updated.subway=r}async vehicles(e,r){let i=await this.get(r),a=this.data.now(),o=new Set,s=e===`bus`?34:18;Hr(i,i.length,{2:r=>{let i=``,c=``,l=``,u=``,d=0,f=0,p=-1,m=``;if(H(r,{1:e=>{i=e.readString()},4:e=>H(e,{1:e=>H(e,{1:e=>{l=e.readString()},5:e=>{c=e.readString()}}),7:e=>{u=e.readString()},2:e=>H(e,{1:e=>{d=e.readFloat()},2:e=>{f=e.readFloat()},3:e=>{p=e.readFloat()}}),8:e=>H(e,{2:e=>{m=e.readString()}})})}),!d||!f)return;let h=`${e}:${i}`,g=t(f),_=n(d),v=this.data.vehicles.get(h);o.add(h);let y=e===`bus`?`${c} bus`:`NYC Ferry ${m}`.trim();if(!v){let t=(p<0?90:p)*Math.PI/180;this.data.vehicles.set(h,{id:h,kind:e,label:y,route:e===`ferry`?`ferry-${c}`:c,trip:l,stop:u,x:g,y:_,fx:g,fy:_,t0:a-1,t1:a,hx:Math.sin(t),hy:-Math.cos(t)});return}let b=Math.max(0,Math.min(1.15,(a-v.t0)/(v.t1-v.t0)));v.fx+=(v.x-v.fx)*b,v.fy+=(v.y-v.fy)*b;let x=g-v.fx,S=_-v.fy,C=Math.hypot(x,S);C>3e-7&&(v.hx=x/C,v.hy=S/C),C>4e-5&&(v.fx=g,v.fy=_),v.x=g,v.y=_,v.t0=a,v.t1=a+s,v.label=y,v.trip=l,v.stop=u,v.route=e===`ferry`?`ferry-${c}`:c}});for(let[t,n]of this.data.vehicles)n.kind===e&&!o.has(t)&&this.data.vehicles.delete(t);this.updated[e]=a}planeInfo=new Map;async planes(){let e=await fetch(`${Qr}/planes`);if(!e.ok)throw Error(`planes: ${e.status}`);let{ac:r,age:i}=await e.json(),o=this.data.now(),s=new Set;for(let e of r){if(e.lat===void 0||e.lon===void 0||(e.seen_pos??0)>40||e.category===`A7`||e.category?.startsWith(`C`))continue;let r=`plane:${e.hex}`,c=typeof e.alt_baro==`number`?Math.max(1,e.alt_baro):0,l=e.track??e.true_heading??45,u=l*Math.PI/180,d=Math.sin(u),f=-Math.cos(u),p=c||(e.gs??0)>45?(e.gs??0)*.5144/a(n(e.lat)):0,m=p*((e.seen_pos??0)+i),h=t(e.lon)+d*m,g=n(e.lat)+f*m,_=h+d*p*32,v=g+f*p*32,y=Xr(e.flight?.trim()||e.r||e.hex),b=this.data.vehicles.get(r),x=d*p,S=f*p,C=b&&xt(b,o),w=C&&Math.hypot(C.x-h,C.y-g)<15e-5?C:{x:h,y:g,vx:x,vy:S,up:c};this.data.vehicles.set(r,{id:r,kind:`plane`,label:y,route:``,trip:``,stop:``,up:c,x:_,y:v,fx:w.x,fy:w.y,t0:o,t1:o+32,hx:d,hy:f,course:{vx0:w.vx,vy0:w.vy,vx1:x,vy1:S,up0:w.up}});let T=this.planeInfo.get(r);this.planeInfo.set(r,{type:(e.desc??Zr[e.t??``]??e.t??``).replace(/[A-Z]{4,}/g,e=>e[0]+e.slice(1).toLowerCase()),knots:e.gs??0,track:l,call:e.flight?.trim().toUpperCase()??``,at:{lat:e.lat,lon:e.lon,up:c,track:l,climb:T&&T.at.up>0&&c>0?c-T.at.up:null}}),s.add(r)}for(let[e,t]of this.data.vehicles)t.kind===`plane`&&!s.has(e)&&(this.data.vehicles.delete(e),this.planeInfo.delete(e));this.data.planes=o}routes=new Map;route(e){if(!/^[A-Z]{3}\d[A-Z0-9]{0,4}$/.test(e))return Promise.resolve(null);let t=this.routes.get(e);return t||(t=fetch(`https://api.adsbdb.com/v0/callsign/${e}`).then(async e=>{if(e.status===404)return null;if(!e.ok)throw Error(`route: ${e.status}`);let t=(await e.json()).response?.flightroute;if(!t?.origin||!t.destination)return null;let n=e=>({place:e.municipality||e.name||e.iata_code||e.icao_code||``,code:e.iata_code||e.icao_code||``,lat:Number(e.latitude),lon:Number(e.longitude)}),r=n(t.origin),i=n(t.destination);return[r.lat,r.lon,i.lat,i.lon].every(Number.isFinite)?{from:r,to:i,airline:t.airline?.name??``}:null}),t.catch(()=>this.routes.delete(e)),this.routes.set(e,t)),t}once=new Map;json(e){let t=this.once.get(e);return t||(t=fetch(e).then(t=>{if(!t.ok)throw Error(`${e}: ${t.status}`);return t.json()}),t.catch(()=>this.once.delete(e)),this.once.set(e,t)),t}predictions=new Map;tripFeed(e){let t=this.predictions.get(e);if(t&&this.data.now()-t.at<25)return t.trips;let n=this.get(e).then(e=>{let t=new Map;return Hr(e,e.length,{2:e=>H(e,{3:e=>{let n=``,r=[];H(e,{1:e=>H(e,{1:e=>{n=e.readString()}}),2:e=>{let t={id:``,arr:0,dep:0};H(e,{2:e=>H(e,{2:e=>{t.arr=e.readVarint(!0)}}),3:e=>H(e,{2:e=>{t.dep=e.readVarint(!0)}}),4:e=>{t.id=e.readString()}}),t.arr||=t.dep,t.id&&t.arr&&r.push(t)}}),n&&t.set(n,r)}})}),t});return n.catch(()=>this.predictions.delete(e)),this.predictions.set(e,{at:this.data.now(),trips:n}),n}async busCalls(e){let[t,n]=await Promise.all([this.tripFeed(`${Qr}/bus-trips`),this.json(`${this.tiles}/busstops.json`)]);return(t.get(e.trip)??[]).map(e=>({name:n[e.id]??`Stop ${e.id}`,t:e.arr}))}async ferryCalls(e,t){let n=await this.tripFeed(`${Qr}/ferry-trips`).then(t=>t.get(e.trip)).catch(()=>void 0);if(n?.length)return{scheduled:!1,calls:n.map(e=>({name:t(`f${e.id}`),t:e.arr,stop:`f${e.id}`}))};let r=(await this.json(`${this.tiles}/ferry.json`))[e.trip]??[],i=new Date(this.data.now()*1e3),[a,o,s]=new Intl.DateTimeFormat(`en-US`,{timeZone:this.city.timeZone,hour:`2-digit`,minute:`2-digit`,second:`2-digit`,hourCycle:`h23`}).format(i).split(`:`).map(Number),c=this.data.now()-(a*3600+o*60+s);return{scheduled:!0,calls:r.map(([e,n])=>({name:t(e),t:c+n,stop:e}))}}},ei=`rgba(255,248,232,.95)`,ti=`rgba(16,20,36,.9)`,ni={hood:{size:12.5,weight:600,day:{color:`#7a4c38`,halo:`rgba(255,247,229,.92)`},night:{color:`#dcbfa8`,halo:ti},haloWidth:4,upper:!0,spacing:1.6},street:{size:13,weight:600,day:{color:`#fbf7ee`,halo:`rgba(84,78,80,.5)`},night:{color:`#d8d3cc`,halo:`rgba(20,20,28,.5)`},haloWidth:2.5},track:{size:13,weight:600,day:{color:`#5a3f36`,halo:`rgba(255,248,232,.94)`},night:{color:`#e4cdb8`,halo:ti},haloWidth:4},stop:{size:11,weight:600,day:{color:`#54433c`,halo:`rgba(255,250,238,.95)`},night:{color:`#d9c8b8`,halo:ti},haloWidth:3.5},city:{size:25,weight:600,day:{color:`#5b3a2a`,halo:ei},night:{color:`#f4e3c4`,halo:ti},haloWidth:5},park:{size:13,weight:500,day:{color:`#2f6a35`,halo:`rgba(246,252,226,.92)`},night:{color:`#a5d29a`,halo:ti},haloWidth:4},landmark:{size:13.5,weight:600,day:{color:`#8a2f26`,halo:`rgba(255,250,238,.97)`},night:{color:`#ffc59a`,halo:ti},haloWidth:4.5},ghost:{size:12,weight:550,day:{color:`#46557a`,halo:`rgba(250,251,253,.97)`},night:{color:`#b9c8e6`,halo:ti},haloWidth:4},venue:{size:12,weight:500,day:{color:`#4d3a52`,halo:`rgba(255,251,240,.96)`},night:{color:`#e9d8f2`,halo:ti},haloWidth:4},pin:{size:13.5,weight:600,day:{color:`#b02a22`,halo:`rgba(255,251,240,.97)`},night:{color:`#ff9c8c`,halo:ti},haloWidth:4.5}},ri=new Map;function ii(e){ri=e}var ai=document.createElement(`canvas`),W=ai.getContext(`2d`,{willReadFrequently:!0});function oi(e,t){let n=W.getImageData(0,0,e,t).data;for(let e=0;e<n.length;e+=4){let t=n[e+3]/255;n[e]*=t,n[e+1]*=t,n[e+2]*=t}return{width:e,height:t,data:n}}var si=(e,t)=>{let n=e.split(` `),r=[e];if(e.length>t&&n.length>1){let e=1e9;for(let t=1;t<n.length;t++){let i=n.slice(0,t).join(` `),a=n.slice(t).join(` `),o=Math.max(i.length,a.length);o<e&&(e=o,r=[i,a])}}return r},ci=(e,t)=>{W.font=e,W.textAlign=`center`,W.textBaseline=`middle`,W.lineJoin=`round`,`letterSpacing`in W&&(W.letterSpacing=`${t}px`)},li=`"Fredoka Variable", ui-rounded, system-ui, sans-serif`,ui=1,di=0;function fi(e,t,n){li=e,ui=t,di=n,vi.clear()}var pi=e=>Math.max(200,Math.min(900,e+di)),mi=(e,t,n)=>{let r=t*ui;if(e.kind===`sign`||e.kind===`bullets`)return Si(e,r,n);if(e.kind===`train`)return xi(e,r);let i=ni[e.kind],a=i[n];return hi(e.kind===`ghost`?e.text.split(`
 `):e.kind===`street`||e.kind===`track`?[e.text]:si(i.upper?e.text.toUpperCase():e.text,16),`${pi(i.weight)} ${i.size*r}px ${li}`,i.size*r,(i.spacing??0)*r,a,i.haloWidth*r)};function hi(e,t,n,r,i,a){ci(t,r);let o=Math.ceil(a),s=n*1.12,c=Math.ceil(Math.max(...e.map(e=>W.measureText(e).width)))+o*2,l=Math.ceil(s*e.length)+o*2;return ai.width=c,ai.height=l,ci(t,r),e.forEach((e,t)=>{W.strokeStyle=i.halo,W.lineWidth=a,W.strokeText(e,c/2,o+s*(t+.52))}),e.forEach((e,t)=>{W.fillStyle=i.color,W.fillText(e,c/2,o+s*(t+.52))}),oi(c,l)}function gi(e,t,n,r,i){let a=ri.get(e),o=a?.mode===`ferry`,s=o?{"si-ferry":`SI`}[e]??e.replace(`ferry-`,``):a?.name??e,c=o||s.length>1?r*(s.length>2?2.9:2.5):r*2;if(i){W.fillStyle=a?.color??`#888`,W.beginPath(),W.roundRect(t,n-r,c,r*2,o?r*.6:r),W.fill();let e=parseInt((a?.color??`#888888`).slice(1),16);W.fillStyle=(e>>16&255)*.3+(e>>8&255)*.59+(e&255)*.11>178?`#26252c`:`#fff`,W.font=`${pi(700)} ${r*(s.length>1?1.05:1.42)}px ${li}`,W.textAlign=`left`,W.textBaseline=`alphabetic`,`letterSpacing`in W&&(W.letterSpacing=`0px`);let i=yi(s);W.fillText(s,t+c/2-i.x,n-i.y)}return c}var _i=document.createElement(`canvas`).getContext(`2d`,{willReadFrequently:!0}),vi=new Map;function yi(e){let t=`${W.font}|${e}`,n=vi.get(t);if(n)return n;let r=W.measureText(e),i=-r.actualBoundingBoxLeft,a=r.actualBoundingBoxRight,o=-r.actualBoundingBoxAscent,s=r.actualBoundingBoxDescent;n={x:(i+a)/2,y:(o+s)/2};let c=Math.ceil(a-i)+4,l=Math.ceil(s-o)+4;if(c>4&&l>4&&c<400&&l<400){_i.canvas.width=c,_i.canvas.height=l,_i.font=W.font,_i.textAlign=`left`,_i.textBaseline=`alphabetic`,_i.fillStyle=`#000`,`letterSpacing`in _i&&(_i.letterSpacing=`0px`),_i.fillText(e,2-i,2-o);let t=_i.getImageData(0,0,c,l).data,r=0,a=0;for(let e=3,n=0;e<t.length;e+=4,n++)r+=t[e],a+=t[e]*(n%c);r>0&&(n.x+=(a/r+.5-2+i-n.x)*bi)}return vi.set(t,n),n}var bi=.3;function xi(e,t){let n=7.2*t,r=2.5*t,i=gi(e.routes[0],0,0,n,!1);return ai.width=Math.ceil(i+r*2),ai.height=Math.ceil(n*2+r*2),W.shadowColor=`rgba(20,14,10,.5)`,W.shadowBlur=2*t,W.fillStyle=`#fff`,W.beginPath(),W.roundRect(r-1.3*t,r-1.3*t,i+2.6*t,n*2+2.6*t,n+1.3*t),W.fill(),W.shadowBlur=0,gi(e.routes[0],r,r+n,n,!0),oi(ai.width,ai.height)}function Si(e,t,n){let r=e.routes??[],i=e.kind===`sign`,a=(i?8.2:7.4)*t,o=2.2*t,s=i?r.length>7?Math.ceil(r.length/2):7:r.length>6?Math.ceil(r.length/2):6,c=[];for(let e=0;e<r.length;e+=s)c.push(r.slice(e,e+s));let l=e=>e.reduce((e,t)=>e+gi(t,0,0,a,!1)+o,-o),u=`${pi(600)} ${12*t}px ${li}`,d=i?si(e.text,20):[];ci(u,0);let f=d.length?Math.max(...d.map(e=>W.measureText(e).width)):0,p=(i?8:3.5)*t,m=14*t,h=Math.max(f,...c.map(l)),g=3*t,_=Math.ceil(h+p*2+g*2),v=d.length*m+(i?5*t:0),y=Math.ceil(g*2+(i?5*t:p)+v+c.length*(a*2+o)-o+(i?7*t:p));ai.width=_,ai.height=y,ci(u,0),W.shadowColor=`rgba(20,14,10,.45)`,W.shadowBlur=3*t,W.shadowOffsetY=t,W.fillStyle=i?`#222128`:n===`night`?`rgba(24,26,40,.92)`:`rgba(255,251,240,.95)`,W.beginPath(),W.roundRect(g,g,_-g*2,y-g*2,(i?4:10)*t),W.fill(),W.shadowBlur=0,W.shadowOffsetY=0;let b=g+(i?5*t:p);if(i){W.fillStyle=`rgba(255,255,255,.92)`,W.fillRect(g+4*t,g+3*t,_-g*2-8*t,1.1*t),W.fillStyle=`#fff`,b+=2*t;for(let e of d)W.fillText(e,_/2,b+m*.52),b+=m;b+=3*t}for(let e of c){let t=(_-l(e))/2;for(let n of e)t+=gi(n,t,b+a,a,!0)+o;b+=a*2+o}return oi(_,y)}var Ci={face:`Fredoka`,size:100,weight:0,spacing:0,onMap:!0,mapSize:100},wi={Fredoka:`"Fredoka Variable", ui-rounded, system-ui, sans-serif`,Nunito:`"Nunito Variable", ui-rounded, system-ui, sans-serif`,Quicksand:`"Quicksand Variable", ui-rounded, system-ui, sans-serif`,Figtree:`"Figtree Variable", system-ui, sans-serif`,Bricolage:`"Bricolage Grotesque Variable", system-ui, sans-serif`,System:`system-ui, sans-serif`,Rounded:`ui-rounded, "SF Pro Rounded", system-ui, sans-serif`,Serif:`ui-serif, "New York", Georgia, serif`},Ti={turning:!1,miniature:!0,ghosts:!0},Ei=`clay-map-type`,Di=`clay-map-view-2`,Oi=e=>e>0?`+${e}`:String(e),ki=[{key:`size`,label:`Size`,min:80,max:140,step:5,show:e=>`${e}%`},{key:`weight`,label:`Weight`,min:-200,max:100,step:20,show:Oi},{key:`spacing`,label:`Spacing`,min:-4,max:8,step:1,show:Oi}],Ai=[{key:`mapSize`,label:`Size`,min:70,max:150,step:5,show:e=>`${e}%`}],ji=class{relabel;onView;t={...Ci};view={...Ti};el=document.querySelector(`#settings`);constructor(e,t){this.relabel=e,this.onView=t;try{let e=JSON.parse(localStorage.getItem(Di)??`{}`);for(let t of Object.keys(Ti))typeof e[t]==`boolean`&&(this.view[t]=e[t]);let t=JSON.parse(localStorage.getItem(Ei)??`{}`);t.face in wi&&(this.t.face=t.face),typeof t.onMap==`boolean`&&(this.t.onMap=t.onMap);for(let e of[...ki,...Ai])t[e.key]>=e.min&&t[e.key]<=e.max&&(this.t[e.key]=t[e.key])}catch{}let n=e=>`<div class="row"><label for="ty-${e.key}">${e.label}</label><input type="range" id="ty-${e.key}" data-k="${e.key}" min="${e.min}" max="${e.max}" step="${e.step}"><output></output></div>`,r=(e,t)=>`<div class="row"><label for="vw-${e}">${t}</label><label class="mark"><input type="checkbox" id="vw-${e}" data-v="${e}"><span></span></label></div>`;this.el.innerHTML=`<h3>Settings<button class="reset">Reset</button></h3><h4>View</h4>${r(`miniature`,`Miniature blur up close`)}${r(`ghosts`,`Ghosts of what stood here`)}${r(`turning`,`Turn and tilt the map`)}<h4>Interface font</h4><div class="faces">${Object.entries(wi).map(([e,t])=>`<button data-face="${e}" style="font-family:${t.replace(/"/g,`'`)}">${e}</button>`).join(``)}</div>${ki.map(n).join(``)}
