@@ -49,12 +49,16 @@ fn snug_fit(v: VIn) -> f32 {
   let late = floor(v.iextra.y) == 5.0;
   return select(1.0, mix(fract(v.iextra.y), 1.0, smoothstep(select(14.0, 17.0, late), select(15.6, 18.0, late), frame.params.x)), late || floor(v.iextra.y) == 6.0);
 }
+// From the middle of the footprint to its edges and up to its top, px.
+fn model_dims(v: VIn) -> vec3<f32> {
+  let safe = max(v.idims.xyz, vec3<f32>(0.001));
+  return snug_fit(v) * BUILDING_BASE * pow(safe / BUILDING_BASE, vec3<f32>(draw.size.z)) * draw.size.y
+       * vec3<f32>(0.5, 0.5, draw.size.w) * step(vec3<f32>(0.002), v.idims.xyz);
+}
 fn model_whole(v: VIn) -> vec3<f32> {
   let up = standing(v);
   if (!in_part(v.ipos.xy) || up.x <= 0.0) { return vec3<f32>(0.0); }
-  let safe = max(v.idims.xyz, vec3<f32>(0.001));
-  let dims = snug_fit(v) * BUILDING_BASE * pow(safe / BUILDING_BASE, vec3<f32>(draw.size.z)) * draw.size.y
-           * vec3<f32>(0.5, 0.5, draw.size.w) * step(vec3<f32>(0.002), v.idims.xyz);
+  let dims = model_dims(v);
   let detail = vec3<f32>(v.offset.xyz) / 256.0 * draw.size.x * v.idims.w;
   let g = grow_factor(v.ipos.w);
   // Buildings hang off the middle of their street front, so it never moves however they are scaled.

@@ -15,6 +15,7 @@ struct VOut {
   @location(7) cut: vec2<f32>,      // 1 where the model was cut off here; px below its cut
   @location(9) spot: vec4<f32>,     // where on the building, metres from its middle; the same without signs
   @location(10) @interpolate(flat) kit: vec4<f32>,  // 1 on what may be a flat roof, 0.5 if it is an oblong, on walls minus the storeys; cos, sin of its turn; px per metre
+  @location(11) @interpolate(flat) plot: vec4<f32>, // middle of the footprint, and from there to its edges, px
 };
 @vertex fn vs_main(v: VIn) -> VOut {
   var o: VOut;
@@ -52,6 +53,8 @@ struct VOut {
   let deck = v.color.a > 0.8 || (v.color.a < 0.45 && (v.offset.z == 51 || v.offset.z == 77)) || v.offset.z == 102;
   let storeys = select(0.0, f32(v.iparams.z), v.idims.z > 0.0 && v.iparams.x < 253u);
   o.kit = vec4<f32>(select(-storeys, select(0.5, 1.0, deck), flat_top), cos(v.ipos.z), sin(v.ipos.z), draw.size.x * v.idims.w);
+  let half_plot = model_dims(v).xy;
+  o.plot = vec4<f32>(origin + vec2<f32>(-sin(v.ipos.z), cos(v.ipos.z)) * half_plot.y, half_plot);
   o.uv = uv;
   o.seed = f32(v.iparams.w);
   if (v.iparams.x >= 253u) {
@@ -186,6 +189,104 @@ fn roof(p: vec2<f32>, ext: vec2<f32>, px: f32, v: vec3<f32>, l: vec3<f32>, seed:
   o.glow *= (1.0 - coping) * fade;
   return o;
 }
+// Where the wall before room i stands, in rooms.
+fn wall_at(i: f32, many: f32, seed: f32) -> f32 {
+  return i + select((hash(vec2<f32>(i, seed * 1.9)) - 0.5) * 0.7, 0.0, i < 0.5 || i > many - 0.5);
+}
+// One of a row of rooms from -reach to reach: which it is, its middle and half its width. Some are two knocked into one.
+fn room_along(at: f32, reach: f32, wide: f32, seed: f32) -> vec3<f32> {
+  let many = max(1.0, round(reach * 2.0 / wide));
+  let x = clamp((at / reach * 0.5 + 0.5) * many, 0.0, many - 0.001);
+  var i = floor(x);
+  if (x < wall_at(i, many, seed)) { i -= 1.0; } else if (x >= wall_at(i + 1.0, many, seed)) { i += 1.0; }
+  var last = i + 1.0;
+  let pair = floor(i * 0.5) * 2.0;
+  if (pair + 2.0 <= many && hash(vec2<f32>(pair, seed * 1.3)) > 0.55) { i = pair; last = pair + 2.0; }
+  let a = wall_at(i, many, seed); let b = wall_at(last, many, seed);
+  return vec3<f32>(i, ((a + b) / many - 1.0) * reach, (b - a) / many * reach);
+}
+// What the cut lays open: rooms, a storey deep, seen past their walls. Everything above lies flattened in
+// this face, so it may only depend on where on the map a pixel is. p, ext: metres; px: metres per pixel.
+fn rooms(p: vec2<f32>, ext: vec2<f32>, px: f32, v: vec3<f32>, l: vec3<f32>, seed: f32, clay: vec3<f32>) -> Roof {
+  var o: Roof;
+  o.n = vec3<f32>(0.0, 0.0, 1.0); o.sun = 1.0; o.ao = 1.0; o.glow = 0.0; o.gloss = 0.0; o.base = clay;
+  let turn = ext.y > ext.x;
+  let e = select(ext, ext.yx, turn); let m = select(p, p.yx, turn);
+  // the room this is in: its middle, half its size, and which it is
+  var middle = vec2<f32>(0.0); var half_room = e; var cell = vec2<f32>(0.0);
+  // a big floor has rooms along its windows, and the rest open around the lifts
+  let big = e.y > 9.0; let row = 5.2;
+  let floor_half = e - row;
+  let core = select(vec2<f32>(0.0), clamp(floor_half * vec2<f32>(0.5, 0.42), vec2<f32>(1.6), vec2<f32>(11.0, 5.0)), big);
+  var office = false;
+  if (big) {
+    if (abs(m.y) > floor_half.y) {
+      let side = sign(m.y); let r = room_along(m.x, e.x, 5.4, seed + side);
+      middle = vec2<f32>(r.y, side * (e.y - row * 0.5)); half_room = vec2<f32>(r.z, row * 0.5); cell = vec2<f32>(r.x, side);
+    } else if (abs(m.x) > floor_half.x) {
+      let side = sign(m.x); let r = room_along(m.y, floor_half.y, 5.4, seed + side * 3.0);
+      middle = vec2<f32>(side * (e.x - row * 0.5), r.y); half_room = vec2<f32>(row * 0.5, r.z); cell = vec2<f32>(r.x, side * 3.0);
+    } else { half_room = floor_half; cell = vec2<f32>(7.0); office = true; }
+  } else {
+    // a small one has a passage down the middle, off it if that leaves room for only one row
+    let hall = select(0.0, 0.8, e.y > 3.4); let off = select(0.0, (hash(vec2<f32>(seed, 8.1)) - 0.5) * e.y * 0.5, hall > 0.0);
+    let y = m.y - off;
+    if (hall > 0.0 && abs(y) < hall) { middle.y = off; half_room = vec2<f32>(e.x, hall); }
+    else {
+      let side = select(1.0, sign(y), hall > 0.0); let r = room_along(m.x, e.x, 4.6, seed + side);
+      let a = select(-e.y, off + side * hall, hall > 0.0); let b = select(e.y, side * e.y, hall > 0.0);
+      middle = vec2<f32>(r.y, (a + b) * 0.5); half_room = vec2<f32>(r.z, abs(b - a) * 0.5); cell = vec2<f32>(r.x, side);
+    }
+  }
+  let at = select(m - middle, (m - middle).yx, turn);
+  let hs = max(select(half_room, half_room.yx, turn) - 0.18, vec2<f32>(0.1));
+  let shaft = select(core, core.yx, turn);
+  let look = -v.xy / max(v.z, 0.3); let sun = l.xy / max(l.z, 0.3);
+  let deep = 1.9;
+  let q = at + look * deep;
+  let k = hash(cell + seed * 0.73); let k2 = fract(k * 53.0);
+  let past = max(abs(q.x) - hs.x, abs(q.y) - hs.y);
+  var open = smoothstep(px, -px, max(abs(at.x) - hs.x, abs(at.y) - hs.y));
+  var side = smoothstep(-px, px, past);
+  var n = vec3<f32>(0.0, -sign(q.y), 0.0);
+  if (abs(q.x) - hs.x > abs(q.y) - hs.y) { n = vec3<f32>(-sign(q.x), 0.0, 0.0); }
+  let thrown = q + sun * deep;
+  var shade = smoothstep(-0.05 - px, 0.05 + px, max(abs(thrown.x) - hs.x, abs(thrown.y) - hs.y));
+  var corner = -past;
+  var boards = mix(clay * 0.72, vec3<f32>(0.50, 0.33, 0.20), 0.35 + 0.45 * k2);
+  if (hash(vec2<f32>(seed, k)) > 0.86) { boards = vec3<f32>(0.42, 0.47, 0.44); }
+  if (office) {
+    boards = mix(vec3<f32>(0.40, 0.25, 0.155), vec3<f32>(0.34, 0.235, 0.165), k2);
+    // long tables and rugs, few and far between, and fainter from further off
+    let pitch = vec2<f32>(7.6, 5.4);
+    let u = select(q, q.yx, turn); let g = floor(u / pitch); let h = hash(g + seed); let rug = h > 0.72;
+    let d = abs(u - (g + 0.5) * pitch) - select(vec2<f32>(2.5, 0.95), vec2<f32>(2.2, 1.5), rug);
+    let there = smoothstep(px, -px, max(d.x, d.y)) * step(0.32, h) * step(0.8, corner) * mix(0.35, 0.9, smoothstep(0.35, 0.12, px));
+    let wood = mix(vec3<f32>(0.74, 0.55, 0.36), vec3<f32>(0.60, 0.40, 0.24), step(0.52, h));
+    boards = mix(boards, select(wood, mix(vec3<f32>(0.44, 0.13, 0.09), vec3<f32>(0.17, 0.26, 0.29), step(0.86, h)), rug), there);
+    // the lifts: solid, bar their shafts
+    let within = max(abs(at.x) - shaft.x, abs(at.y) - shaft.y); let behind = max(abs(q.x) - shaft.x, abs(q.y) - shaft.y);
+    let wall = smoothstep(px, -px, behind);
+    if (wall > 0.0) { n = vec3<f32>(0.0, sign(at.y), 0.0); if (abs(at.x) - shaft.x > abs(at.y) - shaft.y) { n = vec3<f32>(sign(at.x), 0.0, 0.0); } }
+    side = max(side, wall); corner = min(corner, behind);
+    shade = max(shade, smoothstep(0.05 + px, -0.05 - px, max(abs(thrown.x) - shaft.x, abs(thrown.y) - shaft.y)));
+    let w = select(at, at.yx, turn); let lifts = max(1.0, floor(core.x * 2.0 / 2.6)); let c = (w.x / core.x * 0.5 + 0.5) * lifts;
+    let hole = max(abs(fract(c) - 0.5) * core.x * 2.0 / lifts - 0.95, abs(abs(w.y) - core.y * 0.5) - min(0.95, core.y * 0.5 - 0.3));
+    let solid = smoothstep(px, -px, within);
+    open *= 1.0 - solid;
+    o.base = mix(mix(clay, vec3<f32>(0.80, 0.70, 0.56), solid * 0.5), vec3<f32>(0.10, 0.08, 0.08), solid * smoothstep(px, -px, hole) * 0.85);
+  } else {
+    // a rug here and there
+    let rug = step(0.72, fract(k * 7.0)) * step(1.7, min(hs.x, hs.y));
+    boards = mix(boards, mix(vec3<f32>(0.60, 0.24, 0.17), vec3<f32>(0.24, 0.36, 0.42), step(0.5, k2)), 0.7 * rug * smoothstep(px, -px, max(abs(q.x) - hs.x * 0.6, abs(q.y) - hs.y * 0.55)));
+  }
+  o.base = mix(o.base, mix(boards, mix(clay, vec3<f32>(0.85, 0.74, 0.60), 0.5), side), open);
+  o.n = mix(o.n, n, side * open);
+  o.sun = mix(1.0, mix(1.0 - shade, 0.75, side), open);
+  o.ao = mix(1.0, mix(mix(0.6, 0.95, smoothstep(0.0, 1.2, corner)), 0.8, side), open);
+  o.glow = open * step(1.0 - frame.lamp_a.w * 0.55, fract(k * 29.0)) * mix(0.55 + 0.45 * smoothstep(0.0, 2.0, corner), 0.6, side);
+  return o;
+}
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
   var n = normalize(i.normal);
   let v = normalize(frame.eye.xyz - i.world);
@@ -217,6 +318,13 @@ fn roof(p: vec2<f32>, ext: vec2<f32>, px: f32, v: vec3<f32>, l: vec3<f32>, seed:
     local_sun = mix(1.0, r.sun, top); local_ao = mix(1.0, r.ao, top);
     glow += frame.lamp_a.rgb * r.glow * top * night * frame.lamp_b.w * 0.8;
     gloss += r.gloss * top;
+  }
+  if (DETAIL && sliced && i.kit.w > 0.0 && i.plot.z > 0.5) {
+    let c = i.kit.y; let s = i.kit.z; let d = i.world.xy - i.plot.xy;
+    let r = rooms(vec2<f32>(d.x * c + d.y * s, d.y * c - d.x * s) / i.kit.w, i.plot.zw / i.kit.w, 0.6 / (i.kit.w * frame.params.z), vec3<f32>(v.x * c + v.y * s, v.y * c - v.x * s, v.z), vec3<f32>(l.x * c + l.y * s, l.y * c - l.x * s, l.z), i.seed, base);
+    base = r.base; local_sun = r.sun; local_ao = r.ao;
+    n = vec3<f32>(r.n.x * c - r.n.y * s, r.n.x * s + r.n.y * c, r.n.z);
+    glow += frame.lamp_a.rgb * r.glow * night * frame.lamp_b.w * 0.45;
   }
   if (i.material >= 1u && i.material <= 4u && !sliced) {
     let curtain = i.material == 4u;
