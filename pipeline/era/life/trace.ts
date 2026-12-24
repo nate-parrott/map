@@ -110,6 +110,16 @@ export function wet(p: Pt): boolean {
   for (let i = t.fills.length - 1; i >= 0; i--) { const f = t.fills[i]; let c = false; for (const r of f.rings) if (inRing(q, r)) c = !c; if (c) return FILLS[f.kind].name === 'water'; }
   return false;
 }
+/** A road without the ends that lie in the water: some run on to a landing. */
+export function dry(p: Pt[], back = 14): Pt[] {
+  const trim = (q: Pt[]): Pt[] => { let gone = 0, at = 0; const L = length(q), fine: Pt[] = []; for (let i = 1; i < q.length; i++) { const [a, b] = [q[i - 1], q[i]], n = Math.ceil(length([a, b]) / 4); for (let j = 0; j < n; j++) fine.push([a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]); }
+    // (the last wet place within reach of this end)
+    for (let i = 1; i < fine.length && gone < Math.min(400, L / 3); i++) { gone += length([fine[i - 1], fine[i]]); if (wet(fine[i])) at = i; }
+    if (!at && !wet(fine[0])) return q;
+    let m = 0; while (at + 1 < fine.length && m < back) { m += length([fine[at], fine[at + 1]]); at++; }
+    return thin([...fine.slice(at), q[q.length - 1]], 0.4 * M); };
+  return trim(trim(p).reverse()).reverse();
+}
 /** A crossing from shore to shore: the ends are drawn in to where a boat of this half length floats. */
 export function afloat(p: Pt[], half: number): Pt[] {
   const end = (a: Pt, b: Pt): Pt => { const L = length([a, b]), at = (m: number): Pt => [a[0] + ((b[0] - a[0]) * m) / L, a[1] + ((b[1] - a[1]) * m) / L]; let m = 0; while (m < L * 0.45 && !(wet(at(m)) && wet(at(m + 12)))) m += 4; return at(Math.min(L * 0.45, m + half)); };
