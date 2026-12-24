@@ -9,6 +9,7 @@ import { NEVER, TILE_MAGIC } from '../src/shared/format.ts';
 import type { Clay } from './clay.ts';
 import { buildFills, buildLines, Bytes, quadrant, type Ribbon } from './geometry.ts';
 import { share } from './models/prototypes.ts';
+import { packModels } from './models/pack.ts';
 import { BASES, LANDMARKS, PROTOS, protoIndex, VENUE_STYLE } from './models/index.ts';
 import { CITY, ERA, TUNE, worldBox } from './city.ts';
 import { fillGaps, oldBuildings, wound } from './era/index.ts';
@@ -590,22 +591,7 @@ for (const [z, tiles] of levels) {
 }
 
 // -------------------------------------------------------------- models + manifest
-const vb: Uint8Array[] = [], ibs: Uint16Array[] = [], models: MapManifest['models'] = [];
-let vOff = 0, iOff = 0;
-const addMesh = (name: string, clay: Clay): MeshRange => {
-  const k = clay.pack();
-  if (k.vertexCount > 65535) throw new Error(`${name} too big`);
-  const r = { vertexOffset: vOff, indexOffset: iOff, indexCount: k.indices.length };
-  vb.push(k.vertices); ibs.push(k.indices);
-  vOff += k.vertices.byteLength; iOff += k.indices.length;
-  return r;
-};
-for (const m of [...PROTOS, ...LANDMARKS.map((l) => ({ name: l.id, clay: l.clay, lo: l.lo }))])
-  { const b = m.clay.bounds(); models.push({ name: m.name, hi: addMesh(m.name, m.clay), lo: addMesh(m.name, m.lo), height: b.hi[2], radius: Math.max(-b.lo[0], b.hi[0], -b.lo[1], b.hi[1]) }); }
-const bin = new Uint8Array(vOff + iOff * 2);
-let o = 0;
-for (const v of vb) { bin.set(v, o); o += v.byteLength; }
-for (const i of ibs) { bin.set(new Uint8Array(i.buffer, i.byteOffset, i.byteLength), o); o += i.byteLength; }
+const { models, vertexBytes, bin } = packModels();
 writeFileSync(`${OUT}/models.bin`, gzipSync(bin, { level: 9 }));
 
 const labels: LabelData[] = [];
@@ -659,7 +645,7 @@ const busStops: Record<string, string> = {};
 if (CITY.live && !ERA) for (const k of ['b', 'm', 'q', 'bx', 'si', 'busco']) if (existsSync(`data/bus-${k}/stops.txt`)) for (const r of csv(`data/bus-${k}/stops.txt`)) busStops[r.stop_id] = r.stop_name.toLowerCase().replace(/(^|[\s/(.-])([a-z])/g, (_, a, c) => a + c.toUpperCase()).replace(/\b(\d+)(St|Nd|Rd|Th)\b/g, (_, a, c) => a + c.toLowerCase());
 writeFileSync(`${OUT}/busstops.json`, JSON.stringify(busStops));
 const manifest: MapManifest = {
-  version: t0, center: [lonToX(CENTER.lon), latToY(CENTER.lat)], minLevel: MIN_LEVEL, maxLevel: MAX_LEVEL, tiles: tileIds, models, vertexBytes: vOff, nodes, labels,
+  version: t0, center: [lonToX(CENTER.lon), latToY(CENTER.lat)], minLevel: MIN_LEVEL, maxLevel: MAX_LEVEL, tiles: tileIds, models, vertexBytes, nodes, labels,
   transit: { routes: transit.network.routes, stations: stationData, segments: transit.network.segments, before: transit.network.before },
   bases: BASES.map((q) => ({ model: protoIndex[q.name], top: q.top, ...(q.name.startsWith('lot-') ? { lot: true } : {}) })), trades: Object.fromEntries(Object.entries(VENUE_STYLE).map(([k, v]) => [k, { color: v.color, front: protoIndex[v.front] }])),
   tenants, moorings, tall, runways: strips, cards: content.cards, hoods: content.hoods.map(({ name, x, y, blurb, facts, borough, town, links }) => ({ name, x, y, blurb, facts, borough, town, links })), entrances,

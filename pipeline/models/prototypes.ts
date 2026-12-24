@@ -8,7 +8,7 @@ const protos: Proto[] = [];
 /** A city's own version of something takes the shared one's place. */
 const put = (p: Proto) => { const i = protos.findIndex((q) => q.name === p.name); if (i < 0) protos.push(p); else protos[i] = p; };
 export function building(name: string, ref: V3, build: (c: Clay, w: number, d: number, h: number) => void) {
-  const make = (q: number) => { Clay.quality = q; const c = new Clay(ref); build(c, ...ref); Clay.quality = 1; return c.bakeAO(48, 9); };
+  const make = (q: number) => { Clay.quality = q; const c = new Clay(ref); build(c, ...ref); Clay.quality = 1; return c.settle().bakeAO(48, 9); };
   put({ name, clay: make(1), lo: make(0.5) });
 }
 export function prop(name: string, build: (c: Clay) => void, reach = 5) {
@@ -77,14 +77,14 @@ export const body = (c: Clay, w: number, d: number, h: number, bevel = 0.4, glas
   c.box(w, d, 0, h, { bevel, glass });
   c.slice = false;
 };
-export const waterTower = (c: Clay, x: number, y: number, z: number, s = 1) => c.at(x, y, z, () => {
+export const waterTower = (c: Clay, x: number, y: number, z: number, s = 1) => c.rigid(() => c.at(x, y, z, () => {
   c.scale(s);
   c.color('#6b4a38');
   if (Clay.quality < 1) c.cyl(0.9, 0, 1.6, { seg: 4, bevel: 0 });
   else for (const [a, b] of [[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]]) c.at(a, b, 0, () => c.cyl(0.16, 0, 1.6, { seg: 4, bevel: 0 }));
   c.color('#b07a4e').cyl(1.35, 1.4, 2.4, { seg: 14, bevel: 0.2 });
   c.color('#7a5540').cone(1.5, 3.7, 1.2, 14);
-});
+}));
 export const parapet = (c: Clay, w: number, d: number, h: number, color: string, tint = 0.0, z = 1) => {
   // thin rim that reads as a flat roof with an edge
   c.anchor('s', 's', z).color(color, tint);

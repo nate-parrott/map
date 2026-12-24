@@ -7,7 +7,7 @@ export type V2 = [number, number];
 export type V3 = [number, number, number];
 export const MAT = { clay: 0, wallX: 1, wallY: 2, windows: 3, glass: 4, glassX: 5, glassY: 6, glow: 7, cloud: 8 } as const;
 
-type Vert = { p: V3; n: V3; c: V3; tint: number; uv: V2; mat: number; a: V3; ao: number; /** how far below the hip a leg's vertex is; the sign says which pair it steps with */ swing?: number };
+type Vert = { p: V3; n: V3; c: V3; tint: number; uv: V2; mat: number; a: V3; ao: number; /** which call of `anchor` it hangs by, and how */ part?: number; by?: (number | 's' | 'f' | null)[]; /** how far below the hip a leg's vertex is; the sign says which pair it steps with */ swing?: number };
 
 export const rect = (w: number, d: number): V2[] => [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
 export function ngon(n: number, r: number, phase = 0): V2[] {
@@ -77,6 +77,7 @@ export class Clay {
   /** Reference footprint for nine-slice prototypes; null = plain model. */
   private ref: V3 | null = null;
   private anchorMode: (number | 's' | 'f' | null)[] = [null, null, null];
+  private part = 0; private stiff = new Set<number>();
 
   constructor(ref?: V3) { if (ref) this.ref = ref; }
   get size() { return this.ref; }
@@ -99,7 +100,9 @@ export class Clay {
     return this;
   }
   /** Nine-slice anchoring: 's' = stretch by sign, 'f' = scale proportionally, number = pinned there. */
-  anchor(x: number | 's' | 'f', y: number | 's' | 'f', z: number | 's' | 'f') { this.anchorMode = [x, y, z]; return this; }
+  anchor(x: number | 's' | 'f', y: number | 's' | 'f', z: number | 's' | 'f') { this.anchorMode = [x, y, z]; this.part++; return this; }
+  /** What `fn` makes is never drawn out or squeezed: only its place goes with the building (see `settle`). */
+  rigid(fn: () => void) { this.part++; this.stiff.add(this.part); fn(); this.part++; return this; }
   push() { this.stack.push(this.m); return this; }
   pop() { this.m = this.stack.pop()!; return this; }
   with(fn: () => void) { this.push(); fn(); this.pop(); return this; }
@@ -130,7 +133,7 @@ export class Clay {
       else if (mode === 'f') a[k] = Math.max(-1, Math.min(1, q[k] / (k === 2 ? this.ref[2] : this.ref[k] / 2))); // (it's packed as -1…1: what stands out beyond is detail)
       else if (typeof mode === 'number') a[k] = mode;
     }
-    this.verts.push({ p: q, n: nn, c: this.col, tint: this.tintW, uv, mat: mat === 0 && this.glowing ? MAT.glow : mat, a, ao: 1 });
+    this.verts.push({ p: q, n: nn, c: this.col, tint: this.tintW, uv, mat: mat === 0 && this.glowing ? MAT.glow : mat, a, ao: 1, part: this.part, by: this.anchorMode });
     return this.verts.length - 1;
   }
   private tri(a: number, b: number, c: number) { this.idx.push(a, b, c); }
@@ -395,6 +398,32 @@ export class Clay {
   }
 
   // ---- bake
+  /**
+   * Far out a building is drawn at less than its plan (see BUILDING_POW), and what is anchored to one spot of it is not.
+   * That suits a door or a water tank. A roof light half as long as the shed would stick out on either side,
+   * so anything big goes with the plan instead, and so does its place if that is a long way from its anchor.
+   */
+  settle() {
+    if (!this.ref) return this;
+    const parts = new Map<number, Vert[]>(), ease = (x: number, a: number, b: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    for (const v of this.verts) { const p = parts.get(v.part!); if (p) p.push(v); else parts.set(v.part!, [v]); }
+    // how much of a distance `t` from an edge stays as it is: all of it near by, none far in
+    const near = (t: number, keep: number) => (t <= keep ? t : Math.max(0, keep - 0.3 * (t - keep)));
+    for (const [part, vs] of parts) for (let k = 0; k < 3; k++) {
+      let by = vs[0].by![k];
+      const size = this.ref[k], half = k === 2 ? size : size / 2, at = vs.map((v) => v.p[k]), lo = Math.min(...at), hi = Math.max(...at), mid = (lo + hi) / 2, r = (hi - lo) / 2, stiff = this.stiff.has(part);
+      // something small on a stretched part is just somewhere on it
+      if (k < 2 && (by === 's' || (by === 'f' && stiff)) && (stiff || r < Math.min(3.2, half * 0.5))) by = half - Math.abs(mid) < 3.2 ? Math.sign(mid) : mid / half;
+      if (by === 's') for (const v of vs) {
+        const p = v.p[k], a = p - (k === 2 ? 0 : -half), b = half - p, keep = Math.min(k === 2 ? 4 : 1.5, size / 3);
+        if (a >= 0 && b >= 0) v.a[k] = (p - (a < b ? near(a, keep) : -near(b, keep))) / half;
+      } else if (typeof by === 'number' && k < 2) {
+        const c = mid - by * half, wide = stiff ? 0 : ease(r, 1.6, 3.2), off = ease(Math.abs(c), 1.6, 3.2);
+        for (const v of vs) v.a[k] = Math.max(-1, Math.min(1, by + (off * c + wide * (v.p[k] - mid)) / half));
+      }
+    }
+    return this;
+  }
   /** Ray-traced vertex AO against the mesh itself plus the ground plane. */
   bakeAO(rays = 40, reach = 0) {
     const bvh = new BVH(this.verts.map((v) => v.p), this.idx);

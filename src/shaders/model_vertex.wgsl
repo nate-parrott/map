@@ -59,7 +59,8 @@ fn model_whole(v: VIn) -> vec3<f32> {
   let up = standing(v);
   if (!in_part(v.ipos.xy) || up.x <= 0.0) { return vec3<f32>(0.0); }
   let dims = model_dims(v);
-  let detail = vec3<f32>(v.offset.xyz) / 256.0 * draw.size.x * v.idims.w;
+  // (a building without room for its whole size is smaller all through, water tank and front steps too)
+  let detail = vec3<f32>(v.offset.xyz) / 256.0 * draw.size.x * v.idims.w * snug_fit(v);
   let g = grow_factor(v.ipos.w);
   // Buildings hang off the middle of their street front, so it never moves however they are scaled.
   var p = (v.anchor.xyz * dims + detail + vec3<f32>(0.0, dims.y, 0.0)) * vec3<f32>(vec2<f32>(mix(g, 0.76 + 0.24 * g, frame.rise.x)), g);
@@ -97,7 +98,7 @@ fn cut_height(v: VIn) -> f32 {
 // px a building is down in the ground (see standing)
 fn sunk(v: VIn) -> f32 {
   if (frame.tide.x == 0.0 || v.idims.z <= 0.0) { return 0.0; }
-  let tall = snug_fit(v) * BUILDING_BASE * pow(v.idims.z / BUILDING_BASE, draw.size.z) * draw.size.y * draw.size.w + 4.0 * draw.size.x * v.idims.w;
+  let tall = snug_fit(v) * BUILDING_BASE * pow(v.idims.z / BUILDING_BASE, draw.size.z) * draw.size.y * draw.size.w + 4.0 * draw.size.x * v.idims.w * snug_fit(v);
   return (1.0 - standing(v).x) * min(tall, cut_height(v));
 }
 fn model_world(v: VIn) -> vec3<f32> {

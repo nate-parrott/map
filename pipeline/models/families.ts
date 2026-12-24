@@ -369,18 +369,18 @@ family('church', [[26, 15, 13], [34, 30, 18], [22, 34, 19], [56, 30, 23]], (c, w
   if (!across) { c.color(TINT, 0.97).box(w, d - 5, 0, low, { bevel: 0, win: [win, low] }); for (const s of [-1, 1]) c.color(SLATE).slab([[s * (w / 2 + 0.4), low - 0.2], [s * nw * 0.5, eave - 0.6], [s * nw * 0.5, low - 0.2]], d - 4.4, SOFT); }
   else c.with(() => { c.at(w * 0.12, 0); c.color(TINT, 1).box(nw * 0.7, d, 0, eave * 0.98, { bevel: 0 }); roof(nw * 0.7, d, eave * 0.98, h * 0.94); });
   const t = Math.max(4.6, Math.min(7.6, Math.min(w, d) * 0.2)), tall = h * 1.25, pair = !across && w > 30;
-  for (const f of across ? [-0.36] : pair ? [-0.36, 0.36] : [0]) c.color(TINT, 0.92).anchor(f * 2, -1, 0).at(w * f, -d / 2 + t / 2 - 0.6, 0, () => {
+  for (const f of across ? [-0.36] : pair ? [-0.36, 0.36] : [0]) c.color(TINT, 0.92).anchor(f * 2, -1, 0).at(w * f, -d / 2 + t / 2 - 0.6, 0, () => c.rigid(() => {
     c.box(t, t, 0, tall, { bevel: 0.2 }); c.color('#f5ead3', 0.4).box(t + 0.6, t + 0.6, tall - 0.8, 0.9, { bevel: 0.2 }); c.color('#4e6f86').hip(t + 0.2, t + 0.2, tall, t * 1.9);
     c.color('#f2c65a').cyl(0.17, tall + t * 1.8, 2, { seg: 5, bevel: 0 }).box(1.2, 0.25, tall + t * 1.8 + 0.9, 0.3, HARD);
     c.color('#3b4a5a').at(0, -t / 2, tall - 5.4, () => c.slab(archShape(t * 0.3, 3.6, 5), 0.4, SOFT)); if (!pair && !across) c.at(0, -t / 2, 0, () => door(c, t * 0.44, t * 0.8, '#5e3a2e'));
-  });
+  }));
   if (pair || across) { const x = across ? w * 0.12 : 0; c.anchor((x / w) * 2, -1, 0).at(x, -d / 2 - 0.05, 0, () => { door(c, 3.4, 5, '#5e3a2e'); c.color('#3f6f8c').at(0, 0, eave * 0.62 + 1.4, () => c.slab(ngon(12, 1.9), 0.5, SOFT)); }); }
   c.color('#d9c7a8').anchor(across ? 0.24 : 0, -1, 0).at(across ? w * 0.12 : 0, -d / 2 - 1.2, 0, () => c.box(pair ? 9 : 5, 2, 0, 0.6, SOFT));
 });
 family('temple', [[30, 25, 17], [15, 27, 18]], (c, w, d, h) => {
-  const r = Math.min(w, d) * 0.3, H = h - 1;
+  const r = Math.min(w, d) * 0.25, H = h - 1;
   c.color(TINT, 1).anchor('s', 's', 's').box(w, d, 0, H, { bevel: 0.2, win: [3, H / 2] }); c.color('#f4e6c8', 0.4).anchor('s', 's', 1).box(w + 0.5, d + 0.5, H - 0.8, 1.1, { bevel: 0.2 });
-  c.anchor(0, 0, 1).color('#e9dcc2', 0.6).cyl(r + 0.3, H, 2, { seg: 20 }); c.color('#3f9d95').dome(r, H + 1.8, r, 20, 6); c.color('#f2c65a').ball(0.6, H + 2.2 + r, 8, 5);
+  c.anchor(0, 0, 1).rigid(() => { c.color('#e9dcc2', 0.6).cyl(r + 0.3, H, 2, { seg: 20 }); c.color('#3f9d95').dome(r, H + 1.8, r, 20, 6); c.color('#f2c65a').ball(0.6, H + 2.2 + r, 8, 5); });
   for (const s of [-1, 1]) { c.color(TINT, 0.95).anchor(s, -1, 's').at(s * (w / 2 - 1.85), -d / 2 + 1.6, 0, () => c.box(4, 4, 0, h + 1.4, { bevel: 0.15 })); c.color('#3f9d95').anchor(s, -1, 1).at(s * (w / 2 - 1.85), -d / 2 + 1.6, 0, () => c.dome(1.8, h + 1.3, 1.8, 10, 4)); }
   along(c, w, w > 22 ? 3 : 1, -d / 2, -1, 0, () => door(c, 2.6, 4.6, '#7a4c3c'));
   return 1;
