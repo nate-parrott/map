@@ -399,9 +399,9 @@ function onTrack(b: Building) {
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = (i / nu - 0.5) * b.w, v = (j / nv - 0.5) * b.d; if (beds.at(b.x + (b.ax * u + b.ay * v) * M, b.y - (b.ay * u - b.ax * v) * M)) return true; }
   return false;
 }
+const manhattan = (x: number, y: number) => x > lonToX(-74.02) && x < lonToX(-73.93) && y < latToY(40.7) && (x < lonToX(-73.97) || y < latToY(40.745));
 /** Behind the houses, where a block is deeper than two rows of them: workshops, stables and rear houses, in rows of their own, with yards between. */
 function backLots(pieces: Piece[], index: RoadIndex, free: (b: Building) => boolean, put: (b: Building) => void) {
-  const manhattan = (x: number, y: number) => x > lonToX(-74.02) && x < lonToX(-73.93) && y < latToY(40.7) && (x < lonToX(-73.97) || y < latToY(40.745));
   for (const row of [47, 71, 95, 119]) for (const s of pieces) {
     const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / M;
     if (L < 6 || !isStreet(s.cls) || built([(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2]) < 0.95) continue;
@@ -490,10 +490,12 @@ export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Bu
     const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / M;
     if (L < 12 || !isStreet(s.cls) || !core(s.a)) continue;
     const ux = (s.b[0] - s.a[0]) / (L * M), uy = (s.b[1] - s.a[1]) / (L * M);
+    const island = Y > 1930 || manhattan(s.a[0], s.a[1]) || s.a[1] < latToY(40.75);
     for (const e of [-1, 1]) for (let run = 6; run < L - 6;) {
       const k = hash(Math.round((s.a[0] + ux * run * M) * 1e8), Math.round((s.a[1] + uy * run * M) * 1e8), e + 60), q = hash(Math.round(k * 1e6), e, 61), wide = 7.6 + 5 * k, deep = 17 + 6 * q, at = run + wide / 2, off = 10.5 + deep / 2;
       run += wide;
-      const b = make(s.a[0] + (ux * at - uy * off * e) * M, s.a[1] + (uy * at + ux * off * e) * M, Math.atan2(-uy, ux), wide * 0.99, deep, 13 + 6 * q, { lot: lot(q < 0.62 ? 'C4' : q < 0.85 ? 'C7' : 'L1', period) });
+      const b = make(s.a[0] + (ux * at - uy * off * e) * M, s.a[1] + (uy * at + ux * off * e) * M, Math.atan2(-uy, ux), wide * 0.99, deep, island ? 13 + 6 * q : 9.5 + 4 * q, { lot: lot(island ? (q < 0.62 ? 'C4' : q < 0.85 ? 'C7' : 'L1') : q < 0.5 ? 'B2' : 'A4', period) });
+      if (!island && hash(Math.round(q * 1e6), e, 64) < 0.38) continue; // (rows with gaps: enough to say town, at a price)
       if (!plan(b, -0.5, false) || onTrack(b)) continue;
       const r = index.nearest(b.x, b.y);
       if ((r && r.d / M < off - 3) || OPEN.has(groundAt([b.x, b.y]))) continue;
