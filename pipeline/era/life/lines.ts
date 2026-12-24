@@ -20,6 +20,7 @@ const wheeler = { model: 'paddle-ferry', on: 'water' as const, dock: true, unit:
 const crossing = (label: string, a: Pt, b: Pt, tint = '#b9563f') => ({ ...wheeler, label, tint, via: [a, b], gap: 1e5 });
 const EAST: Pt[] = [[-74.0400, 40.6500], [-74.0165, 40.6960], [-73.9735, 40.7090], [-73.9680, 40.7400], [-73.9385, 40.7780], [-73.9120, 40.7920]];
 const HUDSON: Pt[] = [[-74.0480, 40.6500], [-74.0220, 40.7120], [-74.0080, 40.7640], [-73.9620, 40.8300], [-73.9270, 40.8900]];
+const WIKI = 'Wikipedia: Coney Island Avenue Line, McDonald Avenue Line, Church Avenue Line, Queensboro Bridge, Staten Island Ferry; List of streetcar lines in Brooklyn', trolley = { model: 'trolley', note: 'One of the last trolleys in the city.', gap: 700, speed: 6, stop: 420, wait: 7 };
 export const LINES: Record<number, Line[]> = {
   1865: [
     { ...car, label: 'Third Avenue horsecar', tint: '#c9503c', via: [ParkRow, [-74.0025, 40.7125], [-73.9958, 40.7168], [-73.9908, 40.7285], [-73.9345, 40.8045]], by: on('Park Row', 'Chatham Square', 'Bowery', 'Cooper Square', '3rd Avenue'), source: MILLER },
@@ -56,6 +57,13 @@ export const LINES: Record<number, Line[]> = {
     { model: 'sidewheeler', on: 'water', unit: 2.6, from: 11.6, speed: 6.5, stop: 1e5, wait: 1, gap: 5200, label: 'Hudson River steamboat', note: 'Sidewheelers carried passengers up the river to Albany and the towns between.', tint: '#ffffff', room: 600, via: HUDSON, source: MILLER },
     { model: 'schooner', on: 'water', unit: 2.4, from: 12, speed: 3, stop: 1e5, wait: 1, gap: 2400, label: 'Schooner', note: 'Schooners worked along the coast with coal, brick, lumber and oysters.', tint: '#ffffff', via: EAST, source: 'National Park Service, Maritime Heritage theme study: large vessels (npgallery.nps.gov)' },
     { model: 'sloop', on: 'water', unit: 2.4, from: 12.4, speed: 2.6, stop: 1e5, wait: 1, gap: 3600, label: 'Hudson River sloop', note: 'Sloops brought brick, lumber and hay down the river to the city.', tint: '#ffffff', room: 330, via: HUDSON, source: 'Hudson River Maritime Museum (hrmm.org), Scenic Hudson' },
+  ],
+  1955: [
+    { ...trolley, label: 'Church Avenue trolley', tint: '#6f8f6a', via: [[-74.0105, 40.6560], [-73.9895, 40.6447], [-73.9797, 40.6440], [-73.9305, 40.6520], [-73.9130, 40.6560]], by: on('39th Street', '14th Avenue', '15th Avenue', '16th Avenue', '37th Street', '36th Street', 'Church Avenue'), source: WIKI },
+    { ...trolley, label: 'McDonald Avenue trolley', tint: '#6f8f6a', via: [[-73.9797, 40.6440], [-73.9740, 40.5905]], by: on('McDonald Avenue'), source: WIKI },
+    { ...trolley, label: 'Coney Island Avenue trolley', tint: '#6f8f6a', via: [[-73.9715, 40.6500], [-73.9610, 40.5785]], by: on('Coney Island Avenue'), source: WIKI },
+    { ...trolley, label: 'Queensboro Bridge trolley', tint: '#b5614a', via: [[-73.9640, 40.7600], [-73.9395, 40.7506]], source: WIKI },
+    { model: 'island-ferry', on: 'water', dock: true, unit: 2.6, from: 11.6, speed: 6, stop: 1e5, wait: 45, gap: 3500, label: 'Staten Island Ferry', note: 'City boats from South Ferry to St. George. The ride cost a nickel.', tint: '#d9a13b', via: [[-74.0125, 40.7000], [-74.0720, 40.6440]], source: WIKI },
   ],
 };
 /** What went about with no line to keep to: how many ways, in which box, and what is met on them, by share. Where each goes is made up; that they were there is not. */

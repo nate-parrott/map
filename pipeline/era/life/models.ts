@@ -97,6 +97,12 @@ const ferry = (far: boolean) => (c: Clay) => {
   c.color('#6b5a48'); for (const s of [-0.4, 0.4]) c.tube([[-1.3, s, 2.7], [-0.7, 0, 4.3]], 0.09, 4); c.with(() => { c.at(-0.7, 0, 4.3).rotY(12); c.box(2.4, 0.22, 0, 0.26, { bevel: 0 }); });
 };
 thing('paddle-ferry', ferry(false), ferry(true));
+// The Staten Island boat of the fifties: the same at both ends, two decks and one tall stack.
+const island = (far: boolean) => (c: Clay) => {
+  c.color('#4a4440'); flat(c, boat(15, 5.2), -0.4, 0.9, 1.1); c.color('#ffffff', 1); flat(c, boat(14.8, 5.2), 0.5, 0.9); for (const [z, l, w] of [[1.4, 11.6, 4.2], [2.7, 9.6, 3.6]] as const) { c.color('#ffffff', 1); block(c, 0, 0, z, l, w, 1.1); c.color('#3e4b54'); if (far) block(c, 0, 0, z + 0.4, l * 0.94, w + 0.06, 0.45); else for (let i = 0; i < l - 1; i++) for (const s of [-1, 1]) c.at(-l / 2 + 1 + i, s * w * 0.503, 0, () => c.box(0.6, 0.05, z + 0.4, 0.48, { bevel: 0 })); c.color('#e6dfcf'); block(c, 0, 0, z + 1.1, l + 0.9, w + 0.5, 0.18); }
+  c.color('#ffffff', 1); for (const x of [-3.6, 3.6]) c.at(x, 0, 0, () => { c.box(1.2, 1.8, 3.95, 0.9, { bevel: far ? 0 : 0.08 }); }); c.color('#2f2b2a'); post(c, 0.5, 3.9, 2.1, far ? 6 : 12); smoke(c, 0, 6.2, 0.7);
+};
+thing('island-ferry', island(false), island(true));
 // A Hudson River sidewheeler: long, low and white, two tall stacks abreast.
 const steamer = (far: boolean) => (c: Clay) => {
   c.color('#fbf6ea'); flat(c, boat(19, 3.4), -0.4, 1.3, 1.1); flat(c, boat(18.4, 4.6), 0.9, 0.26); c.color('#b9986a'); flat(c, boat(17.8, 4.2), 1.16, 0.05);
@@ -140,6 +146,18 @@ thing('el-car', (c) => {
   c.color('#8f8478').box(7.0, 1.96, 2.14, 0.14, { bevel: 0.06, r: 0.3 }).box(6.2, 1.0, 2.26, 0.24, { bevel: 0.07 });
   c.color('#5a5350'); for (const e of [-1, 1]) { for (const y of [-0.8, 0, 0.8]) c.at(e * 3.42, y, 0.7, () => post(c, 0.045, 0, 1.46, 4)); c.at(e * 3.42, 0, 0, () => c.box(0.05, 1.6, 1.18, 0.07, { bevel: 0 })); }
 }, (c) => { c.color('#3b322e'); block(c, 0, 0, 0.1, 6.8, 1.3, 0.6); c.color('#ffffff', 1); block(c, 0, 0, 0.7, 6.4, 1.86, 0.72); c.color('#3d4a53'); block(c, 0, 0, 1.42, 6.1, 1.76, 0.6); c.color('#8f8478'); block(c, 0, 0, 2.02, 7, 1.96, 0.3); });
+// A subway car of the fifties: closed ends, a rounded roof, doors along the side.
+thing('subway-car', (c) => {
+  c.color('#2b2a2d').box(6.4, 1.4, 0.12, 0.44, { bevel: 0.05 }); c.color('#ffffff', 1).box(7.0, 1.9, 0.56, 0.86, { bevel: 0.06 }); c.color('#2f3e49').box(6.94, 1.78, 1.42, 0.5, { bevel: 0 }); c.color('#ffffff', 1);
+  for (let i = 0; i <= 8; i++) for (const y of [-0.89, 0.89]) c.at(-3.4 + i * 0.85, y, 0, () => c.box(i % 3 === 1 ? 0.34 : 0.2, 0.1, 1.42, 0.5, { bevel: 0 })); c.box(7.0, 1.9, 1.9, 0.18, { bevel: 0.04 });
+  c.color('#77736d').box(6.9, 1.7, 2.06, 0.26, { bevel: 0.12, r: 0.3 }); c.color('#5b5853'); for (const x of [-1.7, 1.7]) c.at(x, 0, 0, () => c.box(1.3, 0.7, 2.3, 0.14, { bevel: 0.04 }));
+}, (c) => { c.color('#2b2a2d'); block(c, 0, 0, 0.12, 6.4, 1.4, 0.44); c.color('#ffffff', 1); block(c, 0, 0, 0.56, 7, 1.9, 0.86); c.color('#3d4a53'); block(c, 0, 0, 1.42, 6.9, 1.8, 0.5); c.color('#77736d'); block(c, 0, 0, 1.92, 6.9, 1.8, 0.36); });
+// A streamlined trolley with its pole up.
+thing('trolley', (c) => {
+  c.color('#2b2a2d').box(4.8, 1.4, 0.12, 0.4, { bevel: 0.05 }); c.color('#ffffff', 1).box(5.6, 1.86, 0.4, 0.92, { bevel: 0.2, r: 0.5 }); c.color('#2f3e49').box(5.36, 1.76, 1.32, 0.56, { bevel: 0, r: 0.46 }); c.color('#f1e6cc');
+  for (let i = 0; i <= 6; i++) for (const y of [-0.87, 0.87]) c.at(-2.1 + i * 0.7, y, 0, () => c.box(0.14, 0.1, 1.32, 0.56, { bevel: 0 })); c.box(5.5, 1.84, 1.86, 0.34, { bevel: 0.14, r: 0.5 });
+  c.color('#3a3836').tube([[-0.6, 0, 2.2], [-2.7, 0, 3.3]], 0.045, 4); c.glow(true).color('#ffe2a6').at(2.76, 0, 0.72, () => c.ball(0.14, 0, 7, 5)); c.glow(false);
+}, (c) => { c.color('#ffffff', 1); block(c, 0, 0, 0.3, 5.6, 1.86, 1.02); c.color('#3d4a53'); block(c, 0, 0, 1.32, 5.4, 1.78, 0.56); c.color('#f1e6cc'); block(c, 0, 0, 1.88, 5.5, 1.84, 0.32); });
 // A steam engine with its tender, and the coaches it pulls.
 thing('steam-engine', (c) => {
   c.color('#2f2d30').box(5.0, 1.3, 0.62, 0.2, { bevel: 0.04 }); c.with(() => { c.at(0.9, 0, 1.42).rotY(90); post(c, 0.56, -1.5, 3.1, 12); }); c.color('#4a474a').with(() => { c.at(2.3, 0, 1.42).rotY(90); post(c, 0.6, 0, 0.3, 12); });
