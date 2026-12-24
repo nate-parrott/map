@@ -235,7 +235,7 @@ if (!ERA) {
         c.color(RIB, 0.35).box(sw + 0.25, sd + 0.25, H - 3.2, 3.2, { bevel: 0.15 });
         if (H > 70) c.color('#8d9ba1', 0.35).box(sw + 0.3, sd + 0.3, H * 0.52, 3.4, HARD);
         c.anchor('f', 'f', 's').color(TINT, 0.85).box(sw - 1.8, sd - 1.8, H - 0.3, 0.45, HARD); c.anchor('f', 'f', 'f');
-        c.color(PLANT, 0.1).box(sw * 0.62, sd * 0.56, H - 0.1, 3.6, { bevel: 0.2 });
+        c.color(PLANT, 0.1).at(k ? sw * 0.27 : 0, 0, 0, () => c.box(sw * (k ? 0.34 : 0.62), sd * 0.56, H - 0.1, 3.6, { bevel: 0.2 })); // (the lower one's stands clear of the taller)
         c.color(RIB, 0.3); const m = count(sw, 9), q = count(sd, 9);
         for (const s of [-1, 1]) { for (let i = 0; i <= m; i++) c.at(sw * (i / m - 0.5), (s * sd) / 2, 0, () => c.box(0.5, 0.7, foot, H - foot - 2, HARD)); for (let i = 1; i < q; i++) c.at((s * sw) / 2, sd * (i / q - 0.5), 0, () => c.box(0.7, 0.5, foot, H - foot - 2, HARD)); }
       });
