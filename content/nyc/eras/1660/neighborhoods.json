@@ -73,7 +73,7 @@
   "borough": "Brooklyn",
   "rank": 2,
   "lon": -73.9592,
-  "lat": 40.65,
+  "lat": 40.6493,
   "blurb": "The market town and court seat of the Dutch farm villages. Stuyvesant ordered a palisade around it in 1656, and a church in the shape of a cross.",
   "facts": [
    "The village had three parts: Steenraap in the north, Dorp in the middle, Rustenburgh in the south.",
@@ -209,8 +209,8 @@
   "name": "Vlissingen",
   "borough": "Queens",
   "rank": 2,
-  "lon": -73.83,
-  "lat": 40.763,
+  "lon": -73.829,
+  "lat": 40.7642,
   "blurb": "An English town with a Dutch charter from 1645, on the east bank of Flushing Creek. In 1657 its people signed the Flushing Remonstrance, a protest for religious freedom.",
   "facts": [
    "The place is approximate: about here."
@@ -318,35 +318,6 @@
     "title": "New York City Cemetery Project, Westchester Square",
     "source": "New York City Cemetery Project",
     "url": "https://nycemetery.wordpress.com/2021/01/18/st-peters-church-cemetery-friends-cemetery-westchester-square/"
-   }
-  ]
- },
- {
-  "name": "Nieuw Haarlem",
-  "borough": "Manhattan",
-  "rank": 2,
-  "lon": -73.933,
-  "lat": 40.802,
-  "blurb": "A new farm village at the far end of Manhattan, ordered by Stuyvesant in 1658. It had no church yet. In its early years, enslaved Africans did most of the heavy farm work.",
-  "facts": [
-   "The place is approximate: about here."
-  ],
-  "town": true,
-  "links": [
-   {
-    "title": "Pierce, New Harlem Past and Present (1903)",
-    "source": "Pierce",
-    "url": "https://archive.org/details/newharlempastpre01pier"
-   },
-   {
-    "title": "Wikipedia, History of Harlem",
-    "source": "Wikipedia",
-    "url": "https://en.wikipedia.org/wiki/History_of_Harlem"
-   },
-   {
-    "title": "French, Gazetteer of the State of New York (1860)",
-    "source": "French",
-    "url": "https://archive.org/details/cu31924081310470"
    }
   ]
  },

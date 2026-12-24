@@ -2,7 +2,7 @@
 import { ERA, GHOSTS } from '../city.ts';
 /** today's models that also belong in earlier years: the year each was there from */
 const SINCE: Record<string, number> = {
-  'old-stone-house': 1699, 'conference-house': 1680, 'richmond-town': 1700, 'alice-austen': 1700, 'morris-jumel': 1765, 'queens-farm': 1772, 'navy-yard': 1801, battery: 1811, 'castle-williams': 1811, 'city-hall': 1812, 'poe-cottage': 1812,
+  'old-stone-house': 1699, 'conference-house': 1680, 'richmond-town': 1837, 'alice-austen': 1700, 'morris-jumel': 1765, 'queens-farm': 1772, 'navy-yard': 1801, battery: 1811, 'castle-williams': 1811, 'city-hall': 1812, 'poe-cottage': 1812,
   'sailors-snug': 1833, 'trinity-church': 1846, 'high-bridge': 1848, 'boro-hall': 1849, 'fire-watchtower': 1857, litchfield: 1857, 'cooper-union': 1859, 'fort-wadsworth': 1861, greenwood: 1863,
   belvedere: 1869, bethesda: 1873, 'jefferson-market': 1877, 'st-patricks': 1879, 'bk-bridge': 1883, domino: 1884, 'chelsea-hotel': 1884, dakota: 1884, liberty: 1886, 'carnegie-hall': 1891, montauk: 1891, 'gap-arch': 1892, 'washington-arch': 1892, ps1: 1892,
   columbia: 1897, 'grants-tomb': 1897, 'bk-museum': 1897, 'bronx-zoo': 1899, amnh: 1899, 'ellis-island': 1900, 'gould-library': 1901, met: 1902, nybg: 1902, flatiron: 1902, 'williamsburg-bridge': 1903, nyse: 1903, 'boathouse': 1907, 'plaza-hotel': 1907, 'hoboken-terminal': 1907, bam: 1908, 'manhattan-bridge': 1909, nypl: 1911, bbg: 1911,

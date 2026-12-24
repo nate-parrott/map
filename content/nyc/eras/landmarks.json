@@ -263,12 +263,17 @@
  },
  "nieuw-haarlem": {
   "built": "1658",
-  "blurb": "A farming village set up at the other end of the island in 1658 and named for the Dutch city.",
+  "blurb": "A new farm village at the far end of Manhattan, ordered by Stuyvesant in 1658. In 1660 it had no church yet. In its early years, enslaved Africans did most of the heavy farm work.",
   "links": [
    {
-    "title": "Harlem",
+    "title": "Pierce, New Harlem Past and Present (1903)",
+    "source": "Pierce",
+    "url": "https://archive.org/details/newharlempastpre01pier"
+   },
+   {
+    "title": "Wikipedia, History of Harlem",
     "source": "Wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Harlem"
+    "url": "https://en.wikipedia.org/wiki/History_of_Harlem"
    }
   ]
  },

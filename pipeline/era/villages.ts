@@ -184,7 +184,7 @@ const ALL: Village[] = [
       { road: true, every: 46, name: 'Richmond Road', pts: [[-74.1479, 40.5709], [-74.1470, 40.5719], [-74.1457, 40.5719], [-74.1420, 40.5723], [-74.1383, 40.5728]] },
       { every: 60, name: 'Centre Street', pts: [[-74.1479, 40.5709], [-74.1460, 40.5710], [-74.1440, 40.5713]] },
     ],
-    raised: [{ what: 'church', at: [-74.1476, 40.5731], front: 190, from: 1712 }],
+    raised: [{ what: 'church', at: [-74.1476, 40.5731], front: 190, from: 1712 }, { what: 'hall', at: [-74.1459, 40.5714], front: 170, from: 1729, to: 1837 }],
     ground: [{ kind: 'cemetery', from: 1712, pts: [[-74.1480, 40.5734], [-74.1468, 40.5736], [-74.1466, 40.5730], [-74.1473, 40.5728]] }],
   },
   {
@@ -213,7 +213,7 @@ const ALL: Village[] = [
   },
   // ---- Manhattan
   {
-    id: 'haarlem', from: 1700, to: 1850, deep: 80, close: [1776],
+    id: 'haarlem', from: 1658, to: 1850, deep: 80, close: [1660, 1776],
     streets: [
       { every: 48, name: 'Church Lane', pts: [[-73.9312, 40.8018], [-73.9335, 40.8016], [-73.9353, 40.8003], [-73.9383, 40.8003]] },
       { every: 60, name: 'Harlem Road', pts: [[-73.9383, 40.8003], [-73.9408, 40.7990], [-73.9440, 40.7980]] },

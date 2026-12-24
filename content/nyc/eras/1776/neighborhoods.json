@@ -71,7 +71,7 @@
   "borough": "Brooklyn",
   "rank": 2,
   "lon": -73.9592,
-  "lat": 40.65,
+  "lat": 40.6493,
   "blurb": "One long street of Dutch farmhouses around a stone church. In 1738, 29 in every 100 people here were enslaved. Houses were burned in the fighting of August 1776; an 1842 history says both armies set fires.",
   "facts": [
    "The village had three parts: Steenraap in the north, Dorp in the middle, Rustenburgh in the south.",
@@ -207,8 +207,8 @@
   "name": "Flushing",
   "borough": "Queens",
   "rank": 2,
-  "lon": -73.83,
-  "lat": 40.763,
+  "lon": -73.829,
+  "lat": 40.7642,
   "blurb": "A farm village known for William Prince’s tree nursery, begun in 1737. The Quaker meeting house, built in 1694, still stands. Some families here held people in slavery.",
   "facts": [
    "The place is approximate: about here."
@@ -432,8 +432,8 @@
   "name": "Greenwich",
   "borough": "Manhattan",
   "rank": 3,
-  "lon": -74.0028,
-  "lat": 40.7336,
+  "lon": -74.0066,
+  "lat": 40.7352,
   "blurb": "A country hamlet by the Hudson, north of the city. The Dutch and the Africans they enslaved had cleared this land for pasture. By 1860 it had merged into the city.",
   "facts": [
    "\"From 1696\" is the first written use of the name, not the founding.",

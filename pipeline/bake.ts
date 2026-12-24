@@ -531,7 +531,7 @@ for (const [z, tiles] of levels) {
     let start = 0;
     const most = z === MAX_LEVEL ? 3 : leafTiles.has(tileKey(t)) ? 5 : 2;
     // (every kind of thing is a draw of its own in each square: open country gets by with few)
-    const cells = ERA ? Math.min(most, Math.max(1, Math.round(Math.sqrt(mine.length / 260)))) : most, groups = new Map<number, Instance[]>();
+    const cells = ERA ? Math.min(most, Math.max(1, Math.round(Math.sqrt(mine.length / 200)))) : most, groups = new Map<number, Instance[]>();
     for (const i of mine) {
       const cx = Math.min(cells - 1, Math.floor((i.x * n - t.x) * cells)), cy = Math.min(cells - 1, Math.floor((i.y * n - t.y) * cells)), k = i.proto * 64 + cy * cells + cx;
       const a = groups.get(k);
