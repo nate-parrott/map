@@ -103,8 +103,10 @@ jobs:
           { echo "### $SET"; echo '```'; grep -E '^\[.*done:|Maximum resident|Elapsed' bake.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with: { name: 'tiles-${{ matrix.set }}', path: public/tiles, compression-level: 0, retention-days: 14, if-no-files-found: error }
-  # Without publish=yes this is a rehearsal: it does and checks everything but the push.
+  # Without publish=yes this is a rehearsal: it does and checks everything but the push. A branch that isn't fit to publish yet only gets a
+  # warning, so that a failed run always means that something broke.
   publish:
+    name: ${{ inputs.publish == 'yes' && 'publish' || 'compare (publishes nothing)' }}
     needs: [sources, bake]
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -144,12 +146,19 @@ jobs:
       - uses: actions/download-artifact@v8
         with: { pattern: tiles-*, path: new, merge-multiple: true }
       - name: Compare with what is published
-        env: { SETS: '${{ needs.sources.outputs.sets }}' }
+        env: { SETS: '${{ needs.sources.outputs.sets }}', TRYING: "${{ github.ref != 'refs/heads/main' || needs.sources.outputs.merge != '' }}" }
         run: |
           set -o pipefail
           sets=$(jq -r '.[] | if . == "nyc" then . else "nyc-\(.)" end' <<< "$SETS")
-          npx tsx tools/check-bake.ts new site/tiles $sets | tee -a "$GITHUB_STEP_SUMMARY"
+          for s in $sets; do test -s "new/$s/map.json" || { echo "::error::$s wasn't baked"; exit 1; }; done
+          npx tsx tools/check-bake.ts new site/tiles $sets 2>&1 | tee check.log && ok=yes || ok=no
+          cat check.log >> "$GITHUB_STEP_SUMMARY"
+          test $ok = yes || {
+            grep -q '^Not fit to publish' check.log && test "$TRYING" = true || exit 1
+            echo "::warning::Not fit to publish yet: $(sed -n 's/^- //p' check.log | paste -sd';' -)"
+          }
       - name: Put the new sets and the new page around the rest
+        env: { TRYING: "${{ github.ref != 'refs/heads/main' || needs.sources.outputs.merge != '' }}" }
         run: |
           for s in new/*; do rm -rf "site/tiles/$(basename "$s")"; mv "$s" site/tiles/; done
           find site -mindepth 1 -maxdepth 1 ! -name .git ! -name tiles -exec rm -rf {} +
@@ -161,7 +170,7 @@ jobs:
           for f in CNAME 404.html nyc/index.html sf/index.html terrain; do test -e "site/$f" || { echo "::error::missing $f"; exit 1; }; done
           bytes=$(du -sb --exclude=.git site | cut -f1)
           echo "The site is $((bytes / 1000000)) MB of the 1,000 that GitHub Pages allows" | tee -a "$GITHUB_STEP_SUMMARY"
-          test "$bytes" -lt 980000000 || { echo "::error::The site is too big"; exit 1; }
+          test "$bytes" -lt 980000000 || { test "$TRYING" = true && echo "::warning::The site would be too big to publish"; } || { echo "::error::The site is too big"; exit 1; }
           cd site
           git add -A
           git diff --cached --shortstat

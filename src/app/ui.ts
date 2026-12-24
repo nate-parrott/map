@@ -91,6 +91,8 @@ export class Ui {
     // on a station, only a tap right on the train means the train
     if (ride && (!under || ride.d < 9)) return this.ride(ride.v, x, y);
     if (under) return this.select(under);
+    const old = this.r.tracks, spot = this.cam.toMercator(x, y), track = !under && old ? (label?.kind === 'stop' ? { station: old.station(label), lines: old.lines(old.station(label)!) } : old.pick(spot[0], spot[1], 1 / this.cam.worldSize)) : null;
+    if (track) return this.showTrack(track.station?.name ?? null, track.lines);
     if (label?.kind === 'hood') { const h = this.r.manifest.hoods.find((q) => q.name === label.text); if (h) return this.showHood(h); return this.showArea(label); }
     if (label?.kind === 'park') return this.showArea(label);
     if (this.selected || this.sheet.open) { this.close(); return; }
@@ -300,6 +302,13 @@ export class Ui {
     if (inside.length) body += `<ul class="near">${inside.map((q) => `<li data-node="${esc(q.n.data.id)}"><b>${esc(q.n.data.name)}</b><i>${esc(q.n.data.kind === 'landmark' ? 'Landmark' : q.n.data.venue ? tradeName(q.n.data.venue) : '')}</i></li>`).join('')}</ul>`;
     if (h.links?.length) body += `<ul class="links">${h.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(l.title)}</b><span>${esc(l.source)}</span></a></li>`).join('')}</ul>`;
     this.show(`${h.town ? 'Town' : 'Neighborhood'} · ${h.borough}`, h.name, body, null, null);
+    this.dirty();
+  }
+  /** A past year's railway, or a station on it. */
+  private showTrack(station: string | null, lines: { name: string; kind: string; note: string }[]) {
+    const kind = { subway: 'Subway', el: 'Elevated railway', rail: 'Railroad' }[lines[0].kind], year = this.r.era?.year ?? '';
+    this.deselect();
+    this.show(station ? `Station · ${year}` : `${kind} · ${year}`, station ?? lines[0].name, lines.map((l) => `<p class="status">${station ? `<b>${esc(l.name)}</b><br>` : ''}${esc(l.note)}</p>`).join(''), null, null);
     this.dirty();
   }
   private showArea(l: LabelData) { this.deselect(); this.show(l.kind === 'park' ? 'Park' : 'Neighborhood', l.text, this.around(l.x, l.y), null, null); this.dirty(); }

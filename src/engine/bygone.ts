@@ -10,6 +10,9 @@ const rnd = (i: number) => { const v = Math.sin(i * 91.7 + 5.3) * 43758.547; ret
 const UNIT = 1.7;
 /** the first come out at this zoom, the last this much later */
 const OUT = 14.3, ALL = 1.7;
+/** the size trains are drawn at, and how far from the middle of the line they keep: the bed under them is as wide (see bygone.wgsl) */
+export const railUnit = (ppm: number, floor: number) => Math.max(ppm * 2.5, floor * 2.1);
+const RAIL_SIDE = 1.12;
 const KIND = { street: 0, kerb: 0, water: 1, rail: 2 };
 
 /** Puts a year's traffic models behind the map's own, whose numbers stay as they are. */
@@ -58,7 +61,7 @@ export class Bygone {
     for (let i = 0; i < n && k > 0; i++) {
       const o = this.pool[i], dx = (o.x - x) / unit, dy = (o.y - y) / unit, long = r + o.r / unit;
       if (o.on !== kind || dx * dx + dy * dy > long * long) continue;
-      const ahead = Math.abs(dx * hx + dy * hy), beside = Math.abs(dx * hy - dy * hx), dot = hx * o.hx + hy * o.hy, along = Math.abs(dot) > 0.7, wide = kind ? 3.6 : dot < 0 ? 1.5 : 1.8;
+      const ahead = Math.abs(dx * hx + dy * hy), beside = Math.abs(dx * hy - dy * hx), dot = hx * o.hx + hy * o.hy, along = Math.abs(dot) > 0.7, wide = kind === 2 ? 1.7 : kind ? 3.6 : dot < 0 ? 1.5 : 1.8;
       k = Math.min(k, Math.max(0, along ? Math.max((ahead - long * 0.76) / 1.4, (beside - wide) / 0.3) : (Math.hypot(ahead, beside) - long * 0.42) / 1.5));
     }
     return k;
@@ -70,8 +73,8 @@ export class Bygone {
     for (const r of this.runs) {
       const b = r.box, on = r.on ?? 'street', from = r.from ?? OUT;
       if (z < from || b[2] < cam.x - reach || b[0] > cam.x + reach || b[3] < cam.y - reach || b[1] > cam.y + reach) continue;
-      const unit = Math.max(ppm * (r.unit ?? UNIT), floor * (on === 'water' ? 1.15 : 1.45)), half = (3 * unit) / ppm, kind = KIND[on];
-      const wide = lineWidth(r.cls ?? lineClass.primary, z), side = on === 'street' ? Math.max(0.92 * unit, Math.min(wide / 2 - unit, Math.max(wide * 0.1, 1.4 * unit))) : on === 'kerb' ? Math.max(0.85 * unit, wide / 2 - 1.15 * unit) : on === 'rail' ? 1.2 * unit : r.dock ? 2.2 * unit : 5 * unit;
+      const unit = on === 'rail' ? railUnit(ppm, floor) : Math.max(ppm * (r.unit ?? UNIT), floor * (on === 'water' ? 1.15 : 1.45)), half = (3 * unit) / ppm, kind = KIND[on];
+      const wide = lineWidth(r.cls ?? lineClass.primary, z), side = on === 'street' ? Math.max(0.92 * unit, Math.min(wide / 2 - unit, Math.max(wide * 0.1, 1.4 * unit))) : on === 'kerb' ? Math.max(0.85 * unit, wide / 2 - 1.15 * unit) : on === 'rail' ? RAIL_SIDE * unit : r.dock ? 2.2 * unit : 5 * unit;
       // out and back: a round trip, cut into stretches from one stop to the next
       const L = r.along[r.along.length - 1], round = L * 2, stops = 2 * Math.max(1, Math.round(L / r.stop)), S = round / stops, going = S / r.speed, turn = going + r.wait, strides = Math.max(1, Math.round((S * ppm) / (1.75 * unit)));
       for (let i = 0; i < r.count; i++) {

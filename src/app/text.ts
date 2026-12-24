@@ -7,6 +7,9 @@ const CREAM = 'rgba(255,248,232,.95)', DUSK = 'rgba(16,20,36,.9)';
 const STYLES: Record<Exclude<LabelKind, 'sign' | 'bullets' | 'train'>, Style> = {
   hood: { size: 12.5, weight: 600, day: { color: '#7a4c38', halo: 'rgba(255,247,229,.92)' }, night: { color: '#dcbfa8', halo: DUSK }, haloWidth: 4, upper: true, spacing: 1.6 },
   street: { size: 13, weight: 600, day: { color: '#fbf7ee', halo: 'rgba(84,78,80,.5)' }, night: { color: '#d8d3cc', halo: 'rgba(20,20,28,.5)' }, haloWidth: 2.5 },
+ // a past year's railways, along the line, and their stations
+  track: { size: 13, weight: 600, day: { color: '#5a3f36', halo: 'rgba(255,248,232,.94)' }, night: { color: '#e4cdb8', halo: DUSK }, haloWidth: 4 },
+  stop: { size: 11, weight: 600, day: { color: '#54433c', halo: 'rgba(255,250,238,.95)' }, night: { color: '#d9c8b8', halo: DUSK }, haloWidth: 3.5 },
   city: { size: 25, weight: 600, day: { color: '#5b3a2a', halo: CREAM }, night: { color: '#f4e3c4', halo: DUSK }, haloWidth: 5 },
   park: { size: 13, weight: 500, day: { color: '#2f6a35', halo: 'rgba(246,252,226,.92)' }, night: { color: '#a5d29a', halo: DUSK }, haloWidth: 4 },
   landmark: { size: 13.5, weight: 600, day: { color: '#8a2f26', halo: 'rgba(255,250,238,.97)' }, night: { color: '#ffc59a', halo: DUSK }, haloWidth: 4.5 },
@@ -45,7 +48,7 @@ export const rasterizeText: TextRasterizer = (label, density, theme) => {
   if (label.kind === 'sign' || label.kind === 'bullets') return station(label, scale, theme);
   if (label.kind === 'train') return trainSign(label, scale);
   const s = STYLES[label.kind], ink = s[theme];
-  const lines = label.kind === 'ghost' ? label.text.split('\n') : label.kind === 'street' ? [label.text] : wrap(s.upper ? label.text.toUpperCase() : label.text, 16);
+  const lines = label.kind === 'ghost' ? label.text.split('\n') : label.kind === 'street' || label.kind === 'track' ? [label.text] : wrap(s.upper ? label.text.toUpperCase() : label.text, 16);
   return plain(lines, `${weight(s.weight)} ${s.size * scale}px ${face}`, s.size * scale, (s.spacing ?? 0) * scale, ink, s.haloWidth * scale);
 };
 function plain(lines: string[], font: string, size: number, spacing: number, ink: Ink, halo: number) {

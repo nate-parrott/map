@@ -30,6 +30,7 @@ const GROUPS: [string, Choice[]][] = [
   ['Objects', [
     { key: 'hold', label: 'Building and tree density', options: [[0, 'Full'], [0.25, 'A little less'], [0.5, 'Less'], [1, 'Sparse']] },
     { key: 'mesh', label: 'Model detail', options: [[4, 'Always fine'], [1.5, 'Finer'], [1, 'Normal'], [0.7, 'Coarser'], [0.1, 'Always coarse']] },
+    onOff('detail', 'Roof and window detail'),
     onOff('trees', 'Trees and plants'),
     onOff('streets', 'Street names'),
   ]],
@@ -47,7 +48,7 @@ export class Perf {
   constructor(q: Quality, private native: number, private changed: () => void) {
     this.base = { ...q, resolution: 0, auto: true, idle: 30 };
     this.presets = {
-      Fast: { ...this.base, resolution: 1, shadow: 1024, shadowSoft: 1, shadeEvery: 4, hold: 0.5, mesh: 0.7, grain: false, mirror: false, idle: 15 },
+      Fast: { ...this.base, resolution: 1, shadow: 1024, shadowSoft: 1, shadeEvery: 4, hold: 0.5, mesh: 0.7, detail: false, grain: false, mirror: false, idle: 15 },
       Balanced: { ...this.base, resolution: 1.5, shadow: Math.min(1536, q.shadow), shadowSoft: 1, shadeEvery: 4, mesh: 0.7 },
       Full: { ...this.base },
     };

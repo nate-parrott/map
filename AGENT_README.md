@@ -48,7 +48,8 @@ the table at the end. `enrich` and San Francisco were not run again.
   `tar czf seeds.tar.gz -C data nyc/business.json og.json geocode.json && gh release upload bake-inputs seeds.tar.gz --clobber`.
 - `tools/check-bake.ts` compares the new sets with the published ones (its table is on the run's page) and stops a set that is missing, has tiles
   missing, is over 5% off the tile counts at the end of this file, or has lost over 15% of its shops, websites, pictures or stops. If a
-  bake is meant to have more tiles, change the table along with it.
+  bake is meant to have more tiles, change the table along with it. A branch that fails these checks only gets a warning on the run's page, and
+  its run stays green; main has to pass them.
 - Publishing replaces `gh-pages` with a single commit, and shares a queue with `page.yml`. If main moved on during the bake, the newest page is published.
   If the push or the wait for the site fails, `gh run rerun RUN --failed` repeats only that part.
 - The way back: before it publishes, the job points the branch `gh-pages-before` at the page and tiles that were live. To return to them:

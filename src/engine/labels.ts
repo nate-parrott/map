@@ -21,6 +21,8 @@ export class LabelLayer {
   private shown = new Set<LabelData>();
   private quads = 0;
   private ground = 0;
+  /** the last of the ground's lettering, which goes over the buildings with the other names */
+  private above = 0;
   /** rasterising text is the one slow thing here, so new words are spread over frames */
   private budget = 0;
   starved = false;
@@ -46,7 +48,7 @@ export class LabelLayer {
   private glyph(l: LabelData): Glyph | null {
     let g = this.glyphs.get(l);
     if (g) return g;
-    if (l.kind === 'street' && this.budget-- <= 0) { this.starved = true; return null; }
+    if ((l.kind === 'street' || l.kind === 'track') && this.budget-- <= 0) { this.starved = true; return null; }
     const r = this.raster(l, this.scale, this.theme), s = this.shelf;
     if (s.x + r.width > ATLAS) { s.x = 0; s.y += s.h + 2; s.h = 0; }
     if (s.y + r.height > ATLAS_H) { this.clear(); return null; }
@@ -62,25 +64,38 @@ export class LabelLayer {
   has(l: LabelData) { return this.fades.has(l); }
   pick(x: number, y: number): LabelData | null { const b = this.boxes.find((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1); return b?.label ?? null; }
   /** Lettering painted on the ground. `place` turns the word's size (css px) into four screen corners, or declines. */
-  layoutGround(words: { label: LabelData; place: (w: number, h: number) => number[] | null }[]) {
-    this.ground = 0; this.budget = 6; this.starved = false;
+  layoutGround(words: { label: LabelData; place: (w: number, h: number) => number[] | null }[]) { this.ground = this.above = 0; this.budget = 6; this.starved = false; this.letter(words); }
+  /** Lettering that lies along something but isn't hidden by what stands there. Call after `layout`: it gives way to those names, and to itself. */
+  layoutAbove(words: { label: LabelData; place: (w: number, h: number) => number[] | null }[]) { const from = this.ground; this.letter(words, true); this.above = this.ground - from; }
+  /** whether a word with these corners would touch another */
+  private taken(c: number[], from: number) {
+    const v = this.groundVerts;
+    for (let k = 0; k <= 6; k++) {
+      const f = k / 6, x = ((c[0] + c[4]) * (1 - f) + (c[2] + c[6]) * f) / 2, y = ((c[1] + c[5]) * (1 - f) + (c[3] + c[7]) * f) / 2;
+      for (const b of this.boxes) if (x > b.x0 - 5 && x < b.x1 + 5 && y > b.y0 - 5 && y < b.y1 + 5) return true;
+      for (let i = from; i < this.ground; i++) for (let j = 0; j <= 6; j++) { const g = j / 6, o = i * 16; if (Math.hypot(((v[o] + v[o + 8]) * (1 - g) + (v[o + 4] + v[o + 12]) * g) / 2 - x, ((v[o + 1] + v[o + 9]) * (1 - g) + (v[o + 5] + v[o + 13]) * g) / 2 - y) < 17) return true; }
+    }
+    return false;
+  }
+  private letter(words: { label: LabelData; place: (w: number, h: number) => number[] | null }[], above = false) {
+    const from = this.ground;
     for (const q of words) {
       if (this.ground >= MAX_GROUND) break;
       const g = this.glyph(q.label);
       if (!g) continue;
       const c = q.place(g.w / this.scale, g.h / this.scale);
-      if (!c) continue;
+      if (!c || (above && this.taken(c, from))) continue;
       const u0 = g.u / ATLAS, v0 = g.v / ATLAS_H, u1 = (g.u + g.w) / ATLAS, v1 = (g.v + g.h) / ATLAS_H;
       this.groundVerts.set([c[0], c[1], u0, v0, c[2], c[3], u1, v0, c[4], c[5], u0, v1, c[6], c[7], u1, v1], this.ground++ * 16);
     }
-    if (this.ground) this.device.writeBuffer(this.groundBuf, 0, this.groundVerts.subarray(0, this.ground * 16));
+    if (this.ground > from) this.device.writeBuffer(this.groundBuf, from * 64, this.groundVerts.subarray(from * 16, this.ground * 16));
   }
   drawGround(p: RenderPass) {
-    if (!this.ground) return;
+    if (this.ground <= this.above) return;
     p.setTexture(0, this.tex);
     p.setVertexBuffer(0, this.groundBuf);
     p.setIndexBuffer(this.ib, 'uint16');
-    p.drawIndexed(this.ground * 6);
+    p.drawIndexed((this.ground - this.above) * 6);
   }
   /** Call before the frame's first layout. */
   setTheme(theme: Theme) { if (theme !== this.theme) { this.theme = theme; this.clear(); } }
@@ -154,6 +169,7 @@ export class LabelLayer {
     if (n) this.device.writeBuffer(this.vb, 0, this.verts.subarray(0, n * 16));
   }
   draw(p: RenderPass) {
+    if (this.above) { p.setTexture(0, this.tex); p.setVertexBuffer(0, this.groundBuf); p.setIndexBuffer(this.ib, 'uint16'); p.drawIndexed(this.above * 6, (this.ground - this.above) * 6); }
     if (!this.quads) return;
     p.setTexture(0, this.tex);
     p.setVertexBuffer(0, this.vb);
@@ -162,4 +178,4 @@ export class LabelLayer {
   }
 }
 // Neighbourhood names win over almost everything: they are how you know where you are.
-const score = (p: Placed) => p.rank + { ghost: 0, city: 0, hood: -0.5, park: 0.6, landmark: -0.1, sign: 0.5, bullets: 0.7, venue: 0.9, pin: 0, street: 0, train: -9 }[p.label.kind];
+const score = (p: Placed) => p.rank + { ghost: 0, city: 0, hood: -0.5, park: 0.6, landmark: -0.1, sign: 0.5, bullets: 0.7, venue: 0.9, pin: 0, street: 0, track: 0, stop: 0.4, train: -9 }[p.label.kind];

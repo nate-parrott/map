@@ -11,7 +11,9 @@ import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import type { Ghosts } from './ghosts.ts';
 import { Growth } from './growth.ts';
-import { joined } from './bygone.ts';
+import { joined, railUnit } from './bygone.ts';
+import { vehicleUnit } from '../shared/style.ts';
+import { Tracks } from './tracks.ts';
 import { Life, type Put } from './life.ts';
 import { present, up, type Wave } from './passage.ts';
 import { Scene, type SceneNode } from './scene.ts';
@@ -62,9 +64,11 @@ export type Quality = {
   shadeEvery: number;
   /** holds objects back by this many zoom levels; mesh detail (1 = normal, higher = finer) */
   hold: number; mesh: number;
+  /** roofs, windows and walls close up */
+  detail: boolean;
   trees: boolean; grain: boolean; /** water shows what stands beside it */ mirror: boolean; weather: boolean; streets: boolean; vehicles: boolean; wildlife: boolean; clouds: boolean;
 };
-export const FULL_QUALITY: Quality = { msaa: true, shadow: 2048, shadowSoft: 2, occlusion: true, shadeEvery: 2, hold: 0, mesh: 1, trees: true, grain: true, mirror: true, weather: true, streets: true, vehicles: true, wildlife: true, clouds: true };
+export const FULL_QUALITY: Quality = { msaa: true, shadow: 2048, shadowSoft: 2, occlusion: true, shadeEvery: 2, hold: 0, mesh: 1, detail: true, trees: true, grain: true, mirror: true, weather: true, streets: true, vehicles: true, wildlife: true, clouds: true };
 const OCCL = 384;
 /** how far the ground gives way to models in the depth test */
 const UNDER = { constant: 8, slope: 4 };
@@ -100,6 +104,8 @@ function makePipes(device: Device) {
     model: pipe('model', 'model', MODEL_LAYOUT, 'none', 'test-write', 'back'),
     // only while something is coming up and see-through: opaque is much cheaper
     rising: pipe('rising', 'model', MODEL_LAYOUT, 'alpha', 'test-write', 'back'),
+    plain: pipe('model plain', 'model_plain', MODEL_LAYOUT, 'none', 'test-write', 'back'),
+    plainRising: pipe('rising plain', 'model_plain', MODEL_LAYOUT, 'alpha', 'test-write', 'back'),
     // what is gone: its depth first, so that only its outside shows
     ghostDepth: pipe('ghost depth', 'ghost', MODEL_LAYOUT, 'keep', 'test-write', 'back'),
     ghost: pipe('ghost', 'ghost', MODEL_LAYOUT, 'alpha', 'test', 'back'),
@@ -111,6 +117,7 @@ function makePipes(device: Device) {
     occl: pipe('occlusion', 'model_occl', MODEL_LAYOUT, 'none', 'test-write', 'back'),
     blur: pipe('blur', 'blur', [], 'none', 'off', 'none'),
     route: pipe('route', 'route', ROUTE_LAYOUT, 'alpha', 'test', 'none', UNDER),
+    bygone: pipe('bygone', 'bygone', ROUTE_LAYOUT, 'alpha', 'test', 'none', UNDER),
     berth: pipe('berth', 'berth', BERTH_LAYOUT, 'alpha', 'test', 'none', UNDER),
     weather: pipe('weather', 'weather', [], 'alpha', 'off', 'none'),
     label: pipe('label', 'label', LABEL_LAYOUT, 'alpha', 'off', 'none'),
@@ -122,7 +129,7 @@ function makePipes(device: Device) {
 }
 
 /** Years with something in public/life. */
-const BYGONE_YEARS = new Set(['1865']);
+const BYGONE_YEARS = new Set(['1865', '1911']);
 async function bygones(at: string): Promise<{ data: Bygones; bin: ArrayBuffer } | null> {
   try {
     const a = await fetch(`${at}.json`);
@@ -157,6 +164,9 @@ export class Renderer {
   private dynData = new ArrayBuffer(MAX_DYN * INSTANCE_STRIDE);
   private dyn: Dyn[] = [];
   private berthV: Buffer | null = null; private berthI: Buffer | null = null; private berthRoom = 0; private berthCount = 0;
+  /** a past year's railways */
+  readonly tracks: Tracks | null = null;
+  private trackV: Buffer | null = null; private trackI: Buffer | null = null; private trackCount = 0;
   private routeV: Buffer | null = null; private routeI: Buffer | null = null; private routeCount = 0;
   readonly scene: Scene;
   readonly net: TransitNet;
@@ -214,6 +224,13 @@ export class Renderer {
     this.bygone = manifest.models.length - (past?.models.length ?? 0);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
     this.labels = new LabelLayer(device, raster, scale);
+    if (past?.tracks) {
+      this.tracks = new Tracks(past.tracks, past.stations ?? []);
+      this.tiles.covered = this.tracks.near(26 / this.mpw);
+      const q = this.tracks.mesh(manifest.center);
+      this.trackV = device.createBuffer('vertex', q.vertices); this.trackI = device.createBuffer('index', q.indices); this.trackCount = q.indices.length;
+      this.scene.labels.push(...this.tracks.labels);
+    }
     this.pipes = PIPES.get(device) ?? makePipes(device);
     PIPES.set(device, this.pipes);
     this.elevationTex = device.createTexture(1, 1, 'rgba8', 'linear-clamp');
@@ -235,7 +252,7 @@ export class Renderer {
   dispose() {
     this.tiles.dispose(); this.labels.dispose(); this.develop();
     for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface]) t?.destroy();
-    for (const b of [this.frameBuf, this.drawBuf, this.modelV, this.modelI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
+    for (const b of [this.frameBuf, this.drawBuf, this.modelV, this.modelI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
   }
   /** Puts what is gone among what is there. */
   haunt(g: Ghosts) {
@@ -523,6 +540,7 @@ export class Renderer {
     const blurH = this.pushDraw([0, 0, 0, 0, 0, 0, 0, 0, texel, 0, 0, flip]), blurV = this.pushDraw([0, 0, 0, 0, 0, 0, 0, 0, 0, texel, 0, flip]);
     const [ox, oy] = cam.toWorld(this.manifest.center[0], this.manifest.center[1]), tw = stops(TRANSIT_WIDTH, cam.zoom) * 1.15;
     const routeGlow = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 1, 0]), routeCore = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 0, 0]);
+    const trackDraw = this.trackV ? this.pushDraw([ox, oy, ws, 0, tw, railUnit(pxPerMeter(cam.zoom, this.mpw), vehicleUnit(cam.zoom, 0, this.mpw)), 0, 0, 0, 0, 0, 0]) : 0;
 
     const blurred = this.blurred(cam.zoom), film = top && blurred > 0 ? this.film(cam, dpr) : null;
     if (!film) this.develop();
@@ -596,6 +614,7 @@ export class Renderer {
         this.bind(p, casing ? td.casing : td.d);
         p.setVertexBuffer(0, td.t.lineV); p.setIndexBuffer(td.t.lineI!, 'uint32'); p.drawIndexed(r[1], r[0]);
       }
+      if (this.trackV) { p.setPipeline(this.pipes.bygone); this.bind(p, trackDraw); p.setVertexBuffer(0, this.trackV); p.setIndexBuffer(this.trackI!, 'uint32'); p.drawIndexed(this.trackCount); }
       p.setTexture(0, this.shadowTex); p.setTexture(1, this.occlTex);
       p.setPipeline(this.pipes.ground); this.bind(p, 0); p.draw(6);
       p.setPipeline(this.pipes.lettering); this.bind(p, 0); this.labels.drawGround(p);
@@ -628,7 +647,7 @@ export class Renderer {
           p.drawIndexed(hills.count);
         }
         lights(p);
-        p.setPipeline(fading ? this.pipes.rising : this.pipes.model); this.drawModels(p, false);
+        p.setPipeline(this.q.detail ? (fading ? this.pipes.rising : this.pipes.model) : fading ? this.pipes.plainRising : this.pipes.plain); this.drawModels(p, false);
       },
       flat: (p: RenderPass) => { if (!hills) paint(p); },
       gone: (p: RenderPass) => { if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); } },
@@ -832,6 +851,25 @@ export class Renderer {
     }
     this.labels.layoutGround(words);
   }
+  /** A past year's railways are named beside the line. */
+  private layoutTracks(cam: Camera, vp: Mat4) {
+    if (!this.tracks) return;
+    const words: Parameters<LabelLayer['layoutGround']>[0] = [], z = cam.zoom, ppm = pxPerMeter(z, this.mpw), W = cam.width, H = cam.height, { right } = cam.basis();
+    if (z > 11.3) this.tracks.named(z, (label, mx, my, angle, metres) => {
+      const [x, y] = cam.toWorld(mx, my);
+      if (!this.near(vp, cam, x, y, 40) ) return;
+      // (angles are on the map, whose y runs down)
+      let c = Math.cos(angle), s = -Math.sin(angle);
+      if (c * right[0] + s * right[1] < 0) { c = -c; s = -s; }
+      words.push({ label, place: (lw, lh) => {
+        const hw = lw / 2, hh = lh / 2, up = hh + stops(TRANSIT_WIDTH, z) * 0.6 + 1;
+        if (lw > metres * ppm * 1.05) return null;
+        const at = (a: number, b: number) => project(vp, x + c * a - s * b, y + s * a + c * b, 0, W, H);
+        return [at(-hw, up + hh), at(hw, up + hh), at(-hw, up - hh), at(hw, up - hh)].flatMap((p) => [p[0], p[1]]);
+      } });
+    });
+    this.labels.layoutAbove(words);
+  }
   private layoutLabels(cam: Camera, vp: Mat4, theme: 'day' | 'night', dt: number) {
     const z = cam.zoom, W = cam.width, H = cam.height, out: Placed[] = [];
     this.labels.setTheme(theme);
@@ -871,6 +909,7 @@ export class Renderer {
     // close in, a name doesn't cover somebody else's sign
     const signs = z > REAL ? this.scene.nodes.filter((n) => n.seen && n.show > 0.5 && n.data.venue).map((n) => [n.sx - n.half * 0.55, n.top + (n.sy - n.top) * 0.3, n.sx + n.half * 0.55, n.sy] as [number, number, number, number]) : [];
     this.labels.layout(out, W, H, clear, stood !== this.stood, dt, leaving, signs);
+    this.layoutTracks(cam, vp);
     this.stood = stood;
   }
 }

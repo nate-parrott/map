@@ -1,6 +1,6 @@
 import type { Buffer, Device } from '../gfx/device.ts';
 import { INSTANCE_STRIDE, TILE_MAGIC, type MapManifest, type TileHeader } from '../shared/format.ts';
-import { fillKind } from '../shared/style.ts';
+import { fillKind, lineClass } from '../shared/style.ts';
 import type { Camera } from './camera.ts';
 import type { Mat4 } from './math.ts';
 
@@ -50,6 +50,16 @@ function wetCells(cells: number, buf: ArrayBuffer, vertices: number, indices: nu
   return area < cells * cells * 0.004 ? wet.fill(0) : wet;
 }
 
+/** Leaves out the tile's own rails (six indices to a piece) wherever `covered` says another line is drawn over them. */
+function uncover(t: Tile, buf: ArrayBuffer, vertices: number, indices: number, count: number, covered: (x: number, y: number) => boolean) {
+  const p = new Int16Array(buf, vertices), cls = new Uint8Array(buf, vertices), idx = new Uint32Array(buf, indices, count), k = 1 / 2 ** t.z;
+  const at = (a: number, b: number, f: number) => covered((t.x + (p[a * 8] + (p[b * 8] - p[a * 8]) * f) / 8192) * k, (t.y + (p[a * 8 + 1] + (p[b * 8 + 1] - p[a * 8 + 1]) * f) / 8192) * k);
+  for (let i = 0; i < count; i += 6) {
+    const a = idx[i], b = idx[i + 4];
+    if (cls[a * 16 + 8] === lineClass.rail && at(a, b, 0) && at(a, b, 0.5) && at(a, b, 1)) idx.fill(a, i, i + 6);
+  }
+}
+
 /** `progress` hears how much of it has arrived, 0–1 */
 export async function fetchGzip(url: string, progress?: (part: number) => void, signal?: AbortSignal): Promise<ArrayBuffer> {
   const r = await fetch(url, { signal });
@@ -78,6 +88,8 @@ export class TileSet {
   /** Is this part of a tile (fractions of its side) in or near view this frame? */
   inView: (t: Tile, fx: number, fy: number, f: number) => boolean = () => true;
   onLoad: () => void = () => {};
+  /** Does a line of another layer run here (world units)? The tile's own rails give way to it. */
+  covered: ((x: number, y: number) => boolean) | null = null;
 
   constructor(private device: Device, private base: string, private manifest: MapManifest) {
     for (const key of manifest.tiles) {
@@ -181,6 +193,7 @@ export class TileSet {
     t.wet = wetCells(head.cells, buf, base + head.sections.fillV[0], base + head.sections.fillI[0], head.fillCount);
     if (head.fillCount) { t.fillV = d.createBuffer('vertex', sec('fillV')); t.fillI = d.createBuffer('index', sec('fillI')); }
     if (head.edgeCount) { t.edgeV = d.createBuffer('vertex', sec('edgeV')); t.edgeI = d.createBuffer('index', sec('edgeI')); }
+    if (this.covered && head.sections.lineI[1]) uncover(t, buf, base + head.sections.lineV[0], base + head.sections.lineI[0], head.sections.lineI[1] / 4, this.covered);
     if (head.sections.lineI[1]) { t.lineV = d.createBuffer('vertex', sec('lineV')); t.lineI = d.createBuffer('index', sec('lineI')); }
     const inst = sec('inst');
     if (inst.byteLength) {

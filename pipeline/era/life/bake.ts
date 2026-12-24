@@ -8,6 +8,7 @@ import type { Clay } from '../../clay.ts';
 import { ERA } from '../../city.ts';
 import { LINES, STRAYS } from './lines.ts';
 import { LIFE } from './models.ts';
+import { network } from './network.ts';
 import { afloat, aground, length, narrowest, offStreet, sail, trace, wander, world } from './trace.ts';
 
 if (!ERA) throw new Error('which year?');
@@ -28,6 +29,8 @@ const lines: Bygones['lines'] = (LINES[ERA.year] ?? []).map((l) => {
   console.log(`${ways.length} ways for ${[...new Set(s.of.map((o) => o.label))].join(', ')}: ${(ways.reduce((a, w) => a + length(w), 0) / 1000).toFixed(0)} km`);
   ways.forEach((w, i) => { let k = (((i * 0.618034) % 1) * all), j = 0; while (j < s.of.length - 1 && (k -= s.of[j].share) > 0) j++; const { share: _, tint, ...o } = s.of[j]; lines.push({ ...o, tint: rgb(tint), on: 'kerb', from: 15.2, cls: narrowest(w), stop: 1e4, wait: 6, source: s.source, pts: flat(w) }); });
 });
+const rails = network(ERA.year);
+lines.push(...rails.lines);
 const used = LIFE.filter((m) => lines.some((l) => l.model === m.name || l.behind?.some(([q]) => q === m.name))), vb: Uint8Array[] = [], ib: Uint16Array[] = [], models: MapManifest['models'] = [];
 let v = 0, i = 0;
 const mesh = (c: Clay): MeshRange => { const k = c.pack(), r = { vertexOffset: v, indexOffset: i, indexCount: k.indices.length }; vb.push(k.vertices); ib.push(k.indices); v += k.vertices.byteLength; i += k.indices.length; return r; };
@@ -37,5 +40,5 @@ for (const b of vb) { bin.set(b, o); o += b.byteLength; }
 for (const b of ib) { bin.set(new Uint8Array(b.buffer, b.byteOffset, b.byteLength), o); o += b.byteLength; }
 mkdirSync('public/life', { recursive: true });
 writeFileSync(`public/life/nyc-${ERA.id}.bin`, bin);
-writeFileSync(`public/life/nyc-${ERA.id}.json`, JSON.stringify({ models, vertexBytes: v, bytes: bin.byteLength, version: createHash('sha256').update(bin).digest('hex').slice(0, 10), lines } satisfies Bygones));
+writeFileSync(`public/life/nyc-${ERA.id}.json`, JSON.stringify({ models, vertexBytes: v, bytes: bin.byteLength, version: createHash('sha256').update(bin).digest('hex').slice(0, 10), ...(rails.tracks!.length && { tracks: rails.tracks, stations: rails.stations }), lines } satisfies Bygones));
 console.log(models.map((m) => `${m.name} ${m.hi.indexCount / 3}/${m.lo.indexCount / 3} triangles`).join(', '), `· ${(bin.byteLength / 1000).toFixed(0)} kB`);
