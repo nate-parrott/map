@@ -137,4 +137,9 @@ export type Strays = { box: { west: number; south: number; east: number; north: 
 const cart = { model: 'wagon', label: 'Horse and wagon', note: 'Nearly everything the city ate, burned or built with came through the streets like this.', gap: 420, speed: 1.9 }, carriage = { model: 'carriage', label: 'Horse and carriage', note: 'Private carriages were for those who could keep a horse in town.', gap: 480, speed: 3 };
 export const STRAYS: Record<number, Strays[]> = {
   1865: [{ box: { west: -74.018, south: 40.690, east: -73.965, north: 40.758 }, ways: 300, long: 800, of: [{ ...cart, tint: '#8a6a4a', share: 3 }, { ...cart, tint: '#6d7f5a', share: 2 }, { ...cart, tint: '#7d8791', share: 2 }, { ...carriage, tint: '#3f4a63', share: 1.5 }, { ...carriage, tint: '#6b3434', share: 1 }], source: MILLER }],
+  // for every seven wagons, about two cabs and one car
+  1911: [{ box: { west: -74.018, south: 40.700, east: -73.930, north: 40.812 }, ways: 430, long: 800, of: [
+    { ...cart, note: 'Wagons like this still brought the city its coal, ice and milk.', tint: '#8a6a4a', share: 3 }, { ...cart, note: 'Wagons like this still brought the city its coal, ice and milk.', tint: '#6d7f5a', share: 2 }, { ...cart, note: 'Wagons like this still brought the city its coal, ice and milk.', tint: '#7a4438', share: 2 },
+    { ...carriage, label: 'Horse cab', note: 'For hire by the trip. Its rivals, the first gasoline taxis, came to New York in 1907.', tint: '#33363f', share: 1.6 },
+    { ...carriage, model: 'motorcar', label: 'Motorcar', note: 'Ford’s Model T had been on sale since 1908.', speed: 5.5, tint: '#31486b', share: 0.7 }, { ...carriage, model: 'motorcar', label: 'Motorcar', note: 'Ford’s Model T had been on sale since 1908.', speed: 5.5, tint: '#7a2f2c', share: 0.6 } ], source: 'Wikipedia: Taxi (New York, 1907); Ford Model T' }],
 };

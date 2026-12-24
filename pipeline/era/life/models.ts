@@ -193,6 +193,14 @@ thing('motor-coach', (c) => {
   c.color('#ffffff', 1).at(1.98, 0, 0, () => c.box(0.95, 0.9, 0.6, 0.56, { bevel: 0.08 })); man(c, 1.42, 0.2, 1.0, '#4a4034'); c.color('#b98d45').at(2.48, 0, 0, () => c.box(0.08, 0.7, 0.62, 0.5, { bevel: 0.02 }));
   c.color('#4a3b33').tube([[-2.1, -0.5, 0.6], [-2.55, -0.1, 1.3], [-2.1, 0.5, 2.1]], 0.07, 4); c.glow(true).color('#ffe2a6'); for (const y of [-0.5, 0.5]) c.at(2.5, y, 0.8, () => c.ball(0.12, 0, 6, 4)); c.glow(false);
 }, (c) => { farWheels(c, [-1.35, 1.5], 0.78, 0.44, '#7b6a50'); c.color('#ffffff', 1); block(c, -0.35, 0, 0.5, 3.1, 1.6, 0.82); block(c, 1.98, 0, 0.55, 0.95, 0.9, 0.6); c.color('#3d4a53'); block(c, -0.35, 0, 1.32, 3, 1.5, 0.62); c.color('#ffffff', 1); block(c, -0.2, 0, 1.94, 3.6, 1.7, 0.5); });
+// An open motorcar of about 1910, its hood folded down behind.
+thing('motorcar', (c) => {
+  for (const x of [-0.95, 1.0]) for (const y of [-0.6, 0.6]) wheel(c, x, y, 0.4, '#c9ab74'); c.color('#33302f').box(2.7, 0.8, 0.44, 0.12, { bevel: 0.03 }); for (const s of [-1, 1]) { c.at(1.0, s * 0.62, 0, () => c.box(0.98, 0.3, 0.82, 0.08, { bevel: 0.03 })); c.at(-0.95, s * 0.62, 0, () => c.box(0.98, 0.3, 0.82, 0.08, { bevel: 0.03 })); c.at(0.02, s * 0.66, 0, () => c.box(1.1, 0.26, 0.44, 0.07, { bevel: 0.02 })); }
+  c.color('#ffffff', 1).at(-0.6, 0, 0, () => c.box(1.75, 1.06, 0.56, 0.62, { bevel: 0.08, r: 0.12 })); c.at(0.94, 0, 0, () => c.box(0.92, 0.72, 0.56, 0.5, { bevel: 0.08 })); c.color('#b98d45').at(1.44, 0, 0, () => c.box(0.1, 0.7, 0.54, 0.56, { bevel: 0.03 }));
+  c.color('#5b3b30'); for (const x of [-0.08, -0.95]) c.at(x, 0, 0, () => c.box(0.2, 0.96, 1.1, 0.3, { bevel: 0.06 })); c.color('#3a3236').at(-1.5, 0, 0, () => c.box(0.34, 1.12, 1.12, 0.26, { bevel: 0.1 }));
+  man(c, 0.14, 0.24, 1.02, '#4a4034', '#8a6a44'); man(c, -0.72, -0.24, 1.02, '#6b3434', '#d8c08c'); c.color('#5a5350').tube([[0.62, 0.24, 1.0], [0.4, 0.24, 1.32]], 0.03, 4);
+  c.glow(true).color('#ffe2a6'); for (const y of [-0.42, 0.42]) c.at(1.46, y, 1.0, () => c.ball(0.11, 0, 6, 4)); c.glow(false);
+}, (c) => { farWheels(c, [-0.95, 1.0], 0.62, 0.42, '#5d5248'); c.color('#ffffff', 1); block(c, -0.6, 0, 0.44, 1.75, 1.06, 0.74); block(c, 0.96, 0, 0.44, 1.0, 0.74, 0.62); c.color('#3a3236'); block(c, -1.5, 0, 1.1, 0.34, 1.1, 0.28); c.color('#4a4034'); block(c, 0.14, 0.2, 1.1, 0.34, 0.36, 0.7); });
 // A steam engine with its tender, and the coaches it pulls.
 thing('steam-engine', (c) => {
   c.color('#2f2d30').box(5.0, 1.3, 0.62, 0.2, { bevel: 0.04 }); c.with(() => { c.at(0.9, 0, 1.42).rotY(90); post(c, 0.56, -1.5, 3.1, 12); }); c.color('#4a474a').with(() => { c.at(2.3, 0, 1.42).rotY(90); post(c, 0.6, 0, 0.3, 12); });
