@@ -234,7 +234,7 @@ if (!ERA) {
         c.color(TINT, k ? 0.86 : 1).box(sw, sd, foot - 0.1, H - foot - 2.6, { bevel: 0.2, win: [3.1, 4], glass: true });
         c.color(RIB, 0.35).box(sw + 0.25, sd + 0.25, H - 3.2, 3.2, { bevel: 0.15 });
         if (H > 70) c.color('#8d9ba1', 0.35).box(sw + 0.3, sd + 0.3, H * 0.52, 3.4, HARD);
-        c.with(() => { c.anchor('f', 'f', 's').color(TINT, 0.85).box(sw - 1.8, sd - 1.8, H - 0.3, 0.45, HARD); });
+        c.anchor('f', 'f', 's').color(TINT, 0.85).box(sw - 1.8, sd - 1.8, H - 0.3, 0.45, HARD); c.anchor('f', 'f', 'f');
         c.color(PLANT, 0.1).box(sw * 0.62, sd * 0.56, H - 0.1, 3.6, { bevel: 0.2 });
         c.color(RIB, 0.3); const m = count(sw, 9), q = count(sd, 9);
         for (const s of [-1, 1]) { for (let i = 0; i <= m; i++) c.at(sw * (i / m - 0.5), (s * sd) / 2, 0, () => c.box(0.5, 0.7, foot, H - foot - 2, HARD)); for (let i = 1; i < q; i++) c.at((s * sw) / 2, sd * (i / q - 0.5), 0, () => c.box(0.7, 0.5, foot, H - foot - 2, HARD)); }
@@ -276,7 +276,7 @@ family('warehouse', [[28, 29, 6], [56, 36, 9], [104, 52, 9], [38, 31, 9]], (c, w
   c.color(TINT, 1).anchor('s', 's', 's'); c.slice = true; c.box(w, d, 0, H, { bevel: 0.2 }); c.slice = false;
   c.color(TINT, 0.92); piers(c, w, d, 0, H + 0.3, w / m, { wide: 0.9, round: true, ends: true });
   c.color('#d9c8b4', 0.4).anchor('s', -1, 1).at(0, -d / 2 + 0.2, 0, () => c.box(w + 0.4, 0.9, H - 0.2, 0.8, SOFT));
-  along(c, w, count(w, 40), -d / 2 + 0.2, -1, 1, () => c.color('#d9c8b4', 0.45).box((w / m) * 1.6, 0.8, H + 0.4, 1.2, { bevel: 0.15 }));
+  along(c, w, count(w, 40), -d / 2 + 0.2, -1, 1, () => c.color('#d9c8b4', 0.45).box((w / m) * 1.6, 1.06, H + 0.4, 1.2, { bevel: 0.15 }));
   along(c, w, m, -d / 2, -1, 0, (i) => { if (i % 4 === 3) { c.color('#8d5b48').box(1.6, 0.4, 0, 2.5, SOFT); return; } c.color(i % 3 ? '#4f5d66' : '#6f8790').box(4, 0.4, 0, 3.5, SOFT); c.color('#d9a441').at(0, -0.35, 0, () => c.box(4.4, 0.7, 0, 0.7, HARD)); c.color('#8a4c3c').at(0, -0.9, 0, () => c.box(4.8, 1.6, 3.8, 0.25, HARD)); });
   along(c, w, l, 0, 0, 1, () => { c.color('#c9d3d0').box(4.4, d - 9, H - 0.2, 1.3, { bevel: 0, win: [2, 1.3], glass: true }); c.color('#8fa6a8').slab([[-2.8, H + 1], [2.8, H + 1], [0, H + 2.2]], d - 8, SOFT); });
   for (let i = 0; i < l; i++) { const f = i / l - 0.5 + 0.5 / l + 0.36 / l; c.color('#c9b8a4').anchor(f * 2, i % 2 ? 0.5 : -0.4, 1).at(w * f, d * (i % 2 ? 0.25 : -0.2), 0, () => c.cyl(0.8, H - 0.2, 1.4, { seg: 8, bevel: 0.1 })); }
@@ -338,7 +338,7 @@ family(['workshop', 'workshopBlue'], [[25, 14, 6.5]], (c, w, d, h) => {
 family('stripmall', [[34, 20, 5.5], [15, 28, 6]], (c, w, d, h) => {
   const m = count(w, 7.5), u = w / m;
   c.color(TINT, 1).anchor('s', 's', 's').box(w, d, 0, h - 0.6, { bevel: 0.2 }); c.color(CREAM, 0.4).anchor('s', -1, 1).at(0, -d / 2 + 0.1, 0, () => c.box(w + 0.3, 1.2, h - 1.9, 1.9, { bevel: 0.2 }));
-  along(c, w, m, -d / 2, -1, 0, (i) => { c.glow(true).color('#ffe2a6').at(0, -0.1, 0, () => c.box(u - 1.2, 0.3, 0.4, 2.4, HARD)); c.glow(false); c.color('#33505c').at(u * 0.2, -0.24, 0, () => c.box(0.25, 0.2, 0.3, 2.5, HARD)); void i; });
+  along(c, w, m, -d / 2, -1, 0, () => { c.glow(true).color('#ffe2a6').at(0, -0.1, 0, () => c.box(u - 1.2, 0.3, 0.4, 2.4, HARD)); c.glow(false); c.color('#33505c').at(u * 0.2, -0.24, 0, () => c.box(0.25, 0.2, 0.3, 2.4, HARD)); });
   along(c, w, m, -d / 2 - 0.55, -1, 1, (i) => c.color(SHOPS[(i * 2) % 5][0]).box(u - 1.6, 0.4, h - 1.6, 1.1, SOFT));
   roofscape(c, w, d, h - 0.6, { size: 2.4, heads: m });
 });
@@ -355,7 +355,7 @@ family('school', [[37, 23, 22], [55, 43, 20], [88, 49, 16], [60, 46, 11]], (c, w
   c.anchor(0, -1, 0).at(0, -d / 2 - 2.1, 0, () => { c.color('#f0e2c4', 0.4).box(6.4, 1.2, 0, 4.8, { bevel: 0.2 }); c.at(0, -0.6, 0, () => door(c, 2.6, 3.6, '#5e3a2e')); c.color('#d9c7a8').at(0, -1.4, 0, () => c.box(7.4, 1.8, 0, 0.5, SOFT)); });
   c.color('#f7ecd6').anchor(0, -1, 1).at(0, -d / 2 + 0.8, 0, () => { c.box(2.8, 2.8, h + 1.8, 2.8, { bevel: 0.15 }); c.color('#3f8f87').dome(1.7, h + 4.5, 2, 10, 4); });
   // the yard, painted for ball games
-  if (yard) for (const x of at) c.anchor((x / w) * 2, 1, 0).at(-x, d / 2 - cd / 2, 0, () => { c.color('#6f9a7e').box(cw - 1, cd - 0.6, 0, 0.25, HARD); c.color('#c9694f').box(Math.min(cw - 5, 13), Math.min(cd - 5, 9), 0, 0.42, HARD); c.color('#f6ead2').box(0.3, Math.min(cd - 5, 9), 0, 0.55, HARD); });
+  if (yard) for (const x of at) c.anchor((x / w) * 2, 1, 0).at(-x, d / 2 - cd / 2, 0, () => { c.color('#6f9a7e').box(cw - 1, cd - 0.6, 0, 0.25, HARD); c.color('#c9694f').box(Math.min(cw - 5, 13), Math.min(cd - 5, 9), 0, 0.42, HARD); c.color('#f6ead2').box(0.3, Math.min(cd - 5, 9) - 0.3, 0, 0.55, HARD); });
   c.color('#fdf7ec').anchor(0.35, -1, 0).at(w * 0.175, -d / 2 - 1.8, 0, () => { c.cyl(0.14, 0, 9, { seg: 5, bevel: 0 }); c.color('#d8423c').at(1.1, 0, 7.9, () => c.box(2, 0.22, -0.65, 1.3, HARD)); });
   for (const s of [-1, 1]) c.color(FELT, 0.2).anchor(s * 0.8, 0, 1).at(s * w * 0.4, 0, 0, () => c.box(3.4, 3, h - 0.1, 2, { bevel: 0.2 }));
   return n;
@@ -381,7 +381,7 @@ family('temple', [[30, 25, 17], [15, 27, 18]], (c, w, d, h) => {
   const r = Math.min(w, d) * 0.3, H = h - 1;
   c.color(TINT, 1).anchor('s', 's', 's').box(w, d, 0, H, { bevel: 0.2, win: [3, H / 2] }); c.color('#f4e6c8', 0.4).anchor('s', 's', 1).box(w + 0.5, d + 0.5, H - 0.8, 1.1, { bevel: 0.2 });
   c.anchor(0, 0, 1).color('#e9dcc2', 0.6).cyl(r + 0.3, H, 2, { seg: 20 }); c.color('#3f9d95').dome(r, H + 1.8, r, 20, 6); c.color('#f2c65a').ball(0.6, H + 2.2 + r, 8, 5);
-  for (const s of [-1, 1]) { c.color(TINT, 0.95).anchor(s, -1, 's').at(s * (w / 2 - 2), -d / 2 + 1.6, 0, () => c.box(4, 4, 0, h + 1.4, { bevel: 0.15 })); c.color('#3f9d95').anchor(s, -1, 1).at(s * (w / 2 - 2), -d / 2 + 1.6, 0, () => c.dome(1.8, h + 1.3, 1.8, 10, 4)); }
+  for (const s of [-1, 1]) { c.color(TINT, 0.95).anchor(s, -1, 's').at(s * (w / 2 - 1.85), -d / 2 + 1.6, 0, () => c.box(4, 4, 0, h + 1.4, { bevel: 0.15 })); c.color('#3f9d95').anchor(s, -1, 1).at(s * (w / 2 - 1.85), -d / 2 + 1.6, 0, () => c.dome(1.8, h + 1.3, 1.8, 10, 4)); }
   along(c, w, w > 22 ? 3 : 1, -d / 2, -1, 0, () => door(c, 2.6, 4.6, '#7a4c3c'));
   return 1;
 });
