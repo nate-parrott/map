@@ -237,7 +237,7 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
     const accept = (i: Instance) => { p.instances.add(i); inst.push(i); stamp(i); };
     const raise = (b: Building, i: Instance) => { b.done = true; b.inst = i; accept(i); };
 
-    // --- landmarks stay in sight: a tower whose front half of the view of one is mostly its own waits
+    // --- landmarks stay in sight: a tower that would cover about half of one waits, or stands smaller
     const lean = (stops([[11, 24], [15.5, 40]], s) - 15 * Math.max(0, Math.min(1, (s - 14.6) / 1.8))) * (Math.PI / 180), flat = Math.cos(lean), up = Math.sin(lean);
     const sights = s < SEEN ? landmarks.filter((l) => !l.span && l.birth <= s + 0.5).map((l) => ({ l, u: landmarkUnit(Math.max(s, l.birth), l.unitMeters, l.scale, mpw) })) : [];
     const hides = (b: Building, i: Instance) => {
@@ -323,11 +323,6 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
       }
     }
 
-    if (process.env.TOWERS && s === 17.25) for (const b of local) if (!b.done && b.h >= GIANT) {
-      const rot = Math.atan2(b.ay, b.ax), hw = (effectiveMeters(b.w, bs.pow) * bs.unit * px) / 2 * 0.4, hd = (effectiveMeters(b.d, bs.pow) * bs.unit * px) / 2 * 0.4; let m = 0;
-      g.obb(b.fx! - Math.sin(rot) * hd, b.fy! - Math.cos(rot) * hd, Math.cos(rot), -Math.sin(rot), hw * 0.9, hd * 0.9, (k) => { if (k >= 0) m |= g.data[k]; });
-      console.log('WAITS', b.h.toFixed(0), b.w.toFixed(0), b.d.toFixed(0), b.x, b.y, 'mask', m, 'shy', b.shy);
-    }
     // --- stand-ins where we have no individual footprints
     if (s >= TUNE.standIns[0] && s <= TUNE.standIns[1]) {
       const step = 34 * px;
