@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-loading>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>San Francisco · Clay Map</title>
+<meta name="description" content="San Francisco as a little clay model, with its real hills, Muni and BART lines, and weather.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clay Map">
+<meta property="og:title" content="San Francisco · Clay Map">
+<meta property="og:description" content="San Francisco as a little clay model, with its real hills, Muni and BART lines, and weather.">
+<meta property="og:url" content="https://map.nateparrott.com/sf">
+<meta property="og:image" content="https://map.nateparrott.com/og-sf.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A clay model of the city, photographed so close that its edges blur">
+<meta name="twitter:card" content="summary_large_image">
+  <script type="module" crossorigin src="/assets/index-CTdPwSrA.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BzurBRNF.css">
+</head>
+<body>
+<canvas id="map"></canvas>
+<svg hidden>
+  <symbol id="city-nyc" viewBox="0 0 24 24"><path d="M11.4 1h1.2v4h1.1v2.6h1.7v3.6h1.9v5H20V23H4v-6.8h2.7v-5h1.9V7.6h1.7V5h1.1z" fill="#4f86a8"/><path d="M10.3 10h1v9h-1zM12.7 10h1v9h-1zM7.6 14h1v6h-1zM15.4 14h1v6h-1z" fill="#ffe3a3"/></symbol>
+  <symbol id="city-sf" viewBox="0 0 24 24"><path d="M1 8.5C3.5 7.8 5 6 6.2 3.2 8 10 10 14 12 14s4-4 5.8-10.8C19 6 20.5 7.8 23 8.5" fill="none" stroke="#d9694f" stroke-width="1.5"/><path d="M4.9 2h2.6v21H4.9zM16.5 2h2.6v21h-2.6zM1 15.5h22v2.8H1z" fill="#c9432c"/></symbol>
+</svg>
+<div id="loading"><p>Loading the city…</p><div role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100"><i></i></div><button hidden>Try again</button></div>
+<div id="bar">
+  <button id="citybtn" aria-label="Choose a city" aria-controls="cities" aria-expanded="false"></button>
+  <div id="search">
+    <form onsubmit="return false"><svg class="glass" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5"/><path d="M11.4 11.4L16 16"/></svg><input id="q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search…" aria-label="Search"><button id="clear" type="button" aria-label="Clear search" hidden>×</button></form>
+    <ul id="results" class="drop" hidden></ul>
+  </div>
+  <button id="yearbtn" class="round" aria-label="Choose a year" aria-controls="years" aria-expanded="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a9744f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.2 3.4l.6 4.7 4.6-.8" stroke="#d5473c"/><path d="M12 7.4V12l3.2 2"/></svg></button>
+  <button id="skybtn" class="round" aria-label="Time and weather"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="4.4" fill="#f2a91e"/><path d="M9 1.2v1.6M9 15.4V17M1.2 9h1.6M3.5 3.5l1.1 1.1M14.5 3.5l-1.1 1.1" stroke="#f2a91e" stroke-width="1.7" stroke-linecap="round"/><path d="M10 20a3.6 3.6 0 0 1 .4-7.2 4.8 4.8 0 0 1 9 1.2A3.1 3.1 0 0 1 19 20z" fill="#8fb4c4"/></svg></button>
+  <button id="setbtn" class="round" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fb4c4" stroke-width="2.6" stroke-linecap="round"><path d="M3 7h7M18 7h3M3 17h3M14 17h7"/><circle cx="14" cy="7" r="3" fill="#f2a91e" stroke="#f2a91e" stroke-width="1"/><circle cx="10" cy="17" r="3" fill="#f2a91e" stroke="#f2a91e" stroke-width="1"/></svg></button>
+  <button id="compass" class="round" aria-label="Reset north"><svg width="18" height="26" viewBox="0 0 18 26"><path d="M9 0l6 13H3z" fill="#d5473c"/><path d="M9 26l6-13H3z" fill="#c9b9a2"/></svg></button>
+  <nav id="cities" class="drop" aria-label="Cities" hidden></nav>
+  <div id="years" class="drop" hidden></div>
+  <div id="sky" class="drop" hidden></div>
+  <div id="settings" class="drop" hidden></div>
+</div>
+<section id="sheet" aria-live="polite" hidden></section>
+<div id="perf" hidden></div>
+<div id="attribution"><button id="debug" title="Performance settings (press D to hide)" aria-expanded="false" aria-controls="perf">z</button>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Protomaps<span id="past" hidden> · <a href="https://www.openhistoricalmap.org/copyright">OpenHistoricalMap</a></span><span id="credits"></span><span id="sources"> · Open-Meteo</span></div>
+<div id="tip" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="say" role="status"></div>
+</body>
+</html>
