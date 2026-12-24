@@ -452,15 +452,23 @@ export const beyondWide = (x: number, y: number) => !!ERA && !(x > lonToX(WIDE.w
 const cottage = (k: number, q: number): ReturnType<typeof rowHouse> => ({ w: 8 + 3 * k, d: 8 + 2 * q, h: 5.5 + 2.5 * k, gap: 0.35, more: { weight: 1.8, wear: q < 0.45 ? { proto: 'houseBrown', tints: PAINT.timber } : q < 0.75 ? { proto: Y < 1700 ? 'dutchHouse' : 'houseRed', tints: PAINT.dutch } : { proto: Y < 1700 ? 'dutchFarm' : 'colonial', tints: ['#f6edda', '#f3dfb4', '#e7d7c3', '#f2e6d2'].map(hex) } } });
 /** squares of 2 m within 8 m of a railroad in the open, from the lines that the year's trains run on (public/life) */
 const beds = (() => {
-  const file = `public/life/nyc-${Y}.json`, side = 2 * M, key = (x: number, y: number) => Math.floor(y / side) * 67108864 + Math.floor(x / side), beds = new Set<number>();
+  // `els`: only under the middle of one, for the few buildings that would stand in its street
+  const els = new Set<number>(), file = `public/life/nyc-${Y}.json`, side = 2 * M, key = (x: number, y: number) => Math.floor(y / side) * 67108864 + Math.floor(x / side), beds = new Set<number>();
   const tracks: { kind: string; under?: boolean; ways: number[][] }[] = (existsSync(file) && JSON.parse(readFileSync(file, 'utf8')).tracks) || [];
-  for (const t of tracks) if (t.kind === 'rail' && !t.under) for (const w of t.ways) for (let i = 0; i + 3 < w.length; i += 2) {
+  for (const t of tracks) if ((t.kind === 'rail' || t.kind === 'el') && !t.under) for (const w of t.ways) for (let i = 0; i + 3 < w.length; i += 2) {
     const dx = w[i + 2] - w[i], dy = w[i + 3] - w[i + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / side));
+    if (t.kind === 'el') { for (let q = 0; q <= n; q++) els.add(key(w[i] + (dx * q) / n, w[i + 1] + (dy * q) / n)); continue; }
     for (let q = 0; q <= n; q++) for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) if (u * u + v * v <= 17) beds.add(key(w[i] + (dx * q) / n + u * side, w[i + 1] + (dy * q) / n + v * side));
   }
-  return { any: beds.size > 0, at: (x: number, y: number) => beds.has(key(x, y)) };
+  return { any: beds.size > 0, at: (x: number, y: number) => beds.has(key(x, y)), el: (x: number, y: number) => els.has(key(x, y)) };
 })();
 export const trackAt = beds.at;
+/** Does an el run through it? Its outer metres don't count: corners of real buildings come close. */
+function underEl(b: Building) {
+  const w = b.w - 4, d = b.d - 4, nu = Math.ceil(w), nv = Math.ceil(d);
+  if (w > 0 && d > 0) for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = (i / nu - 0.5) * w, v = (j / nv - 0.5) * d; if (beds.el(b.x + (b.ax * u + b.ay * v) * M, b.y - (b.ay * u - b.ax * v) * M)) return true; }
+  return false;
+}
 function onTrack(b: Building) {
   if (!beds.any) return false;
   const nu = Math.ceil(b.w / 2), nv = Math.ceil(b.d / 2);
@@ -609,5 +617,7 @@ export function wound(all: Building[]): Building[] {
       if (!onTrack(one)) out.push(one);
     }
   }
-  return [...out, ...pierSheds()];
+  const clear = out.filter((b) => !underEl(b));
+  if (clear.length < out.length) console.log(`${out.length - clear.length} buildings in the way of an el left out: ${out.filter(underEl).slice(0, 40).map((b) => `${Math.round(b.w)}x${Math.round(b.d)}@${((Math.atan(Math.sinh(Math.PI * (1 - 2 * b.y))) * 180) / Math.PI).toFixed(4)},${(b.x * 360 - 180).toFixed(4)}`).join(' ')}`);
+  return [...clear, ...pierSheds()];
 }
