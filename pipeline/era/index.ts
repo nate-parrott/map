@@ -228,7 +228,7 @@ type Pier = Shape & { mid: Pt; ax: number; ay: number; w: number; d: number };
 let piers: Pier[] | null = null;
 const GROUND = 14, sheets = new Map<string, SourceTile | null>();
 /** Is it water there? Asks the repainted tiles, bar their fields and piers, which are laid out by asking this. */
-function wetAt(p: Pt) {
+export function wetAt(p: Pt) {
   const n = 2 ** GROUND, x = Math.floor(p[0] * n), y = Math.floor(p[1] * n), key = `${x}/${y}`;
   let t = sheets.get(key);
   if (t === undefined) { const raw = readTile({ z: GROUND, x, y }); sheets.set(key, (t = raw && historic(raw, true))); }
