@@ -9,9 +9,10 @@ import { CITY } from './city.ts';
 import type { Clay } from './clay.ts';
 import './models/era/early.ts';
 import './models/era/modern.ts';
+import './models/era/more.ts';
 import './models/ghosts.ts';
 import './models/nyc/landmarks.ts';
-import { GONE } from './era/standing.ts';
+import { GONE, IN } from './era/standing.ts';
 import { LANDMARKS } from './models/landmark.ts';
 
 type Raw = { id: string; years: string; era?: string; name?: string; as?: string; model?: string; rank?: number; lon?: number; lat?: number; front?: number; scale?: number; blurb?: string; links?: Card['links'] };
@@ -27,7 +28,10 @@ const mesh = (clay: Clay): MeshRange => {
 for (const g of list) {
   const name = g.model ?? g.id, l = LANDMARKS.find((q) => q.id === name), own = told[g.id];
   if (!l) throw new Error(`no model for ${g.id}`);
-  if (g.era) { const s = GONE[g.as ?? g.id] ?? (g.id === 'yankee' ? [1923, 2009] : null); if (!s || +g.era < s[0] || +g.era >= s[1]) throw new Error(`${g.id} does not stand in ${g.era}`); }
+  if (g.era) {
+    const id = g.as ?? g.id, s = GONE[id] ?? (g.id === 'yankee' ? [1923, 2009] : null);
+    if (!(id in IN ? IN[id].includes(+g.era) : s && +g.era >= s[0] && +g.era < s[1])) throw new Error(`${g.id} does not stand in ${g.era}`);
+  }
   if (!g.blurb && !own) throw new Error(`nothing to say about ${g.id}`);
   let model = models.findIndex((m) => m.name === name);
   if (model < 0) { const b = l.clay.bounds(); model = models.push({ name, hi: mesh(l.clay), lo: mesh(l.lo), height: b.hi[2], radius: Math.max(-b.lo[0], b.hi[0], -b.lo[1], b.hi[1]) }) - 1; }
