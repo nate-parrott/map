@@ -38,4 +38,4 @@ const THEN: Record<string, { lon?: number; lat?: number; name?: string; rank?: 1
 /** the fort at the Battery was Castle Garden, then (1896-1941) the Aquarium */
 const AQUARIUM = !!ERA && ERA.year >= 1896 && ERA.year < 1941;
 export const stood = (id: string) => { if (id in IN) return GHOSTS || (!!ERA && IN[id].includes(ERA.year)); if (GHOSTS) return id in GONE || ['yankee', 'trylon', 'shea'].includes(id); if (id === 'battery' && ERA && ERA.year < 1896) return false; const g = GONE[id]; if (!ERA) return !g; const from = g ? g[0] : SINCE[id]; return from !== undefined && from <= ERA.year && ERA.year < (g ? g[1] : 9999); };
-export const then = (id: string) => { const t = !ERA ? undefined : id === 'battery' && AQUARIUM ? { name: 'New York Aquarium' } : THEN[id]; return t && !(id === 'boro-hall' && ERA!.year > 1897) ? t : {}; };
+export const then = (id: string) => { const t = !ERA ? undefined : id === 'battery' && AQUARIUM ? { name: 'New York Aquarium' } : id === 'richmond-town' ? { name: ERA.year < 1919 ? 'Richmond County Courthouse' : 'Old Richmond County Courthouse' } : THEN[id]; return t && !(id === 'boro-hall' && ERA!.year > 1897) ? t : {}; };

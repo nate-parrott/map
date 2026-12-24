@@ -1385,7 +1385,7 @@
  },
  "kings-bridge": {
   "built": "1693",
-  "blurb": "A toll bridge between Manhattan and the mainland, put up in 1693 for the merchant Frederick Philipse, probably by enslaved Africans. Part of Washington’s army got away over it in 1776. The spot is approximate.",
+  "blurb": "The King’s Bridge, a toll bridge between Manhattan and the mainland, was put up in 1693 for the merchant Frederick Philipse, probably by enslaved Africans. Part of Washington’s army got away over it in 1776. The spot is approximate.",
   "links": [
    {
     "title": "Kingsbridge, Bronx",
@@ -2048,6 +2048,22 @@
     "title": "Schomburg Center",
     "source": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/Schomburg_Center_for_Research_in_Black_Culture"
+   }
+  ]
+ },
+ "richmond-town": {
+  "built": "1837",
+  "blurb": "Staten Island’s cases were tried here from 1837 until a new courthouse opened by the ferry in 1919. The Staten Island Historical Society took the building over in 1948, and it is now part of Historic Richmond Town.",
+  "links": [
+   {
+    "title": "Third County Courthouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Third_County_Courthouse_(Staten_Island)"
+   },
+   {
+    "title": "Third County Courthouse",
+    "source": "Historic Richmond Town",
+    "url": "https://www.historicrichmondtown.org/historic-houses/2018/11/19/third-county-courthouse-1"
    }
   ]
  }
