@@ -233,7 +233,7 @@ type Pier = Shape & { mid: Pt; ax: number; ay: number; w: number; d: number };
 let piers: Pier[] | null = null;
 const GROUND = 14, sheets = new Map<string, SourceTile | null>();
 /** Is it water there? Asks the repainted tiles, bar their fields and piers, which are laid out by asking this. */
-function wetAt(p: Pt) {
+export function wetAt(p: Pt) {
   const n = 2 ** GROUND, x = Math.floor(p[0] * n), y = Math.floor(p[1] * n), key = `${x}/${y}`;
   let t = sheets.get(key);
   if (t === undefined) { const raw = readTile({ z: GROUND, x, y }); sheets.set(key, (t = raw && historic(raw, true))); }
@@ -612,7 +612,7 @@ export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Bu
       run += wide;
       const b = make(s.a[0] + (ux * at - uy * off * e) * M, s.a[1] + (uy * at + ux * off * e) * M, Math.atan2(-uy, ux), wide * 0.99, deep, island ? 13 + 6 * q : 9.5 + 4 * q, { lot: lot(island ? (q < 0.62 ? 'C4' : q < 0.85 ? 'C7' : 'L1') : q < 0.5 ? 'B2' : 'A4', period) });
       if (!island && hash(Math.round(q * 1e6), e, 64) < 0.38) continue; // (rows with gaps: enough to say town, at a price)
-      if (!plan(b, -0.5, false) || onTrack(b)) continue;
+      if (!plan(b, -0.5, false) || onTrack(b) || underEl(b)) continue;
       const r = index.nearest(b.x, b.y);
       if ((r && r.d / M < off - 3) || OPEN.has(groundAt([b.x, b.y]))) continue;
       plan(b, 0, true); added.push(b);
@@ -623,7 +623,7 @@ export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Bu
     const side = 100 * M, count = new Map<string, number>(), key = (x: number, y: number) => `${Math.floor(x / side)},${Math.floor(y / side)}`;
     for (const b of all) count.set(key(b.x, b.y), (count.get(key(b.x, b.y)) ?? 0) + 1);
     const close = (b: Building) => { let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) n += count.get(key(b.x + i * side, b.y + j * side)) ?? 0; return n > 90; };
-    backLots(pieces, index, (b) => (core([b.x, b.y]) || close(b)) && plan(b, 2, false) && !onTrack(b), (b) => { plan(b, 0, true); added.push(b); });
+    backLots(pieces, index, (b) => (core([b.x, b.y]) || close(b)) && plan(b, 2, false) && !onTrack(b) && !underEl(b), (b) => { plan(b, 0, true); added.push(b); });
   }
   return added;
 }
