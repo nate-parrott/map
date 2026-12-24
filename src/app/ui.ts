@@ -91,7 +91,7 @@ export class Ui {
     // on a station, only a tap right on the train means the train
     if (ride && (!under || ride.d < 9)) return this.ride(ride.v, x, y);
     if (under) return this.select(under);
-    const old = this.r.tracks, spot = this.cam.toMercator(x, y), track = !under && old ? (label?.kind === 'stop' ? { station: old.station(label), lines: old.lines(old.station(label)!) } : old.pick(spot[0], spot[1], 1 / this.cam.worldSize)) : null;
+    const old = this.r.tracks, spot = this.cam.toMercator(x, y), track = !under && old ? (label?.kind === 'stop' ? { station: old.station(label), lines: old.lines(old.station(label)!) } : old.pick(spot[0], spot[1], 1 / this.cam.worldSize, this.cam.zoom)) : null;
     if (track) return this.showTrack(track.station?.name ?? null, track.lines);
     if (label?.kind === 'hood') { const h = this.r.manifest.hoods.find((q) => q.name === label.text); if (h) return this.showHood(h); return this.showArea(label); }
     if (label?.kind === 'park') return this.showArea(label);
@@ -312,7 +312,7 @@ export class Ui {
   }
   /** A past year's railway, or a station on it. */
   private showTrack(station: string | null, lines: { name: string; kind: string; note: string }[]) {
-    const kind = { subway: 'Subway', el: 'Elevated railway', rail: 'Railroad' }[lines[0].kind], year = this.r.era?.year ?? '';
+    const kind = { subway: 'Subway', el: 'Elevated railway', rail: 'Railroad', horsecar: 'Horsecar line' }[lines[0].kind], year = this.r.era?.year ?? '';
     this.deselect();
     this.show(station ? `Station · ${year}` : `${kind} · ${year}`, station ?? lines[0].name, lines.map((l) => `<p class="status">${station ? `<b>${esc(l.name)}</b><br>` : ''}${esc(l.note)}</p>`).join(''), null, null);
     this.dirty();
