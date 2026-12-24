@@ -192,7 +192,7 @@ LANDMARKS.forEach((l, landmarkIndex) => {
     }
   }
   const b = l.clay.bounds();
-  placed.push({ x, y, rot, hw: (b.hi[0] - b.lo[0]) / 2, hd: (b.hi[1] - b.lo[1]) / 2, cx: l.span ? 0 : (b.hi[0] + b.lo[0]) / 2, cy: (b.hi[1] + b.lo[1]) / 2, rank: l.rank, scale: l.scale, unitMeters: l.unitMeters, birth: 0, full: 0, span: l.span?.total, landmarkIndex });
+  placed.push({ x, y, rot, hw: (b.hi[0] - b.lo[0]) / 2, hd: (b.hi[1] - b.lo[1]) / 2, cx: l.span ? 0 : (b.hi[0] + b.lo[0]) / 2, cy: (b.hi[1] + b.lo[1]) / 2, rank: l.rank, scale: l.scale, unitMeters: l.unitMeters, tall: b.hi[2], birth: 0, full: 0, span: l.span?.total, landmarkIndex });
 });
 // When landmarks appear, and how big. Importance sets when one is due; it also has to clear, at the
 // size its model really covers on screen, everything already standing. Two things bend that:
@@ -427,6 +427,10 @@ for (const [z, tiles] of levels) {
   const leaves = new Set(tiles.filter((t) => z < MAX_LEVEL && !refined(t)).map((t) => `${t.x}/${t.y}`));
   placeLevel({ level: z, tiles, leaves, source: sourceOf, instances, buildings: standing, landmarks: placed, pins, transit: transit.lines, moorings, roads, detail, metersPerWorld: MPW });
   log(`level ${z}: ${instances.size} objects so far`);
+}
+{
+  const late = buildings.filter((b) => b.shy !== undefined);
+  log(`${late.length} towers waited for a landmark to be seen: ${late.filter((b) => (b.inst?.birth ?? 99) > 16.7).length} until street zoom`);
 }
 
 // ------------------------------------------- signs: who hangs one on the building they are in, and from which zoom

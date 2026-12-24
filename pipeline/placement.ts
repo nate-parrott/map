@@ -6,7 +6,7 @@
 // landmarks and each other at their *exaggerated* size. Tiles then hold a strict
 // superset of their parent's objects: no popping and no overlaps at any zoom.
 import { trackAt } from './era/index.ts';
-import { buildingGap, isShopping, isStreet, buildingSize, effectiveMeters, fillKind, landmarkUnit, leafZoom, lineClass, lineWidth, lotUnit, pinUnit, REAL, snug, stops, venueUnit } from '../src/shared/style.ts';
+import { drawnFront, buildingGap, isShopping, isStreet, buildingSize, effectiveMeters, fillKind, landmarkUnit, leafZoom, lineClass, lineWidth, lotUnit, pinUnit, REAL, snug, stops, venueUnit } from '../src/shared/style.ts';
 import { TILE_PX } from '../src/shared/geo.ts';
 import { MAX_LEVEL, type TileId } from '../src/shared/region.ts';
 import { ERA, TUNE } from './city.ts';
@@ -33,9 +33,9 @@ export type Instance = {
 export type PlacedPin = { x: number; y: number; birth: number; rot: number; /** stands behind its point, like a building */ back: boolean; /** a filling station's lot: ground of its own */ lot?: boolean; /** from street zoom on it is a sign on the building it is in, and takes no ground */ hosted?: boolean };
 /** a model picked by hand */
 export type Wear = { proto: string; tints: [number, number, number][] };
-export type Building = { wear?: Wear; x: number; y: number; ax: number; ay: number; w: number; d: number; h: number; area: number; pri: number; use: number; done: boolean; rank: number; notable: boolean; /** on Times Square: wears lit signs */ signs?: boolean; /** how much likelier it is to stand than one in a row of brownstones: where buildings are few and large, each has to do more of the talking */ weight: number; /** 0..1: how much of the city around it is towers */ tall: number; /** set by `face`: class of the street it fronts, and the middle of that front */ cls?: number; fx?: number; fy?: number; /** a venue is in it, whose own little building stands here until street zoom */ hold?: boolean; /** businesses hang their signs on it, so it had better be there */ wanted?: boolean; /** how it stands on the map, once it does */ inst?: Instance; /** what the city's records say about it */ lot?: Lot };
+export type Building = { wear?: Wear; x: number; y: number; ax: number; ay: number; w: number; d: number; h: number; area: number; pri: number; use: number; done: boolean; rank: number; notable: boolean; /** zoom at which it first had to wait, or not to hide a landmark */ shy?: number; /** on Times Square: wears lit signs */ signs?: boolean; /** how much likelier it is to stand than one in a row of brownstones: where buildings are few and large, each has to do more of the talking */ weight: number; /** 0..1: how much of the city around it is towers */ tall: number; /** set by `face`: class of the street it fronts, and the middle of that front */ cls?: number; fx?: number; fy?: number; /** a venue is in it, whose own little building stands here until street zoom */ hold?: boolean; /** businesses hang their signs on it, so it had better be there */ wanted?: boolean; /** how it stands on the map, once it does */ inst?: Instance; /** what the city's records say about it */ lot?: Lot };
 export const USE = { none: 0, church: 1, temple: 2, school: 3, industrial: 4 };
-export type PlacedLandmark = { x: number; y: number; rot: number; hw: number; hd: number; cx: number; cy: number; rank: number; scale: number; unitMeters: number; birth: number; /** zoom at which it reaches full size */ full: number; span?: number; landmarkIndex: number };
+export type PlacedLandmark = { x: number; y: number; rot: number; hw: number; hd: number; cx: number; cy: number; rank: number; scale: number; unitMeters: number; /** its top, in model units */ tall: number; birth: number; /** zoom at which it reaches full size */ full: number; span?: number; landmarkIndex: number };
 
 export function rng(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 /** Uncorrelated 0..1 hash of a position (quantised well below a metre). */
@@ -113,7 +113,11 @@ export class Places<T extends { x: number; y: number }> {
 
 /** square metres */
 const BIG = 350;
-const ROAD = 1, OBJ = 2, LAND = 4, BUILT = 8, PIN = 16;
+const STREET = 1, OBJ = 2, LAND = 4, BUILT = 8, PIN = 16, RAIL = 32, ROAD = STREET | RAIL;
+/** metres: from here on a building is a tower, which hides what is behind it, and is missed where it isn't */
+const TALL = 40, GIANT = 100;
+/** until this zoom towers keep from hiding landmarks */
+const SEEN = 16.8, HIDDEN = 0.45;
 const K = fillKind;
 const NO_BUILD = new Set([K.water, K.park, K.grass, K.wood, K.cemetery, K.pitch, K.sand, K.wetland, K.pier, K.railyard, K.airport, K.farm, K.crop, 255]);
 
@@ -190,14 +194,14 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
       // From street zoom on, every carriageway stays clear.
       const hard = l.cls >= lineClass.link ? 1 : s >= 15.75 && l.cls >= lineClass.minor ? 0.86 : l.cls >= lineClass.secondary ? 0.5 : l.cls >= lineClass.minor && s >= 15 ? 0.3 : 0;
       if (!hard) continue;
-      for (let i = 0; i + 1 < l.pts.length; i++) g.line(l.pts[i], l.pts[i + 1], Math.max(0.8, (w / 2) * hard + 0.5) * px, ROAD);
+      for (let i = 0; i + 1 < l.pts.length; i++) g.line(l.pts[i], l.pts[i + 1], Math.max(0.8, (w / 2) * hard + 0.5) * px, STREET);
     }
     // keep the subway readable: nothing stands on it until street zoom
     if (s >= 11.5 && s < 17) {
       for (const l of transit) for (let i = 0; i + 1 < l.pts.length; i++) {
         const a = l.pts[i];
         if (a[0] < x0 || a[1] < y0 || a[0] > x0 + size || a[1] > y0 + size) continue;
-        g.line(a, l.pts[i + 1], (lineWidth(l.cls, s) * (0.9 + Math.abs(l.slots[i])) + 1) * px, ROAD);
+        g.line(a, l.pts[i + 1], (lineWidth(l.cls, s) * (0.9 + Math.abs(l.slots[i])) + 1) * px, RAIL);
       }
     }
     for (const t of pins) if (!(t.hosted && s >= REAL) && t.birth <= (t.lot ? s + 0.2 : Math.max(s + 0.6, Math.min(14, s + 1.8)))) {
@@ -233,10 +237,48 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
     const accept = (i: Instance) => { p.instances.add(i); inst.push(i); stamp(i); };
     const raise = (b: Building, i: Instance) => { b.done = true; b.inst = i; accept(i); };
 
+    // --- landmarks stay in sight: a tower whose front half of the view of one is mostly its own waits
+    const lean = (stops([[11, 24], [15.5, 40]], s) - 15 * Math.max(0, Math.min(1, (s - 14.6) / 1.8))) * (Math.PI / 180), flat = Math.cos(lean), up = Math.sin(lean);
+    const sights = s < SEEN ? landmarks.filter((l) => !l.span && l.birth <= s + 0.5).map((l) => ({ l, u: landmarkUnit(Math.max(s, l.birth), l.unitMeters, l.scale, mpw) })) : [];
+    const hides = (b: Building, i: Instance) => {
+      if (b.h < TALL || !sights.length) return false;
+      const [hw, hd] = extent(i), W = hw * worldPx, D = hd * worldPx, roof = drawnFront({ w: i.w, h: i.h, seed: i.seed, fit: i.fit ?? 1, early: !!i.early }, s, mpw).roof;
+      const bx = i.x - Math.sin(i.rot) * hd, by = i.y - Math.cos(i.rot) * hd;
+      return sights.some(({ l, u }) => {
+        const dx = (bx - l.x) * worldPx, dy = -(by - l.y) * worldPx;
+        if (Math.hypot(dx, dy) > 400) return false;
+        let sum = 0;
+        for (const turn of [0, 0.26, 0.52]) {
+          const c = Math.cos(turn), n = Math.sin(turn), x = dx * c - dy * n, y = dx * n + dy * c;
+          if (y > 0) continue; // behind it
+          const spread = (rot: number, w: number, d: number) => { const a = Math.abs(Math.cos(rot + turn)), o = Math.abs(Math.sin(rot + turn)); return [w * a + d * o, w * o + d * a]; };
+          const [bw, bd] = spread(i.rot, W, D), [lw, ld] = spread(l.rot, l.hw * u, l.hd * u), top = ld * flat + l.tall * u * up;
+          const wide = Math.min(x + bw, lw) - Math.max(x - bw, -lw), high = Math.min(y * flat + bd * flat + roof * up, top) - Math.max((y - bd) * flat, -ld * flat);
+          if (wide > 0 && high > 0) sum += (wide * high) / (2 * lw * (top + ld * flat));
+        }
+        return sum / 3 > HIDDEN;
+      });
+    };
+    const inSight = (b: Building, i: Instance) => { if (!hides(b, i)) return true; b.shy ??= s; return false; };
+
     // --- buildings
     const pad = buildingGap(s) * px;
     const share = stops(TUNE.share, s);
     const real = s >= REAL, spread = Math.max(0, Math.min(1, (15.7 - s) / 1.2)), likely = (b: Building) => share * (1 + (b.weight - 1) * spread);
+    // The tallest are missed if they aren't there, so they choose first. The subway may run through one, signs
+    // stand in front, and a corner may touch a street or a neighbour: its plan is seldom as square as its box.
+    if (s >= 15.5 && !real) for (const b of local) {
+      if (b.done || b.h < GIANT || !inLevel(b.x, b.y)) continue;
+      const rot = Math.atan2(b.ay, b.ax), W = (effectiveMeters(b.w, bs.pow) * bs.unit * px) / 2, D = (effectiveMeters(b.d, bs.pow) * bs.unit * px) / 2;
+      for (const fit of [0.99, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4]) {
+        const hw = W * snug(fit, s), hd = D * snug(fit, s);
+        if (!free(b.fx! - Math.sin(rot) * hd, b.fy! - Math.cos(rot) * hd, rot, hw * 0.75, hd * 0.75, STREET | LAND | BUILT, null)) continue;
+        const i = { ...makeBuilding(b, s), fit, anim: 5 + fit };
+        if (!inSight(b, i)) continue;
+        raise(b, i);
+        break;
+      }
+    }
     for (const b of local) {
       if (b.done || (b.hold && !real) || (b.rank > likely(b) * (b.notable ? 5 : 1) && !(b.wanted && s >= 16)) || !inLevel(b.x, b.y)) continue;
       const hw = (effectiveMeters(b.w, bs.pow) * bs.unit * px) / 2, hd = (effectiveMeters(b.d, bs.pow) * bs.unit * px) / 2;
@@ -244,7 +286,8 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
       // Once at true scale, trust OSM instead of the collision raster.
       const ok = real ? !(g.at(b.x, b.y) & (b.hold || b.area > BIG ? LAND | BUILT : LAND | PIN | OBJ)) : free(cx, cy, rot, hw * 0.9 + pad, hd * 0.9 + pad, BUILT, null) && free(cx, cy, rot, hw * 0.9, hd * 0.9, ROAD | OBJ | LAND | PIN, b.area > 1500 && s >= 15.5 ? null : NO_BUILD_SOFT);
       if (!ok) continue;
-      raise(b, makeBuilding(b, s));
+      const i = makeBuilding(b, s);
+      if (real || inSight(b, i)) raise(b, i);
     }
     // A big footprint nearly always touches something: a tree, or the shops on its own front. Neither
     // stands in its way, and where its neighbours do, it starts out smaller. Otherwise blocks of a few
@@ -256,7 +299,9 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
         const hw = W * snug(fit, s) * 0.9, hd = D * snug(fit, s) * 0.9, cx = b.fx! - Math.sin(rot) * hd / 0.9, cy = b.fy! - Math.cos(rot) * hd / 0.9;
         // low roofs don't hide a tree
         if (!free(cx, cy, rot, hw + pad, hd + pad, BUILT, null) || !free(cx, cy, rot, hw, hd, ROAD | LAND | (b.h < 14 ? OBJ : 0), b.area > 1500 ? null : NO_BUILD_SOFT)) continue;
-        raise(b, { ...makeBuilding(b, s), fit, anim: 5 + fit });
+        const i = { ...makeBuilding(b, s), fit, anim: 5 + fit };
+        if (!inSight(b, i)) continue;
+        raise(b, i);
         break;
       }
     }
@@ -271,11 +316,18 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
       for (const fit of cover ? [0.62, 0.5, 0.4] : [0.85, 0.7, 0.55]) {
         const hw = W * fit * 0.9, hd = D * fit * 0.9, cx = b.fx! - Math.sin(rot) * hd / 0.9, cy = b.fy! - Math.cos(rot) * hd / 0.9, gap = pad * (cover ? 0.25 : 0.45);
         if (!free(cx, cy, rot, hw + gap, hd + gap, BUILT, null) || !free(cx, cy, rot, hw, hd, ROAD | OBJ | LAND | PIN, NO_BUILD_SOFT)) continue;
-        raise(b, { ...makeBuilding(b, s), fit, early: true, anim: 6 + fit });
+        const i = { ...makeBuilding(b, s), fit, early: true, anim: 6 + fit };
+        if (!inSight(b, i)) continue;
+        raise(b, i);
         break;
       }
     }
 
+    if (process.env.TOWERS && s === 17.25) for (const b of local) if (!b.done && b.h >= GIANT) {
+      const rot = Math.atan2(b.ay, b.ax), hw = (effectiveMeters(b.w, bs.pow) * bs.unit * px) / 2 * 0.4, hd = (effectiveMeters(b.d, bs.pow) * bs.unit * px) / 2 * 0.4; let m = 0;
+      g.obb(b.fx! - Math.sin(rot) * hd, b.fy! - Math.cos(rot) * hd, Math.cos(rot), -Math.sin(rot), hw * 0.9, hd * 0.9, (k) => { if (k >= 0) m |= g.data[k]; });
+      console.log('WAITS', b.h.toFixed(0), b.w.toFixed(0), b.d.toFixed(0), b.x, b.y, 'mask', m, 'shy', b.shy);
+    }
     // --- stand-ins where we have no individual footprints
     if (s >= TUNE.standIns[0] && s <= TUNE.standIns[1]) {
       const step = 34 * px;
