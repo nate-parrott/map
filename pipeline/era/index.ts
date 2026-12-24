@@ -11,6 +11,7 @@ import { fillKind as K, isStreet, lineClass as C } from '../../src/shared/style.
 import { curve } from '../transit.ts';
 import { dated } from './dated.ts';
 import { BRIDGES, BROOKS, CLOSE, ELS, LATER, NOT_YET, PATCHES, PIERS, ROADS, TOWNS, VILLAGES, WIDE } from './places.ts';
+import { OLD_STREETS } from './oldstreets.ts';
 import { called } from './streetnames.ts';
 import { VILLAGE } from './villages.ts';
 
@@ -39,11 +40,15 @@ const islands = past.filter((d) => d.kind === 'land').map((d) => shape(d.pts));
 const towns = TOWNS.filter((t) => t.from <= Y).map((t) => shape(t.pts));
 const patches = PATCHES.filter(now).map((p) => ({ ...shape(p.pts), kind: K[p.kind], order: p.over ? 32 : p.kind === 'water' ? 30 : 20 }));
 const roads = RURAL ? ROADS.filter(now).map((r) => ({ ...boxed(curve(world(r.pts))), name: typeof r.name === 'string' ? r.name : Object.entries(r.name).filter(([y]) => +y <= Y).pop()?.[1] ?? '' })) : [];
+/** closed since, for a housing estate or a highway */
+const closed = (Y < 1800 ? [] : OLD_STREETS.filter(now)).map((s) => ({ ...shape(s.pts), name: s.name }));
 /** working ground behind the piers, where there are lawns today */
 const wharves = Y < 1850 ? [] : PIERS.filter(now).map((p) => boxed(ribbon(world(p.pts), 95 * M)));
 const rails = past.filter((d) => d.kind === 'rail').map((d) => ({ ...shape(d.pts), bridge: !!d.bridge }));
 const villages = Y < 1650 ? world(VILLAGES) : [];
 const CENTRAL_PARK = shape([[-73.9819, 40.7681], [-73.9730, 40.7643], [-73.9493, 40.7969], [-73.9582, 40.8005]]), PROSPECT = shape([[-73.9720, 40.6750], [-73.9590, 40.6640], [-73.9590, 40.6490], [-73.9760, 40.6480], [-73.9830, 40.6610]]);
+/** where the civic center, the estates and the bridges' ramps have roads without a name between them now */
+const BROOKLYN_CENTER = shape([[-73.9925, 40.7020], [-73.9905, 40.6915], [-73.9780, 40.6925], [-73.9775, 40.6965], [-73.9805, 40.7025]]);
 /** Battery Park City: slips and piers until the World Trade Center's soil filled them in */
 const LANDFILL = shape([[-74.0230, 40.7030], [-74.0172, 40.7048], [-74.0155, 40.7085], [-74.0137, 40.7130], [-74.0121, 40.7190], [-74.0230, 40.7190]]);
 export const inTown = (p: Pt) => !RURAL || towns.some((t) => within(p, t));
@@ -228,7 +233,7 @@ type Pier = Shape & { mid: Pt; ax: number; ay: number; w: number; d: number };
 let piers: Pier[] | null = null;
 const GROUND = 14, sheets = new Map<string, SourceTile | null>();
 /** Is it water there? Asks the repainted tiles, bar their fields and piers, which are laid out by asking this. */
-function wetAt(p: Pt) {
+export function wetAt(p: Pt) {
   const n = 2 ** GROUND, x = Math.floor(p[0] * n), y = Math.floor(p[1] * n), key = `${x}/${y}`;
   let t = sheets.get(key);
   if (t === undefined) { const raw = readTile({ z: GROUND, x, y }); sheets.set(key, (t = raw && historic(raw, true))); }
@@ -350,10 +355,16 @@ export function historic(t: SourceTile, bare = false): SourceTile {
     if (l.cls === C.rail || l.cls === C.ferry || (l.cls === C.runway && Y < 1940)) return true;
     if (Y < 1930 && (l.cls === C.motorway || l.cls === C.link)) return true;
     if (LATER.test(name) || notYet.some((q) => q.road.test(name))) return true;
+    if (!name && isStreet(l.cls) && here(BROOKLYN_CENTER) && within(toW(l.pts[l.pts.length >> 1]), BROOKLYN_CENTER) && Y < 1935) return true;
     if (RURAL && ((!isStreet(l.cls) && l.cls !== C.path) || (Y < 1800 && !name))) return true;
     return Y < 1700 && !EARLY.test(name);
   };
   const motorway = t.lines.filter((l) => l.cls === C.motorway && !LATER.test(l.name ?? '')).flatMap((l) => l.pts), close = 260 * M * n;
+  /** a numbered street that was straight then, and winds among the towers now */
+  const winds = (p: Pt, name?: string) => /\d(st|nd|rd|th) Street$/.test(name ?? '') && closed.some((s) => s.name === name && s.pts.slice(1).some((b, i) => {
+    const a = s.pts[i], x = b[0] - a[0], y = b[1] - a[1], d = Math.hypot(x, y), along = ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / d, off = Math.abs((p[0] - a[0]) * y - (p[1] - a[1]) * x) / d;
+    return along > 0 && along < d && off > 5 * M && off < 90 * M;
+  }));
   for (const l of t.lines) {
     if (drops(l)) continue;
     const at = toW(l.pts[l.pts.length >> 1]), then = l.name ? calledThen(l.name, [xToLon(at[0]), yToLat(at[1])]) : {};
@@ -367,7 +378,7 @@ export function historic(t: SourceTile, bare = false): SourceTile {
     const flush = () => { if (run.length > 1) out.lines.push({ ...l, cls: RURAL ? Math.min(Math.max(l.cls, C.minor), Y < 1800 ? C.minor : C.tertiary) : l.cls, name, pts: run }); run = []; };
     for (let i = 0; i + 1 < l.pts.length; i++) {
       const m: Pt = [(l.pts[i][0] + l.pts[i + 1][0]) / 2, (l.pts[i][1] + l.pts[i + 1][1]) / 2], w = toW(m);
-      const ok = !within(w, LANDFILL) && (!RURAL || (laidOut(w, l.name) && !(Y > 1857 && within(w, CENTRAL_PARK))) || (grid && w[0] > lonToX(-74.01) && w[0] < lonToX(-73.93) && w[1] > latToY(40.80) && w[1] < latToY(40.74) && !within(w, CENTRAL_PARK))) && (l.bridge ? opened <= Y || !spans(l.pts[i], l.pts[i + 1]) : !wetHere(m));
+      const ok = !within(w, LANDFILL) && !winds(w, l.name) && (!RURAL || (laidOut(w, l.name) && !(Y > 1857 && within(w, CENTRAL_PARK))) || (grid && w[0] > lonToX(-74.01) && w[0] < lonToX(-73.93) && w[1] > latToY(40.80) && w[1] < latToY(40.74) && !within(w, CENTRAL_PARK))) && (l.bridge ? opened <= Y || !spans(l.pts[i], l.pts[i + 1]) : !wetHere(m));
       if (!ok) { flush(); continue; }
       if (!run.length) run.push(l.pts[i]);
       run.push(l.pts[i + 1]);
@@ -393,6 +404,31 @@ export function historic(t: SourceTile, bare = false): SourceTile {
     }
     flush();
   };
+  // streets closed since, but not where one still runs
+  const kept = out.lines.filter((l) => isStreet(l.cls)), metre = M * n, plain = (name = '') => name.replace(/^(East|West) (?=\D)/, '');
+  for (const s of closed) {
+    if (!here(s)) continue;
+    const [bx0, by0, bx1, by1] = [(s.box[0] - 50 * M) * n - t.id.x, (s.box[1] - 50 * M) * n - t.id.y, (s.box[2] + 50 * M) * n - t.id.x, (s.box[3] + 50 * M) * n - t.id.y];
+    const beside = kept.flatMap((l) => l.pts.slice(1).map((b, i) => ({ a: l.pts[i], b, same: plain(l.name) === plain(s.name) }))).filter(({ a, b }) => Math.max(a[0], b[0]) > bx0 && Math.min(a[0], b[0]) < bx1 && Math.max(a[1], b[1]) > by0 && Math.min(a[1], b[1]) < by1);
+    /** still there, if perhaps wider now and so a little to one side */
+    const stands = (p: Pt, ux: number, uy: number) => beside.some(({ a, b, same }) => {
+      const x = b[0] - a[0], y = b[1] - a[1], d = Math.hypot(x, y), along = ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (d || 1);
+      return along >= 0 && along <= d && Math.abs(x * ux + y * uy) > 0.94 * d && Math.abs((p[0] - a[0]) * y - (p[1] - a[1]) * x) / d < (same && !/^\d|t \d/.test(s.name) ? 40 : 15) * metre;
+    });
+    const edge = (p: Pt) => p[0] < 0 || p[0] > 1 || p[1] < 0 || p[1] > 1; // (it goes on in the next tile)
+    let run: Pt[] = [], began = 0;
+    const flush = () => { if (run.length > 1 && Math.hypot(run[0][0] - run[run.length - 1][0], run[0][1] - run[run.length - 1][1]) > (edge(run[0]) || edge(run[run.length - 1]) ? 14 : 35) * metre) out.lines.push({ cls: C.minor, name: s.name, bridge: false, oneway: false, pts: run }); run = []; };
+    for (let i = 0; i + 1 < s.pts.length; i++) {
+      const [a, b] = [s.pts[i], s.pts[i + 1]].map(([x, y]) => [x * n - t.id.x, y * n - t.id.y] as Pt), d = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = Math.max(1, Math.ceil(d / Math.max(12 * metre, 0.01)));
+      for (let k = 0; k < steps; k++) {
+        const at = (u: number): Pt => [a[0] + ((b[0] - a[0]) * u) / steps, a[1] + ((b[1] - a[1]) * u) / steps], m = at(k + 0.5);
+        if (m[0] < -pad || m[0] > 1 + pad || m[1] < -pad || m[1] > 1 + pad || wetHere(m) || (RURAL && !laidOut(toW(m), s.name)) || stands(m, (b[0] - a[0]) / d, (b[1] - a[1]) / d)) { flush(); continue; }
+        // (long pieces, for the houses to stand along)
+        if (!run.length) { run.push(at(k), at(k + 1)); began = i; } else if (began === i) run[run.length - 1] = at(k + 1); else { run.push(at(k + 1)); began = i; }
+      }
+    }
+    flush();
+  }
   for (const r of roads) lay(r, { cls: Y < 1650 ? C.minor : C.tertiary, name: r.name, bridge: false, oneway: false }, true);
   if (!bare) for (const h of homes) for (const s of h.streets) if (!s.road) lay(s, { cls: C.minor, name: s.name ?? '', bridge: false, oneway: false }, true);
   for (const r of rails) lay(r, { cls: C.rail, bridge: r.bridge, oneway: false }, !r.bridge);
@@ -576,7 +612,7 @@ export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Bu
       run += wide;
       const b = make(s.a[0] + (ux * at - uy * off * e) * M, s.a[1] + (uy * at + ux * off * e) * M, Math.atan2(-uy, ux), wide * 0.99, deep, island ? 13 + 6 * q : 9.5 + 4 * q, { lot: lot(island ? (q < 0.62 ? 'C4' : q < 0.85 ? 'C7' : 'L1') : q < 0.5 ? 'B2' : 'A4', period) });
       if (!island && hash(Math.round(q * 1e6), e, 64) < 0.38) continue; // (rows with gaps: enough to say town, at a price)
-      if (!plan(b, -0.5, false) || onTrack(b)) continue;
+      if (!plan(b, -0.5, false) || onTrack(b) || underEl(b)) continue;
       const r = index.nearest(b.x, b.y);
       if ((r && r.d / M < off - 3) || OPEN.has(groundAt([b.x, b.y]))) continue;
       plan(b, 0, true); added.push(b);
@@ -587,10 +623,24 @@ export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Bu
     const side = 100 * M, count = new Map<string, number>(), key = (x: number, y: number) => `${Math.floor(x / side)},${Math.floor(y / side)}`;
     for (const b of all) count.set(key(b.x, b.y), (count.get(key(b.x, b.y)) ?? 0) + 1);
     const close = (b: Building) => { let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) n += count.get(key(b.x + i * side, b.y + j * side)) ?? 0; return n > 90; };
-    backLots(pieces, index, (b) => (core([b.x, b.y]) || close(b)) && plan(b, 2, false) && !onTrack(b), (b) => { plan(b, 0, true); added.push(b); });
+    backLots(pieces, index, (b) => (core([b.x, b.y]) || close(b)) && plan(b, 2, false) && !onTrack(b) && !underEl(b), (b) => { plan(b, 0, true); added.push(b); });
   }
   return added;
 }
+
+/** squares of 2 m in the roadway of a street that is gone, where houses of today's plan may stand */
+const roadway = (() => {
+  const side = 2 * M, key = (x: number, y: number) => Math.floor(y / side) * 67108864 + Math.floor(x / side), on = new Set<number>();
+  for (const { pts } of closed) for (let i = 0; i + 1 < pts.length; i++) {
+    const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / side));
+    for (let q = 0; q <= n; q++) for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) if (u * u + v * v <= 10) on.add(key(pts[i][0] + (dx * q) / n + u * side, pts[i][1] + (dy * q) / n + v * side));
+  }
+  return (b: Building, less = 0) => {
+    const w = Math.max(0, b.w - less), d = Math.max(0, b.d - less), nu = Math.max(1, Math.ceil(w / 2)), nv = Math.max(1, Math.ceil(d / 2));
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = (i / nu - 0.5) * w, v = (j / nv - 0.5) * d; if (on.has(key(b.x + (b.ax * u + b.ay * v) * M, b.y - (b.ay * u - b.ax * v) * M))) return true; }
+    return false;
+  };
+})();
 
 /** Idlewild and La Guardia: hangars and terminals of today, where there was a field or a marsh */
 const AIRFIELDS = [shape([[-73.8230, 40.6480], [-73.8200, 40.6620], [-73.7860, 40.6625], [-73.7470, 40.6520], [-73.7450, 40.6300], [-73.7700, 40.6200], [-73.8000, 40.6280]]), shape([[-73.8890, 40.7690], [-73.8710, 40.7690], [-73.8580, 40.7650], [-73.8530, 40.7720], [-73.8700, 40.7870], [-73.8900, 40.7800]])];
@@ -600,16 +650,16 @@ export function wound(all: Building[]): Building[] {
   const cell = 380 * M, share = new Map<string, [number, number]>(), key = (b: { x: number; y: number }) => `${Math.floor(b.x / cell)},${Math.floor(b.y / cell)}`;
   const old = (b: Building) => { const y = b.lot?.year ?? 0; return y ? y <= Y : b.h < 19 && b.area < 1500; };
   for (const b of all) { const s = share.get(key(b)) ?? [0, 0]; s[1]++; if (old(b)) s[0]++; share.set(key(b), s); }
-  const out: Building[] = [];
+  const out: Building[] = [], stood: Building[] = [];
   for (const b of all) {
     if (wetAt([b.x, b.y]) || AIRFIELDS.some((a) => within([b.x, b.y], a))) continue;
-    if (old(b)) { if (Y < 1930 && b.h > 45) b.h = Math.min(b.h, 62); out.push(b); continue; }
+    if (old(b)) { if (roadway(b, 12)) { stood.push(b); continue; } if (Y < 1930 && b.h > 45) b.h = Math.min(b.h, 62); out.push(b); continue; }
     const [n, of] = share.get(key(b))!, core = b.x > lonToX(-74.02) && b.x < lonToX(-73.93) && b.y > latToY(40.83) && b.y < latToY(40.70);
     if (!core && n / of < (Y < 1930 ? 0.42 : 0.3)) continue;
     const k = b.rank, mid = b.y < latToY(40.77) && b.y > latToY(40.74), works = (b.lot?.works ?? 0) > 0.12, period = Y < 1930 ? 1898 : 1922;
     const dress = (front: number, q: number) => (works || (mid && q < 0.45) ? lot('L1', period) : front > 14 ? lot('C1', period) : lot(q < 0.7 ? 'C4' : 'A4', period, 3, b.lot?.frame ?? 0.3, 0));
     const tall = (q: number) => (works ? 16 + 10 * q : 13.8 + 5 * q);
-    if (b.area < 380) { if (!onTrack(b)) out.push({ ...b, h: Math.min(b.h, tall(k)), lot: dress(b.w, k), notable: false, signs: false }); continue; }
+    if (b.area < 380) { if (!onTrack(b) && !roadway(b)) out.push({ ...b, h: Math.min(b.h, tall(k)), lot: dress(b.w, k), notable: false, signs: false }); continue; }
     // a big one stands on a row's worth of lots, facing out both ways
     const long = Math.max(b.w, b.d), wide = Math.min(b.w, b.d), turned = b.d > b.w, rot = Math.atan2(b.ay, b.ax) + (turned ? Math.PI / 2 : 0), c = Math.cos(rot), s = Math.sin(rot), two = wide > 26, deep = two ? wide / 2 - 1.5 : Math.min(wide, 24);
     for (const e of two ? [-1, 1] : [0]) for (let at = -long / 2, i = 0; at < long / 2 - 5; i++) {
@@ -617,9 +667,10 @@ export function wound(all: Building[]): Building[] {
       at += w;
       if (w < 5) continue;
       const one = make(b.x + (c * u - s * v) * M, b.y - (s * u + c * v) * M, rot, w * 0.99, Math.min(deep, works ? 26 : 20), tall(q), { lot: dress(w, q), weight: b.weight });
-      if (!onTrack(one)) out.push(one);
+      if (!onTrack(one) && !roadway(one)) out.push(one);
     }
   }
+  console.log(`${stood.length} buildings said to be older than ${Y} left out of streets closed since: ${stood.slice(0, 60).map((b) => `${b.lot?.year ?? '?'} ${Math.round(b.w)}x${Math.round(b.d)}@${yToLat(b.y).toFixed(4)},${xToLon(b.x).toFixed(4)}`).join(' ')}`);
   const clear = out.filter((b) => !underEl(b));
   if (clear.length < out.length) console.log(`${out.length - clear.length} buildings in the way of an el left out: ${out.filter(underEl).slice(0, 40).map((b) => `${Math.round(b.w)}x${Math.round(b.d)}@${((Math.atan(Math.sinh(Math.PI * (1 - 2 * b.y))) * 180) / Math.PI).toFixed(4)},${(b.x * 360 - 180).toFixed(4)}`).join(' ')}`);
   return [...clear, ...pierSheds()];
