@@ -37,7 +37,9 @@ document.documentElement.dataset.theme = !start && (params.has('time') ? params.
 await document.fonts.load('600 16px "Fredoka Variable"');
 const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply());
-let dpr = perf.ratio, resolution = new Resolution(dpr, perf.s.auto);
+/** A phone has 3 pixels to a point and little to draw them with; in motion nobody can tell them from 2. */
+const pace = () => new Resolution(perf.ratio, perf.s.auto, mobile && perf.s.auto && !perf.s.resolution ? Math.min(2, perf.ratio) : perf.ratio);
+let dpr = perf.ratio, resolution = pace();
 const device = new WebGL2Device(document.querySelector<HTMLCanvasElement>('#map')!, perf.s.msaa), { canvas } = device;
 // The address holds the view, so starting over brings it back. Not twice in a row, in case that is what goes wrong.
 device.onLost = () => {
@@ -197,7 +199,7 @@ function dissolve() {
 
 function apply() {
   for (const r of [renderer, passing?.was, coming]) r?.setQuality(perf.s);
-  dpr = perf.ratio; resolution = new Resolution(dpr, perf.s.auto);
+  dpr = perf.ratio; resolution = pace();
   resize();
 }
 /** where the map was in the last frame, whether it had moved then, and when it last did */
@@ -220,7 +222,7 @@ function frame(t: number) {
   busy = skies.step(env, dt, calm) || busy;
   const df = ui.focus - env.focus;
   if (Math.abs(df) > 0.004) { env.focus += df * (1 - Math.exp(-dt / 90)); busy = true; } else env.focus = ui.focus;
-  const stands = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt}`, moves = stands !== stood;
+  const stands = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt}`, moves = stands !== stood && stood !== '';
   stood = stands;
   if (moves) movedAt = t;
   const ratio = resolution.next(gap, moves && moved, t - movedAt);

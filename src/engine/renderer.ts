@@ -88,6 +88,9 @@ type Dyn = { /** 0..1: how far it has risen */ show?: number; /** px: how tall i
 const WHITE: [number, number, number] = [1, 1, 1];
 export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
 
+/** Of the same shape, only bigger or smaller; if not, it is from before the window changed. */
+const alike = (t: Texture, w: number, h: number) => Math.abs(t.width / t.height - w / h) < 0.004;
+
 /** One set per device: every city and year on it is drawn the same way. */
 const PIPES = new WeakMap<Device, Pipes>();
 type Pipes = ReturnType<typeof makePipes>;
@@ -149,7 +152,7 @@ export class Renderer {
   // Hills: the flat map is drawn into `surface` first, which then covers a grid bent to the terrain.
   private elevationTex: Texture;
   private hills: { v?: Buffer; i?: Buffer; count: number; frame: Buffer; size: string } | null = null;
-  private surface?: Texture;
+  private surface?: Texture; private spare?: Texture;
   private painting = false;
   private frameBuf: Buffer;
   private drawBuf: Buffer;
@@ -179,7 +182,8 @@ export class Renderer {
   wave: Wave | null = null;
   /** Blurred but for a strip across the middle, as on a photo of a model: close in, or at every zoom. */
   miniature: boolean | 'always' = false;
-  private photo: { sharp: Texture; depth: Texture; small: Texture; blurred: Texture } | null = null;
+  /** The one in use first. In motion the picture may be smaller, and it goes back and forth: so two. */
+  private photos: { sharp: Texture; depth: Texture; small: Texture; blurred: Texture }[] = [];
   private halo: number; private entrance: number;
   private mpw: number;
   private batches: ModelBatch[] = [];
@@ -254,7 +258,7 @@ export class Renderer {
   /** Frees everything this map holds on the GPU, bar what all maps share. */
   dispose() {
     this.tiles.dispose(); this.labels.dispose(); this.develop();
-    for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface]) t?.destroy();
+    for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface, this.spare]) t?.destroy();
     for (const b of [this.frameBuf, this.drawBuf, this.modelV, this.modelI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
   }
   /** Puts what is gone among what is there. */
@@ -292,15 +296,17 @@ export class Renderer {
   }
   /** What the map is drawn into to be blurred, and the smaller copies that are. */
   private film(cam: Camera, dpr: number) {
-    const w = Math.round(cam.width * dpr), h = Math.round(cam.height * dpr), p = this.photo;
-    if (p && p.sharp.width === w && p.sharp.height === h) return p;
-    this.develop();
+    const w = Math.round(cam.width * dpr), h = Math.round(cam.height * dpr), i = this.photos.findIndex((p) => p.sharp.width === w && p.sharp.height === h);
+    if (i > 0) this.photos.reverse();
+    if (i >= 0) return this.photos[0];
+    this.develop(this.photos.length && alike(this.photos[0].sharp, w, h) ? 1 : 0);
     const k = Math.min(1, BLUR_DPR / dpr), make = (k: number, format: TextureFormat) => this.device.createTexture(Math.round(w * k), Math.round(h * k), format, 'linear-clamp');
-    return (this.photo = { sharp: make(1, 'screen'), depth: make(1, 'depth24'), small: make(k, 'rgba8'), blurred: make(k, 'rgba8') });
+    this.photos.unshift({ sharp: make(1, 'screen'), depth: make(1, 'depth24'), small: make(k, 'rgba8'), blurred: make(k, 'rgba8') });
+    return this.photos[0];
   }
   /** 0..1: how much of the miniature blur there is at a zoom. */
   private blurred(zoom: number) { return this.miniature === 'always' ? 1 : this.miniature ? smoothstep(BLUR_FROM, BLUR_FULL, zoom) : 0; }
-  private develop() { if (this.photo) for (const t of Object.values(this.photo)) t.destroy(); this.photo = null; }
+  private develop(keep = 0) { for (const p of this.photos.splice(keep)) for (const t of Object.values(p)) t.destroy(); }
   /** 0..1: how much of the city around a place is towers. */
   towers = (x: number, y: number) => {
     const t = this.manifest.tall, u = (x - t.x) / t.cell - 0.5, v = (y - t.y) / t.cell - 0.5, i = Math.floor(u), j = Math.floor(v);
@@ -414,7 +420,7 @@ export class Renderer {
     const dev = this.device;
     dev.beginFrame();
     // the film stays in the camera: it is big, and new film is slow
-    if (old?.photo) { this.develop(); this.photo = old.photo; old.photo = null; }
+    if (old?.photos.length) { this.develop(); this.photos = old.photos.splice(0); }
     const maps = [...(old ? [old.stage(cam, dpr, dt, false)] : []), this.stage(cam, dpr, dt, true)], top = maps[maps.length - 1], { film, lens, sea } = top;
     dev.pass({ label: 'main', target: film ? { color: film.sharp, depth: film.depth } : undefined, smooth: this.q.msaa, clearColor: [...sea, 1], clearDepth: true }, (p) => {
       // What fades in is see-through, so lay the land's colours down first: otherwise it would fade in
@@ -593,9 +599,13 @@ export class Renderer {
       f[RISE+1] = 0;
       const scale = Math.min(dpr, 4096/Math.max(marginX*cam.width,margin*cam.height));
       const w = Math.ceil(cam.width*scale*marginX), h = Math.ceil(cam.height*scale*margin);
-      if (!this.surface || this.surface.width!==w || this.surface.height!==h) {
-        this.surface?.destroy();
-        this.surface = dev.createTexture(w,h,'rgba8','linear-clamp');
+      const fits = (t?: Texture | null) => t?.width === w && t.height === h;
+      if (!fits(this.surface)) {
+        // (as with the film: in motion it may be smaller)
+        const last = this.surface, back = fits(this.spare);
+        if (!back) this.spare?.destroy();
+        this.surface = back ? this.spare : dev.createTexture(w,h,'rgba8','linear-clamp');
+        this.spare = last && alike(last, w, h) ? last : void last?.destroy();
       }
     }
     dev.writeBuffer(this.drawBuf, 0, this.draws.subarray(0, (this.drawCount * DRAW_STRIDE) / 4));
