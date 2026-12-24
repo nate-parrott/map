@@ -186,10 +186,10 @@ export class Renderer {
   /** camera of the last frame */
   private stood = '';
 
-  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void, era: Era | null = null) {
-    const manifest: MapManifest = await (await fetch(`${base}/map.json`)).json();
+  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void, era: Era | null = null, signal?: AbortSignal) {
+    const manifest: MapManifest = await (await fetch(`${base}/map.json`, { signal })).json();
     progress(0.35);
-    const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`, (p) => progress(0.35 + 0.65 * p));
+    const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`, (p) => progress(0.35 + 0.65 * p), signal);
     // a past year's traffic goes out with the page, not the tiles; a year without any is drawn without
     const past = era && BYGONE_YEARS.has(era.id) ? await bygones(base.replace(/tiles\/([^/]+)$/, 'life/$1')) : null;
     return new Renderer(device, base, manifest, past ? joined(manifest, models, past.data, past.bin) : models, raster, scale, q, city, era, past?.data);

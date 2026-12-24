@@ -10,6 +10,8 @@ export type Tile = {
   state: 'idle' | 'queued' | 'loading' | 'ready' | 'failed';
   children: Tile[]; parent: Tile | null;
   lastUsed: number; lastDrawn: number; priority: number;
+  /** how much of it has arrived, 0–1 */
+  got?: number;
   head?: TileHeader; runs?: TileRun[];
   fillV?: Buffer; fillI?: Buffer; edgeV?: Buffer; edgeI?: Buffer; lineV?: Buffer; lineI?: Buffer; inst?: Buffer;
   /** what `inst` holds, for pointing at things: 12 floats each, see bake.ts */
@@ -49,8 +51,8 @@ function wetCells(cells: number, buf: ArrayBuffer, vertices: number, indices: nu
 }
 
 /** `progress` hears how much of it has arrived, 0–1 */
-export async function fetchGzip(url: string, progress?: (part: number) => void): Promise<ArrayBuffer> {
-  const r = await fetch(url);
+export async function fetchGzip(url: string, progress?: (part: number) => void, signal?: AbortSignal): Promise<ArrayBuffer> {
+  const r = await fetch(url, { signal });
   if (!r.ok || !r.body) throw new Error(`${url}: ${r.status}`);
   const size = Number(r.headers.get('Content-Length'));
   let got = 0, body = r.body;
@@ -66,6 +68,8 @@ export class TileSet {
   parts: Part[] = [];
   /** how many tiles this view is still waiting for */
   missing = 0;
+  /** how much of what it needs has arrived, 0–1; how many of those tiles never will */
+  part = 0; lost = 0;
   private frame = 0;
   private loading = 0;
   /** every loaded tile, so eviction never walks the whole city */
@@ -92,7 +96,8 @@ export class TileSet {
     this.visible = [];
     this.parts = [];
     this.wanted = [];
-    this.missing = 0;
+    this.missing = this.lost = 0;
+    let needed = 0, got = 0;
     const s = cam.worldSize;
     const dist0 = cam.distance, eye = cam.eye();
     const inView = (t: Tile, fx = 0, fy = 0, f = 1, slack = 1.12) => {
@@ -141,10 +146,14 @@ export class TileSet {
       const finer = wantsChildren(t);
       // the coarser tiles above stand in during fast pans and zoom-outs; one about to take over is needed now
       want(t, finer === 2 ? priority + 100 - t.z : priority);
-      if (finer !== 2 && !priority && t.state !== 'ready' && t.state !== 'failed') this.missing++;
+      if (finer !== 2 && !priority) {
+        needed++; got += t.state === 'ready' ? 1 : t.got ?? 0;
+        if (t.state === 'failed') this.lost++; else if (t.state !== 'ready') this.missing++;
+      }
       if (finer) for (const c of t.children) fetch(c, slack, priority);
     };
     for (const t of this.roots) { fill(t, null, 2); fetch(t, 1.12, 0); }
+    this.part = needed ? got / needed : 1;
     for (const t of this.roots) fetch(t, AHEAD, AHEAD_PRIORITY);
     this.pump();
     this.evict();
@@ -156,9 +165,9 @@ export class TileSet {
       const t = this.wanted.shift()!;
       if (t.state !== 'idle') continue;
       if (t.priority >= AHEAD_PRIORITY && this.loading >= PARALLEL_AHEAD) break;
-      t.state = 'loading';
+      t.state = 'loading'; t.got = 0;
       this.loading++;
-      fetchGzip(`${this.base}/${t.key}.clay?v=${this.manifest.version}`).then((buf) => { if (!this.gone) this.upload(t, buf); }).catch((e) => { console.warn(e); t.state = 'failed'; }).finally(() => { this.loading--; this.onLoad(); });
+      fetchGzip(`${this.base}/${t.key}.clay?v=${this.manifest.version}`, (p) => { t.got = p; }, this.stop.signal).then((buf) => { if (!this.gone) this.upload(t, buf); }).catch((e) => { if (!this.gone) console.warn(e); t.state = 'failed'; }).finally(() => { this.loading--; this.onLoad(); });
     }
   }
   private upload(t: Tile, buf: ArrayBuffer) {
@@ -188,8 +197,8 @@ export class TileSet {
     t.state = 'idle';
     this.ready.delete(t);
   }
-  private gone = false;
-  dispose() { this.gone = true; this.wanted = []; this.onLoad = () => {}; for (const t of [...this.ready]) this.free(t); }
+  private gone = false; private stop = new AbortController();
+  dispose() { this.gone = true; this.stop.abort(); this.wanted = []; this.onLoad = () => {}; for (const t of [...this.ready]) this.free(t); }
   private evict() {
     if (this.ready.size <= MAX_READY) return;
     const ready = [...this.ready];
