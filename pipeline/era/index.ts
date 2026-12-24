@@ -6,11 +6,12 @@ import { ERA } from '../city.ts';
 import type { Piece } from '../commerce.ts';
 import { readTile, type Line, type Pt, type SourceTile } from '../osm.ts';
 import type { Building, RoadIndex } from '../placement.ts';
-import { EARTH_CIRCUMFERENCE, latToY, lonToX } from '../../src/shared/geo.ts';
+import { EARTH_CIRCUMFERENCE, latToY, lonToX, xToLon, yToLat } from '../../src/shared/geo.ts';
 import { fillKind as K, isStreet, lineClass as C } from '../../src/shared/style.ts';
 import { curve } from '../transit.ts';
 import { dated } from './dated.ts';
-import { BRIDGES, BROOKS, CLOSE, ELS, LATER, NAMES, NOT_YET, PATCHES, PIERS, ROADS, TOWNS, VILLAGES, WIDE } from './places.ts';
+import { BRIDGES, BROOKS, CLOSE, ELS, LATER, NOT_YET, PATCHES, PIERS, ROADS, TOWNS, VILLAGES, WIDE } from './places.ts';
+import { called } from './streetnames.ts';
 import { VILLAGE } from './villages.ts';
 
 const Y = ERA?.year ?? 9999, M = 1 / (EARTH_CIRCUMFERENCE * Math.cos((40.72 * Math.PI) / 180));
@@ -46,7 +47,7 @@ const CENTRAL_PARK = shape([[-73.9819, 40.7681], [-73.9730, 40.7643], [-73.9493,
 /** Battery Park City: slips and piers until the World Trade Center's soil filled them in */
 const LANDFILL = shape([[-74.0230, 40.7030], [-74.0172, 40.7048], [-74.0155, 40.7085], [-74.0137, 40.7130], [-74.0121, 40.7190], [-74.0230, 40.7190]]);
 export const inTown = (p: Pt) => !RURAL || towns.some((t) => within(p, t));
-const names = NAMES.find(now)?.of ?? {}, notYet = NOT_YET.filter((n) => Y < n.to);
+const calledThen = called(Y), notYet = NOT_YET.filter((n) => Y < n.to);
 
 // ------------------------------------------------------------- land cover
 const hash = (i: number, j: number, k = 0) => { let h = Math.imul(i | 0, 0x9e3779b1) ^ Math.imul(j | 0, 0x85ebca77) ^ Math.imul(k + 1, 0xc2b2ae3d); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
@@ -355,11 +356,13 @@ export function historic(t: SourceTile, bare = false): SourceTile {
   const motorway = t.lines.filter((l) => l.cls === C.motorway && !LATER.test(l.name ?? '')).flatMap((l) => l.pts), close = 260 * M * n;
   for (const l of t.lines) {
     if (drops(l)) continue;
+    const at = toW(l.pts[l.pts.length >> 1]), then = l.name ? calledThen(l.name, [xToLon(at[0]), yToLat(at[1])]) : {};
+    if (then.gone) continue;
     if (l.cls === C.link && !l.name && !motorway.some((p) => Math.hypot(p[0] - l.pts[0][0], p[1] - l.pts[0][1]) < close)) continue;
     const known = BRIDGES.find(([re]) => re.test(l.name ?? ''))?.[1], opened = known ?? (Y >= 1950 ? 0 : 9999);
     if (l.bridge && known !== undefined && known > Y && /Bridge/.test(l.name!)) continue; // its ramps on land too
     const grid = Y > 1850 && /Avenue$|^Broadway$/.test(l.name ?? '');
-    const name = l.name && (names[l.name] ?? l.name);
+    const name = known !== undefined && known > Y && /Bridge/.test(l.name!) ? undefined : then.name; // (an unbuilt bridge's ramps on land go without)
     let run: Pt[] = [];
     const flush = () => { if (run.length > 1) out.lines.push({ ...l, cls: RURAL ? Math.min(Math.max(l.cls, C.minor), Y < 1800 ? C.minor : C.tertiary) : l.cls, name, pts: run }); run = []; };
     for (let i = 0; i + 1 < l.pts.length; i++) {
