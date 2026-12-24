@@ -2,7 +2,7 @@
 // one shop's awning, a tower a pyramid the size of a church. So the kinds whose real footprints vary most are built
 // here for several sizes, out of parts that repeat instead of growing: bays, shopfronts, entrances, docks, courts.
 // `sized` (prototypes.ts) picks the nearest for each building. Sizes are what the city's buildings cluster around.
-import { archShape, type Clay, ngon, rect, type V2, type V3 } from '../clay.ts';
+import { archShape, Clay, ngon, rect, type V2, type V3 } from '../clay.ts';
 import { ERA } from '../city.ts';
 import { body, family, parapet, TINT, waterTower } from './prototypes.ts';
 
@@ -16,17 +16,23 @@ const along = (c: Clay, w: number, n: number, y: number, ay: number, az: number 
 };
 /** Upright strips between the bays of a front, and of the back and sides if asked for. */
 const piers = (c: Clay, w: number, d: number, z0: number, h: number, per: number, o: { wide?: number; deep?: number; round?: boolean; ends?: boolean } = {}) => {
+  if (Clay.quality < 1) per *= 2; // (from afar every other one does)
   const n = count(w, per, 1), a = o.wide ?? 0.7, b = o.deep ?? 0.5;
   for (const s of o.round ? [-1, 1] : [-1]) for (let i = o.ends ? 0 : 1; i < n + (o.ends ? 1 : 0); i++) { const f = i / n - 0.5; c.anchor(f * 2, s, 's').at(w * f - Math.sign(f) * (Math.abs(f) === 0.5 ? a / 2 - 0.12 : 0), (s * d) / 2, 0, () => c.box(a, b, z0, h, HARD)); }
   const m = count(d, per, 1);
   if (o.round) for (const s of [-1, 1]) for (let i = 1; i < m; i++) { const f = i / m - 0.5; c.anchor(s, f * 2, 's').at((s * w) / 2, d * f, 0, () => c.box(b, a, z0, h, HARD)); }
 };
-/** An oblong with courts cut into its front (or its back): `e` grows it all round. */
-const comb = (w: number, d: number, courts: number[], cw: number, cd: number, e = 0, back = false): V2[] => {
-  const s = back ? -1 : 1, y0 = -d / 2 - e, p: V2[] = [[-w / 2 - e, y0]];
-  if (cd > 0) for (const x of courts) p.push([x - cw / 2 + e, y0], [x - cw / 2 + e, y0 + cd], [x + cw / 2 - e, y0 + cd], [x + cw / 2 - e, y0]);
-  p.push([w / 2 + e, y0], [w / 2 + e, d / 2 + e], [-w / 2 - e, d / 2 + e]);
-  return p.map(([x, y]) => [x * s, y * s] as V2);
+/** An oblong with courts cut into its front (or its back, or both): `e` grows it all round. */
+const comb = (w: number, d: number, courts: number[], cw: number, cd: number, e = 0, side: 'front' | 'back' | 'both' = 'front'): V2[] => {
+  const cut = (xs: number[]): V2[] => { const y0 = -d / 2 - e, p: V2[] = [[-w / 2 - e, y0]]; if (cd > 0) for (const x of xs) p.push([x - cw / 2 + e, y0], [x - cw / 2 + e, y0 + cd], [x + cw / 2 - e, y0 + cd], [x + cw / 2 - e, y0]); p.push([w / 2 + e, y0]); return p; };
+  const turn = (p: V2[]) => p.map(([x, y]) => [-x, -y] as V2);
+  return [...cut(side === 'back' ? [] : courts), ...turn(cut(side === 'front' ? [] : courts.map((x) => -x).reverse()))];
+};
+/** A body with courts let into front and back, as deep blocks need for light: an H for one court, more for more. */
+const courted = (c: Clay, w: number, d: number, z: number, h: number, H: number, courts: number[], cw: number, cd: number, win: V2, green = true) => {
+  c.anchor('f', 'f', 's').color(TINT, 1).prism(comb(w, d, courts, cw, cd, 0, 'both'), z, h - z, { bevel: 0.2, win });
+  c.color(STONE, 0.45).anchor('f', 'f', h / H).prism(comb(w, d, courts, cw, cd, 0.35, 'both'), h - 1.45, 1.1, { bevel: 0.2 }); // (just under the top, so the roof keeps its colour)
+  if (green) for (const x of courts) for (const s of [-1, 1]) c.color('#79a85c').anchor((x / w) * 2, s, 0).at(x, s * (d / 2 - cd / 2), 0, () => { c.box(cw - 0.8, cd - 1, 0, 0.35, HARD); c.color('#5f9a4e').at(cw * 0.2, 0, 0, () => c.blob(0, 0, 2.2, 1.9, { seed: 4 + s, seg: 6 })); });
 };
 /** A row of shops, each with its own sign and awning, over `len` metres around x. */
 const shops = (c: Clay, w: number, d: number, len = w, x = 0, H = 2.9, first = 0) => {
@@ -37,8 +43,8 @@ const shops = (c: Clay, w: number, d: number, len = w, x = 0, H = 2.9, first = 0
     c.anchor((at / w) * 2, -1, 0).at(at, -d / 2, 0, () => {
       c.glow(true).color('#ffe2a6').at(0, -0.34, 0, () => c.box(u - 1.3, 0.2, 0.6, H - 1.2, HARD)); c.glow(false);
       c.color(sign).at(0, -0.42, 0, () => c.box(u - 0.5, 0.4, H, 1.1, SOFT));
-      c.color(DARK).at(u * 0.16, -0.42, 0, () => c.box(0.28, 0.12, 0.5, H - 1, HARD));
-      if (i % 3 < 2) c.color(awning).at(0, -1.2, 0, () => { c.with(() => { c.at(0, 0, H - 0.35).rotX(22); c.box(u - 0.6, 2, 0, 0.35, SOFT); }); c.at(0, -0.92, 0, () => c.box(u - 0.6, 0.2, H - 1.2, 0.55, HARD)); });
+      if (Clay.quality === 1) c.color(DARK).at(u * 0.16, -0.42, 0, () => c.box(0.28, 0.12, 0.5, H - 1, HARD));
+      if (i % 3 < 2) c.color(awning).at(0, -1.2, 0, () => { c.with(() => { c.at(0, 0, H - 0.35).rotX(22); c.box(u - 0.6, 2, 0, 0.35, SOFT); }); if (Clay.quality === 1) c.at(0, -0.92, 0, () => c.box(u - 0.6, 0.2, H - 1.2, 0.55, HARD)); });
     });
   }
 };
@@ -61,8 +67,14 @@ const cap = (c: Clay, w: number, d: number, h: number, color = STONE, tint = 0.4
 
 // ------------------------------------------------------------- plain brick: walk-ups, stores, small offices
 const block = (shop: boolean, first = 0) => (c: Clay, w: number, d: number, h: number) => {
-  const n = count(h, 3.7), bays = count(w, 8.5);
-  body(c, w, d, h, 0.2);
+  const n = count(h, 3.7), bays = count(w, 8.5), deep = d > 40;
+  if (deep) {
+    // too deep for daylight: wells through the middle, and a storey more at one end
+    const wells = count(w, 34), a = w / wells * 0.42, b = d * 0.24, at = Array.from({ length: wells }, (_, i) => w * ((i + 0.5) / wells - 0.5));
+    c.anchor('f', 'f', 's').color(TINT, 1).prism(rect(w, d), 0, h, { bevel: 0.2, win: [2.9, h / n], holes: at.map((x) => rect(a, b).map(([p, q]) => [p + x, q + d * 0.06] as V2)) });
+    c.anchor('f', 'f', 0).color('#8a7a6c').at(0, d * 0.06, 0, () => c.box(w * 0.9, b + 1, 0, 0.3, HARD));
+    c.anchor(-0.62, -0.5, 1).color(TINT, 0.94).at(-w * 0.31, -d * 0.25, 0, () => c.box(w * 0.3, d * 0.36, h - 0.1, 3.4, { bevel: 0.2, win: [2.8, 3.4] }));
+  } else body(c, w, d, h, 0.2);
   if (bays > 1) { c.color(TINT, 0.93); piers(c, w, d, 0, h - 0.4, w / bays, { wide: 0.8 }); }
   c.color('#efe0c2', 0.5).anchor('s', -1, 1).at(0, -d / 2 + 0.1, 0, () => c.box(w + 0.4, 1.1, h - 0.75, 1, { bevel: 0.2 }));
   // the parapet steps up over some of the bays
@@ -72,26 +84,27 @@ const block = (shop: boolean, first = 0) => (c: Clay, w: number, d: number, h: n
     if (n > 1) c.color('#f0dfc2', 0.5).anchor('s', -1, 0).at(0, -d / 2, 0, () => c.box(w + 0.35, 0.7, 3.4, 0.45, SOFT));
     along(c, w, count(w, 17), -d / 2, -1, 0, (i) => { door(c, 1.9, 2.7, '#553a30'); c.color(SHOPS[i % 5][0]).at(0, -0.8, 0, () => c.box(3.2, 1.6, 2.9, 0.4, { bevel: 0.12 })); });
   }
-  roofscape(c, w, d, h, { tank: h > 12 && w > 12 });
+  if (deep) { c.anchor(0.7, -0.6, 1); waterTower(c, w * 0.35, -d * 0.3, h, 1.1); for (const x of [0.1, 0.36]) c.color(PLANT).anchor(x * 2, 0.76, 1).at(w * x, d * 0.38, 0, () => c.box(4.4, 3, h - 0.1, 1.6, { bevel: 0.2 })); } else roofscape(c, w, d, h, { tank: h > 12 && w > 12 });
   return n;
 };
-family('lowrise', [[32, 26, 9], [34, 26, 18], [22, 15, 8], [15, 30, 14], [92, 62, 13]], block(false));
+family('lowrise', [[15, 28, 14], [32, 26, 9], [34, 26, 18], [22, 15, 8], [66, 46, 17]], block(false), true);
 family(['shopBrick1', 'shopBrick2', 'shopBrick3'], [[28, 27, 8], [31, 25, 18], [13, 27, 9], [62, 34, 11]], block(true, 1));
 
 const midrise = (kind: 'office' | 'shop') => (c: Clay, w: number, d: number, h: number) => {
   // eight or ten storeys over a tall ground floor; what stands on top comes in pieces about 25 m wide
   const n = count(h - 4, 3.6), H = h - 3.4, tops = count(w, 27);
-  body(c, w, d, H, 0.25);
-  c.color(TINT, 0.94); piers(c, w, d, 0, H - 0.9, 7.5, { deep: 0.6, wide: 0.9, round: true });
-  cap(c, w, d, H, '#efe0c4', 0.6, 1.2);
-  along(c, w, tops, 0, 0, 1, (i) => { const u = w / tops; c.color(TINT, 0.9).box(Math.max(4, u - (i % 2 ? 9 : 5)), d * (i % 2 ? 0.5 : 0.68), H, i % 2 ? 3 : 4, { bevel: 0.25, win: [2.8, 3.3] }); });
+  const m = d > 40 ? count(w, 45) : 0;
+  if (m) courted(c, w, d, 4, H, h, Array.from({ length: m }, (_, i) => w * ((i + 0.5) / m - 0.5)), Math.min(12, w * 0.16), d * 0.27, [3, 3.6], false);
+  else { body(c, w, d, H, 0.25); c.color(TINT, 0.94); piers(c, w, d, 0, H - 0.9, 7.5, { deep: 0.6, wide: 0.9, round: true }); cap(c, w, d, H, '#efe0c4', 0.6, 1.2); }
+  if (m) { c.color(TINT, 0.96).anchor('s', 's', 0).box(w, d, 0, 4.5, HARD); along(c, w, m + 1, 0, 0, 1, (i) => c.color(TINT, 0.9).box(Math.min(20, w * 0.2), d * (i % 2 ? 0.3 : 0.4), H, i % 2 ? 3 : 4, { bevel: 0.25, win: [2.8, 3.3] })); }
+  else along(c, w, tops, 0, 0, 1, (i) => { const u = w / tops; c.color(TINT, 0.9).box(Math.max(4, u - (i % 2 ? 9 : 5)), d * (i % 2 ? 0.5 : 0.68), H, i % 2 ? 3 : 4, { bevel: 0.25, win: [2.8, 3.3] }); });
   if (kind === 'shop') shops(c, w, d + 0.3, w, 0, 3.4, 2);
   else { c.color(STONE, 0.4).anchor('s', 's', 0).box(w + 0.9, d + 0.9, 0, 4.4, { bevel: 0.12, win: [3.1, 4.4] }); along(c, w, count(w, 40), -d / 2 - 0.45, -1, 0, () => lobby(c, 3.6, '#4d6f8a')); }
-  c.anchor(-0.5 / tops * 2 * (tops > 1 ? 1 : 0), 0, 1); waterTower(c, tops > 1 ? -w / tops / 2 : 0, 0, H + (tops > 1 ? 0 : 4), 1.1);
+  c.anchor(tops % 2 && tops > 1 ? -1 / tops : 0, 0, 1); waterTower(c, tops % 2 && tops > 1 ? -w / tops / 2 : 0, 0, H + (tops > 1 ? 0 : 4), 1.1);
   return count(H, 3.6) + 0 * n;
 };
-family('midrise', [[50, 29, 37], [97, 58, 37], [9, 26, 25], [31, 27, 26]], midrise('office'));
-family(['shopMid1', 'shopMid2'], [[41, 32, 29], [9, 30, 23], [120, 58, 45]], midrise('shop'));
+family('midrise', [[18, 24, 25], [50, 29, 37], [86, 50, 32], [9, 26, 25], [31, 27, 26]], midrise('office'), true);
+family(['shopMid1', 'shopMid2'], [[41, 32, 29], [9, 30, 23], [90, 54, 40]], midrise('shop'));
 
 // ------------------------------------------------------------- apartment houses
 const prewar = (shop: boolean) => (c: Clay, w: number, d: number, h: number) => {
@@ -100,7 +113,7 @@ const prewar = (shop: boolean) => (c: Clay, w: number, d: number, h: number) => 
   const plan = (e: number) => comb(w, d, at, cw, cd, e);
   c.color(TINT, 1).anchor('f', 'f', 's').prism(plan(0), 0, h, { bevel: 0.2, win: [2.9, h / n] });
   c.color(STONE, 0.45).anchor('f', 'f', 0).prism(plan(0.25), 0, 3.4, SOFT);
-  c.color(STONE, 0.35).anchor('f', 'f', 1).prism(plan(0.5), h - 1, 1.3, { bevel: 0.25 });
+  c.color(STONE, 0.35).anchor('f', 'f', 1).prism(plan(0.5), h - 1.45, 1.2, { bevel: 0.25 });
   c.color(STONE, 0.35).anchor('f', 'f', (n - 1) / n).prism(plan(0.2), (h * (n - 1)) / n - 0.2, 0.4, HARD);
   const door = (x: number, y: number, ay: number) => c.anchor((x / w) * 2, ay, 0).at(x, y, 0, () => lobby(c, 2.2, '#3f7a66', 2));
   for (const x of at) {
@@ -128,6 +141,7 @@ family('deco', [[44, 23, 20], [63, 23, 21], [26, 23, 20]], (c, w, d, h) => {
   roofscape(c, w, d, h, { heads: m + 1, tank: true });
   return n;
 });
+family(['tenementShop1', 'tenementShop2'], [], () => {}); // (alike but for their awnings: see `share`)
 family('walkup', [[15, 22, 18], [21, 8, 16]], (c, w, d, h) => walkup(c, w, d, h, false));
 family('walkupShop', [[14, 22, 19], [21, 8, 17]], (c, w, d, h) => walkup(c, w, d, h, true));
 function walkup(c: Clay, w: number, d: number, h: number, shop: boolean) {
@@ -140,18 +154,21 @@ function walkup(c: Clay, w: number, d: number, h: number, shop: boolean) {
   return n;
 }
 const BALCONY = '#dfe7e6';
-family('whiteBrick', [[57, 26, 54], [44, 25, 20], [41, 31, 108], [21, 22, 20], [25, 28, 62], [76, 28, 23]], (c, w, d, h) => {
+family('whiteBrick', [[21, 22, 20], [57, 26, 54], [44, 25, 20], [41, 31, 108], [25, 28, 62], [76, 28, 23], [50, 45, 90], [78, 47, 28]], (c, w, d, h) => {
   // the sixties: pale brick, a stack of balconies every fifteen metres or so and the front stepping out between them
   const n = count(h, 3.3), m = w < 24 ? 1 : count(w, 17, 2), u = w / m, step = Math.ceil(n / 17);
-  body(c, w, d, h, 0.2);
-  for (let k = 0; k < m; k++) for (let i = 1; i < n; i += step) { const f = (k + 0.5) / m - 0.5; c.color(BALCONY, 0.1).anchor(f * 2, -1, i / n).at(w * f, -d / 2 - 0.75, (h * i) / n, () => c.box(4.8, 1.6, 0, 1.25, HARD)); }
-  if (m > 1) for (let k = 1; k < m; k++) { const f = k / m - 0.5; c.color(TINT, 0.97).anchor(f * 2, -1, 's').at(w * f, -d / 2, 0, () => c.box(Math.min(8.4, u - 7), 1.8, 0, h - 0.6, { bevel: 0, win: [2.8, (h - 0.6) / n] })); }
-  c.color('#7f8b90').anchor('s', -1, 0).at(0, -d / 2 - 0.1, 0, () => c.box(w - 3, 0.5, 0, 3, HARD));
-  along(c, w, count(w, 48), -d / 2 - (m > 1 && m % 2 === 0 ? 0.85 : 0.2), -1, 0, () => lobby(c, 5, '#f4efe6', 3.4));
-  along(c, w, count(w, 34), d * 0.08, 0.16, 1, (i) => { c.color(TINT, 0.85).box(9, Math.min(8, d * 0.4), h - 0.1, 3.8, { bevel: 0.2, win: [2.8, 3.6] }); c.color(PLANT).at(i % 2 ? -7.6 : 7.6, 0.8, 0, () => c.box(3, 3, h - 0.1, 1.7, SOFT)); });
+  const deep = d > 36, wings = deep ? count(w, 48) : 0, cuts = Array.from({ length: wings }, (_, i) => w * ((i + 0.5) / wings - 0.5)), cut = (x: number) => cuts.some((q) => Math.abs(q - x) < 9);
+  if (deep) courted(c, w, d, 0, h, h, cuts, 11, d * 0.29, [2.9, h / n]); else body(c, w, d, h, 0.2);
+  for (let k = 0; k < m; k++) if (!cut(w * ((k + 0.5) / m - 0.5))) for (let i = 1; i < n; i += step) { const f = (k + 0.5) / m - 0.5; c.color(BALCONY, 0.1).anchor(f * 2, -1, i / n).at(w * f, -d / 2 - 0.75, (h * i) / n, () => c.box(4.8, 1.6, 0, 1.25, HARD)); }
+  if (m > 1) for (let k = 1; k < m; k++) if (!cut(w * (k / m - 0.5))) { const f = k / m - 0.5; c.color(TINT, 0.97).anchor(f * 2, -1, 's').at(w * f, -d / 2, 0, () => c.box(Math.min(8.4, u - 7), 1.8, 0, h - 0.6, { bevel: 0, win: [2.8, (h - 0.6) / n] })); }
+  if (!deep) c.color('#7f8b90').anchor('s', -1, 0).at(0, -d / 2 - 0.1, 0, () => c.box(w - 3, 0.5, 0, 3, HARD));
+  along(c, w, count(w, 48), -d / 2 + (deep ? d * 0.29 : 0) - (!deep && m > 1 && m % 2 === 0 ? 0.85 : 0.2), -1, 0, () => lobby(c, 5, '#f4efe6', 3.4));
+  if (!deep && w > 38) c.anchor('s', 0.12, 1).color(TINT, 0.94).at(0, d * 0.06, 0, () => c.box(w - 9, d * 0.62, h - 0.1, 3.1, { bevel: 0.2, win: [2.8, 3] }));
+  const lift = !deep && w > 38 ? 3 : 0;
+  along(c, w, count(w, 34), d * 0.08, 0.16, 1, (i) => { c.at(0, 0, lift); c.color(TINT, 0.85).box(9, Math.min(8, d * 0.4), h - 0.1, 3.8, { bevel: 0.2, win: [2.8, 3.6] }); c.color(PLANT).at(i % 2 ? -7.6 : 7.6, 0.8, 0, () => c.box(3, 3, h - 0.1, 1.7, SOFT)); });
   return n;
-});
-family('prewarTower', [[48, 27, 58], [32, 23, 44], [14, 26, 44], [50, 50, 74], [70, 30, 48]], (c, w, d, h) => {
+}, true);
+family('prewarTower', [[14, 26, 44], [48, 27, 58], [32, 23, 44], [50, 48, 70], [70, 30, 48]], (c, w, d, h) => {
   // terraces step back at the top; the widest end in two towers, as on Central Park West
   const up = Math.min(17, h * 0.26), top = h - up, one = up * 0.42, twin = w > 42, H = top + one;
   body(c, w, d, top, 0.2);
@@ -168,18 +185,18 @@ family('prewarTower', [[48, 27, 58], [32, 23, 44], [14, 26, 44], [50, 50, 74], [
   for (const s of [-1, 1]) c.color(LEAF).anchor(s, -1, 1).at(s * (w / 2 - 1.1), -d / 2 + 1.1, top + 0.3, () => c.blob(0, 0, 0.7, 1, { seed: 5 + s, seg: 6 }));
   along(c, w, count(w, 40), -d / 2 - 0.3, -1, 0, () => lobby(c, 2.6, '#3f6b53', 3.4));
   return count(top, 3.5);
-});
+}, true);
 if (!ERA) {
   family('slabTower', [[54, 26, 31], [11, 23, 21], [83, 58, 39], [38, 23, 20]], (c, w, d, h) => {
     const n = count(h, 3.2), m = count(w, 20);
-    body(c, w, d, h, 0.2); cap(c, w, d, h, '#e8d6b8', 0.6, 1);
+    const deep = d > 40; if (deep) courted(c, w, d, 0, h, h, [-w * 0.25, w * 0.25], w * 0.2, d * 0.3, [2.9, h / n]); else { body(c, w, d, h, 0.2); cap(c, w, d, h, '#e8d6b8', 0.6, 1); }
     // stairs and kitchens stand out from the slab
-    along(c, w, m, -d / 2, -1, 's', () => { c.color(TINT, 0.94).box(Math.min(6.4, w * 0.4), 2.6, 0, h - 0.4, { bevel: 0, win: [2.9, h / n] }); });
-    along(c, w, m, -d / 2 - 1.2, -1, 0, () => lobby(c, 2.4, '#4d6f8a', 2));
+    along(c, w, m, -d / 2, -1, 's', (_, x) => { if (deep && Math.abs(Math.abs(x) - w * 0.25) < w * 0.14) return; c.color(TINT, 0.94).box(Math.min(6.4, w * 0.4), 2.6, 0, h - 0.4, { bevel: 0, win: [2.9, h / n] }); });
+    along(c, w, m, -d / 2 - 1.2, -1, 0, (_, x) => { if (!deep || Math.abs(Math.abs(x) - w * 0.25) >= w * 0.14) lobby(c, 2.4, '#4d6f8a', 2); });
     along(c, w, m, 0, 0, 1, (i) => { c.color('#9a877a', 0.2).box(5.4, 4.8, h - 0.1, 3, { bevel: 0.25 }); if (i % 2 === 0) c.at(6, 1.5, 0, () => waterTower(c, 0, 0, h, 0.95)); });
     return n;
   });
-  family('condo', [[24, 19, 21], [66, 29, 27], [49, 16, 21]], (c, w, d, h) => {
+  family('condo', [[24, 19, 21], [66, 29, 27], [49, 16, 21], [59, 43, 24]], (c, w, d, h) => {
     // each stretch of the front in another skin, and not all as tall
     const base = 3.6, m = count(w, 14), u = w / m, n = count(h - base, 3.3), skins: [string, number, boolean][] = [[TINT, 1, false], ['#d8d2c6', 0, true], ['#8a9095', 0.3, false], ['#e2ddd2', 0.2, false], ['#b5bfc4', 0, true]];
     c.color('#6b6560').anchor('s', 's', 0).box(w + 0.3, d + 0.3, 0, base, SOFT);
@@ -191,8 +208,8 @@ if (!ERA) {
       c.glow(true).color('#ffe2a6').anchor((x / w) * 2, -1, 0).at(x, -d / 2 - 0.3, 0, () => c.box(u * 0.72, 0.25, 0.5, 2.2, HARD)); c.glow(false);
     }
     return n + 1;
-  });
-  family('condoTower', [[44, 34, 100], [58, 30, 52], [37, 27, 220], [66, 50, 120]], (c, w, d, h) => {
+  }, true);
+  family('condoTower', [[37, 27, 160], [44, 34, 90], [58, 32, 52], [64, 46, 110]], (c, w, d, h) => {
     // a glass foot the size of the plot; the tower stands back on it. The widest carry two, one lower
     const foot = 9, two = w > 52, n = count(h, 3.4), step = Math.ceil(n / 18);
     c.color('#4b5560').anchor('s', 's', 0).box(w, d, 0, foot, { bevel: 0.2, win: [3.4, 4.5], glass: true }); c.color('#7fae62').anchor('s', 's', 0).box(w - 1.6, d - 1.6, foot - 0.1, 0.45, { bevel: 0.15 });
@@ -208,8 +225,8 @@ if (!ERA) {
     if (two) { tower(-w * 0.23, w * 0.44, 1, 0); tower(w * 0.26, w * 0.38, 0.72, 1); } else tower(0, w - 8, 1, 0);
     c.anchor(0, -1, 0).at(0, -d / 2, 0, () => lobby(c, 5, '#f3f0e8', 3));
     return n;
-  });
-  family('glassTower', [[34, 28, 58], [55, 46, 128], [92, 57, 200], [62, 40, 82], [100, 58, 74], [20, 30, 80], [38, 30, 32]], (c, w, d, h) => {
+  }, true);
+  family('glassTower', [[20, 30, 80], [34, 28, 58], [55, 46, 128], [92, 57, 200], [62, 40, 82], [100, 58, 74], [38, 30, 32]], (c, w, d, h) => {
     // plant floors banded in metal, ribs up the glass; wide ones are two slabs slid past each other on a common foot
     const wide = w > 48 && h > 60, foot = wide ? 13 : 5.5, RIB = '#dfe6e6';
     const slab = (x: number, y: number, sw: number, sd: number, H: number, k: number) => {
@@ -217,6 +234,7 @@ if (!ERA) {
         c.color(TINT, k ? 0.86 : 1).box(sw, sd, foot - 0.1, H - foot - 2.6, { bevel: 0.2, win: [3.1, 4], glass: true });
         c.color(RIB, 0.35).box(sw + 0.25, sd + 0.25, H - 3.2, 3.2, { bevel: 0.15 });
         if (H > 70) c.color('#8d9ba1', 0.35).box(sw + 0.3, sd + 0.3, H * 0.52, 3.4, HARD);
+        c.with(() => { c.anchor('f', 'f', 's').color(TINT, 0.85).box(sw - 1.8, sd - 1.8, H - 0.3, 0.45, HARD); });
         c.color(PLANT, 0.1).box(sw * 0.62, sd * 0.56, H - 0.1, 3.6, { bevel: 0.2 });
         c.color(RIB, 0.3); const m = count(sw, 9), q = count(sd, 9);
         for (const s of [-1, 1]) { for (let i = 0; i <= m; i++) c.at(sw * (i / m - 0.5), (s * sd) / 2, 0, () => c.box(0.5, 0.7, foot, H - foot - 2, HARD)); for (let i = 1; i < q; i++) c.at((s * sw) / 2, sd * (i / q - 0.5), 0, () => c.box(0.7, 0.5, foot, H - foot - 2, HARD)); }
@@ -228,18 +246,18 @@ if (!ERA) {
     if (!wide) c.color('#e8e4dc').anchor('f', 'f', 1).at(w * 0.16, 0, 0, () => c.cyl(0.22, h - 0.2, 7, { seg: 5, bevel: 0 }));
     c.anchor(0, -1, 0).at(0, -d / 2, 0, () => lobby(c, 6, '#5d6b75', 3));
     return count(h, 4);
-  });
+  }, true);
 }
-family('stoneTower', [[36, 28, 62], [17, 28, 47], [56, 41, 78], [28, 26, 40], [46, 28, 45], [112, 66, 42]], (c, w, d, h) => {
+family('stoneTower', [[17, 28, 47], [36, 28, 62], [57, 43, 75], [28, 26, 40], [46, 28, 45], [104, 60, 44]], (c, w, d, h) => {
   // the setback law in stone: each stage stands in from the one below, and only slim ones go up to a point
-  const blocky = w > 90, a = h * (blocky ? 0.7 : 0.6), b = h * 0.82, slim = Math.min(w, d) - 13 < 11 && w < 34, e = Math.min(4, Math.min(w, d) * 0.12);
-  body(c, w, d, a, 0.2);
-  c.color(TINT, 0.92); piers(c, w, d, 4.5, a - 5.4, 5.6, { round: true, deep: 0.6 });
+  const blocky = w > 90, a = h * (blocky ? 0.7 : 0.6), b = h * 0.82, slim = Math.min(w, d) - 13 < 11 && w < 34, e = Math.min(4, Math.min(w, d) * 0.12), big = w > 50;
+  if (big) { c.color(TINT, 0.98).anchor('s', 's', 0).box(w, d, 0, 9.5, { bevel: 0.2, win: [3.2, 4.6] }); courted(c, w, d, 9, a, h, blocky ? [0] : [-w * 0.33, w * 0.33], blocky ? w * 0.13 : 8, d * (blocky ? 0.36 : 0.3), [3, 3.7], false); }
+  else { body(c, w, d, a, 0.2); c.color(TINT, 0.92); piers(c, w, d, 4.5, a - 5.4, 5.6, { round: true, deep: 0.6 }); }
   c.color(STONE, 0.45).anchor('s', 's', 0).box(w + 0.6, d + 0.6, 0, 5, { bevel: 0.15, win: [4, 5] });
   const F: 'f' = 'f', band = (x: number, tw: number, td: number, z: number) => c.at(x, 0, 0, () => c.color(STONE, 0.5).box(tw + 0.7, td + 0.7, z - 0.8, 0.9, { bevel: 0.2 }));
-  c.anchor(F, F, F); band(0, w, d, a);
+  c.anchor(F, F, F); if (!big) band(0, w, d, a);
   for (const x of blocky ? [-0.27, 0.27] : [0]) {
-    const W = blocky ? w * 0.4 : w, tw = W - e * 2, td = d - e * 2, uw = W - e * 4.6, ud = d - e * 4.6;
+    const W = blocky ? w * 0.4 : big ? w * 0.62 : w, tw = W - e * 2, td = d - e * 2, uw = W - e * 4.6, ud = d - e * 4.6;
     c.at(w * x, 0, 0, () => c.color(TINT, 0.97).box(tw, td, a, b - a, { bevel: 0.2, win: [2.8, 3.5] })); band(w * x, tw, td, b);
     c.at(w * x, 0, 0, () => {
       c.color(TINT, 0.95).box(uw, ud, b, h - b, { bevel: 0.2, win: [2.8, 3.5] });
@@ -249,10 +267,10 @@ family('stoneTower', [[36, 28, 62], [17, 28, 47], [56, 41, 78], [28, 26, 40], [4
   }
   along(c, w, count(w, 55), -d / 2 - 0.3, -1, 0, () => { c.color(STONE, 0.3).box(6.5, 1, 0, 6.6, { bevel: 0.15 }); c.at(0, -0.4, 0, () => door(c, 3.2, 5, '#5b4636')); });
   return count(a, 3.8);
-});
+}, true);
 
 // ------------------------------------------------------------- working buildings
-family('warehouse', [[56, 36, 9], [118, 54, 9], [38, 31, 9], [28, 29, 6]], (c, w, d, h) => {
+family('warehouse', [[28, 29, 6], [56, 36, 9], [104, 52, 9], [38, 31, 9]], (c, w, d, h) => {
   // a dock to every nine metres, brick piers between, and glazed lanterns along the roof
   const H = h - 1.6, m = count(w, 9), l = count(w, 19);
   c.color(TINT, 1).anchor('s', 's', 's'); c.slice = true; c.box(w, d, 0, H, { bevel: 0.2 }); c.slice = false;
@@ -263,8 +281,8 @@ family('warehouse', [[56, 36, 9], [118, 54, 9], [38, 31, 9], [28, 29, 6]], (c, w
   along(c, w, l, 0, 0, 1, () => { c.color('#c9d3d0').box(4.4, d - 9, H - 0.2, 1.3, { bevel: 0, win: [2, 1.3], glass: true }); c.color('#8fa6a8').slab([[-2.8, H + 1], [2.8, H + 1], [0, H + 2.2]], d - 8, SOFT); });
   for (let i = 0; i < l; i++) { const f = i / l - 0.5 + 0.5 / l + 0.36 / l; c.color('#c9b8a4').anchor(f * 2, i % 2 ? 0.5 : -0.4, 1).at(w * f, d * (i % 2 ? 0.25 : -0.2), 0, () => c.cyl(0.8, H - 0.2, 1.4, { seg: 8, bevel: 0.1 })); }
   return count(H, 4.2);
-});
-family('factory', [[54, 33, 9], [82, 56, 9], [30, 29, 7.5]], (c, w, d, h) => {
+}, true);
+family('factory', [[30, 29, 7.5], [54, 33, 9], [82, 54, 9]], (c, w, d, h) => {
   // saw teeth of north light, as many as the width takes
   const H = h - 2.2, m = count(w, 7.4), u = w / m;
   c.color(TINT, 1).anchor('s', 's', 's'); c.slice = true; c.box(w, d, 0, H, { bevel: 0.2 }); c.slice = false;
@@ -273,7 +291,7 @@ family('factory', [[54, 33, 9], [82, 56, 9], [30, 29, 7.5]], (c, w, d, h) => {
   along(c, w, count(w, 20), -d / 2, -1, 0, () => { c.color('#4f5d66').box(4.2, 0.4, 0, 3.6, SOFT); c.color('#d8cbb4').box(5, 0.9, 3.6, 0.5, SOFT); });
   c.color('#b0533e').anchor(1, 1, 0).at(w / 2 - 3, d / 2 - 3, 0, () => { c.cyl(1.7, 0, 21, { top: 1.1, seg: 12, bevel: 0.2 }); c.color('#f3e6d0').cyl(1.36, 17, 2, { seg: 12, bevel: 0 }); });
   return count(H, 4);
-});
+}, true);
 const loft = (shop: boolean) => (c: Clay, w: number, d: number, h: number) => {
   // a frame of concrete, bays filled with small panes
   const n = count(h, 4.4), m = count(w, 5.6), q = count(d, 6.2), at = (i: number, k: number) => i / k - 0.5;
@@ -284,7 +302,9 @@ const loft = (shop: boolean) => (c: Clay, w: number, d: number, h: number) => {
   c.anchor('s', 's', 1).box(w + 0.4, d + 0.4, h - 1.1, 1.6, { bevel: 0.2 });
   if (shop) shops(c, w, d + 0.9, w, 0, 3.4, 1);
   else { c.anchor('s', 's', 0).box(w + 0.3, d + 0.3, 0, 1, HARD); along(c, w, count(w, 13), -d / 2 - 0.3, -1, 0, (i) => { c.color(i % 2 ? '#5a6670' : '#7d4a3a').box(3.6, 0.4, 0, 3.4, SOFT); c.color('#8a4c3c').at(0, -1, 0, () => c.box(6.4, 2, 3.7, 0.3, SOFT)); }); }
-  roofscape(c, w, d, h + 0.5, { tank: true, size: 3.8 });
+  if (w > 48 && d > 25) c.anchor(-0.36, 0.1, 1).color(TINT, 0.95).at(-w * 0.18, d * 0.05, 0, () => { c.box(w * 0.46, d * 0.56, h + 0.4, 4.2, { bevel: 0.2, win: [2.8, 4.2] }); c.color(FELT, 0.2).box(4, 3.6, h + 4.5, 2.2, { bevel: 0.2 }); waterTower(c, w * 0.12, 0, h + 4.6, 1.1); });
+  if (w > 48 && d > 25) along(c, w * 0.42, count(w, 40), d * 0.15, 0.3, 1, (i, x) => c.at(w * 0.26, 0, 0, () => c.color(i % 2 ? PLANT : FELT, 0.12).box(5, 3.4, h + 0.4, 2, { bevel: 0.2 })));
+  else roofscape(c, w, d, h + 0.5, { tank: true, size: 3.8 });
   return n * 2;
 };
 family('loft', [[53, 33, 17], [34, 15, 23], [104, 45, 15]], loft(false));
@@ -324,12 +344,12 @@ family('stripmall', [[34, 20, 5.5], [15, 28, 6]], (c, w, d, h) => {
 });
 
 // ------------------------------------------------------------- schools, churches, temples
-family('school', [[55, 43, 20], [88, 49, 16], [37, 23, 22], [60, 46, 11]], (c, w, d, h) => {
+family('school', [[37, 23, 22], [55, 43, 20], [88, 49, 16], [60, 46, 11]], (c, w, d, h) => {
   // wings round a yard at the back, end pavilions, a raised middle with the way in
   const n = count(h, 4), m = w > 70 ? 2 : 1, cw = m > 1 ? w * 0.27 : w * 0.46, cd = d * 0.52, at = m > 1 ? [-w * 0.23, w * 0.23] : [0], yard = d > 30;
-  const plan = (e: number) => comb(w, d, at, cw, yard ? cd : 0, e, true);
+  const plan = (e: number) => comb(w, d, at, cw, yard ? cd : 0, e, 'back');
   c.color(TINT, 1).anchor('f', 'f', 's').prism(plan(0), 0, h, { bevel: 0.2, win: [3.4, h / n] });
-  c.color('#f0e2c4', 0.4).anchor('f', 'f', 1).prism(plan(0.35), h - 0.9, 1.1, { bevel: 0.2 }); c.color('#f0e2c4', 0.45).anchor('f', 'f', 1 / n).prism(plan(0.2), h / n - 0.3, 0.45, HARD);
+  c.color('#f0e2c4', 0.4).anchor('f', 'f', 1).prism(plan(0.35), h - 1.35, 1.1, { bevel: 0.2 }); c.color('#f0e2c4', 0.45).anchor('f', 'f', 1 / n).prism(plan(0.2), h / n - 0.3, 0.45, HARD);
   for (const s of [-1, 1]) c.color(TINT, 0.95).anchor(s, -1, 's').at(s * (w / 2 - 5), -d / 2, 0, () => c.box(9, 2.4, 0, h + 0.8, { bevel: 0.15, win: [3, (h + 0.8) / n] }));
   c.color(TINT, 0.97).anchor(0, -1, 's').at(0, -d / 2 + 0.6, 0, () => { c.box(13, 5, 0, h + 1.6, { bevel: 0.15, win: [3.2, (h + 1.6) / n] }); c.color('#f0e2c4', 0.4).box(13.6, 5.6, h + 1, 0.9, { bevel: 0.2 }); });
   c.anchor(0, -1, 0).at(0, -d / 2 - 2.1, 0, () => { c.color('#f0e2c4', 0.4).box(6.4, 1.2, 0, 4.8, { bevel: 0.2 }); c.at(0, -0.6, 0, () => door(c, 2.6, 3.6, '#5e3a2e')); c.color('#d9c7a8').at(0, -1.4, 0, () => c.box(7.4, 1.8, 0, 0.5, SOFT)); });
@@ -339,7 +359,7 @@ family('school', [[55, 43, 20], [88, 49, 16], [37, 23, 22], [60, 46, 11]], (c, w
   c.color('#fdf7ec').anchor(0.35, -1, 0).at(w * 0.175, -d / 2 - 1.8, 0, () => { c.cyl(0.14, 0, 9, { seg: 5, bevel: 0 }); c.color('#d8423c').at(1.1, 0, 7.9, () => c.box(2, 0.22, -0.65, 1.3, HARD)); });
   for (const s of [-1, 1]) c.color(FELT, 0.2).anchor(s * 0.8, 0, 1).at(s * w * 0.4, 0, 0, () => c.box(3.4, 3, h - 0.1, 2, { bevel: 0.2 }));
   return n;
-});
+}, true);
 family('church', [[26, 15, 13], [34, 30, 18], [22, 34, 19], [56, 30, 23]], (c, w, d, h) => {
   // a nave between lower aisles, or lying along the street where the plot is wide; towers in keeping with the size
   const across = w > d * 1.3, nw = across ? d * 0.82 : w * 0.54, len = across ? w : d, eave = h * 0.56, low = eave * 0.62, SLATE = '#59748a', win = Math.max(2.8, h * 0.22);
