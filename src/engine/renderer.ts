@@ -17,6 +17,7 @@ import { Tracks } from './tracks.ts';
 import { Life, type Put } from './life.ts';
 import { present, up, type Wave } from './passage.ts';
 import { Scene, type SceneNode } from './scene.ts';
+import { slim, type Slim } from './slim.ts';
 import { TransitNet } from './transit.ts';
 import { clamp, lerp, mat4, type Mat4, mul, normalize, smoothstep, type Vec3 } from './math.ts';
 import { fetchGzip, type Tile, TileSet, within } from './tiles.ts';
@@ -159,7 +160,7 @@ export class Renderer {
   private occlTex: Texture; private occlTmp: Texture; private occlDepth: Texture;
   private grainTex: Texture;
   private mirror: { color: Texture; depth: Texture } | null = null; private mirrorKey = ''; private mirrorAge = 0;
-  private modelV: Buffer; private modelI: Buffer;
+  private modelV: Buffer; private modelI: Buffer; /** lighter index ranges for the shading passes */ private slim: { above: Slim[]; cast: Slim[] };
   private dynBuf: Buffer;
   private dynData = new ArrayBuffer(MAX_DYN * INSTANCE_STRIDE);
   private dyn: Dyn[] = [];
@@ -244,7 +245,9 @@ export class Renderer {
     device.writeTexture(this.grainTex, 0, 0, 256, 256, makeGrain(256));
     device.generateMipmaps(this.grainTex);
     this.modelV = device.createBuffer('vertex', new Uint8Array(models, 0, manifest.vertexBytes));
-    this.modelI = device.createBuffer('index', new Uint16Array(models, manifest.vertexBytes));
+    const index = new Uint16Array(models, manifest.vertexBytes), light = slim(manifest, models, index.length), all = new Uint16Array(index.length + light.indices.length);
+    all.set(index); all.set(light.indices, index.length);
+    this.modelI = device.createBuffer('index', all); this.slim = light;
     this.dynBuf = device.createBuffer('vertex', this.dynData.byteLength);
     FILLS.forEach((f, i) => { this.frame.set([f.pattern, 0, 0, 0], FILL_AT + i * 4 + 128); });
   }
@@ -579,8 +582,8 @@ export class Renderer {
     dev.writeBuffer(this.drawBuf, 0, this.draws.subarray(0, (this.drawCount * DRAW_STRIDE) / 4));
 
     if (stale) {
-    if (this.q.shadow) dev.pass({ label: 'shadow', target: { depth: this.shadowTex }, clearDepth: true }, (p) => { p.setPipeline(this.pipes.shadow); this.drawModels(p, true, true, true); });
-    dev.pass({ label: 'occlusion', target: { color: this.occlTex, depth: this.occlDepth }, clearColor: [0, 0, 0, 0], clearDepth: true }, (p) => { if (this.q.occlusion) { p.setPipeline(this.pipes.occl); this.drawModels(p, true, false); } });
+    if (this.q.shadow) dev.pass({ label: 'shadow', target: { depth: this.shadowTex }, clearDepth: true }, (p) => { p.setPipeline(this.pipes.shadow); this.drawModels(p, true, true, true, false, cam.zoom < 17 ? this.slim.cast : null); });
+    dev.pass({ label: 'occlusion', target: { color: this.occlTex, depth: this.occlDepth }, clearColor: [0, 0, 0, 0], clearDepth: true }, (p) => { if (this.q.occlusion) { p.setPipeline(this.pipes.occl); this.drawModels(p, true, false, false, false, this.slim.above); } });
     for (const [src, dst, d] of [[this.occlTex, this.occlTmp, blurH], [this.occlTmp, this.occlTex, blurV]] as const)
       dev.pass({ label: 'blur', target: { color: dst } }, (p) => { p.setPipeline(this.pipes.blur); this.bind(p, d); p.setTexture(0, src); p.draw(3); });
     }
@@ -660,15 +663,16 @@ export class Renderer {
     p.setUniforms(0, this.painting ? this.hills!.frame : this.frameBuf, 0, FRAME_FLOATS * 4);
     p.setUniforms(1, this.drawBuf, draw * DRAW_STRIDE, 48);
   }
-  private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false, mirrored = false) {
+  private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false, mirrored = false, light: Slim[] | null = null) {
     p.setIndexBuffer(this.modelI, 'uint16');
     for (const b of this.batches) {
       if ((b.airborne && !airborne) || (casting && !b.shadow) || (mirrored && !b.wet)) continue;
-      const model = this.manifest.models[b.model], m = coarse || b.coarse ? model.lo : model.hi;
+      const model = this.manifest.models[b.model], m = coarse || b.coarse ? model.lo : model.hi, { indexCount, indexOffset } = light?.[b.model] ?? m;
+      if (!indexCount) continue;
       this.bind(p, b.draw);
       p.setVertexBuffer(0, this.modelV, m.vertexOffset);
       p.setVertexBuffer(1, b.buffer, b.offset);
-      p.drawIndexed(m.indexCount, m.indexOffset, b.count);
+      p.drawIndexed(indexCount, indexOffset, b.count);
     }
   }
   private near(vp: Mat4, cam: Camera, x: number, y: number, r: number) {
