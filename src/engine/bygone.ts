@@ -77,11 +77,13 @@ export class Bygone {
       const wide = lineWidth(r.cls ?? lineClass.primary, z), side = on === 'street' ? Math.max(0.92 * unit, Math.min(wide / 2 - unit, Math.max(wide * 0.1, 1.4 * unit))) : on === 'kerb' ? Math.max(0.85 * unit, wide / 2 - 1.15 * unit) : on === 'rail' ? RAIL_SIDE * unit : r.dock ? 2.2 * unit : 5 * unit;
       // out and back: a round trip, cut into stretches from one stop to the next
       const L = r.along[r.along.length - 1], round = L * 2, stops = 2 * Math.max(1, Math.round(L / r.stop)), S = round / stops, going = S / r.speed, turn = going + r.wait, strides = Math.max(1, Math.round((S * ppm) / (1.75 * unit)));
+      // trains don't all wait at once: each is a little off the timetable, by less than half the way to the next
+      const apart = Math.min(1, (0.45 * stops) / r.count);
       for (let i = 0; i < r.count; i++) {
         const shown = Math.min(1, (z - from - ALL * ((i * 0.618034) % 1)) / 0.2);
         if (shown <= 0) continue;
         // all keep to one timetable, evenly apart, so none runs into the next
-        const c = t / turn + (i * stops) / r.count + rnd(r.first) * stops, n = Math.floor(c), q = Math.min(1, ((c - n) * turn) / going), e = q + (Math.sin(q * 2 * Math.PI) / (2 * Math.PI)) * -0.7;
+        const c = t / turn + (i * stops) / r.count + rnd(r.first) * stops + (on === 'rail' ? ((i * 0.618034) % 1) * apart : 0), n = Math.floor(c), q = Math.min(1, ((c - n) * turn) / going), e = q + (Math.sin(q * 2 * Math.PI) / (2 * Math.PI)) * -0.7;
         const m = (((n % stops) + e) * S) % round, back = m > L, d = back ? round - m : m, end = Math.min(d, L - d);
         this.at(r, d);
         const px = (this.spot[0] - cam.x) * ws, py = (cam.y - this.spot[1]) * ws;

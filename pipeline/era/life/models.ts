@@ -158,6 +158,25 @@ thing('trolley', (c) => {
   for (let i = 0; i <= 6; i++) for (const y of [-0.87, 0.87]) c.at(-2.1 + i * 0.7, y, 0, () => c.box(0.14, 0.1, 1.32, 0.56, { bevel: 0 })); c.box(5.5, 1.84, 1.86, 0.34, { bevel: 0.14, r: 0.5 });
   c.color('#3a3836').tube([[-0.6, 0, 2.2], [-2.7, 0, 3.3]], 0.045, 4); c.glow(true).color('#ffe2a6').at(2.76, 0, 0.72, () => c.ball(0.14, 0, 7, 5)); c.glow(false);
 }, (c) => { c.color('#ffffff', 1); block(c, 0, 0, 0.3, 5.6, 1.86, 1.02); c.color('#3d4a53'); block(c, 0, 0, 1.32, 5.4, 1.78, 0.56); c.color('#f1e6cc'); block(c, 0, 0, 1.88, 5.5, 1.84, 0.32); });
+// An electric streetcar, as the horsecar grown up: open platforms, clerestory. Manhattan's took their power from a slot between the rails, so no pole there.
+const streetcar = (pole: boolean) => [(c: Clay) => {
+  c.color('#3b322e').box(2.4, 1.3, 0.1, 0.46, { bevel: 0.05 }); c.color('#4a3b33').box(6.3, 1.4, 0.46, 0.14, { bevel: 0.03 });
+  c.color('#ffffff', 1).box(4.5, 1.8, 0.58, 0.8, { bevel: 0.05, r: 0.1 }); c.color('#f3e6c8').box(4.54, 1.84, 0.98, 0.1, { bevel: 0, r: 0.1 }); c.color('#2f3e49').box(4.36, 1.66, 1.36, 0.66, { bevel: 0, r: 0.08 });
+  c.color('#f3e6c8'); for (let i = 0; i <= 8; i++) for (const y of [-0.85, 0.85]) c.at(-2.16 + i * 0.54, y, 0, () => c.box(0.13, 0.1, 1.36, 0.68, { bevel: 0 })); c.box(4.5, 1.8, 2.0, 0.13, { bevel: 0.03, r: 0.1 });
+  c.color('#8b7f72').box(6.4, 1.92, 2.12, 0.13, { bevel: 0.05, r: 0.5 }); c.color('#e9dcc0').box(4.8, 0.95, 2.24, 0.2, { bevel: 0 }); c.color('#8b7f72').box(5.0, 1.12, 2.42, 0.11, { bevel: 0.04 });
+  for (const e of [-1, 1]) { c.color('#ffffff', 1).at(e * 3.06, 0, 0, () => c.box(0.1, 1.5, 0.52, 0.74, { bevel: 0.03 })); c.color('#6d5140'); for (const y of [-0.76, 0.76]) c.at(e * 3.0, y, 0.5, () => post(c, 0.05, 0, 1.64, 5)); }
+  man(c, 2.66, 0, 0.6, '#2b3a52'); if (pole) c.color('#3a3836').tube([[-0.4, 0, 2.5], [-2.7, 0, 3.6]], 0.045, 4); c.glow(true).color('#ffe2a6').at(3.14, 0, 1.0, () => c.ball(0.13, 0, 7, 5)); c.glow(false);
+}, (c: Clay) => { c.color('#ffffff', 1); block(c, 0, 0, 0.3, 6.1, 1.7, 1.06); c.color('#3d4a53'); block(c, 0, 0, 1.36, 4.4, 1.7, 0.72); c.color('#8b7f72'); block(c, 0, 0, 2.08, 6.4, 1.92, 0.18); block(c, 0, 0, 2.26, 5, 1.1, 0.24); }] as const;
+thing('streetcar', ...streetcar(false)); thing('streetcar-pole', ...streetcar(true));
+// A motor bus of the Fifth Avenue Coach Company: closed below, open on top, the stairs behind.
+thing('motor-coach', (c) => {
+  for (const x of [-1.35, 1.5]) for (const y of [-0.78, 0.78]) wheel(c, x, y, 0.42, '#b9a27a'); c.color('#4a3b33').box(4.6, 1.2, 0.46, 0.14, { bevel: 0.03 });
+  c.color('#ffffff', 1).at(-0.35, 0, 0, () => c.box(3.1, 1.6, 0.6, 0.74, { bevel: 0.05, r: 0.1 })); c.color('#2f3e49').at(-0.35, 0, 0, () => c.box(2.96, 1.48, 1.32, 0.62, { bevel: 0 })); c.color('#f3e6c8'); for (let i = 0; i <= 5; i++) for (const y of [-0.75, 0.75]) c.at(-1.83 + i * 0.592, y, 0, () => c.box(0.13, 0.1, 1.32, 0.64, { bevel: 0 }));
+  c.at(-0.2, 0, 0, () => c.box(3.6, 1.7, 1.92, 0.14, { bevel: 0.04 })); c.color('#ffffff', 1); for (const y of [-0.82, 0.82]) c.at(-0.2, y, 0, () => c.box(3.6, 0.07, 2.06, 0.42, { bevel: 0 })); for (const x of [-1.96, 1.56]) c.at(x, 0, 0, () => c.box(0.07, 1.66, 2.06, 0.42, { bevel: 0 }));
+  c.color('#a9713f'); for (let i = 0; i < 4; i++) c.at(-1.4 + i * 0.8, 0, 0, () => c.box(0.34, 1.3, 2.06, 0.26, { bevel: 0.03 })); man(c, -0.35, 0.36, 2.12, '#6b3434', '#d8c08c'); man(c, 0.45, -0.35, 2.12, '#3f4a63', '#8a6a44');
+  c.color('#ffffff', 1).at(1.98, 0, 0, () => c.box(0.95, 0.9, 0.6, 0.56, { bevel: 0.08 })); man(c, 1.42, 0.2, 1.0, '#4a4034'); c.color('#b98d45').at(2.48, 0, 0, () => c.box(0.08, 0.7, 0.62, 0.5, { bevel: 0.02 }));
+  c.color('#4a3b33').tube([[-2.1, -0.5, 0.6], [-2.55, -0.1, 1.3], [-2.1, 0.5, 2.1]], 0.07, 4); c.glow(true).color('#ffe2a6'); for (const y of [-0.5, 0.5]) c.at(2.5, y, 0.8, () => c.ball(0.12, 0, 6, 4)); c.glow(false);
+}, (c) => { farWheels(c, [-1.35, 1.5], 0.78, 0.44, '#7b6a50'); c.color('#ffffff', 1); block(c, -0.35, 0, 0.5, 3.1, 1.6, 0.82); block(c, 1.98, 0, 0.55, 0.95, 0.9, 0.6); c.color('#3d4a53'); block(c, -0.35, 0, 1.32, 3, 1.5, 0.62); c.color('#ffffff', 1); block(c, -0.2, 0, 1.94, 3.6, 1.7, 0.5); });
 // A steam engine with its tender, and the coaches it pulls.
 thing('steam-engine', (c) => {
   c.color('#2f2d30').box(5.0, 1.3, 0.62, 0.2, { bevel: 0.04 }); c.with(() => { c.at(0.9, 0, 1.42).rotY(90); post(c, 0.56, -1.5, 3.1, 12); }); c.color('#4a474a').with(() => { c.at(2.3, 0, 1.42).rotY(90); post(c, 0.6, 0, 0.3, 12); });

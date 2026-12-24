@@ -42,7 +42,7 @@ export function network(year: number): Pick<Bygones, 'tracks' | 'stations' | 'li
   });
   // the horsecar and trolley lines, under their cars: a line in two pieces is one
   for (const l of LINES[year] ?? []) {
-    const says = CARS[l.label]; if (!says || !l.by) continue;
+    const says = CARS[`${year} ${l.label}`] ?? CARS[l.label]; if (!says || !l.by) continue;
     const p = thin(trace(l.via, l.by).pts, 3 * M), had = tracks.find((t) => t.name === l.label), near = straights(p, 900, 7, 120);
     if (had) { had.ways.push(flat(p)); had.near.push(...near); } else tracks.push({ name: l.label, kind: 'street', color: l.tint!, note: `${says.years} ${says.now}`.trim(), ways: [flat(p)], far: [], near });
   }
