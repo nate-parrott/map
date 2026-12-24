@@ -1950,66 +1950,67 @@ vec3 model_whole(VIn v_4) {
     }
     vec3 _e16 = model_dims(v_4);
     float _e26 = _group_0_binding_1_vs.size.x;
-    vec3 detail = (((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w);
-    float _e33 = grow_factor(v_4.ipos.w);
-    float _e50 = _group_0_binding_0_vs.rise.x;
-    p_4 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e33, (0.76 + (0.24 * _e33)), _e50)), _e33));
-    vec3 _e56 = p_4;
-    p_4 = (_e56 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
+    float _e31 = snug_fit(v_4);
+    vec3 detail = ((((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w) * _e31);
+    float _e35 = grow_factor(v_4.ipos.w);
+    float _e52 = _group_0_binding_0_vs.rise.x;
+    p_4 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e35, (0.76 + (0.24 * _e35)), _e52)), _e35));
+    vec3 _e58 = p_4;
+    p_4 = (_e58 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
     float kind = floor(v_4.iextra.y);
     float t_1 = _group_0_binding_0_vs.env.x;
     float ph = (fract(v_4.iextra.y) * 6.2832);
     if ((kind == 2.0)) {
         float r = (sin(((t_1 * 1.3) + ph)) * 0.09);
         float q_1 = (sin(((t_1 * 0.9) + (ph * 1.7))) * 0.05);
-        float _e102 = p_4.x;
-        float _e104 = p_4.y;
-        float _e106 = p_4.z;
-        float _e110 = p_4.z;
-        float _e112 = p_4.y;
-        float _e116 = p_4.x;
-        p_4 = vec3(_e102, (_e104 - (_e106 * r)), (((_e110 + (_e112 * r)) + (_e116 * q_1)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
+        float _e104 = p_4.x;
+        float _e106 = p_4.y;
+        float _e108 = p_4.z;
+        float _e112 = p_4.z;
+        float _e114 = p_4.y;
+        float _e118 = p_4.x;
+        p_4 = vec3(_e104, (_e106 - (_e108 * r)), (((_e112 + (_e114 * r)) + (_e118 * q_1)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
     } else {
         if ((kind == 3.0)) {
-            float _e133 = p_4.z;
-            float _e135 = p_4.y;
-            p_4.z = (_e133 + (abs(_e135) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
+            float _e135 = p_4.z;
+            float _e137 = p_4.y;
+            p_4.z = (_e135 + (abs(_e137) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
         } else {
             if ((kind == 4.0)) {
                 float k = (1.0 + (0.05 * sin((t_1 * 3.0))));
-                vec3 _e156 = p_4;
-                float _e160 = p_4.z;
-                p_4 = vec3((_e156.xy * k), _e160);
+                vec3 _e158 = p_4;
+                float _e162 = p_4.z;
+                p_4 = vec3((_e158.xy * k), _e162);
             } else {
                 if ((kind == 7.0)) {
                     float d_1 = (float(v_4.offset.w) / 256.0);
                     float s = ((sin(ph) * 0.62) * d_1);
-                    vec3 _e173 = p_4;
-                    float _e182 = _group_0_binding_1_vs.size.x;
-                    p_4 = (_e173 + (((vec3(s, 0.0, (abs(s) * 0.22)) * _e182) * v_4.idims.w) * step(0.01, abs(d_1))));
+                    vec3 _e175 = p_4;
+                    float _e184 = _group_0_binding_1_vs.size.x;
+                    p_4 = (_e175 + (((vec3(s, 0.0, (abs(s) * 0.22)) * _e184) * v_4.idims.w) * step(0.01, abs(d_1))));
                 }
             }
         }
     }
-    float _e193 = p_4.z;
-    p_4.z = (_e193 + v_4.iextra.x);
+    float _e195 = p_4.z;
+    p_4.z = (_e195 + v_4.iextra.x);
     float c_1 = cos(v_4.ipos.z);
     float s_1 = sin(v_4.ipos.z);
-    vec2 _e205 = tile_to_world(v_4.ipos.xy);
-    float _e207 = p_4.x;
-    float _e210 = p_4.y;
-    float _e214 = p_4.x;
-    float _e217 = p_4.y;
-    xy = (_e205 + vec2(((_e207 * c_1) - (_e210 * s_1)), ((_e214 * s_1) + (_e217 * c_1))));
+    vec2 _e207 = tile_to_world(v_4.ipos.xy);
+    float _e209 = p_4.x;
+    float _e212 = p_4.y;
+    float _e216 = p_4.x;
+    float _e219 = p_4.y;
+    xy = (_e207 + vec2(((_e209 * c_1) - (_e212 * s_1)), ((_e216 * s_1) + (_e219 * c_1))));
     if ((kind == 1.0)) {
-        vec2 _e225 = xy;
-        float _e238 = p_4.z;
-        float _e245 = _group_0_binding_0_vs.sky.z;
-        xy = (_e225 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e238) * 0.035) * _e245));
+        vec2 _e227 = xy;
+        float _e240 = p_4.z;
+        float _e247 = _group_0_binding_0_vs.sky.z;
+        xy = (_e227 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e240) * 0.035) * _e247));
     }
-    vec2 _e248 = xy;
-    float _e250 = p_4.z;
-    return vec3(_e248, _e250);
+    vec2 _e250 = xy;
+    float _e252 = p_4.z;
+    return vec3(_e250, _e252);
 }
 
 float cut_height(VIn v_5) {
@@ -2045,10 +2046,11 @@ float sunk(VIn v_6) {
     float _e33 = _group_0_binding_1_vs.size.y;
     float _e38 = _group_0_binding_1_vs.size.w;
     float _e43 = _group_0_binding_1_vs.size.x;
-    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + ((4.0 * _e43) * v_6.idims.w));
-    vec2 _e50 = standing(v_6);
-    float _e54 = cut_height(v_6);
-    return ((1.0 - _e50.x) * min(tall, _e54));
+    float _e49 = snug_fit(v_6);
+    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + (((4.0 * _e43) * v_6.idims.w) * _e49));
+    vec2 _e52 = standing(v_6);
+    float _e56 = cut_height(v_6);
+    return ((1.0 - _e52.x) * min(tall, _e56));
 }
 
 vec3 model_world(VIn v_7) {
@@ -2420,66 +2422,67 @@ vec3 model_whole(VIn v_4) {
     }
     vec3 _e16 = model_dims(v_4);
     float _e26 = _group_0_binding_1_fs.size.x;
-    vec3 detail = (((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w);
-    float _e33 = grow_factor(v_4.ipos.w);
-    float _e50 = _group_0_binding_0_fs.rise.x;
-    p_4 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e33, (0.76 + (0.24 * _e33)), _e50)), _e33));
-    vec3 _e56 = p_4;
-    p_4 = (_e56 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
+    float _e31 = snug_fit(v_4);
+    vec3 detail = ((((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w) * _e31);
+    float _e35 = grow_factor(v_4.ipos.w);
+    float _e52 = _group_0_binding_0_fs.rise.x;
+    p_4 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e35, (0.76 + (0.24 * _e35)), _e52)), _e35));
+    vec3 _e58 = p_4;
+    p_4 = (_e58 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
     float kind = floor(v_4.iextra.y);
     float t_1 = _group_0_binding_0_fs.env.x;
     float ph = (fract(v_4.iextra.y) * 6.2832);
     if ((kind == 2.0)) {
         float r = (sin(((t_1 * 1.3) + ph)) * 0.09);
         float q_1 = (sin(((t_1 * 0.9) + (ph * 1.7))) * 0.05);
-        float _e102 = p_4.x;
-        float _e104 = p_4.y;
-        float _e106 = p_4.z;
-        float _e110 = p_4.z;
-        float _e112 = p_4.y;
-        float _e116 = p_4.x;
-        p_4 = vec3(_e102, (_e104 - (_e106 * r)), (((_e110 + (_e112 * r)) + (_e116 * q_1)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
+        float _e104 = p_4.x;
+        float _e106 = p_4.y;
+        float _e108 = p_4.z;
+        float _e112 = p_4.z;
+        float _e114 = p_4.y;
+        float _e118 = p_4.x;
+        p_4 = vec3(_e104, (_e106 - (_e108 * r)), (((_e112 + (_e114 * r)) + (_e118 * q_1)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
     } else {
         if ((kind == 3.0)) {
-            float _e133 = p_4.z;
-            float _e135 = p_4.y;
-            p_4.z = (_e133 + (abs(_e135) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
+            float _e135 = p_4.z;
+            float _e137 = p_4.y;
+            p_4.z = (_e135 + (abs(_e137) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
         } else {
             if ((kind == 4.0)) {
                 float k = (1.0 + (0.05 * sin((t_1 * 3.0))));
-                vec3 _e156 = p_4;
-                float _e160 = p_4.z;
-                p_4 = vec3((_e156.xy * k), _e160);
+                vec3 _e158 = p_4;
+                float _e162 = p_4.z;
+                p_4 = vec3((_e158.xy * k), _e162);
             } else {
                 if ((kind == 7.0)) {
                     float d_1 = (float(v_4.offset.w) / 256.0);
                     float s = ((sin(ph) * 0.62) * d_1);
-                    vec3 _e173 = p_4;
-                    float _e182 = _group_0_binding_1_fs.size.x;
-                    p_4 = (_e173 + (((vec3(s, 0.0, (abs(s) * 0.22)) * _e182) * v_4.idims.w) * step(0.01, abs(d_1))));
+                    vec3 _e175 = p_4;
+                    float _e184 = _group_0_binding_1_fs.size.x;
+                    p_4 = (_e175 + (((vec3(s, 0.0, (abs(s) * 0.22)) * _e184) * v_4.idims.w) * step(0.01, abs(d_1))));
                 }
             }
         }
     }
-    float _e193 = p_4.z;
-    p_4.z = (_e193 + v_4.iextra.x);
+    float _e195 = p_4.z;
+    p_4.z = (_e195 + v_4.iextra.x);
     float c_1 = cos(v_4.ipos.z);
     float s_1 = sin(v_4.ipos.z);
-    vec2 _e205 = tile_to_world(v_4.ipos.xy);
-    float _e207 = p_4.x;
-    float _e210 = p_4.y;
-    float _e214 = p_4.x;
-    float _e217 = p_4.y;
-    xy = (_e205 + vec2(((_e207 * c_1) - (_e210 * s_1)), ((_e214 * s_1) + (_e217 * c_1))));
+    vec2 _e207 = tile_to_world(v_4.ipos.xy);
+    float _e209 = p_4.x;
+    float _e212 = p_4.y;
+    float _e216 = p_4.x;
+    float _e219 = p_4.y;
+    xy = (_e207 + vec2(((_e209 * c_1) - (_e212 * s_1)), ((_e216 * s_1) + (_e219 * c_1))));
     if ((kind == 1.0)) {
-        vec2 _e225 = xy;
-        float _e238 = p_4.z;
-        float _e245 = _group_0_binding_0_fs.sky.z;
-        xy = (_e225 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e238) * 0.035) * _e245));
+        vec2 _e227 = xy;
+        float _e240 = p_4.z;
+        float _e247 = _group_0_binding_0_fs.sky.z;
+        xy = (_e227 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e240) * 0.035) * _e247));
     }
-    vec2 _e248 = xy;
-    float _e250 = p_4.z;
-    return vec3(_e248, _e250);
+    vec2 _e250 = xy;
+    float _e252 = p_4.z;
+    return vec3(_e250, _e252);
 }
 
 float cut_height(VIn v_5) {
@@ -2515,10 +2518,11 @@ float sunk(VIn v_6) {
     float _e33 = _group_0_binding_1_fs.size.y;
     float _e38 = _group_0_binding_1_fs.size.w;
     float _e43 = _group_0_binding_1_fs.size.x;
-    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + ((4.0 * _e43) * v_6.idims.w));
-    vec2 _e50 = standing(v_6);
-    float _e54 = cut_height(v_6);
-    return ((1.0 - _e50.x) * min(tall, _e54));
+    float _e49 = snug_fit(v_6);
+    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + (((4.0 * _e43) * v_6.idims.w) * _e49));
+    vec2 _e52 = standing(v_6);
+    float _e56 = cut_height(v_6);
+    return ((1.0 - _e52.x) * min(tall, _e56));
 }
 
 vec3 model_world(VIn v_7) {
@@ -5120,66 +5124,67 @@ vec3 model_whole(VIn v_4) {
     }
     vec3 _e16 = model_dims(v_4);
     float _e26 = _group_0_binding_1_vs.size.x;
-    vec3 detail = (((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w);
-    float _e33 = grow_factor(v_4.ipos.w);
-    float _e50 = _group_0_binding_0_vs.rise.x;
-    p_6 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e33, (0.76 + (0.24 * _e33)), _e50)), _e33));
-    vec3 _e56 = p_6;
-    p_6 = (_e56 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
+    float _e31 = snug_fit(v_4);
+    vec3 detail = ((((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w) * _e31);
+    float _e35 = grow_factor(v_4.ipos.w);
+    float _e52 = _group_0_binding_0_vs.rise.x;
+    p_6 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e35, (0.76 + (0.24 * _e35)), _e52)), _e35));
+    vec3 _e58 = p_6;
+    p_6 = (_e58 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
     float kind = floor(v_4.iextra.y);
     float t_1 = _group_0_binding_0_vs.env.x;
     float ph = (fract(v_4.iextra.y) * 6.2832);
     if ((kind == 2.0)) {
         float r_1 = (sin(((t_1 * 1.3) + ph)) * 0.09);
         float q_2 = (sin(((t_1 * 0.9) + (ph * 1.7))) * 0.05);
-        float _e102 = p_6.x;
-        float _e104 = p_6.y;
-        float _e106 = p_6.z;
-        float _e110 = p_6.z;
-        float _e112 = p_6.y;
-        float _e116 = p_6.x;
-        p_6 = vec3(_e102, (_e104 - (_e106 * r_1)), (((_e110 + (_e112 * r_1)) + (_e116 * q_2)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
+        float _e104 = p_6.x;
+        float _e106 = p_6.y;
+        float _e108 = p_6.z;
+        float _e112 = p_6.z;
+        float _e114 = p_6.y;
+        float _e118 = p_6.x;
+        p_6 = vec3(_e104, (_e106 - (_e108 * r_1)), (((_e112 + (_e114 * r_1)) + (_e118 * q_2)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
     } else {
         if ((kind == 3.0)) {
-            float _e133 = p_6.z;
-            float _e135 = p_6.y;
-            p_6.z = (_e133 + (abs(_e135) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
+            float _e135 = p_6.z;
+            float _e137 = p_6.y;
+            p_6.z = (_e135 + (abs(_e137) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
         } else {
             if ((kind == 4.0)) {
                 float k = (1.0 + (0.05 * sin((t_1 * 3.0))));
-                vec3 _e156 = p_6;
-                float _e160 = p_6.z;
-                p_6 = vec3((_e156.xy * k), _e160);
+                vec3 _e158 = p_6;
+                float _e162 = p_6.z;
+                p_6 = vec3((_e158.xy * k), _e162);
             } else {
                 if ((kind == 7.0)) {
                     float d_2 = (float(v_4.offset.w) / 256.0);
                     float s_1 = ((sin(ph) * 0.62) * d_2);
-                    vec3 _e173 = p_6;
-                    float _e182 = _group_0_binding_1_vs.size.x;
-                    p_6 = (_e173 + (((vec3(s_1, 0.0, (abs(s_1) * 0.22)) * _e182) * v_4.idims.w) * step(0.01, abs(d_2))));
+                    vec3 _e175 = p_6;
+                    float _e184 = _group_0_binding_1_vs.size.x;
+                    p_6 = (_e175 + (((vec3(s_1, 0.0, (abs(s_1) * 0.22)) * _e184) * v_4.idims.w) * step(0.01, abs(d_2))));
                 }
             }
         }
     }
-    float _e193 = p_6.z;
-    p_6.z = (_e193 + v_4.iextra.x);
+    float _e195 = p_6.z;
+    p_6.z = (_e195 + v_4.iextra.x);
     float c_2 = cos(v_4.ipos.z);
     float s_2 = sin(v_4.ipos.z);
-    vec2 _e205 = tile_to_world(v_4.ipos.xy);
-    float _e207 = p_6.x;
-    float _e210 = p_6.y;
-    float _e214 = p_6.x;
-    float _e217 = p_6.y;
-    xy_3 = (_e205 + vec2(((_e207 * c_2) - (_e210 * s_2)), ((_e214 * s_2) + (_e217 * c_2))));
+    vec2 _e207 = tile_to_world(v_4.ipos.xy);
+    float _e209 = p_6.x;
+    float _e212 = p_6.y;
+    float _e216 = p_6.x;
+    float _e219 = p_6.y;
+    xy_3 = (_e207 + vec2(((_e209 * c_2) - (_e212 * s_2)), ((_e216 * s_2) + (_e219 * c_2))));
     if ((kind == 1.0)) {
-        vec2 _e225 = xy_3;
-        float _e238 = p_6.z;
-        float _e245 = _group_0_binding_0_vs.sky.z;
-        xy_3 = (_e225 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e238) * 0.035) * _e245));
+        vec2 _e227 = xy_3;
+        float _e240 = p_6.z;
+        float _e247 = _group_0_binding_0_vs.sky.z;
+        xy_3 = (_e227 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e240) * 0.035) * _e247));
     }
-    vec2 _e248 = xy_3;
-    float _e250 = p_6.z;
-    return vec3(_e248, _e250);
+    vec2 _e250 = xy_3;
+    float _e252 = p_6.z;
+    return vec3(_e250, _e252);
 }
 
 float cut_height(VIn v_5) {
@@ -5215,10 +5220,11 @@ float sunk(VIn v_6) {
     float _e33 = _group_0_binding_1_vs.size.y;
     float _e38 = _group_0_binding_1_vs.size.w;
     float _e43 = _group_0_binding_1_vs.size.x;
-    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + ((4.0 * _e43) * v_6.idims.w));
-    vec2 _e50 = standing(v_6);
-    float _e54 = cut_height(v_6);
-    return ((1.0 - _e50.x) * min(tall, _e54));
+    float _e49 = snug_fit(v_6);
+    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + (((4.0 * _e43) * v_6.idims.w) * _e49));
+    vec2 _e52 = standing(v_6);
+    float _e56 = cut_height(v_6);
+    return ((1.0 - _e52.x) * min(tall, _e56));
 }
 
 vec3 model_world(VIn v_7) {
@@ -7571,66 +7577,67 @@ vec3 model_whole(VIn v_4) {
     }
     vec3 _e16 = model_dims(v_4);
     float _e26 = _group_0_binding_1_vs.size.x;
-    vec3 detail = (((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w);
-    float _e33 = grow_factor(v_4.ipos.w);
-    float _e50 = _group_0_binding_0_vs.rise.x;
-    p_4 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e33, (0.76 + (0.24 * _e33)), _e50)), _e33));
-    vec3 _e56 = p_4;
-    p_4 = (_e56 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
+    float _e31 = snug_fit(v_4);
+    vec3 detail = ((((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w) * _e31);
+    float _e35 = grow_factor(v_4.ipos.w);
+    float _e52 = _group_0_binding_0_vs.rise.x;
+    p_4 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e35, (0.76 + (0.24 * _e35)), _e52)), _e35));
+    vec3 _e58 = p_4;
+    p_4 = (_e58 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
     float kind = floor(v_4.iextra.y);
     float t_1 = _group_0_binding_0_vs.env.x;
     float ph = (fract(v_4.iextra.y) * 6.2832);
     if ((kind == 2.0)) {
         float r = (sin(((t_1 * 1.3) + ph)) * 0.09);
         float q_1 = (sin(((t_1 * 0.9) + (ph * 1.7))) * 0.05);
-        float _e102 = p_4.x;
-        float _e104 = p_4.y;
-        float _e106 = p_4.z;
-        float _e110 = p_4.z;
-        float _e112 = p_4.y;
-        float _e116 = p_4.x;
-        p_4 = vec3(_e102, (_e104 - (_e106 * r)), (((_e110 + (_e112 * r)) + (_e116 * q_1)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
+        float _e104 = p_4.x;
+        float _e106 = p_4.y;
+        float _e108 = p_4.z;
+        float _e112 = p_4.z;
+        float _e114 = p_4.y;
+        float _e118 = p_4.x;
+        p_4 = vec3(_e104, (_e106 - (_e108 * r)), (((_e112 + (_e114 * r)) + (_e118 * q_1)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
     } else {
         if ((kind == 3.0)) {
-            float _e133 = p_4.z;
-            float _e135 = p_4.y;
-            p_4.z = (_e133 + (abs(_e135) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
+            float _e135 = p_4.z;
+            float _e137 = p_4.y;
+            p_4.z = (_e135 + (abs(_e137) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
         } else {
             if ((kind == 4.0)) {
                 float k = (1.0 + (0.05 * sin((t_1 * 3.0))));
-                vec3 _e156 = p_4;
-                float _e160 = p_4.z;
-                p_4 = vec3((_e156.xy * k), _e160);
+                vec3 _e158 = p_4;
+                float _e162 = p_4.z;
+                p_4 = vec3((_e158.xy * k), _e162);
             } else {
                 if ((kind == 7.0)) {
                     float d_1 = (float(v_4.offset.w) / 256.0);
                     float s = ((sin(ph) * 0.62) * d_1);
-                    vec3 _e173 = p_4;
-                    float _e182 = _group_0_binding_1_vs.size.x;
-                    p_4 = (_e173 + (((vec3(s, 0.0, (abs(s) * 0.22)) * _e182) * v_4.idims.w) * step(0.01, abs(d_1))));
+                    vec3 _e175 = p_4;
+                    float _e184 = _group_0_binding_1_vs.size.x;
+                    p_4 = (_e175 + (((vec3(s, 0.0, (abs(s) * 0.22)) * _e184) * v_4.idims.w) * step(0.01, abs(d_1))));
                 }
             }
         }
     }
-    float _e193 = p_4.z;
-    p_4.z = (_e193 + v_4.iextra.x);
+    float _e195 = p_4.z;
+    p_4.z = (_e195 + v_4.iextra.x);
     float c_2 = cos(v_4.ipos.z);
     float s_1 = sin(v_4.ipos.z);
-    vec2 _e205 = tile_to_world(v_4.ipos.xy);
-    float _e207 = p_4.x;
-    float _e210 = p_4.y;
-    float _e214 = p_4.x;
-    float _e217 = p_4.y;
-    xy = (_e205 + vec2(((_e207 * c_2) - (_e210 * s_1)), ((_e214 * s_1) + (_e217 * c_2))));
+    vec2 _e207 = tile_to_world(v_4.ipos.xy);
+    float _e209 = p_4.x;
+    float _e212 = p_4.y;
+    float _e216 = p_4.x;
+    float _e219 = p_4.y;
+    xy = (_e207 + vec2(((_e209 * c_2) - (_e212 * s_1)), ((_e216 * s_1) + (_e219 * c_2))));
     if ((kind == 1.0)) {
-        vec2 _e225 = xy;
-        float _e238 = p_4.z;
-        float _e245 = _group_0_binding_0_vs.sky.z;
-        xy = (_e225 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e238) * 0.035) * _e245));
+        vec2 _e227 = xy;
+        float _e240 = p_4.z;
+        float _e247 = _group_0_binding_0_vs.sky.z;
+        xy = (_e227 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e240) * 0.035) * _e247));
     }
-    vec2 _e248 = xy;
-    float _e250 = p_4.z;
-    return vec3(_e248, _e250);
+    vec2 _e250 = xy;
+    float _e252 = p_4.z;
+    return vec3(_e250, _e252);
 }
 
 float cut_height(VIn v_5) {
@@ -7666,10 +7673,11 @@ float sunk(VIn v_6) {
     float _e33 = _group_0_binding_1_vs.size.y;
     float _e38 = _group_0_binding_1_vs.size.w;
     float _e43 = _group_0_binding_1_vs.size.x;
-    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + ((4.0 * _e43) * v_6.idims.w));
-    vec2 _e50 = standing(v_6);
-    float _e54 = cut_height(v_6);
-    return ((1.0 - _e50.x) * min(tall, _e54));
+    float _e49 = snug_fit(v_6);
+    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + (((4.0 * _e43) * v_6.idims.w) * _e49));
+    vec2 _e52 = standing(v_6);
+    float _e56 = cut_height(v_6);
+    return ((1.0 - _e52.x) * min(tall, _e56));
 }
 
 vec3 model_world(VIn v_7) {
@@ -8291,66 +8299,67 @@ vec3 model_whole(VIn v_4) {
     }
     vec3 _e16 = model_dims(v_4);
     float _e26 = _group_0_binding_1_vs.size.x;
-    vec3 detail = (((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w);
-    float _e33 = grow_factor(v_4.ipos.w);
-    float _e50 = _group_0_binding_0_vs.rise.x;
-    p_4 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e33, (0.76 + (0.24 * _e33)), _e50)), _e33));
-    vec3 _e56 = p_4;
-    p_4 = (_e56 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
+    float _e31 = snug_fit(v_4);
+    vec3 detail = ((((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w) * _e31);
+    float _e35 = grow_factor(v_4.ipos.w);
+    float _e52 = _group_0_binding_0_vs.rise.x;
+    p_4 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e35, (0.76 + (0.24 * _e35)), _e52)), _e35));
+    vec3 _e58 = p_4;
+    p_4 = (_e58 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
     float kind = floor(v_4.iextra.y);
     float t_1 = _group_0_binding_0_vs.env.x;
     float ph = (fract(v_4.iextra.y) * 6.2832);
     if ((kind == 2.0)) {
         float r = (sin(((t_1 * 1.3) + ph)) * 0.09);
         float q_1 = (sin(((t_1 * 0.9) + (ph * 1.7))) * 0.05);
-        float _e102 = p_4.x;
-        float _e104 = p_4.y;
-        float _e106 = p_4.z;
-        float _e110 = p_4.z;
-        float _e112 = p_4.y;
-        float _e116 = p_4.x;
-        p_4 = vec3(_e102, (_e104 - (_e106 * r)), (((_e110 + (_e112 * r)) + (_e116 * q_1)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
+        float _e104 = p_4.x;
+        float _e106 = p_4.y;
+        float _e108 = p_4.z;
+        float _e112 = p_4.z;
+        float _e114 = p_4.y;
+        float _e118 = p_4.x;
+        p_4 = vec3(_e104, (_e106 - (_e108 * r)), (((_e112 + (_e114 * r)) + (_e118 * q_1)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
     } else {
         if ((kind == 3.0)) {
-            float _e133 = p_4.z;
-            float _e135 = p_4.y;
-            p_4.z = (_e133 + (abs(_e135) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
+            float _e135 = p_4.z;
+            float _e137 = p_4.y;
+            p_4.z = (_e135 + (abs(_e137) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
         } else {
             if ((kind == 4.0)) {
                 float k = (1.0 + (0.05 * sin((t_1 * 3.0))));
-                vec3 _e156 = p_4;
-                float _e160 = p_4.z;
-                p_4 = vec3((_e156.xy * k), _e160);
+                vec3 _e158 = p_4;
+                float _e162 = p_4.z;
+                p_4 = vec3((_e158.xy * k), _e162);
             } else {
                 if ((kind == 7.0)) {
                     float d_1 = (float(v_4.offset.w) / 256.0);
                     float s = ((sin(ph) * 0.62) * d_1);
-                    vec3 _e173 = p_4;
-                    float _e182 = _group_0_binding_1_vs.size.x;
-                    p_4 = (_e173 + (((vec3(s, 0.0, (abs(s) * 0.22)) * _e182) * v_4.idims.w) * step(0.01, abs(d_1))));
+                    vec3 _e175 = p_4;
+                    float _e184 = _group_0_binding_1_vs.size.x;
+                    p_4 = (_e175 + (((vec3(s, 0.0, (abs(s) * 0.22)) * _e184) * v_4.idims.w) * step(0.01, abs(d_1))));
                 }
             }
         }
     }
-    float _e193 = p_4.z;
-    p_4.z = (_e193 + v_4.iextra.x);
+    float _e195 = p_4.z;
+    p_4.z = (_e195 + v_4.iextra.x);
     float c = cos(v_4.ipos.z);
     float s_1 = sin(v_4.ipos.z);
-    vec2 _e205 = tile_to_world(v_4.ipos.xy);
-    float _e207 = p_4.x;
-    float _e210 = p_4.y;
-    float _e214 = p_4.x;
-    float _e217 = p_4.y;
-    xy = (_e205 + vec2(((_e207 * c) - (_e210 * s_1)), ((_e214 * s_1) + (_e217 * c))));
+    vec2 _e207 = tile_to_world(v_4.ipos.xy);
+    float _e209 = p_4.x;
+    float _e212 = p_4.y;
+    float _e216 = p_4.x;
+    float _e219 = p_4.y;
+    xy = (_e207 + vec2(((_e209 * c) - (_e212 * s_1)), ((_e216 * s_1) + (_e219 * c))));
     if ((kind == 1.0)) {
-        vec2 _e225 = xy;
-        float _e238 = p_4.z;
-        float _e245 = _group_0_binding_0_vs.sky.z;
-        xy = (_e225 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e238) * 0.035) * _e245));
+        vec2 _e227 = xy;
+        float _e240 = p_4.z;
+        float _e247 = _group_0_binding_0_vs.sky.z;
+        xy = (_e227 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e240) * 0.035) * _e247));
     }
-    vec2 _e248 = xy;
-    float _e250 = p_4.z;
-    return vec3(_e248, _e250);
+    vec2 _e250 = xy;
+    float _e252 = p_4.z;
+    return vec3(_e250, _e252);
 }
 
 float cut_height(VIn v_5) {
@@ -8386,10 +8395,11 @@ float sunk(VIn v_6) {
     float _e33 = _group_0_binding_1_vs.size.y;
     float _e38 = _group_0_binding_1_vs.size.w;
     float _e43 = _group_0_binding_1_vs.size.x;
-    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + ((4.0 * _e43) * v_6.idims.w));
-    vec2 _e50 = standing(v_6);
-    float _e54 = cut_height(v_6);
-    return ((1.0 - _e50.x) * min(tall, _e54));
+    float _e49 = snug_fit(v_6);
+    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + (((4.0 * _e43) * v_6.idims.w) * _e49));
+    vec2 _e52 = standing(v_6);
+    float _e56 = cut_height(v_6);
+    return ((1.0 - _e52.x) * min(tall, _e56));
 }
 
 vec3 model_world(VIn v_7) {
@@ -8893,66 +8903,67 @@ vec3 model_whole(VIn v_4) {
     }
     vec3 _e16 = model_dims(v_4);
     float _e26 = _group_0_binding_1_vs.size.x;
-    vec3 detail = (((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w);
-    float _e33 = grow_factor(v_4.ipos.w);
-    float _e50 = _group_0_binding_0_vs.rise.x;
-    p_6 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e33, (0.76 + (0.24 * _e33)), _e50)), _e33));
-    vec3 _e56 = p_6;
-    p_6 = (_e56 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
+    float _e31 = snug_fit(v_4);
+    vec3 detail = ((((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w) * _e31);
+    float _e35 = grow_factor(v_4.ipos.w);
+    float _e52 = _group_0_binding_0_vs.rise.x;
+    p_6 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e35, (0.76 + (0.24 * _e35)), _e52)), _e35));
+    vec3 _e58 = p_6;
+    p_6 = (_e58 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
     float kind = floor(v_4.iextra.y);
     float t_1 = _group_0_binding_0_vs.env.x;
     float ph = (fract(v_4.iextra.y) * 6.2832);
     if ((kind == 2.0)) {
         float r_1 = (sin(((t_1 * 1.3) + ph)) * 0.09);
         float q_2 = (sin(((t_1 * 0.9) + (ph * 1.7))) * 0.05);
-        float _e102 = p_6.x;
-        float _e104 = p_6.y;
-        float _e106 = p_6.z;
-        float _e110 = p_6.z;
-        float _e112 = p_6.y;
-        float _e116 = p_6.x;
-        p_6 = vec3(_e102, (_e104 - (_e106 * r_1)), (((_e110 + (_e112 * r_1)) + (_e116 * q_2)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
+        float _e104 = p_6.x;
+        float _e106 = p_6.y;
+        float _e108 = p_6.z;
+        float _e112 = p_6.z;
+        float _e114 = p_6.y;
+        float _e118 = p_6.x;
+        p_6 = vec3(_e104, (_e106 - (_e108 * r_1)), (((_e112 + (_e114 * r_1)) + (_e118 * q_2)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
     } else {
         if ((kind == 3.0)) {
-            float _e133 = p_6.z;
-            float _e135 = p_6.y;
-            p_6.z = (_e133 + (abs(_e135) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
+            float _e135 = p_6.z;
+            float _e137 = p_6.y;
+            p_6.z = (_e135 + (abs(_e137) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
         } else {
             if ((kind == 4.0)) {
                 float k = (1.0 + (0.05 * sin((t_1 * 3.0))));
-                vec3 _e156 = p_6;
-                float _e160 = p_6.z;
-                p_6 = vec3((_e156.xy * k), _e160);
+                vec3 _e158 = p_6;
+                float _e162 = p_6.z;
+                p_6 = vec3((_e158.xy * k), _e162);
             } else {
                 if ((kind == 7.0)) {
                     float d_2 = (float(v_4.offset.w) / 256.0);
                     float s_1 = ((sin(ph) * 0.62) * d_2);
-                    vec3 _e173 = p_6;
-                    float _e182 = _group_0_binding_1_vs.size.x;
-                    p_6 = (_e173 + (((vec3(s_1, 0.0, (abs(s_1) * 0.22)) * _e182) * v_4.idims.w) * step(0.01, abs(d_2))));
+                    vec3 _e175 = p_6;
+                    float _e184 = _group_0_binding_1_vs.size.x;
+                    p_6 = (_e175 + (((vec3(s_1, 0.0, (abs(s_1) * 0.22)) * _e184) * v_4.idims.w) * step(0.01, abs(d_2))));
                 }
             }
         }
     }
-    float _e193 = p_6.z;
-    p_6.z = (_e193 + v_4.iextra.x);
+    float _e195 = p_6.z;
+    p_6.z = (_e195 + v_4.iextra.x);
     float c_2 = cos(v_4.ipos.z);
     float s_2 = sin(v_4.ipos.z);
-    vec2 _e205 = tile_to_world(v_4.ipos.xy);
-    float _e207 = p_6.x;
-    float _e210 = p_6.y;
-    float _e214 = p_6.x;
-    float _e217 = p_6.y;
-    xy_3 = (_e205 + vec2(((_e207 * c_2) - (_e210 * s_2)), ((_e214 * s_2) + (_e217 * c_2))));
+    vec2 _e207 = tile_to_world(v_4.ipos.xy);
+    float _e209 = p_6.x;
+    float _e212 = p_6.y;
+    float _e216 = p_6.x;
+    float _e219 = p_6.y;
+    xy_3 = (_e207 + vec2(((_e209 * c_2) - (_e212 * s_2)), ((_e216 * s_2) + (_e219 * c_2))));
     if ((kind == 1.0)) {
-        vec2 _e225 = xy_3;
-        float _e238 = p_6.z;
-        float _e245 = _group_0_binding_0_vs.sky.z;
-        xy_3 = (_e225 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e238) * 0.035) * _e245));
+        vec2 _e227 = xy_3;
+        float _e240 = p_6.z;
+        float _e247 = _group_0_binding_0_vs.sky.z;
+        xy_3 = (_e227 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e240) * 0.035) * _e247));
     }
-    vec2 _e248 = xy_3;
-    float _e250 = p_6.z;
-    return vec3(_e248, _e250);
+    vec2 _e250 = xy_3;
+    float _e252 = p_6.z;
+    return vec3(_e250, _e252);
 }
 
 float cut_height(VIn v_5) {
@@ -8988,10 +8999,11 @@ float sunk(VIn v_6) {
     float _e33 = _group_0_binding_1_vs.size.y;
     float _e38 = _group_0_binding_1_vs.size.w;
     float _e43 = _group_0_binding_1_vs.size.x;
-    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + ((4.0 * _e43) * v_6.idims.w));
-    vec2 _e50 = standing(v_6);
-    float _e54 = cut_height(v_6);
-    return ((1.0 - _e50.x) * min(tall, _e54));
+    float _e49 = snug_fit(v_6);
+    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + (((4.0 * _e43) * v_6.idims.w) * _e49));
+    vec2 _e52 = standing(v_6);
+    float _e56 = cut_height(v_6);
+    return ((1.0 - _e52.x) * min(tall, _e56));
 }
 
 vec3 model_world(VIn v_7) {
@@ -11333,66 +11345,67 @@ vec3 model_whole(VIn v_4) {
     }
     vec3 _e16 = model_dims(v_4);
     float _e26 = _group_0_binding_1_vs.size.x;
-    vec3 detail = (((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w);
-    float _e33 = grow_factor(v_4.ipos.w);
-    float _e50 = _group_0_binding_0_vs.rise.x;
-    p_4 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e33, (0.76 + (0.24 * _e33)), _e50)), _e33));
-    vec3 _e56 = p_4;
-    p_4 = (_e56 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
+    float _e31 = snug_fit(v_4);
+    vec3 detail = ((((vec3(v_4.offset.xyz) / vec3(256.0)) * _e26) * v_4.idims.w) * _e31);
+    float _e35 = grow_factor(v_4.ipos.w);
+    float _e52 = _group_0_binding_0_vs.rise.x;
+    p_4 = ((((v_4.anchor.xyz * _e16) + detail) + vec3(0.0, _e16.y, 0.0)) * vec3(vec2(mix(_e35, (0.76 + (0.24 * _e35)), _e52)), _e35));
+    vec3 _e58 = p_4;
+    p_4 = (_e58 * ((v_4.idims.z > 0.0) ? vec3(vec2((1.5 - (0.5 * _e1.y))), _e1.y) : vec3(_e1.x)));
     float kind = floor(v_4.iextra.y);
     float t_1 = _group_0_binding_0_vs.env.x;
     float ph = (fract(v_4.iextra.y) * 6.2832);
     if ((kind == 2.0)) {
         float r = (sin(((t_1 * 1.3) + ph)) * 0.09);
         float q_1 = (sin(((t_1 * 0.9) + (ph * 1.7))) * 0.05);
-        float _e102 = p_4.x;
-        float _e104 = p_4.y;
-        float _e106 = p_4.z;
-        float _e110 = p_4.z;
-        float _e112 = p_4.y;
-        float _e116 = p_4.x;
-        p_4 = vec3(_e102, (_e104 - (_e106 * r)), (((_e110 + (_e112 * r)) + (_e116 * q_1)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
+        float _e104 = p_4.x;
+        float _e106 = p_4.y;
+        float _e108 = p_4.z;
+        float _e112 = p_4.z;
+        float _e114 = p_4.y;
+        float _e118 = p_4.x;
+        p_4 = vec3(_e104, (_e106 - (_e108 * r)), (((_e112 + (_e114 * r)) + (_e118 * q_1)) + ((sin(((t_1 * 1.1) + ph)) * 0.35) * v_4.idims.w)));
     } else {
         if ((kind == 3.0)) {
-            float _e133 = p_4.z;
-            float _e135 = p_4.y;
-            p_4.z = (_e133 + (abs(_e135) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
+            float _e135 = p_4.z;
+            float _e137 = p_4.y;
+            p_4.z = (_e135 + (abs(_e137) * ((sin(((t_1 * 9.0) + ph)) * 0.55) + 0.15)));
         } else {
             if ((kind == 4.0)) {
                 float k = (1.0 + (0.05 * sin((t_1 * 3.0))));
-                vec3 _e156 = p_4;
-                float _e160 = p_4.z;
-                p_4 = vec3((_e156.xy * k), _e160);
+                vec3 _e158 = p_4;
+                float _e162 = p_4.z;
+                p_4 = vec3((_e158.xy * k), _e162);
             } else {
                 if ((kind == 7.0)) {
                     float d_1 = (float(v_4.offset.w) / 256.0);
                     float s = ((sin(ph) * 0.62) * d_1);
-                    vec3 _e173 = p_4;
-                    float _e182 = _group_0_binding_1_vs.size.x;
-                    p_4 = (_e173 + (((vec3(s, 0.0, (abs(s) * 0.22)) * _e182) * v_4.idims.w) * step(0.01, abs(d_1))));
+                    vec3 _e175 = p_4;
+                    float _e184 = _group_0_binding_1_vs.size.x;
+                    p_4 = (_e175 + (((vec3(s, 0.0, (abs(s) * 0.22)) * _e184) * v_4.idims.w) * step(0.01, abs(d_1))));
                 }
             }
         }
     }
-    float _e193 = p_4.z;
-    p_4.z = (_e193 + v_4.iextra.x);
+    float _e195 = p_4.z;
+    p_4.z = (_e195 + v_4.iextra.x);
     float c = cos(v_4.ipos.z);
     float s_1 = sin(v_4.ipos.z);
-    vec2 _e205 = tile_to_world(v_4.ipos.xy);
-    float _e207 = p_4.x;
-    float _e210 = p_4.y;
-    float _e214 = p_4.x;
-    float _e217 = p_4.y;
-    xy = (_e205 + vec2(((_e207 * c) - (_e210 * s_1)), ((_e214 * s_1) + (_e217 * c))));
+    vec2 _e207 = tile_to_world(v_4.ipos.xy);
+    float _e209 = p_4.x;
+    float _e212 = p_4.y;
+    float _e216 = p_4.x;
+    float _e219 = p_4.y;
+    xy = (_e207 + vec2(((_e209 * c) - (_e212 * s_1)), ((_e216 * s_1) + (_e219 * c))));
     if ((kind == 1.0)) {
-        vec2 _e225 = xy;
-        float _e238 = p_4.z;
-        float _e245 = _group_0_binding_0_vs.sky.z;
-        xy = (_e225 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e238) * 0.035) * _e245));
+        vec2 _e227 = xy;
+        float _e240 = p_4.z;
+        float _e247 = _group_0_binding_0_vs.sky.z;
+        xy = (_e227 + (((vec2(sin(((t_1 * 1.4) + ph)), cos(((t_1 * 1.1) + (ph * 1.3)))) * _e240) * 0.035) * _e247));
     }
-    vec2 _e248 = xy;
-    float _e250 = p_4.z;
-    return vec3(_e248, _e250);
+    vec2 _e250 = xy;
+    float _e252 = p_4.z;
+    return vec3(_e250, _e252);
 }
 
 float cut_height(VIn v_5) {
@@ -11428,10 +11441,11 @@ float sunk(VIn v_6) {
     float _e33 = _group_0_binding_1_vs.size.y;
     float _e38 = _group_0_binding_1_vs.size.w;
     float _e43 = _group_0_binding_1_vs.size.x;
-    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + ((4.0 * _e43) * v_6.idims.w));
-    vec2 _e50 = standing(v_6);
-    float _e54 = cut_height(v_6);
-    return ((1.0 - _e50.x) * min(tall, _e54));
+    float _e49 = snug_fit(v_6);
+    float tall = (((((_e17 * BUILDING_BASE) * pow((v_6.idims.z / BUILDING_BASE), _e27)) * _e33) * _e38) + (((4.0 * _e43) * v_6.idims.w) * _e49));
+    vec2 _e52 = standing(v_6);
+    float _e56 = cut_height(v_6);
+    return ((1.0 - _e52.x) * min(tall, _e56));
 }
 
 vec3 model_world(VIn v_7) {
