@@ -16,7 +16,7 @@ import { type Business, businessId, findShopping, interest, loadBusinesses, mark
 import { loadContent, writePoiIndex } from './content.ts';
 import { detailTiles, inCity, levelTiles } from './coverage.ts';
 import { type Drive, findDrives } from './drives.ts';
-import { loadTile, type Pt, signedArea, type SourceTile } from './osm.ts';
+import { inside, loadTile, type Pt, signedArea, type SourceTile } from './osm.ts';
 import { type Building, face, hash2, makeBuilding, type Instance, placeLevel, type PlacedLandmark, Places, type PlacedPin, RoadIndex, USE } from './placement.ts';
 import { survey } from './stock.ts';
 import { arriving, crossings, streetNames } from './streets.ts';
@@ -120,7 +120,6 @@ for (const e of entrances) {
   e[2] = r ? Math.atan2(-r.uy, r.ux) + Math.PI / 2 : 0;
 }
 
-function inside(p: Pt, r: Pt[]) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < ((r[j][0] - r[i][0]) * (p[1] - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }
 /** Minimum-area rectangle over edge directions. */
 function orientedBox(r: Pt[]) {
   const area = Math.abs(signedArea(r));
