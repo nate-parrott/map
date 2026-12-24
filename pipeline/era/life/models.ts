@@ -137,6 +137,22 @@ const sloop = (far: boolean) => (c: Clay) => {
   c.color('#8a6a48').tube([[4.1, 0, 0.9], [6.4, 0, 1.45]], 0.08, 4); mast(c, 1.2, 8); gaff(c, 1.2, 1.6, 6, 5, 0.9); jib(c, 1.2, 1.4, 5.8, 5, 0.35);
 };
 thing('sloop', sloop(false), sloop(true));
+// ---- before the steamboat
+// Someone on horseback.
+thing('rider', (c) => {
+  horse(c, 0, 0, CHESTNUT); c.color('#5b4030').box(0.62, 0.62, 1.42, 0.1, { bevel: 0.04 }); c.color('#3b2b24'); for (const y of [-0.34, 0.34]) c.at(0.12, y, 0, () => post(c, 0.1, 0.72, 0.8, 5)); man(c, 0, 0, 1.46, '#ffffff', '#3b332c'); c.color('#3b2b24').tube([[0.1, 0.18, 1.95], [0.75, 0.1, 1.72]], 0.03, 4);
+}, (c) => { farHorse(c, 0, 0, CHESTNUT); c.color('#6d5a46'); block(c, 0, 0, 1.44, 0.4, 0.42, 0.8); });
+/** an open boat: hull, thwarts, and `n` at the oars */
+const open = (c: Clay, l: number, w: number, n: number, far: boolean) => {
+  c.color('#7a4a35'); flat(c, boat(l * 0.94, w * 0.86, 0.5), -0.25, 0.6, 1.1); c.color('#c79f68'); flat(c, boat(l, w, 0.5), 0.35, 0.12); c.color('#8a6a48'); flat(c, boat(l * 0.82, w * 0.66, 0.5), 0.47, 0.02);
+  for (let i = 0; i < n; i++) { const x = l * 0.2 - i * 1.25; if (far) { c.color('#5a4636'); block(c, x, 0, 0.45, 0.4, 0.45, 0.8); } else man(c, x, 0, 0.45, i % 2 ? '#7a5a3c' : '#46526b', '#6d5140'); c.color('#d9b98a'); for (const s of [-1, 1]) c.tube([[x + 0.3, s * w * 0.4, 0.75], [x - 0.5, s * (w * 0.5 + 1.7), 0.05]], 0.06, 4); }
+};
+thing('rowboat', (c) => open(c, 6.4, 1.9, 2, false), (c) => open(c, 6.4, 1.9, 2, true));
+// A ferry of the 1700s: a broad open boat with one sail, and people standing in it.
+const sailing = (far: boolean) => (c: Clay) => { open(c, 8.4, 2.6, 0, far); mast(c, 1, 5.6); gaff(c, 1, 1.4, 4, 3.6, 0.8, '#efe2c6'); for (const [x, y, q] of [[-2.6, 0.2, '#46526b'], [-1.2, -0.5, '#7c3f35'], [2.4, 0.2, '#7a5a3c']] as const) if (far) { c.color(q); block(c, x, y, 0.45, 0.4, 0.4, 0.85); } else man(c, x, y, 0.45, q); };
+thing('sail-ferry', sailing(false), sailing(true));
+// A dugout with two paddlers.
+thing('canoe', (c) => { c.color('#8a5f3c'); flat(c, boat(5.6, 0.95, 0.35), -0.15, 0.6, 1.1); c.color('#5b3d29'); flat(c, boat(4.9, 0.6, 0.35), 0.45, 0.03); for (const [x, s] of [[1.3, 1], [-1.4, -1]] as const) { c.color('#a5764f').at(x, 0, 0.35, () => { post(c, 0.19, 0, 0.6, 7, 0.15); }); c.color('#a5764f').at(x, 0, 0.35, () => c.ball(0.14, 0.74, 7, 5)); c.color('#2b2320').at(x - 0.03, 0, 0.35, () => c.ball(0.145, 0.79, 7, 5)); c.color('#d9b98a').tube([[x + 0.15, s * 0.15, 1], [x + 0.35, s * 0.75, 0]], 0.05, 4); } }, (c) => { c.color('#8a5f3c'); flat(c, boat(5.6, 0.95, 0.35), -0.15, 0.6, 1.1); c.color('#a5764f'); for (const x of [1.3, -1.4]) block(c, x, 0, 0.4, 0.34, 0.36, 0.8); });
 
 // ---- on rails
 // An el car: wooden, clerestory, an open gated platform at each end. The subway's and the railways' electric cars pass for the same at this size.
@@ -177,6 +193,14 @@ thing('motor-coach', (c) => {
   c.color('#ffffff', 1).at(1.98, 0, 0, () => c.box(0.95, 0.9, 0.6, 0.56, { bevel: 0.08 })); man(c, 1.42, 0.2, 1.0, '#4a4034'); c.color('#b98d45').at(2.48, 0, 0, () => c.box(0.08, 0.7, 0.62, 0.5, { bevel: 0.02 }));
   c.color('#4a3b33').tube([[-2.1, -0.5, 0.6], [-2.55, -0.1, 1.3], [-2.1, 0.5, 2.1]], 0.07, 4); c.glow(true).color('#ffe2a6'); for (const y of [-0.5, 0.5]) c.at(2.5, y, 0.8, () => c.ball(0.12, 0, 6, 4)); c.glow(false);
 }, (c) => { farWheels(c, [-1.35, 1.5], 0.78, 0.44, '#7b6a50'); c.color('#ffffff', 1); block(c, -0.35, 0, 0.5, 3.1, 1.6, 0.82); block(c, 1.98, 0, 0.55, 0.95, 0.9, 0.6); c.color('#3d4a53'); block(c, -0.35, 0, 1.32, 3, 1.5, 0.62); c.color('#ffffff', 1); block(c, -0.2, 0, 1.94, 3.6, 1.7, 0.5); });
+// An open motorcar of about 1910, its hood folded down behind.
+thing('motorcar', (c) => {
+  for (const x of [-0.95, 1.0]) for (const y of [-0.6, 0.6]) wheel(c, x, y, 0.4, '#c9ab74'); c.color('#33302f').box(2.7, 0.8, 0.44, 0.12, { bevel: 0.03 }); for (const s of [-1, 1]) { c.at(1.0, s * 0.62, 0, () => c.box(0.98, 0.3, 0.82, 0.08, { bevel: 0.03 })); c.at(-0.95, s * 0.62, 0, () => c.box(0.98, 0.3, 0.82, 0.08, { bevel: 0.03 })); c.at(0.02, s * 0.66, 0, () => c.box(1.1, 0.26, 0.44, 0.07, { bevel: 0.02 })); }
+  c.color('#ffffff', 1).at(-0.6, 0, 0, () => c.box(1.75, 1.06, 0.56, 0.62, { bevel: 0.08, r: 0.12 })); c.at(0.94, 0, 0, () => c.box(0.92, 0.72, 0.56, 0.5, { bevel: 0.08 })); c.color('#b98d45').at(1.44, 0, 0, () => c.box(0.1, 0.7, 0.54, 0.56, { bevel: 0.03 }));
+  c.color('#5b3b30'); for (const x of [-0.08, -0.95]) c.at(x, 0, 0, () => c.box(0.2, 0.96, 1.1, 0.3, { bevel: 0.06 })); c.color('#3a3236').at(-1.5, 0, 0, () => c.box(0.34, 1.12, 1.12, 0.26, { bevel: 0.1 }));
+  man(c, 0.14, 0.24, 1.02, '#4a4034', '#8a6a44'); man(c, -0.72, -0.24, 1.02, '#6b3434', '#d8c08c'); c.color('#5a5350').tube([[0.62, 0.24, 1.0], [0.4, 0.24, 1.32]], 0.03, 4);
+  c.glow(true).color('#ffe2a6'); for (const y of [-0.42, 0.42]) c.at(1.46, y, 1.0, () => c.ball(0.11, 0, 6, 4)); c.glow(false);
+}, (c) => { farWheels(c, [-0.95, 1.0], 0.62, 0.42, '#5d5248'); c.color('#ffffff', 1); block(c, -0.6, 0, 0.44, 1.75, 1.06, 0.74); block(c, 0.96, 0, 0.44, 1.0, 0.74, 0.62); c.color('#3a3236'); block(c, -1.5, 0, 1.1, 0.34, 1.1, 0.28); c.color('#4a4034'); block(c, 0.14, 0.2, 1.1, 0.34, 0.36, 0.7); });
 // A steam engine with its tender, and the coaches it pulls.
 thing('steam-engine', (c) => {
   c.color('#2f2d30').box(5.0, 1.3, 0.62, 0.2, { bevel: 0.04 }); c.with(() => { c.at(0.9, 0, 1.42).rotY(90); post(c, 0.56, -1.5, 3.1, 12); }); c.color('#4a474a').with(() => { c.at(2.3, 0, 1.42).rotY(90); post(c, 0.6, 0, 0.3, 12); });

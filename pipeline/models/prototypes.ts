@@ -15,6 +15,61 @@ export function prop(name: string, build: (c: Clay) => void, reach = 5) {
   const make = (q: number) => { Clay.quality = q; const c = new Clay(); build(c); Clay.quality = 1; return c.bakeAO(48, reach); };
   put({ name, clay: make(1), lo: make(0.5) });
 }
+/** What a kind of building is modelled as at other sizes; `rows`: storeys its parts hang at. */
+type Size = { proto: string; ref: V3; rows?: number; /** first of the names that share these sizes */ clan: string };
+const families = new Map<string, Size[]>();
+/** More sizes of buildings that exist already. A sculpt returns its storeys, if parts hang at them. Several names may share
+ *  theirs. `anew`: the first size takes the place of the model there was. */
+export function family(of: string | string[], sizes: V3[], build: (c: Clay, w: number, d: number, h: number) => number | void, anew = false) {
+  const names = [of].flat().filter((n) => protos.some((p) => p.name === n));
+  if (!names.length) return;
+  const make = (proto: string, ref: V3): Size => { let rows: number | void; building(proto, ref, (c, w, d, h) => { rows = build(c, w, d, h); }); return { proto, ref, rows: rows! ?? undefined, clan: names[0] }; };
+  const own = sizes.slice(anew ? 1 : 0).map((ref) => make(`${names[0]}-${ref.join('x')}`, ref));
+  for (const n of names) families.set(n, [anew ? make(n, sizes[0]) : { proto: n, ref: protos.find((p) => p.name === n)!.clay.size!, clan: names[0] }, ...own]);
+}
+/** The model of this kind that a building w × d × h has to be stretched least to wear, and its windows: of a size with
+ *  the real ones however long the wall, unless a sculpt's parts hang at storeys of their own. */
+export function sized(kind: string, w: number, d: number, h: number, known?: { rows?: number; cols?: number } | null) {
+  let best: Size | undefined, least = Infinity;
+  for (const s of families.get(kind) ?? []) { const off = strain(s, w, d, h); if (off < least) { least = off; best = s; } }
+  const proto = best?.proto ?? kind, own = proto === kind ? known : null, glass = /^(glass|condo)Tower/.test(kind), pane = glass ? 3.4 : h > 30 ? 3.2 : 2.8, fit = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(x)));
+  return { proto, rows: best?.rows ?? own?.rows ?? fit(h / (glass ? 4 : 3.7), 1, 90), cols: own?.cols ?? fit(w / pane, 2, 60), colsD: fit(d / Math.max(3, pane), 2, 60) };
+}
+export const familySizes = (kind: string) => families.get(kind);
+const strain = (s: Size, w: number, d: number, h: number) => Math.abs(Math.log(w / s.ref[0])) + 0.55 * Math.abs(Math.log(d / s.ref[1])) + 0.7 * Math.abs(Math.log(h / s.ref[2]));
+type Worn = { proto: number; w: number; d: number; h: number; rows: number };
+let wardrobe: Map<number, { sizes: Size[]; at: number }> | undefined;
+/** Every model in a square of a tile is a draw of its own. So buildings of one kind that stand together settle for as few
+ *  sizes as they can without showing it: `ease` is how much further from its own size a building 25 m long may be modelled. */
+export function share<T extends Worn>(all: T[], ease: number): T[] {
+  if (!wardrobe) { wardrobe = new Map(); for (const [name, sizes] of families) sizes.forEach((s, at) => { const i = protoIndex[s.proto]; if (!wardrobe!.has(i) || s.proto === name) wardrobe!.set(i, { sizes, at }); }); }
+  const kinds = new Map<string, T[]>(), out: T[] = [];
+  for (const i of all) { const k = wardrobe.get(i.proto)?.sizes[0].clan; if (!k) out.push(i); else { const g = kinds.get(k); if (g) g.push(i); else kinds.set(k, [i]); } }
+  for (const group of kinds.values()) {
+    // (kinds that share their sizes are told apart by the model of their own, which none of the others may wear)
+    // From some way off the likes of them, which differ by an awning, may.
+    const { sizes } = wardrobe.get(group[0].proto)!, alike = ease > 0.95, own = new Map(group.map((i) => [i, alike ? sizes : wardrobe!.get(i.proto)!.sizes]));
+    const may = group.map((i) => { const off = own.get(i)!.map((s) => strain(s, i.w, i.d, i.h)), most = Math.min(...off) + ease * Math.max(0.25, Math.min(1.6, 25 / Math.max(i.w, i.d, i.h / 2))); return off.map((o, k) => (o <= most ? o : Infinity)); });
+    const left = new Set(group.keys());
+    while (left.size) {
+      let best = -1, score = 0;
+      for (let k = 0; k < sizes.length; k++) {
+        if (k === 0 && new Set([...left].map((g) => own.get(group[g]))).size > 1) continue;
+        let n = 0; for (const g of left) if (may[g][k] < Infinity) n++;
+        const v = n / (1 + (n * weight(sizes[k].proto)) / 2500);
+        if (v > score) { score = v; best = k; }
+      }
+      if (best < 0) { for (const g of left) out.push(group[g]); break; }
+      for (const g of [...left]) if (may[g][best] < Infinity) {
+        left.delete(g);
+        const i = group[g], s = own.get(i)![best], was = wardrobe.get(i.proto)!, before = was.sizes[was.at], proto = protoIndex[s.proto];
+        out.push(proto === i.proto ? i : { ...i, proto, rows: s.rows ?? (before.rows ? Math.max(1, Math.round(i.h / 3.7)) : i.rows) });
+      }
+    }
+  }
+  return out;
+}
+const heft = new Map<string, number>(), weight = (name: string) => heft.get(name) ?? (heft.set(name, protos[protoIndex[name]].lo.pack().indices.length / 3), heft.get(name)!);
 export const TINT = '#ffffff';
 export const body = (c: Clay, w: number, d: number, h: number, bevel = 0.4, glass = false) => {
   c.color(TINT, 1).anchor('s', 's', 's');
@@ -25,7 +80,8 @@ export const body = (c: Clay, w: number, d: number, h: number, bevel = 0.4, glas
 export const waterTower = (c: Clay, x: number, y: number, z: number, s = 1) => c.at(x, y, z, () => {
   c.scale(s);
   c.color('#6b4a38');
-  for (const [a, b] of [[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]]) c.at(a, b, 0, () => c.cyl(0.16, 0, 1.6, { seg: 5, bevel: 0 }));
+  if (Clay.quality < 1) c.cyl(0.9, 0, 1.6, { seg: 4, bevel: 0 });
+  else for (const [a, b] of [[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]]) c.at(a, b, 0, () => c.cyl(0.16, 0, 1.6, { seg: 4, bevel: 0 }));
   c.color('#b07a4e').cyl(1.35, 1.4, 2.4, { seg: 14, bevel: 0.2 });
   c.color('#7a5540').cone(1.5, 3.7, 1.2, 14);
 });
@@ -40,46 +96,62 @@ export const parapet = (c: Clay, w: number, d: number, h: number, color: string,
 };
 
 building('brownstone', [7, 12, 11], (c, w, d, h) => {
-  body(c, w, d, h);
-  c.color('#e9d5b4', 0.75).anchor('s', -1, 1).at(0, -d / 2, 0, () => c.box(w + 0.7, 1.5, h - 1.25, 1.35, { bevel: 0.35 }));
-  c.color('#d9c7a8', 0.9).anchor(0, -1, 0).at(-w * 0.22, -d / 2, 0, () => {
-    c.at(0, -0.6, 0, () => c.box(2.2, 1.4, 0, 2.2, { bevel: 0.15 }));
-    c.at(0, -1.5, 0, () => c.box(2.2, 1.2, 0, 1.4, { bevel: 0.15 }));
-    c.at(0, -2.3, 0, () => c.box(2.2, 1.0, 0, 0.7, { bevel: 0.15 }));
+  // three storeys over a garden floor: a high stoop between its cheeks, a hooded door, a bracketed cornice
+  const near = Clay.quality === 1, X = -w * 0.24, rise = 2.2;
+  body(c, w, d, h, 0.2);
+  c.color('#e9d5b4', 0.75).anchor('s', -1, 1).at(0, -d / 2, 0, () => { c.box(w + 0.35, 1.7, h - 0.75, 0.85, { bevel: 0.2 }); c.box(w + 0.05, 0.9, h - 1.5, 0.8, { bevel: 0 }); });
+  if (near) { c.color('#d9c09a', 0.75).anchor('f', -1, 1); for (let i = 0; i < 4; i++) c.at(w * (i / 3 - 0.5) * 0.9, -d / 2 - 0.62, 0, () => c.box(0.34, 0.5, h - 1.6, 0.95, { bevel: 0 })); }
+  c.color('#e6d3b8', 0.6).anchor('s', -1, 0).at(0, -d / 2, 0, () => { c.box(w + 0.02, 0.4, 0, 0.5, { bevel: 0 }); if (near) c.box(w + 0.02, 0.5, rise + 0.1, 0.3, { bevel: 0 }); });
+  c.color('#d9c7a8', 0.8).anchor(-1, -1, 0).at(X, -d / 2, 0, () => {
+    for (let i = 0; i < (near ? 4 : 2); i++) c.at(0, -0.6 - i * (near ? 0.65 : 1.2), 0, () => c.box(1.7, near ? 0.75 : 1.3, 0, rise * (1 - i / (near ? 4 : 2)), { bevel: 0 }));
+    if (near) for (const s of [-1, 1]) c.at(s * 1, 0, 0, () => c.with(() => { c.rotZ(90); c.slab([[-0.2, 0], [-0.2, rise + 0.75], [-0.75, rise + 0.75], [-3, 0.95], [-3, 0]], 0.3, { bevel: 0 }); }));
   });
-  c.color('#4b2f2a').anchor(0, -1, 0).at(-w * 0.22, -d / 2 - 0.02, 2.2, () => c.slab(archShape(1.5, 2.9, 6), 0.5, { bevel: 0.1 }));
-  c.color('#b9a58c', 0.3).anchor('s', 1, 1).at(w * 0.34, d * 0.36, 0, () => c.box(1.1, 1.6, h - 0.2, 1.9, { bevel: 0.25 }));
-  c.color('#8d7a70').anchor(0, 0, 1).at(0.4, 0.5, 0, () => c.box(2, 2.4, h - 0.2, 1.2, { bevel: 0.25 }));
+  c.color('#4b2f2a').anchor(-1, -1, 0).at(X, -d / 2 - 0.02, rise, () => c.slab(archShape(1.4, 2.6, 6), 0.5, { bevel: 0.06 }));
+  if (near) c.color('#e6d3b8', 0.6).anchor(-1, -1, 0).at(X, -d / 2 - 0.2, 0, () => { for (const s of [-1, 1]) c.at(s * 0.92, 0, 0, () => c.box(0.34, 0.45, rise, 2.75, { bevel: 0 })); c.at(0, -0.15, 0, () => c.box(2.5, 0.85, rise + 2.75, 0.4, { bevel: 0.1 })); });
+  c.color('#b9a58c', 0.3).anchor(1, 1, 1).at(w * 0.34, d * 0.36, 0, () => c.box(0.9, 1.8, h - 0.2, 1.9, { bevel: 0.15 }));
+  c.color('#8d7a70').anchor(0, 0, 1).at(0.4, 0.5, 0, () => c.box(1.9, 2.3, h - 0.2, 1.5, { bevel: 0.2 }));
+  if (near) { c.color('#3d3b40').anchor(1, -1, 0).at(w * 0.2, -d / 2 - 1.7, 0, () => { c.box(w * 0.5, 0.1, 0.85, 0.14, { bevel: 0 }); for (const x of [-1, 0, 1]) c.at(x * w * 0.23, 0, 0, () => c.box(0.12, 0.12, 0, 1, { bevel: 0 })); }); c.color('#6fa257').at(w * 0.24, -d / 2 - 0.9, 0, () => c.blob(0, 0, 0.5, 0.65, { seed: 3, seg: 6 })); }
 });
 
 building('bay', [7.5, 13, 10.5], (c, w, d, h) => {
   // Park Slope's round-bayed limestone row
-  body(c, w, d, h);
-  c.color(TINT, 0.95).anchor(0, -1, 's').at(w * 0.16, -d / 2 + 0.95, 0, () => c.prism(ngon(8, 2.2, Math.PI / 8), 0, h + 0.35, { bevel: 0.3, win: [1.5, 3.2] }));
-  c.color('#7d5a4e', 0.2).anchor(0, -1, 1).at(w * 0.16, -d / 2 + 0.95, 0, () => c.cone(2.35, h + 0.3, 1.5, 12, 0.1));
-  c.color('#ead9bd', 0.7).anchor('s', -1, 1).at(0, -d / 2, 0, () => c.box(w + 0.6, 1.2, h - 1.0, 1.1, { bevel: 0.3 }));
-  c.color('#d9c7a8', 0.9).anchor(0, -1, 0).at(-w * 0.28, -d / 2, 0, () => {
-    c.at(0, -0.6, 0, () => c.box(1.9, 1.4, 0, 1.9, { bevel: 0.15 }));
-    c.at(0, -1.6, 0, () => c.box(1.9, 1.2, 0, 1.0, { bevel: 0.15 }));
+  const near = Clay.quality === 1, x0 = w * 0.16, y0 = -d / 2 + 0.95, X = -w * 0.3, rise = 1.7;
+  body(c, w, d, h, 0.2);
+  c.color(TINT, 0.95).anchor(0, -1, 's').at(x0, y0, 0, () => c.prism(ngon(8, 2.2, Math.PI / 8), 0, h + 0.2, { bevel: 0.2, win: [1.5, 3.2] }));
+  // a belt round each floor, following the bay
+  c.color('#ead9bd', 0.7); for (const i of near ? [1, 2] : []) { c.anchor(0, -1, i / 3).at(x0, y0, 0, () => c.prism(ngon(8, 2.36, Math.PI / 8), (h * i) / 3 - 0.35, 0.36, { bevel: 0 })); c.anchor('s', -1, i / 3).at(0, -d / 2, 0, () => c.box(w + 0.02, 0.3, (h * i) / 3 - 0.35, 0.36, { bevel: 0 })); }
+  c.anchor('s', -1, 1).at(0, -d / 2, 0, () => c.box(w + 0.35, 1.2, h - 1.0, 1.15, { bevel: 0.25 })); c.anchor(0, -1, 1).at(x0, y0, 0, () => c.prism(ngon(8, 2.6, Math.PI / 8), h - 1, 1.15, { bevel: 0.25 }));
+  c.color('#7d5a4e', 0.2).anchor(0, -1, 1).at(x0, y0, 0, () => c.cone(2.3, h + 0.1, 1.7, 10, 0.1));
+  c.color('#d9c7a8', 0.85).anchor(-1, -1, 0).at(X, -d / 2, 0, () => {
+    for (let i = 0; i < (near ? 3 : 2); i++) c.at(0, -0.6 - i * (near ? 0.7 : 1.1), 0, () => c.box(1.6, near ? 0.8 : 1.2, 0, rise * (1 - i / (near ? 3 : 2)), { bevel: 0 }));
+    if (near) c.at(-0.9, 0, 0, () => c.with(() => { c.rotZ(90); c.slab([[-0.2, 0], [-0.2, rise + 0.7], [-0.75, rise + 0.7], [-2.5, 0.9], [-2.5, 0]], 0.3, { bevel: 0 }); }));
+    if (near) { for (const s of [-1, 1]) c.at(s * 0.88, -0.1, 0, () => c.box(0.3, 0.6, rise, 2.7, { bevel: 0 })); c.at(0, -0.2, 0, () => c.box(2.3, 0.9, rise + 2.7, 0.4, { bevel: 0.1 })); }
   });
-  c.color('#5b3a2f').anchor(0, -1, 0).at(-w * 0.28, -d / 2 - 0.02, 1.9, () => c.slab(archShape(1.4, 2.7, 6), 0.5, { bevel: 0.1 }));
-  c.color('#b9a58c', 0.3).anchor('s', 1, 1).at(-w * 0.34, d * 0.36, 0, () => c.box(1.1, 1.5, h - 0.2, 1.8, { bevel: 0.25 }));
+  c.color('#5b3a2f').anchor(-1, -1, 0).at(X, -d / 2 - 0.02, rise, () => c.slab(archShape(1.3, 2.6, 6), 0.5, { bevel: 0.06 }));
+  c.color('#b9a58c', 0.3).anchor(-1, 1, 1).at(-w * 0.34, d * 0.36, 0, () => c.box(0.9, 1.7, h - 0.2, 1.8, { bevel: 0.15 }));
+  c.color('#8d7a70').anchor(0, 0, 1).at(0.5, 0.8, 0, () => c.box(1.8, 2, h - 0.2, 1.4, { bevel: 0.2 }));
 });
 
 for (const [name, roof] of [['houseRed', '#c2543d'], ['houseBlue', '#5d7f96'], ['houseBrown', '#8c5f46']] as const)
   building(name, [8, 10, 9], (c, w, d, h) => {
-    const eave = 5.4;
-    c.color(TINT, 1).anchor('s', 's', 's'); c.slice = true; c.box(w, d, 0, eave + 0.2, { bevel: 0.1 }); c.slice = false;
-    c.color(TINT, 1).anchor('s', 's', 1).slab([[-w / 2, eave], [w / 2, eave], [0, h - 0.5]], d, { bevel: 0.05 });
+    // the wooden house of the outer boroughs: gable to the street, a porch across the front, a dormer in the side
+    const eave = 5.4, near = Clay.quality === 1, y = -d / 2, k = (h - eave) / (w / 2 + 0.7);
+    c.color(TINT, 1).anchor('s', 's', 's'); c.slice = true; c.box(w, d, 0, eave + 0.2, { bevel: 0 }); c.slice = false;
+    c.color(TINT, 1).anchor('s', 's', 1).slab([[-w / 2, eave], [w / 2, eave], [0, h - 0.5]], d, { bevel: 0 });
     c.color(roof);
-    for (const s of [1, -1]) {
-      const L = Math.hypot(w / 2 + 0.7, h - eave), a = (Math.atan2(h - eave, w / 2 + 0.7) * 180) / Math.PI;
-      void L; void a;
-      c.slab([[0, h - 0.15], [s * (w / 2 + 0.8), eave - 0.55], [s * (w / 2 + 0.8), eave + 0.25], [0, h + 0.75]], d + 1.1, { bevel: 0.18 });
+    for (const s of [1, -1]) c.slab([[0, h - 0.15], [s * (w / 2 + 0.7), eave - 0.5], [s * (w / 2 + 0.7), eave + 0.2], [0, h + 0.6]], d + 1, { bevel: 0.12 });
+    c.color('#fff4df', 0.15);
+    if (near) {
+      // boards along the gable, and a window under its point
+      for (const s of [1, -1]) c.anchor('s', -1, 1).at(0, y - 0.47, 0, () => c.slab([[0, h + 0.05], [s * (w / 2 + 0.7), eave - 0.42], [s * (w / 2 + 0.7), eave - 0.02], [0, h + 0.45]], 0.14, { bevel: 0 }));
+      c.anchor(0, -1, 1).at(0, y - 0.03, 0, () => { c.box(1.7, 0.16, eave + 0.45, 1.5, { bevel: 0 }); c.color('#35505f').at(0, -0.06, 0, () => c.box(1.2, 0.16, eave + 0.65, 1.1, { bevel: 0 })); });
+      c.anchor(1, 1, 1).at(w * 0.27, d * 0.1, 0, () => { const z = h - k * w * 0.27 - 0.9; c.color(TINT, 0.9).box(2.2, 1.9, z - 0.6, 1.9, { bevel: 0 }); c.color('#35505f').at(1.1, 0, 0, () => c.box(0.14, 1.1, z + 0.1, 0.95, { bevel: 0 })); c.color(roof).with(() => { c.rotZ(90); c.slab([[-1.25, z + 1.2], [1.25, z + 1.2], [0, z + 2.2]], 2.7, { bevel: 0.08 }); }); });
     }
-    c.color('#9a5b48').anchor('s', 1, 1).at(w * 0.27, d * 0.25, 0, () => c.box(1.1, 1.1, h - 2.4, 3.2, { bevel: 0.2 }));
-    c.color('#fff4df', 0.2).anchor(0, -1, 0).at(0, -d / 2 - 0.7, 0, () => { c.box(3.6, 1.6, 0, 0.5, { bevel: 0.12 }); c.box(3.8, 1.8, 2.9, 0.5, { bevel: 0.2 }); for (const x of [-1.5, 1.5]) c.at(x, -0.5, 0, () => c.cyl(0.18, 0.4, 2.7, { seg: 6, bevel: 0 })); });
-    c.color('#6d3f31').anchor(0, -1, 0).at(0, -d / 2, 0.4, () => c.slab(rect(1.4, 2.4).map(([x, z]) => [x, z + 1.2]), 0.4, { bevel: 0.08 }));
+    c.color('#9a5b48').anchor('f', 1, 1).at(-w * 0.2, d * 0.22, 0, () => c.box(1, 1, h - 2.4, 3.1, { bevel: 0.15 }));
+    c.color('#fff4df', 0.2).anchor('s', -1, 0).at(0, y - 0.9, 0, () => { c.box(w - 0.4, 1.9, 0, 0.6, { bevel: 0 }); if (near) for (const f of [-0.5, -0.17, 0.17, 0.5]) c.at((w - 0.9) * f, -0.75, 0, () => c.box(0.26, 0.26, 0.6, 2.2, { bevel: 0 })); else c.at(0, -0.75, 0, () => c.box(w - 0.6, 0.16, 0.6, 0.8, { bevel: 0 })); });
+    c.color(roof).anchor('s', -1, 0).at(0, y - 0.95, 0, () => c.with(() => { c.rotZ(90); c.slab([[-1.25, 2.7], [1, 2.7], [1, 3.6], [-1.25, 3]], w + 0.1, { bevel: 0.08 }); }));
+    c.color('#6d3f31').anchor(0, -1, 0).at(-0.1, y, 0.6, () => c.slab(rect(1.3, 2.1).map(([x, z]) => [x, z + 1.05]), 0.3, { bevel: 0 }));
+    c.color('#d9c7a8').at(-0.1, y - 2.15, 0, () => c.box(1.7, 0.7, 0, 0.35, { bevel: 0 }));
   });
 
 building('lowrise', [14, 13, 14], (c, w, d, h) => {

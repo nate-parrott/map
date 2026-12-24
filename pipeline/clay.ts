@@ -79,6 +79,7 @@ export class Clay {
   private anchorMode: (number | 's' | 'f' | null)[] = [null, null, null];
 
   constructor(ref?: V3) { if (ref) this.ref = ref; }
+  get size() { return this.ref; }
 
   // ---- state
   private glowing = false;
@@ -126,7 +127,7 @@ export class Clay {
       const mode = this.anchorMode[k];
       const half = k === 2 ? this.ref[2] / 2 : 0;
       if (mode === 's') a[k] = k === 2 ? (q[2] > half + 1e-4 ? 1 : 0) : Math.abs(q[k]) < 1e-4 ? 0 : Math.sign(q[k]);
-      else if (mode === 'f') a[k] = q[k] / (k === 2 ? this.ref[2] : this.ref[k] / 2);
+      else if (mode === 'f') a[k] = Math.max(-1, Math.min(1, q[k] / (k === 2 ? this.ref[2] : this.ref[k] / 2))); // (it's packed as -1…1: what stands out beyond is detail)
       else if (typeof mode === 'number') a[k] = mode;
     }
     this.verts.push({ p: q, n: nn, c: this.col, tint: this.tintW, uv, mat: mat === 0 && this.glowing ? MAT.glow : mat, a, ao: 1 });
@@ -140,7 +141,8 @@ export class Clay {
   prism(polyIn: V2[], z0: number, h: number, o: SolidOpts = {}) {
     const poly = ccw(polyIn);
     const bevel = Math.min(o.bevel ?? 0.25, h * 0.49);
-    const seg = Clay.quality < 1 ? 1 : o.seg ?? 3;
+    // (on ordinary buildings, which come by the thousand, small edges get no more than they need to look round)
+    const seg = Clay.quality < 1 ? 1 : o.seg ?? (this.ref ? (bevel <= 0.15 ? 1 : 2) : 3);
     const t = o.taper ?? 1;
     const wallTop = h - bevel;
     const at = (p: V2, z: number): V2 => { const k = 1 + (t - 1) * (z / h); return [p[0] * k, p[1] * k]; };

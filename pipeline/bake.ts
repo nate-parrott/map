@@ -8,6 +8,7 @@ import type { Host, LabelData, MapManifest, MeshRange, Mooring, NodeData, Runway
 import { NEVER, TILE_MAGIC } from '../src/shared/format.ts';
 import type { Clay } from './clay.ts';
 import { buildFills, buildLines, Bytes, quadrant, type Ribbon } from './geometry.ts';
+import { share } from './models/prototypes.ts';
 import { BASES, LANDMARKS, PROTOS, protoIndex, VENUE_STYLE } from './models/index.ts';
 import { CITY, ERA, TUNE, worldBox } from './city.ts';
 import { fillGaps, oldBuildings, wound } from './era/index.ts';
@@ -15,7 +16,7 @@ import { type Business, businessId, findShopping, interest, loadBusinesses, mark
 import { loadContent, writePoiIndex } from './content.ts';
 import { detailTiles, inCity, levelTiles } from './coverage.ts';
 import { type Drive, findDrives } from './drives.ts';
-import { loadTile, type Pt, signedArea, type SourceTile } from './osm.ts';
+import { inside, loadTile, type Pt, signedArea, type SourceTile } from './osm.ts';
 import { type Building, face, hash2, makeBuilding, type Instance, placeLevel, type PlacedLandmark, Places, type PlacedPin, RoadIndex, USE } from './placement.ts';
 import { survey } from './stock.ts';
 import { arriving, crossings, streetNames } from './streets.ts';
@@ -48,7 +49,15 @@ for (const { x: tx, y: ty } of detailTiles()) {
     if (l.name && bridges.has(l.name) && l.bridge) bridges.get(l.name)!.push(...l.pts.map(w));
     if (!isStreet(l.cls)) continue;
     for (let i = 0; i + 1 < l.pts.length; i++) {
-      const a = w(l.pts[i]), b = w(l.pts[i + 1]), k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (60 * M)));
+      let p = l.pts[i], r = l.pts[i + 1];
+      if (ERA) {
+        // cut at the tile's own edges: going by the middle of each piece, below, now and then loses the one across the seam, and a house of that year would stand in the gap
+        let t0 = 0, t1 = 1;
+        for (const c of [0, 1]) { const d = r[c] - p[c], u = (0 - p[c]) / d, v = (1 - p[c]) / d; if (d) { t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } else if (p[c] < 0 || p[c] >= 1) t1 = -1; }
+        if (t1 <= t0) continue;
+        [p, r] = [[p[0] + (r[0] - p[0]) * t0, p[1] + (r[1] - p[1]) * t0], [p[0] + (r[0] - p[0]) * t1, p[1] + (r[1] - p[1]) * t1]];
+      }
+      const a = w(p), b = w(r), k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (60 * M)));
       const at = (q: number): Pt => [a[0] + ((b[0] - a[0]) * q) / k, a[1] + ((b[1] - a[1]) * q) / k];
       // the sliver of neighbouring tiles each tile carries would count twice
       for (let q = 0; q < k; q++) { const A = at(q), B = at(q + 1); if (Math.floor(((A[0] + B[0]) / 2) * N15) === tx && Math.floor(((A[1] + B[1]) / 2) * N15) === ty) pieces.push({ a: A, b: B, cls: l.cls, name: l.bridge ? '' : l.name ?? '', oneway: l.oneway, shops: 0 }); }
@@ -62,10 +71,13 @@ for (const { x: tx, y: ty } of detailTiles()) {
   }
   const uses = t.pois.filter((p) => p.kind === 'place_of_worship' || p.kind === 'school').map((p) => ({ p: w(p.p), use: p.kind === 'school' ? USE.school : p.detail === 'christian' ? USE.church : USE.temple }));
   const industry = t.fills.filter((f) => f.kind === fillKind.industrial || f.kind === fillKind.railyard);
-  const here: Building[] = [];
+  const here: Building[] = [], middle = (r: Pt[]): Pt => [r.reduce((n, p) => n + p[0], 0) / r.length, r.reduce((n, p) => n + p[1], 0) / r.length];
   for (const b of t.buildings) {
     const o = orientedBox(b.ring.map((p) => { const q = w(p); return [q[0] * MPW, -q[1] * MPW] as Pt; }));
     if (!o || o.area < 25) continue;
+    // no height, and other buildings on top: it lies underground, like the train shed that reaches from Grand Central to
+    // 50th Street, and would keep all of theirs off the map
+    if (!b.height && o.area > 3000 && t.buildings.filter((q) => q.height > 0 && inside(middle(q.ring), b.ring)).length > 1) continue;
     const x = o.cx * M, y = -o.cy * M;
     // a building cut by the tile seam appears in both tiles; the one holding its centre keeps it
     if (Math.floor(x * N15) !== tx || Math.floor(y * N15) !== ty) continue;
@@ -83,7 +95,7 @@ for (const { x: tx, y: ty } of detailTiles()) {
   }
   for (const b of here) {
     const vol = Math.log10(b.area * b.h);
-    b.pri = hash2(b.x * 2.1, b.y * 5.7) * 1.5 + (vol - 3) * 0.35 + (b.use === USE.church ? 0.75 : b.use === USE.school || b.use === USE.temple ? 0.45 : 0) + (b.h > 60 ? 0.5 : 0);
+    b.pri ||= hash2(b.x * 2.1, b.y * 5.7) * 1.5 + (vol - 3) * 0.35 + (b.use === USE.church ? 0.75 : b.use === USE.school || b.use === USE.temple ? 0.45 : 0) + (b.h > 60 ? 0.5 : 0);
     // churches, schools and towers carry the skyline, so they jump the queue
     b.notable = b.use === USE.church || b.use === USE.temple || b.h > 90 || (b.use === USE.school && b.rank < 0.5);
     buildings.push(b);
@@ -116,7 +128,6 @@ for (const e of entrances) {
   e[2] = r ? Math.atan2(-r.uy, r.ux) + Math.PI / 2 : 0;
 }
 
-function inside(p: Pt, r: Pt[]) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < ((r[j][0] - r[i][0]) * (p[1] - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }
 /** Minimum-area rectangle over edge directions. */
 function orientedBox(r: Pt[]) {
   const area = Math.abs(signedArea(r));
@@ -181,7 +192,7 @@ LANDMARKS.forEach((l, landmarkIndex) => {
     }
   }
   const b = l.clay.bounds();
-  placed.push({ x, y, rot, hw: (b.hi[0] - b.lo[0]) / 2, hd: (b.hi[1] - b.lo[1]) / 2, cx: l.span ? 0 : (b.hi[0] + b.lo[0]) / 2, cy: (b.hi[1] + b.lo[1]) / 2, rank: l.rank, scale: l.scale, unitMeters: l.unitMeters, birth: 0, full: 0, span: l.span?.total, landmarkIndex });
+  placed.push({ x, y, rot, hw: (b.hi[0] - b.lo[0]) / 2, hd: (b.hi[1] - b.lo[1]) / 2, cx: l.span ? 0 : (b.hi[0] + b.lo[0]) / 2, cy: (b.hi[1] + b.lo[1]) / 2, rank: l.rank, scale: l.scale, unitMeters: l.unitMeters, tall: b.hi[2], birth: 0, full: 0, span: l.span?.total, landmarkIndex });
 });
 // When landmarks appear, and how big. Importance sets when one is due; it also has to clear, at the
 // size its model really covers on screen, everything already standing. Two things bend that:
@@ -417,6 +428,10 @@ for (const [z, tiles] of levels) {
   placeLevel({ level: z, tiles, leaves, source: sourceOf, instances, buildings: standing, landmarks: placed, pins, transit: transit.lines, moorings, roads, detail, metersPerWorld: MPW });
   log(`level ${z}: ${instances.size} objects so far`);
 }
+{
+  const late = buildings.filter((b) => b.shy !== undefined);
+  log(`${late.length} towers waited for a landmark to be seen: ${late.filter((b) => (b.inst?.birth ?? 99) > 16.7).length} until street zoom`);
+}
 
 // ------------------------------------------- signs: who hangs one on the building they are in, and from which zoom
 const hostId = (b: Building) => businessId({ name: '', x: b.x, y: b.y }).replace('p-', 'b-');
@@ -503,6 +518,8 @@ const shopsOf = (closeUp: boolean, t: TileId): Pick<TileHeader, 'hosts' | 'pois'
   const pois = small.within(t.x / n, t.y / n, (t.x + 1) / n, (t.y + 1) / n).map((q): TileHeader['pois'][number] => [q.id, q.name, q.trade, +(q.x * n - t.x).toFixed(5), +(q.y * n - t.y).toFixed(5), +q.rot.toFixed(3), q.birth, q.website, q.address, q.host ? index(q.host) : -1, q.along, q.base, q.more]);
   return { hosts: list.map((b) => { const h = hostOf(b)!; return [h.id, h.w, h.h, h.seed, +h.fit.toFixed(2), h.early ? 1 : 0, h.born]; }), pois };
 };
+/** How far buildings may be from the size of their model so that neighbours can share one, by level (see `share`). */
+const EASE: Record<number, number> = { 12: 2, 13: 1.8, 14: 1.3, 15: 1.1, 16: 0.65 };
 let totalBytes = 0;
 for (const [z, tiles] of levels) {
   let levelBytes = 0, levelInst = 0;
@@ -529,12 +546,15 @@ for (const [z, tiles] of levels) {
     const mine = instances.within(t.x / n, t.y / n, (t.x + 1) / n, (t.y + 1) / n).filter((i) => i.birth <= last);
     const ib = new Bytes(), runs: TileHeader['runs'] = [];
     let start = 0;
-    const cells = z === MAX_LEVEL ? 3 : leafTiles.has(tileKey(t)) ? 5 : 2, groups = new Map<number, Instance[]>();
+    const most = z === MAX_LEVEL ? 3 : leafTiles.has(tileKey(t)) ? 5 : 2;
+    // (every kind of thing is a draw of its own in each square: open country gets by with few)
+    const cells = ERA ? Math.min(most, Math.max(1, Math.round(Math.sqrt(mine.length / 200)))) : most, groups = new Map<number, Instance[]>();
+    const squares = new Map<number, Instance[]>();
     for (const i of mine) {
-      const cx = Math.min(cells - 1, Math.floor((i.x * n - t.x) * cells)), cy = Math.min(cells - 1, Math.floor((i.y * n - t.y) * cells)), k = i.proto * 64 + cy * cells + cx;
-      const a = groups.get(k);
-      if (a) a.push(i); else groups.set(k, [i]);
+      const cx = Math.min(cells - 1, Math.floor((i.x * n - t.x) * cells)), cy = Math.min(cells - 1, Math.floor((i.y * n - t.y) * cells)), k = cy * cells + cx, a = squares.get(k);
+      if (a) a.push(i); else squares.set(k, [i]);
     }
+    for (const [k, all] of squares) for (const i of share(all, EASE[z] ?? 2.5)) { const a = groups.get(i.proto * 64 + k); if (a) a.push(i); else groups.set(i.proto * 64 + k, [i]); }
     for (let p = 0; p < PROTOS.length; p++) {
      for (let cell = 0; cell < cells * cells; cell++) {
       const g = (groups.get(p * 64 + cell) ?? []).sort((a, b) => a.birth - b.birth);
@@ -642,7 +662,7 @@ const manifest: MapManifest = {
   version: t0, center: [lonToX(CENTER.lon), latToY(CENTER.lat)], minLevel: MIN_LEVEL, maxLevel: MAX_LEVEL, tiles: tileIds, models, vertexBytes: vOff, nodes, labels,
   transit: { routes: transit.network.routes, stations: stationData, segments: transit.network.segments, before: transit.network.before },
   bases: BASES.map((q) => ({ model: protoIndex[q.name], top: q.top, ...(q.name.startsWith('lot-') ? { lot: true } : {}) })), trades: Object.fromEntries(Object.entries(VENUE_STYLE).map(([k, v]) => [k, { color: v.color, front: protoIndex[v.front] }])),
-  tenants, moorings, tall, runways: strips, cards: content.cards, hoods: content.hoods.map(({ name, x, y, blurb, facts, borough }) => ({ name, x, y, blurb, facts, borough })), entrances,
+  tenants, moorings, tall, runways: strips, cards: content.cards, hoods: content.hoods.map(({ name, x, y, blurb, facts, borough, town, links }) => ({ name, x, y, blurb, facts, borough, town, links })), entrances,
 };
 writeFileSync(`${OUT}/map.json`, JSON.stringify(manifest));
 // `hold` leaves the new set where it is, to look over or swap in by hand

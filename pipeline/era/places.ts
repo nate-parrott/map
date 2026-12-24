@@ -16,7 +16,6 @@ export const WIDE: Around = { west: -74.085, south: 40.566, east: -73.875, north
 /** Built-up ground, by the first year it is this large. */
 export const TOWNS: { from: number; pts: Pt[] }[] = [
   { from: 1640, pts: [[-74.0195, 40.6995], [-74.0078, 40.6995], [-74.0076, 40.7054], [-74.0121, 40.7080], [-74.0152, 40.7092]] }, // inside the wall
-  { from: 1658, pts: [[-73.9388, 40.8000], [-73.9352, 40.8000], [-73.9352, 40.8026], [-73.9388, 40.8026]] }, // Harlem
   { from: 1650, pts: [[-73.9955, 40.7038], [-73.9925, 40.7038], [-73.9900, 40.7000], [-73.9922, 40.6992]] }, // the Brooklyn ferry
   { from: 1760, pts: [[-74.0190, 40.6995], [-74.0060, 40.6995], [-73.9960, 40.7065], [-73.9880, 40.7098], [-73.9868, 40.7135], [-73.9925, 40.7178], [-73.9990, 40.7166], [-74.0045, 40.7146], [-74.0110, 40.7165], [-74.0150, 40.7150]] },
   { from: 1760, pts: [[-73.9975, 40.7045], [-73.9905, 40.7045], [-73.9885, 40.6985], [-73.9935, 40.6965]] },
@@ -34,16 +33,16 @@ export const ROADS: { name: Record<number, string> | string; from: number; to: n
   { name: { 1609: 'Wickquasgeck Trail', 1660: 'Road to Haarlem', 1700: 'Boston Post Road' }, from: 0, to: 1870, pts: [[-73.9880, 40.7420], [-73.9790, 40.7500], [-73.9705, 40.7600], [-73.9625, 40.7710], [-73.9560, 40.7820], [-73.9500, 40.7930], [-73.9478, 40.8030], [-73.9530, 40.8130], [-73.9455, 40.8270], [-73.9390, 40.8400], [-73.9335, 40.8520], [-73.9265, 40.8640], [-73.9120, 40.8750]] },
   { name: 'Bloomingdale Road', from: 1703, to: 1870, pts: [[-73.9880, 40.7420], [-73.9870, 40.7520], [-73.9840, 40.7620], [-73.9815, 40.7690], [-73.9790, 40.7790], [-73.9735, 40.7910], [-73.9690, 40.8010], [-73.9620, 40.8110], [-73.9535, 40.8200]] },
   { name: { 1660: 'Sapokanikan path', 1700: 'Greenwich Road' }, from: 0, to: 1800, pts: [[-74.0122, 40.7120], [-74.0100, 40.7200], [-74.0085, 40.7290], [-74.0060, 40.7360]] },
-  { name: { 1609: 'Mechawanienk Trail', 1660: 'Ferry Road', 1700: 'Jamaica Road' }, from: 0, to: 1900, pts: [[-73.9945, 40.7030], [-73.9910, 40.6990], [-73.9895, 40.6925], [-73.9790, 40.6885], [-73.9700, 40.6835], [-73.9580, 40.6810], [-73.9500, 40.6800], [-73.9300, 40.6790], [-73.9050, 40.6765], [-73.8800, 40.6830], [-73.8400, 40.6960], [-73.8050, 40.7030], [-73.7700, 40.7120], [-73.7300, 40.7250]] },
-  { name: 'Flatbush Road', from: 1640, to: 1900, pts: [[-73.9790, 40.6885], [-73.9770, 40.6840], [-73.9690, 40.6720], [-73.9620, 40.6620], [-73.9600, 40.6500], [-73.9570, 40.6400], [-73.9480, 40.6320], [-73.9400, 40.6200]] },
+  { name: { 1609: 'Mechawanienk Trail', 1660: 'Ferry Road', 1700: 'Jamaica Road' }, from: 0, to: 1900, pts: [[-73.9945, 40.7030], [-73.9910, 40.6990], [-73.9895, 40.6925], [-73.9790, 40.6885], [-73.9700, 40.6835], [-73.9580, 40.6810], [-73.9500, 40.6800], [-73.9300, 40.6790], [-73.9050, 40.6765], [-73.8800, 40.6830], [-73.8400, 40.6960], [-73.8114, 40.7022], [-73.8069, 40.7018], [-73.8003, 40.7033], [-73.7931, 40.7062], [-73.7700, 40.7120], [-73.7300, 40.7250]] },
+  { name: 'Flatbush Road', from: 1640, to: 1900, pts: [[-73.9790, 40.6885], [-73.9770, 40.6840], [-73.9690, 40.6720], [-73.9632, 40.6640], [-73.9608, 40.6610], [-73.9605, 40.6584], [-73.9601, 40.6565], [-73.9593, 40.6529], [-73.9586, 40.6498], [-73.9581, 40.6476], [-73.9579, 40.6442], [-73.9576, 40.6427], [-73.9536, 40.6384], [-73.9456, 40.6309], [-73.9383, 40.6240]] },
   { name: 'Gowanus Road', from: 1640, to: 1870, pts: [[-73.9790, 40.6860], [-73.9850, 40.6790], [-73.9900, 40.6690], [-73.9990, 40.6580], [-74.0130, 40.6430], [-74.0270, 40.6230]] },
-  { name: 'King’s Highway', from: 1700, to: 1900, pts: [[-73.9050, 40.6765], [-73.9120, 40.6600], [-73.9270, 40.6420], [-73.9400, 40.6200], [-73.9600, 40.6080], [-73.9800, 40.6040], [-74.0050, 40.6120], [-74.0270, 40.6230]] },
-  { name: 'Bushwick Road', from: 1660, to: 1860, pts: [[-73.9640, 40.7120], [-73.9500, 40.7130], [-73.9380, 40.7110], [-73.9280, 40.7030], [-73.9130, 40.6930], [-73.9000, 40.6830], [-73.9050, 40.6765]] },
-  { name: 'Newtown Road', from: 1660, to: 1900, pts: [[-73.9380, 40.7110], [-73.9150, 40.7230], [-73.8800, 40.7370], [-73.8550, 40.7500], [-73.8310, 40.7620]] },
-  { name: 'Hell Gate Ferry Road', from: 1700, to: 1900, pts: [[-73.8800, 40.7370], [-73.9000, 40.7530], [-73.9220, 40.7700], [-73.9340, 40.7730]] },
-  { name: 'Richmond Road', from: 1680, to: 1900, pts: [[-74.0730, 40.6270], [-74.0900, 40.6000], [-74.1200, 40.5830], [-74.1460, 40.5710], [-74.2000, 40.5400], [-74.2450, 40.5100]] },
-  { name: 'Boston Post Road', from: 1673, to: 1900, pts: [[-73.9080, 40.8770], [-73.8900, 40.8700], [-73.8650, 40.8750], [-73.8300, 40.8890], [-73.8000, 40.9050]] },
-  { name: 'Westchester Path', from: 0, to: 1900, pts: [[-73.9080, 40.8770], [-73.8900, 40.8600], [-73.8650, 40.8450], [-73.8420, 40.8400]] },
+  { name: 'King’s Highway', from: 1700, to: 1900, pts: [[-73.9050, 40.6765], [-73.9120, 40.6600], [-73.9270, 40.6420], [-73.9327, 40.6291], [-73.9326, 40.6264], [-73.9352, 40.6241], [-73.9375, 40.6222], [-73.9410, 40.6204], [-73.9600, 40.6080], [-73.9800, 40.6040], [-73.9992, 40.6071], [-74.0027, 40.6096], [-74.0060, 40.6113], [-74.0083, 40.6126], [-74.0270, 40.6230]] },
+  { name: 'Bushwick Road', from: 1660, to: 1860, pts: [[-73.9640, 40.7120], [-73.9500, 40.7141], [-73.9422, 40.7147], [-73.9416, 40.7137], [-73.9400, 40.7112], [-73.9280, 40.7030], [-73.9130, 40.6930], [-73.9000, 40.6830], [-73.9050, 40.6765]] },
+  { name: 'Newtown Road', from: 1660, to: 1900, pts: [[-73.9422, 40.7150], [-73.9364, 40.7167], [-73.9150, 40.7230], [-73.8835, 40.7339], [-73.8775, 40.7366], [-73.8779, 40.7394], [-73.8736, 40.7425], [-73.8550, 40.7500], [-73.8400, 40.7600], [-73.8344, 40.7627], [-73.8317, 40.7628]] },
+  { name: 'Hell Gate Ferry Road', from: 1700, to: 1900, pts: [[-73.8787, 40.7401], [-73.9000, 40.7530], [-73.9220, 40.7700], [-73.9340, 40.7730]] },
+  { name: 'Richmond Road', from: 1680, to: 1900, pts: [[-74.0730, 40.6270], [-74.0900, 40.6000], [-74.1200, 40.5830], [-74.1383, 40.5728], [-74.1457, 40.5719], [-74.1479, 40.5709], [-74.1550, 40.5650], [-74.2000, 40.5400], [-74.2450, 40.5100]] },
+  { name: 'Boston Post Road', from: 1673, to: 1900, pts: [[-73.9080, 40.8770], [-73.8900, 40.8700], [-73.8650, 40.8750], [-73.8311, 40.8848], [-73.8280, 40.8868], [-73.8272, 40.8908], [-73.8262, 40.8925], [-73.8000, 40.9050]] },
+  { name: 'Westchester Path', from: 0, to: 1900, pts: [[-73.9080, 40.8770], [-73.8900, 40.8600], [-73.8650, 40.8450], [-73.8488, 40.8430], [-73.8430, 40.8412]] },
   { name: 'Hackensack Road', from: 1700, to: 1900, pts: [[-74.0330, 40.7160], [-74.0600, 40.7320], [-74.0480, 40.7600], [-74.0250, 40.7850], [-73.9950, 40.8200]] },
 ];
 /** Brooks as they ran before they were buried: middle line, and half their width in metres. */
@@ -56,14 +55,23 @@ export const BROOKS: { to: number; half: number; pts: Pt[] }[] = [
   { to: 1850, half: 7, pts: [[-73.9880, 40.7570], [-73.9930, 40.7590], [-73.9975, 40.7605], [-74.0025, 40.7625]] }, // the Great Kill
   { to: 1676, half: 8, pts: [[-74.0114, 40.7030], [-74.0117, 40.7043], [-74.0113, 40.7056]] }, // the canal up Broad Street
   { to: 1868, half: 16, pts: [[-73.9985, 40.6680], [-73.9955, 40.6720], [-73.9905, 40.6745], [-73.9880, 40.6790], [-73.9860, 40.6820]] }, // Gowanus Creek
+  { to: 1914, half: 16, pts: [[-73.9088, 40.8748], [-73.9052, 40.8764], [-73.9048, 40.8782], [-73.9062, 40.8788], [-73.9092, 40.8794], [-73.9128, 40.8785], [-73.9165, 40.8762]] }, // Spuyten Duyvil Creek, the long way round Marble Hill
 ];
 /** Ground that was something else. */
 export const PATCHES: Patch[] = [
+  { kind: 'grass', over: true, from: 0, to: 1895, pts: [[-73.9168, 40.8757], [-73.9160, 40.8738], [-73.9098, 40.8724], [-73.9090, 40.8740], [-73.9105, 40.8755]] }, // before the ship canal
+  { kind: 'residential', from: 1850, to: 1925, pts: [[-73.9450, 40.8395], [-73.9400, 40.8375], [-73.9376, 40.8405], [-73.9430, 40.8432]] }, // before the medical center, Washington Heights
   // working waterfronts and streets where there are lawns now
   { kind: 'industrial', from: 1850, to: 1990, pts: [[-74.0170, 40.7050], [-74.0125, 40.7190], [-74.0095, 40.7290], [-74.0075, 40.7420], [-74.0060, 40.7490], [-73.9960, 40.7630], [-73.9915, 40.7715], [-73.9965, 40.7740], [-74.0150, 40.7550], [-74.0200, 40.7350], [-74.0220, 40.7050]] },
   { kind: 'railyard', from: 1850, to: 2005, pts: [[-74.0060, 40.7528], [-73.9995, 40.7520], [-73.9985, 40.7565], [-74.0030, 40.7590], [-74.0078, 40.7540]] },
   { kind: 'industrial', from: 1850, to: 1936, pts: [[-73.9790, 40.7100], [-73.9760, 40.7190], [-73.9745, 40.7285], [-73.9760, 40.7360], [-73.9715, 40.7440], [-73.9670, 40.7520], [-73.9590, 40.7590], [-73.9560, 40.7580], [-73.9680, 40.7420], [-73.9700, 40.7280], [-73.9700, 40.7190], [-73.9720, 40.7095]] },
   { kind: 'residential', from: 1850, to: 1945, pts: [[-73.9825, 40.7312], [-73.9740, 40.7276], [-73.9735, 40.7350], [-73.9777, 40.7373]] }, // Stuyvesant Town
+  { kind: 'residential', from: 1850, to: 1936, pts: [[-73.9917, 40.7003], [-73.9914, 40.6950], [-73.9905, 40.6921], [-73.9893, 40.6923], [-73.9892, 40.6950], [-73.9808, 40.6950], [-73.9806, 40.7015], [-73.9900, 40.7016]] }, // streets where Brooklyn has its civic center and the bridges' parks
+  { kind: 'residential', from: 1850, to: 1933, pts: [[-73.9836, 40.7162], [-73.9832, 40.7149], [-73.9804, 40.7142], [-73.9800, 40.7155]] }, // the lower end of Sheriff Street
+  { kind: 'residential', from: 1850, to: 1960, pts: [[-74.0009, 40.7471], [-73.9980, 40.7459], [-73.9957, 40.7490], [-73.9987, 40.7503]] }, // Penn South
+  { kind: 'residential', from: 1850, to: 1958, pts: [[-73.9866, 40.7712], [-73.9841, 40.7701], [-73.9829, 40.7717], [-73.9855, 40.7728]] }, // Fordham's lawns
+  { kind: 'residential', from: 1850, to: 1957, pts: [[-74.0000, 40.7269], [-73.9974, 40.7299], [-73.9939, 40.7287], [-73.9970, 40.7257]] }, // Washington Square Village and University Village
+  { kind: 'residential', from: 1850, to: 1950, pts: [[-73.9889, 40.6950], [-73.9888, 40.6922], [-73.9862, 40.6912], [-73.9822, 40.6915], [-73.9822, 40.6950]] }, // MetroTech
   // the Jersey side before its slips, filled land and rail yards: open water, and salt marsh behind it
   { kind: 'water', from: 0, to: 1835, pts: [[-74.0195, 40.7660], [-74.0265, 40.7560], [-74.0280, 40.7500], [-74.0240, 40.7450], [-74.0245, 40.7400], [-74.0325, 40.7340], [-74.0385, 40.7280], [-74.0350, 40.7230], [-74.0355, 40.7145], [-74.0430, 40.7110], [-74.0600, 40.7060], [-74.0720, 40.6960], [-74.0790, 40.6840], [-74.0890, 40.6700], [-74.0830, 40.6520], [-74.0600, 40.6560], [-74.0300, 40.7000], [-74.0200, 40.7300], [-74.0120, 40.7600]] },
   // and Red Hook and Gowanus Bay
@@ -99,7 +107,7 @@ export const BRIDGES: [RegExp, number][] = [
   [/Kosciuszko/, 1939], [/Whitestone/, 1939], [/Marine Parkway|Hodges/, 1937], [/Cross Bay/, 1939], [/Bayonne/, 1931], [/Goethals/, 1928], [/Outerbridge/, 1928], [/Roosevelt Island Bridge|36th Avenue/, 1955], [/Union Street|Carroll Street|3rd Street|9th Street/, 1889], [/Pelham|Shore Road/, 1908], [/Grand Street|Metropolitan/, 1903],
 ];
 /** Highways that came later than 1955. */
-export const LATER = /Staten Island Expressway|West Shore|Korean War|Luther King|Prospect Expressway|Nassau Expressway|Bruckner Expressway|Sheridan|Clearview|Throgs Neck|Verrazz|New Jersey Turnpike|Trans-Manhattan|Newark Bay/;
+export const LATER = /Staten Island Expressway|West Shore|Korean War|Prospect Expressway|Nassau Expressway|Bruckner Expressway|Sheridan|Clearview|Throgs Neck|Verrazz|New Jersey Turnpike|Trans-Manhattan|Newark Bay/;
 /** Avenues with a train overhead, and between which latitudes. */
 export const ELS: { road: RegExp; from: number; to: number; south: number; north: number; west?: number; east?: number }[] = [
   { road: /^(3rd|Third) Avenue$/, from: 1878, to: 1956, south: 40.7290, north: 40.8060, west: -73.995 },
@@ -113,13 +121,6 @@ export const ELS: { road: RegExp; from: number; to: number; south: number; north
   { road: /^Myrtle Avenue$/, from: 1888, to: 1969, south: 40.68, north: 40.70, west: -73.99, east: -73.92 },
   { road: /^Fulton Street$/, from: 1888, to: 1940, south: 40.6740, north: 40.7000, west: -73.993, east: -73.90 },
 ];
-/** What a street was called; the first year of it. */
-export const NAMES: { from: number; to: number; of: Record<string, string> }[] = [
-  { from: 1640, to: 1665, of: { Broadway: 'Heere Straet', 'Broad Street': 'Heere Gracht', 'Pearl Street': 'Perel Straet', 'Stone Street': 'Brouwer Straet', 'Wall Street': 'De Cingel', 'Beaver Street': 'Bever Gracht', 'Bridge Street': 'Brugh Straet', 'William Street': 'Smee Straet', 'Marketfield Street': 'Marckvelt', 'Whitehall Street': 'Marckvelt', 'South William Street': 'Slyck Steegh', 'New Street': 'Nieuw Straet' } },
-  { from: 1700, to: 1783, of: { Broadway: 'Broad Way', 'Liberty Street': 'Crown Street', 'Pine Street': 'King Street', 'Cedar Street': 'Little Queen Street', 'Pearl Street': 'Queen Street', 'William Street': 'Smith Street', 'Hanover Street': 'Hanover Square', 'Centre Street': 'Magazine Street', 'Nassau Street': 'Nassau Street', 'Bowery': 'Bowery Lane', 'Duane Street': 'Barley Street', 'West Broadway': 'Chapel Street' } },
-  { from: 1850, to: 1945, of: { 'Avenue of the Americas': '6th Avenue', 'Park Avenue': '4th Avenue', 'Columbus Avenue': '9th Avenue', 'Amsterdam Avenue': '10th Avenue', 'Lafayette Street': 'Lafayette Place', 'Park Avenue South': '4th Avenue', 'Adam Clayton Powell Jr. Boulevard': '7th Avenue', 'Malcolm X Boulevard': 'Lenox Avenue', 'Frederick Douglass Boulevard': '8th Avenue' } },
-  { from: 1945, to: 1970, of: { 'Adam Clayton Powell Jr. Boulevard': '7th Avenue', 'Malcolm X Boulevard': 'Lenox Avenue', 'Frederick Douglass Boulevard': '8th Avenue', 'Park Avenue South': '4th Avenue' } },
-];
 /** Streets of today inside the old town that weren't there yet. */
 export const NOT_YET: { to: number; road: RegExp }[] = [
   { to: 1700, road: /^(Exchange Place|Hanover|Mill Lane|Water|Front|South|State|Battery|Trinity|Rector|Morris|Greenwich|Washington|West|Coenties|Old Slip|Gouverneur|Moore|Broadway Alley|Cuyler)/ },
@@ -127,4 +128,5 @@ export const NOT_YET: { to: number; road: RegExp }[] = [
   { to: 1900, road: /^(Kenmare|Delancey Street South|Trinity Place|Battery Place|Holland|Lincoln|Lenox|Vesey Place|North End|South End|River Terrace|Liberty Place|Murray Hill|Sutton|Asser|Beekman Place|United Nations|Riverside|Joe DiMaggio)/ },
 ];
 /** Lenape places: a clearing with planting fields around it. */
-export const VILLAGES: Pt[] = [[-73.9790, 40.7125], [-74.0070, 40.7375], [-74.0000, 40.7178], [-73.9455, 40.7955], [-73.9245, 40.8690], [-73.9895, 40.6935], [-73.9040, 40.6370], [-73.9440, 40.6280], [-73.8480, 40.8110], [-73.8870, 40.6630]];
+export const VILLAGES: Pt[] = [[-73.9790, 40.7125], [-74.0070, 40.7375], [-74.0000, 40.7178], [-73.9455, 40.7955], [-73.9245, 40.8690], [-73.9895, 40.6935], [-73.9040, 40.6370], [-73.9440, 40.6280], [-73.8480, 40.8110], [-73.8870, 40.6630],
+  [-73.9185, 40.8815], [-74.0300, 40.6085], [-73.7600, 40.6030], [-73.9025, 40.7325], [-73.7531, 40.7650], [-74.2505, 40.4998]];

@@ -307,12 +307,13 @@ export class Ui {
     let body = `<p>${esc(h.blurb)}</p>`;
     for (const f of h.facts) body += `<p class="fact">${esc(f)}</p>`;
     if (inside.length) body += `<ul class="near">${inside.map((q) => `<li data-node="${esc(q.n.data.id)}"><b>${esc(q.n.data.name)}</b><i>${esc(q.n.data.kind === 'landmark' ? 'Landmark' : q.n.data.venue ? tradeName(q.n.data.venue) : '')}</i></li>`).join('')}</ul>`;
-    this.show(`Neighborhood · ${h.borough}`, h.name, body, null, null);
+    if (h.links?.length) body += `<ul class="links">${h.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(l.title)}</b><span>${esc(l.source)}</span></a></li>`).join('')}</ul>`;
+    this.show(`${h.town ? 'Town' : 'Neighborhood'} · ${h.borough}`, h.name, body, null, null);
     this.dirty();
   }
   /** A past year's railway, or a station on it. */
   private showTrack(station: string | null, lines: { name: string; kind: string; note: string }[]) {
-    const year = this.r.era?.year ?? '', kind = { subway: 'Subway', el: 'Elevated railway', rail: 'Railroad', street: +year < 1900 ? 'Horsecar line' : +year < 1930 ? 'Streetcar line' : 'Trolley line' }[lines[0].kind];
+    const year = this.r.era?.year ?? '', kind = { subway: 'Subway', el: 'Elevated railway', rail: 'Railroad', street: +year < 1900 ? 'Horsecar line' : +year < 1930 ? 'Streetcar line' : 'Trolley line', road: 'Road' }[lines[0].kind];
     this.deselect();
     this.show(station ? `Station · ${year}` : `${kind} · ${year}`, station ?? lines[0].name, lines.map((l) => `<p class="status">${station ? `<b>${esc(l.name)}</b><br>` : ''}${esc(l.note)}</p>`).join(''), null, null);
     this.dirty();

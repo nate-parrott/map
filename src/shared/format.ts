@@ -79,7 +79,7 @@ export type RouteData = { id: string; name: string; color: string; mode: 'subway
 export type SegmentData = { a: string; b: string; t: number; routes: string[]; pts: number[] };
 export type StationData = { id: string; name: string; x: number; y: number; kind: StationKind; routes: string[]; stops: string[]; node: number };
 export type TransitData = { routes: RouteData[]; stations: StationData[]; segments: SegmentData[]; before: Record<string, string> };
-export type HoodData = { name: string; x: number; y: number; blurb: string; facts: string[]; borough: string };
+export type HoodData = { name: string; x: number; y: number; blurb: string; facts: string[]; borough: string; /** in an earlier year: a town of its own, and what its card rests on */ town?: true; links?: Link[] };
 /** Open water a small boat can wander in: centre, reach (world units), birth zoom. */
 export type Mooring = [x: number, y: number, reach: number, birth: number];
 export type Runway = { x0: number; y0: number; x1: number; y1: number; airport: string };
@@ -116,7 +116,7 @@ export type GhostSet = { vertexBytes: number; models: MapManifest['models']; gho
 export type Bygones = {
   models: MapManifest['models']; vertexBytes: number; /** the size of the .bin that goes with this, and a hash of it */ bytes: number; version: string;
   /** railways to draw, with places for their names: x, y, angle and metres of straight, for far off and close in */
-  tracks?: { name: string; kind: 'subway' | 'el' | 'rail' | 'street'; color: string; note: string; /** drawn this many widths to the left, where it runs under another */ aside?: number; under?: true; ways: number[][]; far: number[]; near: number[] }[];
+  tracks?: { name: string; kind: 'subway' | 'el' | 'rail' | 'street' | 'road'; color: string; note: string; /** drawn this many widths to the left, where it runs under another */ aside?: number; under?: true; ways: number[][]; far: number[]; near: number[] }[];
   /** `lines`: which of those tracks stop there */
   stations?: { name: string; x: number; y: number; lines: number[] }[];
   lines: { label: string; /** a sentence for its card */ note: string; model: string; tint: [number, number, number]; /** metres between them, metres a second, metres between stops, seconds at each */ gap: number; speed: number; stop: number; wait: number; /** on what; the street if not said */ on?: 'water' | 'rail' | /** keeps to the kerb, off the car tracks */ 'kerb'; /** the narrowest sort of street it takes, as it is drawn */ cls?: number; /** metres to a unit of its model */ unit?: number; /** the zoom the first are out at */ from?: number; /** runs both ways without turning round, and lies at each end */ dock?: boolean; /** what it draws behind it: model, and model units back */ behind?: [string, number][]; source: string; /** world x, y */ pts: number[] }[];

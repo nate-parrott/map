@@ -1,7 +1,7 @@
 // New York's ordinary buildings, by age and kind. `pipeline/stock.ts` decides which one stands where.
 // Parts pinned with a number keep their size however tall or wide the real building is; storeys (fire
 // escapes, balconies) hang at fractions of the height, and stock.ts gives those buildings as many rows of windows.
-import { archShape, type Clay, ngon, rect, type V2 } from '../../clay.ts';
+import { archShape, Clay, ngon, rect, type V2 } from '../../clay.ts';
 import { body, building, parapet, storefront, TINT, waterTower } from '../prototypes.ts';
 
 const CREAM = '#fff4df', IRON = '#3d3b40', STONE = '#e6d6b8', WOOD = '#6d3f31';
@@ -115,6 +115,7 @@ building('rowBrick', [6.5, 14, 8], (c, w, d, h) => {
   // Ridgewood and Bay Ridge: a bowed front in pale brick
   body(c, w, d, h, 0.2); parapet(c, w, d, h, '#efe0c2', 0.6);
   c.color(TINT, 0.95).anchor(0, -1, 's').at(w * 0.14, -d / 2 + 0.7, 0, () => c.prism(ngon(12, 2.1), 0, h + 0.2, { bevel: 0.2, win: [1.05, 3.3] }));
+  if (Clay.quality === 1) { c.color(STONE, 0.5).anchor(0, -1, 0.5).at(w * 0.14, -d / 2 + 0.7, 0, () => c.prism(ngon(12, 2.2), h * 0.5 - 0.3, 0.32, { bevel: 0 })); c.anchor(-1, -1, 0).at(-w * 0.32, -d / 2 - 0.35, 0, () => c.box(1.9, 0.9, 3.7, 0.3, { bevel: 0 })); }
   c.color('#a4543d').anchor(0, -1, 1).at(w * 0.14, -d / 2 + 0.7, 0, () => c.cyl(2.35, h - 0.5, 1.1, { top: 2.1, seg: 16, bevel: 0.2 }));
   c.color(STONE, 0.4).anchor(0, -1, 0).at(w * 0.14, -d / 2 + 0.7, 0, () => c.cyl(2.25, 0, 1, { seg: 16, bevel: 0.12 }));
   c.anchor(-1, -1, 0); stoop(c, -w * 0.32, -d / 2, 1.7, 1.2); door(c, -w * 0.32, -d / 2, 1.2, 1.3, 2.3, WOOD);
@@ -160,12 +161,18 @@ const AWNINGS = [['#c9443a', '#f2e6cf'], ['#2f7f6b', '#f3c25a'], ['#3a5f9a', '#f
   if (shop) storefront(c, w, d, shop[0], shop[1], { h: 2.9 });
   else { c.color(STONE, 0.4).anchor('s', -1, 0).at(0, -d / 2, 0, () => c.box(w + 0.15, 0.4, 0, 2.8, { bevel: 0.1 })); c.anchor(-1, -1, 0); stoop(c, -w * 0.28, -d / 2 - 0.1, 1.9, 0.9); door(c, -w * 0.28, -d / 2 - 0.15, 0.9, 1.4, 2.1, '#4b2f2a', true); }
   bulkhead(c, w * 0.12, d * 0.16, h, 2.3); chimney(c, -w * 0.3, d * 0.3, h - 0.3, 1.9);
+  if (Clay.quality === 1) {
+    // a belt over the second and fifth floors, the cornice raised in the middle, washing on the roof
+    c.color(STONE, 0.45); for (const i of [1, 4]) c.anchor('s', -1, i / 6).at(0, -d / 2, 0, () => c.box(w + 0.02, 0.36, (h * i) / 6 - 0.3, 0.34, { bevel: 0 }));
+    c.color(i === 1 ? '#5f7f70' : i === 2 ? '#b8896a' : '#8c4a3a').anchor(0, -1, 1).at(0, -d / 2 - 0.2, 0, () => c.slab([[-1.9, h + 0.25], [1.9, h + 0.25], [1.5, h + 0.95], [0, h + 1.35], [-1.5, h + 0.95]], 0.8, { bevel: 0 }));
+    if (i === 2) { c.color('#6b4a38').anchor(0, -0.4, 1); for (const s of [-1, 1]) c.at(s * 2.7, -d * 0.2, 0, () => c.box(0.16, 0.16, h - 0.1, 2.1, { bevel: 0 })); ['#f7f1e4', '#7fa3b8', '#d98a6a'].forEach((k, q) => c.color(k).at(-1.6 + q * 1.6, -d * 0.2, 0, () => c.box(1.2, 0.1, h + 0.75, 1.1, { bevel: 0 }))); }
+  }
 }));
 [null, AWNINGS[2]].forEach((shop) => building(shop ? 'walkupShop' : 'walkup', [22, 24, 19], (c, w, d, h) => {
   // new-law: wide enough for a light court, two lines of fire escapes
   const cw = w * 0.2, cd = d * 0.24, plan = court(w, d, cw, cd);
   c.color(TINT, 1).anchor('f', 'f', 's').prism(plan, 0, h, { bevel: 0.25, win: [2.6, h / 6] });
-  c.color('#d9c4a0', 0.4).anchor('f', 'f', 1).prism(court(w + 0.8, d + 0.4, cw - 0.8, cd), h - 1.1, 1.3, { bevel: 0.25 });
+  c.color('#d9c4a0', 0.4).anchor('f', 'f', 1).prism(court(w + 0.8, d + 0.4, cw - 0.8, cd), h - 1.5, 1.2, { bevel: 0.25 });
   for (const s of [-1, 1]) fireEscape(c, s * w * 0.3, d, h, 6, s * 0.6);
   if (shop) { c.color(shop[0]).anchor('f', -1, 0); for (const s of [-1, 1]) { c.color('#4a3f3c').at(s * w * 0.3, -d / 2 - 0.1, 0, () => c.box(w * 0.36, 0.5, 0, 4, { bevel: 0.08 })); c.glow(true).color('#ffe2a6').at(s * w * 0.3, -d / 2 - 0.38, 0, () => c.box(w * 0.32, 0.2, 0.6, 1.9, { bevel: 0.05 })); c.glow(false); c.color(s > 0 ? shop[0] : '#c9443a').at(s * w * 0.3, -d / 2 - 1.2, 0, () => c.with(() => { c.at(0, 0, 2.8).rotX(22); c.box(w * 0.36, 2, 0, 0.4, { bevel: 0.14 }); })); } }
   c.color(STONE).anchor(0, 'f', 0).at(0, -d / 2 + cd - 0.3, 0, () => c.box(3, 0.8, 0, 3.6, { bevel: 0.15 })); c.anchor(0, 'f', 0); door(c, 0, -d / 2 + cd - 0.75, 0, 1.6, 2.6, '#4b2f2a', true);
@@ -178,7 +185,7 @@ const AWNINGS = [['#c9443a', '#f2e6cf'], ['#2f7f6b', '#f3c25a'], ['#3a5f9a', '#f
   const cw = w * 0.3, cd = d * 0.45, plan = court(w, d, cw, cd);
   c.color(TINT, 1).anchor('f', 'f', 's').prism(plan, 0, h, { bevel: 0.3, win: [2.9, h / 6] });
   c.color(STONE, 0.45).anchor('f', 'f', 0).prism(court(w + 0.5, d + 0.5, cw - 0.5, cd - 0.25), 0, 3.4, { bevel: 0.2 });
-  c.color(STONE, 0.35).anchor('f', 'f', 1).prism(court(w + 1, d + 1, cw - 1, cd - 0.5), h - 1, 1.3, { bevel: 0.3 });
+  c.color(STONE, 0.35).anchor('f', 'f', 1).prism(court(w + 1, d + 1, cw - 1, cd - 0.5), h - 1.5, 1.2, { bevel: 0.3 });
   c.color(STONE, 0.35).anchor('f', 'f', 5 / 6).prism(court(w + 0.4, d + 0.4, cw - 0.4, cd - 0.2), (h * 5) / 6 - 0.2, 0.4, { bevel: 0.1 });
   if (shop) for (const s of [-1, 1]) { c.anchor('f', -1, 0).at(s * w * 0.325, -d / 2 - 0.3, 0, () => { c.glow(true).color('#ffe2a6').box(w * 0.3, 0.3, 0.6, 1.9, { bevel: 0.05 }); c.glow(false); c.color(s > 0 ? '#2f7f6b' : '#c9443a').at(0, -0.7, 2.7, () => { c.rotX(22); c.box(w * 0.31, 2, 0, 0.4, { bevel: 0.14 }); }); }); }
   // the court: a gate, a path, two trees and a lit door
@@ -220,7 +227,7 @@ building('projects', [34, 34, 42], (c, w, d, h) => {
   // public housing: a brick cross standing on a lawn
   const a = w * 0.17, b = w / 2, x: V2[] = [[-a, -b], [a, -b], [a, -a], [b, -a], [b, a], [a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a]];
   void d; c.color(TINT, 1).anchor('f', 'f', 's').prism(x, 0, h, { bevel: 0.2, win: [2.9, h / 13] });
-  c.color(STONE, 0.6).anchor('f', 'f', 1).prism(x.map(([p, q]) => [p * 1.015, q * 1.015] as V2), h - 0.6, 1, { bevel: 0.15 });
+  c.color(STONE, 0.6).anchor('f', 'f', 1).prism(x.map(([p, q]) => [p * 1.015, q * 1.015] as V2), h - 1.25, 1, { bevel: 0.15 });
   c.color(TINT, 0.9).anchor(0, 0, 1).box(6.5, 6.5, h, 4.4, { bevel: 0.3 }); c.color('#8f8478').box(3, 3, h + 4.2, 1.6, { bevel: 0.2 });
   c.color('#4d6f8a').anchor(0, -1, 0).at(0, -b - 0.6, 0, () => c.box(4.6, 1.6, 2.7, 0.4, { bevel: 0.12 })); door(c, 0, -b, 0, 2.4, 2.6, '#3f4a55');
 });

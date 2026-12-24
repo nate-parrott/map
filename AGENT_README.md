@@ -105,6 +105,8 @@ adsb.lol and set it with `wrangler secret put ADSBLOL_KEY -c relay/wrangler.json
 Everything needed is in git except `lots.csv`, `historical.json` and the OSM tiles above. Of what the years show:
 
 **Taken from data**
+- *Streets closed since* (under housing estates, civic centers and highways): `pipeline/era/oldstreets.ts`, 1865 and later. Lines and dates from OpenHistoricalMap (CC0, Dec 23); in
+  Manhattan's numbered grid, today's street carried straight on through the block that closed it, and closing years by hand
 - *Shores, ponds, islands and railways*: `pipeline/era/fetch.ts` asks OpenHistoricalMap for `natural=water|coastline` and
   `place=island` that have an `end_date`, and for railways not in tunnels, inside 40.49,-74.27 to 40.93,-73.68. Ways are joined
   into rings, inner rings dropped, and each piece keeps its first and last year. `dated(year)` picks what existed.
@@ -142,9 +144,9 @@ What the published bake came to, to compare with:
 | `nyc` | 7,212 | 409 MB |
 | `sf` | 1,716 | 75 MB |
 | `nyc-1609` | 528 | 53 MB |
-| `nyc-1660` | 528 | 51 MB |
-| `nyc-1776` | 612 | 42 MB |
-| `nyc-1865` | 892 | 50 MB |
+| `nyc-1660` | 712 | 46 MB |
+| `nyc-1776` | 928 | 44 MB |
+| `nyc-1865` | 1252 | 53 MB |
 | `nyc-1911` | 1,288 | 88 MB |
 | `nyc-1955` | 1,456 | 103 MB |
 

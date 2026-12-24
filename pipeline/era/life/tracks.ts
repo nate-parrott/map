@@ -49,6 +49,21 @@ export const CARS: Record<string, { years: string; now: string }> = {
   '1911 Coney Island Avenue trolley': { years: 'Running since 1862, first with horses. Ran until November 30, 1955.', now: 'Today: the B68 bus.' },
   'Belt Line horsecar, west side': { years: 'Running by 1865.', now: '' }, 'Belt Line horsecar, east side': { years: 'Running by 1865.', now: '' }, '42nd Street and Grand Street Ferry horsecar': { years: 'Running by 1864.', now: '' },
 };
+/** The roads that led out of town, and where they went: `road` as in ../places.ts. Wikipedia: Boston Post Road, Broadway (Manhattan), Harlem, Kings Highway, Flatbush Avenue, Jamaica Avenue, Battle of Long Island. */
+export const HIGHWAYS: Record<number, { name: string; road: string[]; note: string }[]> = {
+  1660: [
+    { name: 'The way to Haarlem', road: ['Heere Wegh', 'Road to Haarlem'], note: 'An old Lenape path, the Wickquasgeck trail, widened by the Dutch. Today: parts of Broadway and the Bowery.' },
+    { name: 'The way to the ferry', road: ['Ferry Road'], note: 'An old Lenape path, down to the ferry for Manhattan. Today: Fulton Street and Jamaica Avenue, more or less.' },
+    { name: 'The way to Midwout', road: ['Flatbush Road'], note: 'To the village of Midwout, also called Flatbush. Today: near Flatbush Avenue.' },
+  ],
+  1776: [
+    { name: 'The post road to Boston', road: ['Bowery Lane', 'Boston Post Road'], note: 'A rider first set out along it with the mail in January 1673. Today: parts of the Bowery, Fourth Avenue and Broadway.' },
+    { name: 'The road to Bloomingdale', road: ['Bloomingdale Road'], note: 'Laid out from 1703. Today: Broadway on the West Side, more or less.' },
+    { name: 'The road to Jamaica', road: ['Jamaica Road'], note: 'The British marched round Washington’s army by the pass on this road in August 1776. Today: Fulton Street and Jamaica Avenue, more or less.' },
+    { name: 'The road to Flatbush', road: ['Flatbush Road'], note: 'Americans felled a great oak across it to hold the pass in what is now Prospect Park, in August 1776. Today: near Flatbush Avenue.' },
+    { name: 'The King’s Highway', road: ['King’s Highway'], note: 'Cornwallis marched his troops along it on the night of August 26, 1776. Today: Kings Highway, in parts.' },
+  ],
+};
 export const TRACKS: Record<number, Track[]> = {
   1865: [
     { name: 'Hudson River Railroad', kind: 'rail', color: RAIL, years: 'Opened from 1849 to 1851, up the river to Albany.', now: 'Today: Amtrak, joined by Metro-North north of Spuyten Duyvil.', train: steam('#7f9460', 3), ways: [{ via: at('40.7600,-74.0000 40.8200,-73.9600 40.8742,-73.9205 40.9100,-73.9130'), rails: /Hudson/, as: 1911 }] },

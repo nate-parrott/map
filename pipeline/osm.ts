@@ -4,6 +4,7 @@ import { VectorTile, type VectorTileFeature } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 import { fillKind, lineClass } from '../src/shared/style.ts';
 import { type TileId, tileKey } from '../src/shared/region.ts';
+import { EARTH_CIRCUMFERENCE } from '../src/shared/geo.ts';
 import { historic } from './era/index.ts';
 
 export type Pt = [number, number];
@@ -86,15 +87,54 @@ function parse(id: TileId, buf: Uint8Array, buildings: boolean): SourceTile {
     const name = str(f.properties['name:en']) || str(f.properties.name);
     if (f.type === 1 && name) out.places.push({ kind, name, p: geom(f, e)[0][0], minZoom: Number(f.properties.min_zoom ?? id.z), rank: Number(f.properties.population_rank ?? 0) });
   });
-  if (buildings) each('buildings', (f, e, kind) => {
-    if (f.type !== 3 || kind !== 'building') return;
-    const height = Number(f.properties.height ?? 0);
-    for (const ring of geom(f, e)) if (signedArea(ring) > 0) out.buildings.push({ ring, height });
-  });
+  if (buildings) {
+    const m2 = (EARTH_CIRCUMFERENCE / 2 ** id.z / Math.cosh(Math.PI * (1 - (2 * (id.y + 0.5)) / 2 ** id.z))) ** 2, parts: BuildingPoly[] = [];
+    each('buildings', (f, e, kind) => {
+      if (f.type !== 3 || (kind !== 'building' && kind !== 'building_part')) return;
+      const to = kind === 'building' ? out.buildings : parts, height = Number(f.properties.height ?? 0);
+      if (Number(f.properties.layer ?? 0) < 0) return; // underground
+      for (const ring of geom(f, e)) if (signedArea(ring) > 0) to.push({ ring, height });
+    });
+    out.buildings = whole(out.buildings, parts, m2);
+  }
   out.fills.sort((a, b) => a.order - b.order);
   return out;
 }
 
+/**
+ * Many a tower is drawn only as a stack of parts: its outline has no height, or there is none. An outline takes its height
+ * from the parts that stand on it, and parts without an outline are the building themselves, the widest of them its ground floor.
+ */
+function whole(outlines: BuildingPoly[], parts: BuildingPoly[], m2: number): BuildingPoly[] {
+  type Stack = BuildingPoly & { area: number; on: { area: number; height: number }[] };
+  const stack = (b: BuildingPoly): Stack => ({ ...b, area: signedArea(b.ring) * m2, on: [] });
+  const middle = (r: Pt[]): Pt => { let a = 0, x = 0, y = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const c = r[j][0] * r[i][1] - r[i][0] * r[j][1]; a += c; x += (r[j][0] + r[i][0]) * c; y += (r[j][1] + r[i][1]) * c; } return [x / (3 * a), y / (3 * a)]; };
+  const kept = outlines.map(stack), up = parts.filter((p) => p.height > 0).map(stack).sort((a, b) => b.area - a.area);
+  const on = (p: Stack, of: Stack[]) => { const c = middle(p.ring); let best: Stack | null = null; for (const b of of) if (b.area * 1.05 >= p.area && inside(c, b.ring) && (!best || b.area < best.area)) best = b; return best; };
+  // share of a part that lies on outlines
+  const covered = (r: Pt[]) => {
+    const xs = r.map((p) => p[0]), ys = r.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+    const by = kept.filter((b) => b.ring.some((p) => p[0] > x0) && b.ring.some((p) => p[0] < x0 + w) && b.ring.some((p) => p[1] > y0) && b.ring.some((p) => p[1] < y0 + h));
+    let all = 0, hit = 0;
+    for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const c: Pt = [x0 + ((i + 0.5) / 8) * w, y0 + ((j + 0.5) / 8) * h]; if (inside(c, r)) { all++; if (by.some((b) => inside(c, b.ring))) hit++; } }
+    return all ? hit / all : 0;
+  };
+  const own: Stack[] = [];
+  for (const p of up) {
+    const under = on(p, kept) ?? on(p, own);
+    if (under) under.on.push(p); else if (covered(p.ring) < 0.4) { own.push(p); p.on.push({ area: p.area, height: p.height }); p.height = 0; }
+  }
+  for (const b of [...kept, ...own]) if (!b.height && b.on.length) {
+    b.on.sort((a, c) => c.height - a.height);
+    // a deck under taller buildings of their own stays without, and the bake leaves it out
+    if (kept.filter((q) => q !== b && q.height > b.on[0].height && inside(middle(q.ring), b.ring)).length > 1) continue;
+    // the highest floor that still has a fair share of the plan, so no spire or water tank
+    let sum = 0;
+    for (const p of b.on) if ((sum += p.area) > b.area * 0.15) { b.height = p.height; break; }
+  }
+  return [...kept, ...own].map(({ ring, height }) => ({ ring, height }));
+}
+export function inside(p: Pt, r: Pt[]) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < ((r[j][0] - r[i][0]) * (p[1] - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; }
 export function signedArea(r: Pt[]) {
   let a = 0;
   for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1];

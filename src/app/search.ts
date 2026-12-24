@@ -34,7 +34,7 @@ export class Search {
         const st = d.station === undefined ? null : this.net.stations[d.station], sub = d.kind === 'station' ? `${st!.kind === 'ferry' ? 'Ferry landing' : 'Station'} · ${st!.routes.map((r) => this.net.routes.get(r)?.name ?? r).join(' ')}` : d.kind === 'landmark' ? 'Landmark' : d.venue ? tradeName(d.venue) : '';
         this.index.push({ hit: { key: d.id, name: d.name, sub, x: d.x, y: d.y, score: 0, node: n }, name: fold(d.name), what: fold([d.venue ?? '', ...(c?.tags ?? []), c?.hood ?? '', d.kind === 'landmark' ? 'landmark' : ''].join(' ')), boost: d.kind === 'station' ? 0.6 : 1.3 });
       }
-      for (const h of this.hoods) this.index.push({ hit: { key: `h-${h.name}`, name: h.name, sub: `Neighborhood · ${h.borough}`, x: h.x, y: h.y, score: 0, hood: h }, name: fold(h.name), what: '', boost: 1.6 });
+      for (const h of this.hoods) this.index.push({ hit: { key: `h-${h.name}`, name: h.name, sub: `${h.town ? 'Town' : 'Neighborhood'} · ${h.borough}`, x: h.x, y: h.y, score: 0, hood: h }, name: fold(h.name), what: '', boost: 1.6 });
       poi.items.forEach(([name, k, dt, x, y], i) => {
         const kind = poi.kinds[k], detail = poi.details[dt], pin = pinFor(kind, detail, name);
         this.index.push({ hit: { key: poi.ids[i], name, sub: detail ? pretty(detail) : pin === 'shop' || pin === 'garden' ? pretty(kind) : tradeName(pin), x, y, score: 0, poi: { kind, detail, pin, website: poi.sites[i] ?? '', address: poi.addresses[i] ?? '' } }, name: fold(name), what: fold(`${kind} ${detail} ${pin} ${tradeName(pin)}`), boost: 0 });

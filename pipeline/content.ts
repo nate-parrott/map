@@ -13,7 +13,7 @@ import type { Landmark } from './models/landmark.ts';
 type Poi = { name: string; kind: string; detail: string; x: number; y: number };
 type RawVenue = { name: string; kind: string; neighborhood: string; address: string; /** lon/lat, where the geocoder can't help */ at?: [number, number]; rank: number; blurb: string; tags: string[]; links: Link[]; /** stands in the open: a pin on the ground, not a building */ open?: boolean; work?: Work };
 export type Venue = { id: string; name: string; kind: VenueKind; x: number; y: number; rank: number; open: boolean };
-type RawHood = { name: string; borough: string; rank: 1 | 2 | 3; lon: number; lat: number; blurb: string; facts: string[] };
+type RawHood = { name: string; borough: string; rank: 1 | 2 | 3; lon: number; lat: number; blurb: string; facts: string[]; town?: true; links?: Link[] };
 
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/^the /, '').replace(/[^a-z0-9]+/g, '');
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
