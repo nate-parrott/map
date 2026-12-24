@@ -78,7 +78,7 @@ const ALL: Village[] = [
       { road: true, every: 80, from: 1700, name: 'Road to Newtown', pts: [[-73.9422, 40.7150], [-73.9399, 40.7158], [-73.9364, 40.7167]] },
     ],
     raised: [{ what: 'octagon', at: [-73.9413, 40.7164], front: 250, from: 1711, to: 1840 }, { what: 'church', at: [-73.9413, 40.7164], front: 250, from: 1840 }],
-    ground: [{ kind: 'cemetery', from: 1711, pts: [[-73.9408, 40.7167], [-73.9400, 40.7166], [-73.9402, 40.7161], [-73.9409, 40.7161]] }],
+    ground: [{ kind: 'cemetery', from: 1711, pts: [[-73.9416, 40.7168], [-73.9405, 40.7168], [-73.9406, 40.7160], [-73.9417, 40.7160]] }],
   },
   // ---- Queens
   {
@@ -218,7 +218,7 @@ const ALL: Village[] = [
       { every: 48, name: 'Church Lane', pts: [[-73.9312, 40.8018], [-73.9335, 40.8016], [-73.9353, 40.8003], [-73.9383, 40.8003]] },
       { every: 60, name: 'Harlem Road', pts: [[-73.9383, 40.8003], [-73.9408, 40.7990], [-73.9440, 40.7980]] },
     ],
-    raised: [{ what: 'dutchChurch', at: [-73.9330, 40.8021], front: 190, from: 1686, to: 1788 }],
+    raised: [{ what: 'dutchChurch', at: [-73.9318, 40.8013], front: 10, from: 1686, to: 1788 }],
   },
   {
     id: 'greenwich', from: 1713, to: 1822, deep: 70, close: [1776],

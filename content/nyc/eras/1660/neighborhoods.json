@@ -45,7 +45,7 @@
   "rank": 3,
   "lon": -73.9865,
   "lat": 40.6905,
-  "blurb": "A farm village on the road from Flatbush to the ferry. It got its own magistrates in 1646. In 1660 its church had 31 families and met in a barn.",
+  "blurb": "A farm village on the road from Flatbush to the ferry. It got its own magistrates in 1646. In 1660 it had 31 households, 134 people. Its new church had 24 members and met in a barn.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -57,14 +57,14 @@
     "url": "https://archive.org/details/cu31924088998046"
    },
    {
+    "title": "O’Callaghan, Documentary History of New York, vol. 3",
+    "source": "Documentary History of New York",
+    "url": "https://archive.org/details/documentaryhist03ocal"
+   },
+   {
     "title": "Danckaerts, Journal (1679-80)",
     "source": "Danckaerts",
     "url": "https://archive.org/details/journalofjasper00danc"
-   },
-   {
-    "title": "New York census by county, 1698-1771 (from O’Callaghan)",
-    "source": "New York census by county",
-    "url": "https://alansinger.net/wp-content/uploads/2020/01/1698-1771.new-york-co.-census.pdf"
    }
   ]
  },
@@ -74,7 +74,7 @@
   "rank": 2,
   "lon": -73.9592,
   "lat": 40.65,
-  "blurb": "The market town and court seat of the Dutch farm villages. Stuyvesant had it fenced with a palisade in 1656. Its wooden church was built in the shape of a cross.",
+  "blurb": "The market town and court seat of the Dutch farm villages. Stuyvesant ordered a palisade around it in 1656, and a church in the shape of a cross.",
   "facts": [
    "The village had three parts: Steenraap in the north, Dorp in the middle, Rustenburgh in the south.",
    "Slavery ended in New York State in 1827."
@@ -114,14 +114,14 @@
     "url": "https://en.wikipedia.org/wiki/Flatlands,_Brooklyn"
    },
    {
+    "title": "Wikipedia, Flatbush",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flatbush"
+   },
+   {
     "title": "Stiles, History of Kings County, vol. 1 (1884)",
     "source": "Stiles",
     "url": "https://archive.org/details/cu31924088998046"
-   },
-   {
-    "title": "Wikipedia, Flatlands Dutch Reformed Church",
-    "source": "Wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Flatlands_Dutch_Reformed_Church"
    }
   ]
  },
@@ -185,8 +185,8 @@
   "name": "Boswijck",
   "borough": "Brooklyn",
   "rank": 3,
-  "lon": -73.9405,
-  "lat": 40.7143,
+  "lon": -73.9418,
+  "lat": 40.716,
   "blurb": "Brand new. In February 1660 a place was picked for fourteen Frenchmen and an interpreter, and 22 house lots were laid out. Stuyvesant named it Boswijck, town of woods, in March 1661.",
   "facts": [
    "The place is approximate: about here."
@@ -238,8 +238,8 @@
   "name": "Middelburg",
   "borough": "Queens",
   "rank": 2,
-  "lon": -73.8779,
-  "lat": 40.7388,
+  "lon": -73.8775,
+  "lat": 40.7393,
   "blurb": "An English village under Dutch rule, settled in 1652. The town had built a house here for its minister.",
   "facts": [
    "The place is approximate: about here."
@@ -250,6 +250,11 @@
     "title": "Riker, Annals of Newtown (1852)",
     "source": "Riker",
     "url": "https://archive.org/details/annalsofnewtowni00rike"
+   },
+   {
+    "title": "Wikipedia, Long Island City",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Long_Island_City"
    },
    {
     "title": "Wikipedia, Elmhurst, Queens",
@@ -291,9 +296,9 @@
   "name": "Oostdorp",
   "borough": "Bronx",
   "rank": 3,
-  "lon": -73.84324,
-  "lat": 40.84124,
-  "blurb": "An English village on land the Dutch claimed. The settlers called it Westchester; the Dutch called it Oostdorp, east village. In 1656 Stuyvesant ordered them out.",
+  "lon": -73.8438,
+  "lat": 40.8385,
+  "blurb": "An English village on land the Dutch claimed. The settlers called it Westchester; the Dutch called it Oostdorp, east village. In 1656 Stuyvesant ordered them out. They accepted Dutch rule instead, and stayed.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -320,9 +325,9 @@
   "name": "Nieuw Haarlem",
   "borough": "Manhattan",
   "rank": 2,
-  "lon": -73.9365,
-  "lat": 40.8008,
-  "blurb": "A new farm village at the far end of Manhattan, ordered by Stuyvesant in 1658. It had no church yet. Enslaved Africans did much of the heavy farm work.",
+  "lon": -73.933,
+  "lat": 40.802,
+  "blurb": "A new farm village at the far end of Manhattan, ordered by Stuyvesant in 1658. It had no church yet. In its early years, enslaved Africans did most of the heavy farm work.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -351,7 +356,7 @@
   "rank": 3,
   "lon": -73.9871,
   "lat": 40.7304,
-  "blurb": "Peter Stuyvesant’s farm, or bouwerij, bought in 1651. By 1660 he had built a family chapel here. A small settlement grew up around it.",
+  "blurb": "Peter Stuyvesant’s farm, or bouwerij, bought in 1651, with a family chapel. In 1660 its minister wrote that more than forty Black people lived here, in their own quarter, besides the household. His letter does not say whether they were enslaved or free.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -361,6 +366,11 @@
     "title": "Wikipedia, St. Mark’s Church in-the-Bowery",
     "source": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/St._Mark's_Church_in-the-Bowery"
+   },
+   {
+    "title": "O’Callaghan, Documentary History of New York, vol. 3",
+    "source": "Documentary History of New York",
+    "url": "https://archive.org/details/documentaryhist03ocal"
    },
    {
     "title": "Ephemeral New York, Bowery Village",

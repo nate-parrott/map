@@ -101,14 +101,14 @@
     "url": "https://en.wikipedia.org/wiki/Flatlands,_Brooklyn"
    },
    {
+    "title": "Wikipedia, Flatbush",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flatbush"
+   },
+   {
     "title": "Stiles, History of Kings County, vol. 1 (1884)",
     "source": "Stiles",
     "url": "https://archive.org/details/cu31924088998046"
-   },
-   {
-    "title": "Wikipedia, Flatlands Dutch Reformed Church",
-    "source": "Wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Flatlands_Dutch_Reformed_Church"
    }
   ]
  },
@@ -147,7 +147,7 @@
   "rank": 3,
   "lon": -73.9743,
   "lat": 40.5955,
-  "blurb": "A farm town that also owned Coney Island. It joined Brooklyn in 1894. The village square is still there in the streets.",
+  "blurb": "A farm town that also took in Coney Island. It joined Brooklyn in 1894. The village square is still there in the streets.",
   "facts": [],
   "town": true,
   "links": [
@@ -172,8 +172,8 @@
   "name": "Bushwick",
   "borough": "Brooklyn",
   "rank": 3,
-  "lon": -73.9405,
-  "lat": 40.7143,
+  "lon": -73.9418,
+  "lat": 40.716,
   "blurb": "The old green, already inside the city of Brooklyn since 1855. The haystack church had been taken down in 1840.",
   "facts": [
    "The place is approximate: about here."
@@ -198,7 +198,7 @@
   "rank": 2,
   "lon": -73.83,
   "lat": 40.763,
-  "blurb": "A town of 3,488 people by the 1860 gazetteer, with trains to the city. Many had business in New York. It joined the city in 1898.",
+  "blurb": "A village of 3,488 people by the 1860 gazetteer. Trains ran to Hunters Point, where a steam ferry crossed to New York. Many people here had business in the city. It joined the city in 1898.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -225,9 +225,9 @@
   "name": "Newtown",
   "borough": "Queens",
   "rank": 2,
-  "lon": -73.8779,
-  "lat": 40.7388,
-  "blurb": "The seat of a big farm town that was losing its shore to new villages like Astoria. In the late 1890s it was renamed Elmhurst.",
+  "lon": -73.8775,
+  "lat": 40.7393,
+  "blurb": "The main village of a big farm town. Astoria, Ravenswood and Hunters Point belonged to it until 1870, when they became Long Island City. In the late 1890s it was renamed Elmhurst.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -237,6 +237,11 @@
     "title": "Riker, Annals of Newtown (1852)",
     "source": "Riker",
     "url": "https://archive.org/details/annalsofnewtowni00rike"
+   },
+   {
+    "title": "Wikipedia, Long Island City",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Long_Island_City"
    },
    {
     "title": "Wikipedia, Elmhurst, Queens",
@@ -251,7 +256,7 @@
   "rank": 2,
   "lon": -73.7985,
   "lat": 40.7037,
-  "blurb": "A busy country town with six churches, two newspapers and 2,817 people by the 1860 gazetteer. It had been a village by law since 1814.",
+  "blurb": "A country village with six churches, two newspapers and 2,817 people by the 1860 gazetteer. It had been a village by law since 1814.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -308,9 +313,9 @@
   "name": "Ravenswood",
   "borough": "Queens",
   "rank": 3,
-  "lon": -73.9425,
-  "lat": 40.7615,
-  "blurb": "A small village on the East River, mostly large, costly houses. The city’s poorhouse farms were here before they moved to the islands in the river.",
+  "lon": -73.942,
+  "lat": 40.763,
+  "blurb": "A small village on the East River, mostly costly houses. The city’s poorhouse farms were here before they moved to the islands in the river.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -334,7 +339,7 @@
   "rank": 3,
   "lon": -73.956,
   "lat": 40.743,
-  "blurb": "A new village of streets marked out on farmland at the mouth of Newtown Creek. It was filling with factories. A steam ferry to New York met the Flushing trains here.",
+  "blurb": "A new village of marked-out streets at the mouth of Newtown Creek, still thinly settled in 1860 but growing fast. It had several factories. A steam ferry to New York met the Flushing trains here.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -356,8 +361,8 @@
   "name": "Westchester",
   "borough": "Bronx",
   "rank": 3,
-  "lon": -73.84324,
-  "lat": 40.84124,
+  "lon": -73.8438,
+  "lat": 40.8385,
   "blurb": "A scattered village of about 1,000 people at the head of Westchester Creek. The town joined New York City in 1895.",
   "facts": [
    "The place is approximate: about here."
@@ -399,6 +404,11 @@
     "url": "https://en.wikipedia.org/wiki/Eastchester,_New_York"
    },
    {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
+   },
+   {
     "title": "National Park Service, Saint Paul’s Church",
     "source": "National Park Service",
     "url": "https://www.nps.gov/sapa/learn/historyculture/index.htm"
@@ -433,8 +443,8 @@
   "name": "Fordham",
   "borough": "Bronx",
   "rank": 3,
-  "lon": -73.898,
-  "lat": 40.859,
+  "lon": -73.8915,
+  "lat": 40.8612,
   "blurb": "A village that grew around its railroad station. The Catholic college beside it, opened in 1841, is now Fordham University. Edgar Allan Poe spent his last years in a cottage here. It joined New York City in 1874.",
   "facts": [
    "An earlier Fordham was begun in 1666 near today’s 225th Street and the Harlem River.",
@@ -495,7 +505,7 @@
   "rank": 3,
   "lon": -73.926,
   "lat": 40.81,
-  "blurb": "An iron town across the river from Harlem. Jordan L. Mott bought the land for his iron works in 1849, and the village took his name. It joined New York City in 1874.",
+  "blurb": "A village across the river from Harlem. Jordan L. Mott bought land for his iron works here in 1849. It joined New York City in 1874.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -549,9 +559,9 @@
   "name": "Tompkinsville",
   "borough": "Staten Island",
   "rank": 3,
-  "lon": -74.0762,
-  "lat": 40.6368,
-  "blurb": "A ferry village begun in 1815 by Daniel Tompkins, later Vice President. Ships stopped at the state quarantine hospital next door until neighbors burned it down in 1858.",
+  "lon": -74.0764,
+  "lat": 40.6372,
+  "blurb": "A ferry village begun in 1815 by Daniel Tompkins, later Vice President. The state’s quarantine hospital stood next door until angry neighbors burned it down in 1858.",
   "facts": [
    "Before the village, ships filled their water casks here. It was called the Watering Place.",
    "The place is approximate: about here."
@@ -571,7 +581,7 @@
   "rank": 3,
   "lon": -74.078,
   "lat": 40.627,
-  "blurb": "A harbor village with its own ferry, four churches and German breweries. Its streets were laid out in 1832 on land bought from the Vanderbilts. In July 1863 a mob wrecked the homes of Black families on McKeon Street.",
+  "blurb": "A harbor village with its own ferry, four churches and German breweries. Its streets were laid out in 1832 on land bought from the Vanderbilts. In July 1863 a mob wrecked the homes of Black families on McKeon Street. Most had fled to the woods the night before.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -622,8 +632,8 @@
   "name": "Harlem",
   "borough": "Manhattan",
   "rank": 2,
-  "lon": -73.9365,
-  "lat": 40.8008,
+  "lon": -73.9318,
+  "lat": 40.8014,
   "blurb": "No longer just farms: factories made rubber, candles, beer and carriages, and trains ran to the city. Third Avenue was the main street.",
   "facts": [
    "The place is approximate: about here."
@@ -745,7 +755,7 @@
   "rank": 3,
   "lon": -73.9689,
   "lat": 40.784,
-  "blurb": "Until 1857 a village stood here, founded in 1825 by free Black New Yorkers. It had about 225 people, three churches and two schools. The city took the land and tore it down to make Central Park.",
+  "blurb": "A village stood here until 1857, founded in 1825 by free Black Americans. At its height it had about 225 people, three churches and two schools. In 1857 the city took the land for Central Park, forced everyone out and tore down their houses.",
   "facts": [
    "By 1855 a third of the people were Irish.",
    "More than half of its Black residents owned property in 1850.",

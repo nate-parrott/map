@@ -43,7 +43,7 @@
   "rank": 3,
   "lon": -73.9865,
   "lat": 40.6905,
-  "blurb": "The old farm village, set inland from the ferry landing. Farms here were worked partly by enslaved people. The 1755 count found 67 in Brooklyn.",
+  "blurb": "The old farm village, set inland from the ferry landing. Farms here were worked partly by enslaved people. A 1755 count listed about 130 enslaved people here, leaving out children under 14.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -55,14 +55,14 @@
     "url": "https://archive.org/details/cu31924088998046"
    },
    {
+    "title": "O’Callaghan, Documentary History of New York, vol. 3",
+    "source": "Documentary History of New York",
+    "url": "https://archive.org/details/documentaryhist03ocal"
+   },
+   {
     "title": "Danckaerts, Journal (1679-80)",
     "source": "Danckaerts",
     "url": "https://archive.org/details/journalofjasper00danc"
-   },
-   {
-    "title": "New York census by county, 1698-1771 (from O’Callaghan)",
-    "source": "New York census by county",
-    "url": "https://alansinger.net/wp-content/uploads/2020/01/1698-1771.new-york-co.-census.pdf"
    }
   ]
  },
@@ -112,14 +112,14 @@
     "url": "https://en.wikipedia.org/wiki/Flatlands,_Brooklyn"
    },
    {
+    "title": "Wikipedia, Flatbush",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Flatbush"
+   },
+   {
     "title": "Stiles, History of Kings County, vol. 1 (1884)",
     "source": "Stiles",
     "url": "https://archive.org/details/cu31924088998046"
-   },
-   {
-    "title": "Wikipedia, Flatlands Dutch Reformed Church",
-    "source": "Wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Flatlands_Dutch_Reformed_Church"
    }
   ]
  },
@@ -158,7 +158,7 @@
   "rank": 3,
   "lon": -73.9743,
   "lat": 40.5955,
-  "blurb": "A small farm town on its old square. In August 1776 thousands of British and German soldiers came ashore on Gravesend Bay, before the Battle of Long Island.",
+  "blurb": "A small farm town on its old square. In August 1776 thousands of British and German soldiers came ashore on Gravesend Bay, before the Battle of Long Island. Some families here held people in slavery.",
   "facts": [],
   "town": true,
   "links": [
@@ -183,8 +183,8 @@
   "name": "Bushwick",
   "borough": "Brooklyn",
   "rank": 3,
-  "lon": -73.9405,
-  "lat": 40.7143,
+  "lon": -73.9418,
+  "lat": 40.716,
   "blurb": "Het Dorp, the village: a church, a town house, a school and a few Dutch farmhouses. The church had eight sides and a steep roof. Stiles says it looked like a haystack.",
   "facts": [
    "The place is approximate: about here."
@@ -209,7 +209,7 @@
   "rank": 2,
   "lon": -73.83,
   "lat": 40.763,
-  "blurb": "A farm village known for its tree nurseries. The Quaker meeting house, built in 1694, still stands.",
+  "blurb": "A farm village known for William Prince’s tree nursery, begun in 1737. The Quaker meeting house, built in 1694, still stands. Some families here held people in slavery.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -236,9 +236,9 @@
   "name": "Newtown",
   "borough": "Queens",
   "rank": 2,
-  "lon": -73.8779,
-  "lat": 40.7388,
-  "blurb": "A farm village at the crossroads, with a Presbyterian church. In 1711 the town had 1,003 people, and 164 of them were enslaved.",
+  "lon": -73.8775,
+  "lat": 40.7393,
+  "blurb": "A farm village with a Presbyterian church. In 1711 the town had 1,003 people, and 164 of them were enslaved.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -248,6 +248,11 @@
     "title": "Riker, Annals of Newtown (1852)",
     "source": "Riker",
     "url": "https://archive.org/details/annalsofnewtowni00rike"
+   },
+   {
+    "title": "Wikipedia, Long Island City",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Long_Island_City"
    },
    {
     "title": "Wikipedia, Elmhurst, Queens",
@@ -262,7 +267,7 @@
   "rank": 2,
   "lon": -73.7985,
   "lat": 40.7037,
-  "blurb": "The county seat, on the main road east. Its stone Presbyterian church was used as a courthouse in 1784. Horses raced at Beaver Pond.",
+  "blurb": "The county seat. Its stone Presbyterian church was used as a courthouse in 1784. Horses raced at Beaver Pond.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -289,8 +294,8 @@
   "name": "Westchester",
   "borough": "Bronx",
   "rank": 3,
-  "lon": -73.84324,
-  "lat": 40.84124,
+  "lon": -73.8438,
+  "lat": 40.8385,
   "blurb": "An old village around a green, at the head of its creek. St Peter’s Church had stood on the green since 1700.",
   "facts": [
    "The place is approximate: about here."
@@ -320,7 +325,7 @@
   "rank": 3,
   "lon": -73.8272,
   "lat": 40.8895,
-  "blurb": "A village settled in 1664 by ten families from Connecticut. Its church and green, just over today’s city line, still survive. A famous election was held on the green in 1733.",
+  "blurb": "A village settled in 1664 by ten families from Connecticut. Its church, just over today’s city line, still stands. A famous election was held on the green in 1733.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -330,6 +335,11 @@
     "title": "Wikipedia, Eastchester, New York",
     "source": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/Eastchester,_New_York"
+   },
+   {
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
    },
    {
     "title": "National Park Service, Saint Paul’s Church",
@@ -368,7 +378,7 @@
   "rank": 3,
   "lon": -74.1458,
   "lat": 40.5713,
-  "blurb": "The island’s main village and its county seat, with a church, a jail and a courthouse. People called it Cuckold’s Town, and Richmond Town too. Nearly all the island’s farmers held enslaved people.",
+  "blurb": "The island’s main village and its county seat, with a church, a jail and a courthouse. People called it Cuckold’s Town, and Richmond Town too. In colonial times nearly all the island’s farmers held people in slavery, a local history says.",
   "facts": [],
   "town": true,
   "links": [
@@ -393,8 +403,8 @@
   "name": "Harlem",
   "borough": "Manhattan",
   "rank": 2,
-  "lon": -73.9365,
-  "lat": 40.8008,
+  "lon": -73.9318,
+  "lat": 40.8014,
   "blurb": "A farm village by the Harlem River, some miles from the city. The Battle of Harlem Heights was fought to the west of it on September 16, 1776.",
   "facts": [
    "The place is approximate: about here."
@@ -449,7 +459,7 @@
   "rank": 3,
   "lon": -73.9871,
   "lat": 40.7304,
-  "blurb": "A small settlement around the old Stuyvesant farm and chapel, on the road out of the city.",
+  "blurb": "The old Stuyvesant farm and chapel, on the road out of the city. A village was forming around them by the 1790s.",
   "facts": [
    "The place is approximate: about here."
   ],
@@ -459,6 +469,11 @@
     "title": "Wikipedia, St. Mark’s Church in-the-Bowery",
     "source": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/St._Mark's_Church_in-the-Bowery"
+   },
+   {
+    "title": "O’Callaghan, Documentary History of New York, vol. 3",
+    "source": "Documentary History of New York",
+    "url": "https://archive.org/details/documentaryhist03ocal"
    },
    {
     "title": "Ephemeral New York, Bowery Village",

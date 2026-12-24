@@ -319,7 +319,7 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
       else if (k === K.sand) { prob = s >= 13 ? 0.10 : 0; proto = 'umbrella'; }
       else if (k === K.water) { if (s > 15 || late) continue; prob = 0.012; proto = 'sailboat'; }
       if (r0 > prob || !inLevel(cx, cy)) continue;
-      if (ERA && ((s > 15.2 && r0 > prob * (s > 17 ? 0.04 : s > 16 ? 0.14 : 0.6) && offVillage(cx, cy)) || (s > 13 && s < 15.1 && r0 > prob * 0.28 && beyondWide(cx, cy)))) continue;
+      if (ERA && ((s > 15.2 && r0 > prob * (s > 17 ? 0.04 : s > 16 ? 0.14 : 0.6) && offVillage(cx, cy)) || (s > 13 && s < 15.1 && r0 > prob * 0.5 && beyondWide(cx, cy)))) continue;
       if (ERA && (proto === 'treeBig' || proto === 'conifer' || MONUMENT[proto]) && byHomes(cx, cy)) proto = r3 < 0.5 ? 'treeRound' : 'treeOval';
       const boat = k === K.water, stone = MONUMENT[proto];
       const scale = boat ? 1.25 + r2 * 0.3 : proto === 'umbrella' ? 1.1 : stone ? 1.15 + r2 * 0.4 : yard ? 0.5 + r2 * 0.25 : 0.72 + r2 * 0.5;
@@ -334,6 +334,7 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
         const road = p.roads.nearest(cx, cy);
         if (stone && near(cx, cy, 95 * px)) continue;
         if (road && road.d < (yard && s >= 18 ? 20 : yard ? 11 : 8) * m) continue;
+        if (yard && s >= 18 && ERA && ERA.year > 1800 && r0 > 0.07 && (!road || road.d > 42 * m)) continue; // a big block's yards are no wood
       }
       if (!free(cx, cy, 0, boat ? 60 * px : hw * 0.72, boat ? 60 * px : hw * 0.72, boat ? ROAD | OBJ | LAND | PIN : ROAD | OBJ | LAND | PIN, null)) continue;
       const tint = boat ? pick(TINTS.sail, r3) : proto === 'umbrella' ? pick(TINTS.umbrella, r3) : proto === 'conifer' ? pick(TINTS.conifer, r3) : pick(TINTS.tree, (r3 * 0.6 + hash2(Math.floor(cx * 3e4), Math.floor(cy * 3e4)) * 0.4));
