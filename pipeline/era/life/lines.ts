@@ -36,7 +36,7 @@ const country = (roads: string[][], coached: string[][]) => [...roads.flatMap((r
 export const LINES: Record<number, Line[]> = {
   1660: [
     ...country([['Heere Wegh', 'Road to Haarlem'], ['Ferry Road'], ['Flatbush Road'], ['Gowanus Road']], []),
-    { ...pulling, model: 'rowboat', unit: 3.2, dock: true, speed: 1.9, label: 'Ferry to Breuckelen', note: 'A regular rowed ferry has crossed here since 1642.', via: [[-74.0010, 40.7075], [-73.9945, 40.7035]] },
+    { ...pulling, model: 'rowboat', unit: 3.2, dock: true, speed: 1.9, label: 'Ferry to Breuckelen', note: 'A regular rowed ferry has crossed here since 1642.', via: [[-74.0010, 40.7075], [-73.9937, 40.7029]] },
     { ...pulling, model: 'canoe', unit: 3.4, wait: 1, speed: 1.7, gap: 3500, label: 'Dugout canoe', note: 'The Lenape, whose land this was, travelled and traded along these shores by canoe.', room: 160, via: HUDSON },
     { ...pulling, model: 'canoe', unit: 3.4, wait: 1, speed: 1.7, gap: 3500, label: 'Dugout canoe', note: 'The Lenape, whose land this was, travelled and traded along these shores by canoe.', room: 120, via: EAST },
     { ...pulling, model: 'rowboat', unit: 3.2, wait: 1, speed: 1.9, gap: 9000, label: 'Small boat', note: 'The town made full use of the rivers around it.', room: 90, via: EAST },
@@ -44,7 +44,7 @@ export const LINES: Record<number, Line[]> = {
   ],
   1776: [
     ...country([['Bowery Lane', 'Boston Post Road'], ['Bloomingdale Road'], ['Jamaica Road'], ['Flatbush Road'], ['Gowanus Road'], ['King’s Highway'], ['Bushwick Road', 'Newtown Road'], ['Richmond Road'], ['Greenwich Road']], [['Bowery Lane', 'Boston Post Road'], ['Bloomingdale Road'], ['Jamaica Road']]),
-    { ...pulling, model: 'sail-ferry', dock: true, speed: 2.2, label: 'Brooklyn Ferry', note: 'Boats had crossed here since 1642. Washington’s army got away across this stretch of river on the night of August 29, 1776.', via: [[-74.0025, 40.7065], [-73.9945, 40.7035]] },
+    { ...pulling, model: 'sail-ferry', dock: true, speed: 2.2, label: 'Brooklyn Ferry', note: 'Boats had crossed here since 1642. Washington’s army got away across this stretch of river on the night of August 29, 1776.', via: [[-74.0025, 40.7065], [-73.9937, 40.7029]] },
     { ...pulling, model: 'sail-ferry', dock: true, speed: 2.4, label: 'Paulus Hook Ferry', note: 'To what is now Jersey City. It started in 1764.', via: [[-74.0125, 40.7110], [-74.0345, 40.7145]] },
     { ...pulling, model: 'sloop', wait: 1, speed: 2.6, from: 12.2, gap: 4200, label: 'Hudson River sloop', note: 'Sloops carried people and goods up and down the river.', tint: '#ffffff', room: 330, via: HUDSON },
     { ...pulling, model: 'rowboat', unit: 3.2, wait: 1, speed: 1.9, gap: 6000, label: 'Small boat', note: 'There was no bridge to Long Island. Everything crossed by boat.', room: 90, via: EAST },
@@ -135,11 +135,13 @@ export const LINES: Record<number, Line[]> = {
 /** What went about with no line to keep to: how many ways, in which box, and what is met on them, by share. Where each goes is made up; that they were there is not. */
 export type Strays = { box: { west: number; south: number; east: number; north: number }; ways: number; long: number; of: (Pick<Line, 'label' | 'note' | 'model' | 'tint' | 'gap' | 'speed'> & { share: number })[]; source: string };
 const cart = { model: 'wagon', label: 'Horse and wagon', note: 'Nearly everything the city ate, burned or built with came through the streets like this.', gap: 420, speed: 1.9 }, carriage = { model: 'carriage', label: 'Horse and carriage', note: 'Private carriages were for those who could keep a horse in town.', gap: 480, speed: 3 };
+const hauling = { ...cart, note: 'Wagons like this still brought the city its coal, ice and milk.', gap: 240 }, motorcar = { ...carriage, model: 'motorcar', label: 'Motorcar', note: 'Ford’s Model T had been on sale since 1908.', speed: 5.5, gap: 300 };
+const OF1911: Strays['of'] = [
+  { ...hauling, tint: '#8a6a4a', share: 3 }, { ...hauling, tint: '#6d7f5a', share: 2 }, { ...hauling, tint: '#7a4438', share: 2 },
+  { ...carriage, label: 'Horse cab', note: 'For hire by the trip. Its rivals, the first gasoline taxis, came to New York in 1907.', gap: 300, tint: '#33363f', share: 1.6 },
+  { ...motorcar, tint: '#31486b', share: 0.7 }, { ...motorcar, tint: '#7a2f2c', share: 0.6 }];
 export const STRAYS: Record<number, Strays[]> = {
   1865: [{ box: { west: -74.018, south: 40.690, east: -73.965, north: 40.758 }, ways: 300, long: 800, of: [{ ...cart, tint: '#8a6a4a', share: 3 }, { ...cart, tint: '#6d7f5a', share: 2 }, { ...cart, tint: '#7d8791', share: 2 }, { ...carriage, tint: '#3f4a63', share: 1.5 }, { ...carriage, tint: '#6b3434', share: 1 }], source: MILLER }],
-  // for every seven wagons, about two cabs and one car
-  1911: [{ box: { west: -74.018, south: 40.700, east: -73.930, north: 40.812 }, ways: 430, long: 800, of: [
-    { ...cart, note: 'Wagons like this still brought the city its coal, ice and milk.', tint: '#8a6a4a', share: 3 }, { ...cart, note: 'Wagons like this still brought the city its coal, ice and milk.', tint: '#6d7f5a', share: 2 }, { ...cart, note: 'Wagons like this still brought the city its coal, ice and milk.', tint: '#7a4438', share: 2 },
-    { ...carriage, label: 'Horse cab', note: 'For hire by the trip. Its rivals, the first gasoline taxis, came to New York in 1907.', tint: '#33363f', share: 1.6 },
-    { ...carriage, model: 'motorcar', label: 'Motorcar', note: 'Ford’s Model T had been on sale since 1908.', speed: 5.5, tint: '#31486b', share: 0.7 }, { ...carriage, model: 'motorcar', label: 'Motorcar', note: 'Ford’s Model T had been on sale since 1908.', speed: 5.5, tint: '#7a2f2c', share: 0.6 } ], source: 'Wikipedia: Taxi (New York, 1907); Ford Model T' }],
+  // for every seven wagons, about two cabs and one car; thickest below 59th Street
+  1911: [[{ west: -74.018, south: 40.700, east: -73.970, north: 40.766 }, 480], [{ west: -73.985, south: 40.766, east: -73.930, north: 40.812 }, 120], [{ west: -74.002, south: 40.676, east: -73.950, north: 40.702 }, 120]].map(([box, ways]) => ({ box, ways, long: 800, of: OF1911, source: 'Wikipedia: Taxi (New York, 1907); Ford Model T' }) as Strays),
 };
