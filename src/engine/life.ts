@@ -62,7 +62,7 @@ export class Life {
   constructor(private m: MapManifest, private net: TransitNet, private mpw: number, beyond: City['runway'] | null, bygones: Bygones | null = null) {
     this.pacer = new Pacer(net);
     this.ids = Object.fromEntries(m.models.map((x, i) => [x.name, i]));
-    if (bygones) this.bygone = new Bygone(bygones, this.ids, mpw);
+    if (bygones) this.bygone = new Bygone(bygones, m.models, this.ids, mpw);
     // the longest strip of each airport, plus one outside the detailed area
     const by = new Map<string, (typeof m.runways)[number]>();
     for (const r of m.runways) { const o = by.get(r.airport); if (!o || Math.hypot(r.x1 - r.x0, r.y1 - r.y0) > Math.hypot(o.x1 - o.x0, o.y1 - o.y0)) by.set(r.airport, r); }

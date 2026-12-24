@@ -1,0 +1,201 @@
+# Bakes New York, today's and the past years', on GitHub's machines and, if asked to, publishes the result. AGENT_README.md says how to use it.
+#   gh workflow run bake.yml -f sets=all
+name: Bake
+run-name: Bake ${{ inputs.sets || 'all' }}${{ inputs.branches && format(' with {0}', inputs.branches) || '' }}${{ inputs.publish == 'yes' && ', then publish' || '' }}
+on:
+  workflow_dispatch:
+    inputs:
+      sets: { description: 'all, past (every year but today), or some of: nyc 1609 1660 1776 1865 1911 1955', default: all }
+      branches: { description: 'Branches to merge in first, to try them out together (never published)', default: '' }
+      publish: { description: Publish once everything has been baked and checked, type: choice, options: ['no', 'yes'], default: 'no' }
+      sources: { description: 'kept: the same OpenStreetMap, lots and timetables as last time. fresh: download them again', type: choice, options: [kept, fresh], default: kept }
+permissions:
+  contents: write
+  pages: read
+env: { GH_TOKEN: '${{ github.token }}' }
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    outputs: { sets: '${{ steps.sets.outputs.sets }}', merge: '${{ steps.sets.outputs.merge }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - id: sets
+        env: { WANT: "${{ inputs.sets || 'all' }}", BRANCHES: '${{ inputs.branches }}', PUBLISH: '${{ inputs.publish }}' }
+        run: |
+          test "$PUBLISH" != yes || test "$GITHUB_REF$BRANCHES" = refs/heads/main || { echo "::error::Only main is published: the next change to the page would undo anything else"; exit 1; }
+          # as they are now, so that every job gets the same
+          merge=""
+          for b in $(echo "$BRANCHES" | tr ',' ' '); do sha=$(git ls-remote --exit-code origin "refs/heads/$b" | cut -f1); test -n "$sha" || { echo "::error::no branch called $b"; exit 1; }; echo "$b is at $sha"; merge="$merge $sha"; done
+          echo "merge=$merge" >> "$GITHUB_OUTPUT"
+          past="1609 1660 1776 1865 1911 1955" all="nyc 1609 1660 1776 1865 1911 1955"
+          want=$(echo "$WANT" | tr ',' ' '); test "$want" != all || want=$all; test "$want" != past || want=$past
+          for s in $want; do echo " $all " | grep -q " $s " || { echo "::error::no set called $s"; exit 1; }; done
+          test -n "$(echo $want)" || { echo "::error::no sets"; exit 1; }
+          echo "sets=$(printf '%s\n' $want | sort -u | jq -Rnc '[inputs]')" | tee -a "$GITHUB_OUTPUT"
+      - name: Merge the branches to try out
+        if: steps.sets.outputs.merge != ''
+        env: { MERGE: '${{ steps.sets.outputs.merge }}' }
+        run: |
+          git config user.name bake && git config user.email bake@localhost
+          git fetch -q --unshallow origin "$GITHUB_SHA" $MERGE
+          for s in $MERGE; do
+            git merge -q --no-edit "$s" && continue
+            # shaders don't matter to tiles
+            git checkout -q --ours -- src/shaders 2>/dev/null && git add src/shaders
+            git commit -q --no-edit || { echo "::error::$s doesn't merge: $(git diff --name-only --diff-filter=U | tr '\n' ' ')"; exit 1; }
+            echo "::warning::$s and the others change the same shaders: this page is only for looking at the tiles"
+          done
+          git log --oneline -1 --stat | tail -1
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Bring back what was kept
+        env: { SOURCES: "${{ inputs.sources || 'kept' }}" }
+        run: |
+          mkdir -p data
+          for f in seeds $(test "$SOURCES" = fresh || echo sources); do
+            gh release download bake-inputs -p $f.tar.gz -O - | tar xz -C data
+          done
+      - name: Download what is missing
+        run: |
+          npm run fetch
+          test -f data/nyc/historical.json || npx tsx pipeline/era/fetch.ts
+          for y in '' 1609 1660 1776 1865 1911 1955; do npm run enrich -- $y; done # only links it hasn't seen
+          find data -name feed.zip -delete
+          du -sh data data/*
+      - run: tar czf data.tar.gz data
+      - uses: actions/upload-artifact@v7
+        with: { name: data, path: data.tar.gz, compression-level: 0, retention-days: 5 }
+  bake:
+    needs: sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { set: '${{ fromJSON(needs.sources.outputs.sets) }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Merge the branches to try out
+        if: needs.sources.outputs.merge != ''
+        env: { MERGE: '${{ needs.sources.outputs.merge }}' }
+        run: |
+          git config user.name bake && git config user.email bake@localhost
+          git fetch -q --unshallow origin "$GITHUB_SHA" $MERGE
+          for s in $MERGE; do
+            git merge -q --no-edit "$s" && continue
+            # shaders don't matter to tiles
+            git checkout -q --ours -- src/shaders 2>/dev/null && git add src/shaders
+            git commit -q --no-edit || { echo "::error::$s doesn't merge: $(git diff --name-only --diff-filter=U | tr '\n' ' ')"; exit 1; }
+            echo "::warning::$s and the others change the same shaders: this page is only for looking at the tiles"
+          done
+          git log --oneline -1 --stat | tail -1
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with: { name: data }
+      - run: tar xzf data.tar.gz && rm data.tar.gz
+      - name: Bake
+        env: { SET: '${{ matrix.set }}' }
+        run: |
+          set -o pipefail
+          /usr/bin/time -v npm run bake -- "$SET" 2>&1 | tee bake.log
+          { echo "### $SET"; echo '```'; grep -E '^\[.*done:|Maximum resident|Elapsed' bake.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with: { name: 'tiles-${{ matrix.set }}', path: public/tiles, compression-level: 0, retention-days: 14, if-no-files-found: error }
+  # Without publish=yes this is a rehearsal: it does and checks everything but the push.
+  publish:
+    needs: [sources, bake]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # the same group as page.yml, so that neither builds on a site the other is replacing
+    concurrency: page
+    steps:
+      - uses: actions/checkout@v7
+      - name: Keep whatever reached the page during the bake
+        if: github.ref == 'refs/heads/main' && needs.sources.outputs.merge == ''
+        run: |
+          git fetch -q --unshallow origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::main no longer contains $GITHUB_SHA"; exit 1; }
+          changed=$(git diff --name-only "$GITHUB_SHA" origin/main -- pipeline content src/shared)
+          test -z "$changed" || echo "::warning::main has moved on since the bake, in files that tiles are made from: $(echo $changed)"
+          git checkout -q origin/main
+          echo "Baked from ${GITHUB_SHA::7}, page from $(git rev-parse --short HEAD)"
+      - name: Merge the branches to try out
+        if: needs.sources.outputs.merge != ''
+        env: { MERGE: '${{ needs.sources.outputs.merge }}' }
+        run: |
+          git config user.name bake && git config user.email bake@localhost
+          git fetch -q --unshallow origin "$GITHUB_SHA" $MERGE
+          for s in $MERGE; do
+            git merge -q --no-edit "$s" && continue
+            # shaders don't matter to tiles
+            git checkout -q --ours -- src/shaders 2>/dev/null && git add src/shaders
+            git commit -q --no-edit || { echo "::error::$s doesn't merge: $(git diff --name-only --diff-filter=U | tr '\n' ' ')"; exit 1; }
+            echo "::warning::$s and the others change the same shaders: this page is only for looking at the tiles"
+          done
+          git log --oneline -1 --stat | tail -1
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx vite build
+      - uses: actions/checkout@v7
+        with: { ref: gh-pages, path: site }
+      - uses: actions/download-artifact@v8
+        with: { pattern: tiles-*, path: new, merge-multiple: true }
+      - name: Compare with what is published
+        env: { SETS: '${{ needs.sources.outputs.sets }}' }
+        run: |
+          set -o pipefail
+          sets=$(jq -r '.[] | if . == "nyc" then . else "nyc-\(.)" end' <<< "$SETS")
+          npx tsx tools/check-bake.ts new site/tiles $sets | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Put the new sets and the new page around the rest
+        run: |
+          for s in new/*; do rm -rf "site/tiles/$(basename "$s")"; mv "$s" site/tiles/; done
+          find site -mindepth 1 -maxdepth 1 ! -name .git ! -name tiles -exec rm -rf {} +
+          rm -rf dist/tiles
+          cp -R dist/. site/
+          for s in nyc sf nyc-1609 nyc-1660 nyc-1776 nyc-1865 nyc-1911 nyc-1955; do
+            for f in map.json models.bin pois.json; do test -s "site/tiles/$s/$f" || { echo "::error::missing tiles/$s/$f"; exit 1; }; done
+          done
+          for f in CNAME 404.html nyc/index.html sf/index.html terrain; do test -e "site/$f" || { echo "::error::missing $f"; exit 1; }; done
+          bytes=$(du -sb --exclude=.git site | cut -f1)
+          echo "The site is $((bytes / 1000000)) MB of the 1,000 that GitHub Pages allows" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$bytes" -lt 980000000 || { echo "::error::The site is too big"; exit 1; }
+          cd site
+          git add -A
+          git diff --cached --shortstat
+          test -z "$(git diff --cached --name-only -- tiles/sf)" || { echo "::error::San Francisco would change"; exit 1; }
+      - name: Publish
+        if: inputs.publish == 'yes'
+        env: { SETS: '${{ needs.sources.outputs.sets }}' }
+        run: |
+          domain=$(cat public/CNAME) from=$(git rev-parse --short HEAD)
+          cd site
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # one commit without a past: every bake kept would add ~400 MB to the repository
+          was=$(git rev-parse HEAD) now=$(git commit-tree "$(git write-tree)" -m "Deploy $from at $domain, with new tiles")
+          # the way back, see AGENT_README.md
+          refs="repos/$GITHUB_REPOSITORY/git/refs"
+          gh api -X PATCH "$refs/heads/gh-pages-before" -f sha="$was" -F force=true --silent 2>/dev/null || gh api "$refs" -f ref=refs/heads/gh-pages-before -f sha="$was" --silent
+          git push --force-with-lease=gh-pages:"$was" origin "$now:refs/heads/gh-pages"
+          version() { jq .version "$1"; }
+          map=tiles/$(jq -r '.[0] | if . == "nyc" then . else "nyc-\(.)" end' <<< "$SETS")/map.json want=$(version "$map")
+          for _ in $(seq 90); do
+            test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .cname)" = "$domain" &&
+              curl -sf --compressed "https://$domain/$map?$now" -o /tmp/live.json && test "$(version /tmp/live.json)" = "$want" &&
+              curl -sf "https://$domain/nyc/" | cmp -s - nyc/index.html && { echo "$domain shows it"; exit 0; }
+            sleep 10
+          done
+          echo "::error::Published, but $domain doesn't show it yet. Look at the pages build under Actions, and at Settings, Pages, Custom domain."
+          exit 1
+      - uses: actions/download-artifact@v8
+        if: inputs.publish == 'yes' && inputs.sources == 'fresh'
+        with: { name: data }
+      - name: Keep the sources this was baked from
+        if: inputs.publish == 'yes' && inputs.sources == 'fresh'
+        run: |
+          mkdir kept && tar xzf data.tar.gz -C kept
+          tar czf sources.tar.gz -C kept/data --exclude=./nyc/business.json --exclude=./og.json --exclude=./geocode.json --exclude=./ferry . # (NYC Ferry's terms don't clearly let us pass its timetable on)
+          gh release upload bake-inputs sources.tar.gz --clobber

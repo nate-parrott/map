@@ -131,13 +131,15 @@ export class Ui {
     const id = this.mouse && this.idAt(...this.mouse);
     if (id) this.toast(await navigator.clipboard.writeText(id).then(() => `Copied ${id}`, () => `Couldn’t copy ${id}`));
   }
-  toast(text: string) {
+  /** For those who hear the page rather than see it. */
+  say(text: string) { $('#say').textContent = text; }
+  toast(text: string, ms = 1800) {
     const el = $('#toast');
     el.hidden = true; void el.offsetWidth; // a second one arrives afresh
     el.textContent = text;
     el.hidden = false;
     clearTimeout(this.toasting);
-    this.toasting = window.setTimeout(() => { el.hidden = true; }, 1800);
+    this.toasting = window.setTimeout(() => { el.hidden = true; }, ms);
   }
   private mover(x: number, y: number): { v: Mover; d: number } | null {
     let best: { v: Mover; d: number } | null = null;
@@ -397,7 +399,7 @@ export class Ui {
     const t = e.target as HTMLElement;
     if (t.closest('.x')) return this.close();
     const then = t.closest<HTMLElement>('[data-year]');
-    if (then) return this.travel(ERAS.find((q) => q.id === then.dataset.year) ?? null, then.dataset.open);
+    if (then) { this.close(); return this.travel(ERAS.find((q) => q.id === then.dataset.year) ?? null, then.dataset.open); } // (its card opens again there)
     const hood = t.closest<HTMLElement>('[data-hood]');
     if (hood) { const h = this.r.manifest.hoods.find((q) => q.name === hood.dataset.hood); if (h) this.showHood(h); return; }
     const li = t.closest<HTMLElement>('[data-node]');
@@ -503,8 +505,12 @@ export class Ui {
   /** The years on offer. Only New York has any. */
   private yearPanel() {
     $('#yearbtn').onclick = () => this.openPanel('years');
-    $('#years').onclick = (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-era]'); if (b) this.travel(ERAS.find((q) => q.id === b.dataset.era) ?? null); };
+    $('#years').onclick = (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-era]'); if (!b) return; const to = ERAS.find((q) => q.id === b.dataset.era) ?? null; if (to === this.r.era) this.openPanel(null); this.travel(to); };
+    const row = (e: Era | null) => `<button data-era="${e?.id ?? ''}"><b>${e?.year ?? 'Today'}</b><span><strong>${esc(e?.title ?? this.city.name)}</strong>${esc(e?.blurb ?? 'The city as it is now, with live trains and weather.')}</span></button>`;
+    $('#years').innerHTML = [...ERAS, null].map(row).join('') + '<p>An experiment. Shores, streets and buildings of past years are partly guesswork.</p>';
   }
+  /** How much of the year on its way is here, 0–1: for the bars and the ring in the style sheet. */
+  way(part: number) { document.documentElement.style.setProperty('--way', part.toFixed(2)); return part; }
   /** `going`: the year on its way, while the map still shows another */
   year(going?: Era | null) {
     const at = this.r.era, button = $<HTMLButtonElement>('#yearbtn');
@@ -512,8 +518,17 @@ export class Ui {
     button.setAttribute('aria-busy', String(going !== undefined));
     const now = (going === undefined ? at : going)?.year ?? 'Today';
     button.title = going === undefined ? `Year: ${now}` : `Going to ${now}…`; button.setAttribute('aria-label', button.title);
-    const row = (e: Era | null) => `<button data-era="${e?.id ?? ''}"${e === at ? ' aria-current="true"' : ''}><b>${e?.year ?? 'Today'}</b><span><strong>${esc(e?.title ?? this.city.name)}</strong>${esc(e?.blurb ?? 'The city as it is now, with live trains and weather.')}</span></button>`;
-    $('#years').innerHTML = [...ERAS, null].map(row).join('') + '<p>An experiment. Shores, streets and buildings of past years are partly guesswork.</p>';
+    for (const b of $('#years').querySelectorAll<HTMLElement>('[data-era]')) {
+      const is = (e: Era | null | undefined) => e !== undefined && b.dataset.era === (e?.id ?? '');
+      b.toggleAttribute('aria-current', is(at)); if (is(at)) b.setAttribute('aria-current', 'true');
+      b.setAttribute('aria-busy', String(is(going)));
+    }
+    if (going !== undefined) {
+      $('#toast').hidden = true;
+      this.say(`Loading ${going?.year ?? 'today’s city'}`);
+      // on a phone the list would hide both the map and the counter that shows how it's going
+      if (matchMedia('(max-width: 640px), (max-height: 500px)').matches && !$('#years').hidden) { this.openPanel(null); button.focus({ preventScroll: true }); }
+    } else this.say('');
     $('#past').hidden = !at; $('#credits').hidden = $('#sources').hidden = !!at;
   }
   private openPanel(which: 'sky' | 'settings' | 'cities' | 'years' | null) {

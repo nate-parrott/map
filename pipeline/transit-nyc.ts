@@ -32,10 +32,13 @@ export function loadNyc(m: number) {
   const daytime = new Map<string, Set<string>>();
   const byStop = new Map<string, Station>(), stations: Station[] = [], complexes = new Map<string, Record<string, string>[]>();
   for (const r of csv('data/stations.csv')) { const k = r['Complex ID']; const a = complexes.get(k); if (a) a.push(r); else complexes.set(k, [r]); }
+  /** 59 St, New Utrecht Av, Chambers St and Metropolitan Av: as many trains stop under their other names, and the
+   *  list comes in no fixed order */
+  const NAMED_AFTER = new Set(['629', 'N04', 'A36', 'G29']);
   for (const [id, rows] of complexes) {
     const pts = rows.map((r) => [lonToX(+r['GTFS Longitude']), latToY(+r['GTFS Latitude'])] as Pt);
     const p: Pt = [pts.reduce((s, q) => s + q[0], 0) / pts.length, pts.reduce((s, q) => s + q[1], 0) / pts.length];
-    const main = rows.reduce((a, b) => (b['Daytime Routes'].length > a['Daytime Routes'].length ? b : a));
+    const main = rows.find((r) => NAMED_AFTER.has(r['GTFS Stop ID'])) ?? rows.reduce((a, b) => (b['Daytime Routes'].length > a['Daytime Routes'].length ? b : a));
     const st = new Set(rows.map((r) => r.Structure));
     const kind: StationKind = st.has('Subway') ? 'under' : st.has('Elevated') || st.has('Viaduct') ? 'elevated' : 'cut';
     const s: Station = { id: `c${id}`, name: main['Stop Name'].replace(/-(?=\S)/g, '–'), p, colors: [], routes: [], stops: rows.map((r) => r['GTFS Stop ID']), kind, along: 0 };

@@ -125,9 +125,12 @@ function makePipes(device: Device) {
 const BYGONE_YEARS = new Set(['1865']);
 async function bygones(at: string): Promise<{ data: Bygones; bin: ArrayBuffer } | null> {
   try {
-    const [a, b] = await Promise.all([fetch(`${at}.json`), fetch(`${at}.bin`)]);
-    if (!a.ok || !b.ok) throw new Error(`${a.status} ${b.status}`);
-    return { data: await a.json(), bin: await b.arrayBuffer() };
+    const a = await fetch(`${at}.json`);
+    if (!a.ok) throw new Error(`${a.status}`);
+    // one is no good without the other it was made with
+    const data: Bygones = await a.json(), b = await fetch(`${at}.bin?v=${data.version}`), bin = await b.arrayBuffer();
+    if (!b.ok || bin.byteLength !== data.bytes) throw new Error(`${b.status}, ${bin.byteLength} bytes`);
+    return { data, bin };
   } catch (e) { console.warn('no traffic', e); return null; }
 }
 
@@ -191,10 +194,10 @@ export class Renderer {
   /** camera of the last frame */
   private stood = '';
 
-  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void, era: Era | null = null) {
-    const manifest: MapManifest = await (await fetch(`${base}/map.json`)).json();
+  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void, era: Era | null = null, signal?: AbortSignal) {
+    const manifest: MapManifest = await (await fetch(`${base}/map.json`, { signal })).json();
     progress(0.35);
-    const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`, (p) => progress(0.35 + 0.65 * p));
+    const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`, (p) => progress(0.35 + 0.65 * p), signal);
     // a past year's traffic goes out with the page, not the tiles; a year without any is drawn without
     const past = era && BYGONE_YEARS.has(era.id) ? await bygones(base.replace(/tiles\/([^/]+)$/, 'life/$1')) : null;
     return new Renderer(device, base, manifest, past ? joined(manifest, models, past.data, past.bin) : models, raster, scale, q, city, era, past?.data);
