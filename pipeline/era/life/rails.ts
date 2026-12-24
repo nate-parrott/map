@@ -75,7 +75,7 @@ export function stops(year: number, pts: Pt[], r = 60, not?: RegExp, opened: [nu
   return out.filter((s, i) => !out.slice(0, i).some((q) => Math.abs(q.at - s.at) < (q.name === s.name ? 400 : 110)));
 }
 /** What it was called then: OpenHistoricalMap mostly has today's names, with their second halves. */
-const WAS: Record<string, string> = { Newport: 'Erie', 'Newkirk Plaza': 'Newkirk Avenue', 'Exchange Place station': 'Exchange Place', 'Hoyt–Schermerhorn Streets': 'Hoyt–Schermerhorn Streets', 'Myrtle–Wyckoff Avenues': 'Wyckoff Avenue', 'Canarsie–Rockaway Parkway': 'Rockaway Parkway', "Garretson's": 'Garretsons', 'Mets–Willets Point': 'Willets Point' };
+const WAS: Record<string, string> = { Newport: 'Erie', 'Brooklyn-Tompkins Avenue': 'Brooklyn and Tompkins Avenues', 'Newkirk Plaza': 'Newkirk Avenue', 'Exchange Place station': 'Exchange Place', 'Hoyt–Schermerhorn Streets': 'Hoyt–Schermerhorn Streets', 'Myrtle–Wyckoff Avenues': 'Wyckoff Avenue', 'Canarsie–Rockaway Parkway': 'Rockaway Parkway', "Garretson's": 'Garretsons', 'Mets–Willets Point': 'Willets Point' };
 const KEEP = /^(\d+\w+–\d+|Bedford–|Clinton–|Kingston–|Albany-|Myrtle–Will|Smith–|174th–|Broadway–Laf|Hoyt–|47th|Elm Place|Bridge-Jay|Brooklyn-T)/;
 function plain(n: string) {
   if (WAS[n]) return WAS[n]; if (KEEP.test(n)) return n;

@@ -30,7 +30,7 @@ export function network(year: number): Pick<Bygones, 'tracks' | 'stations' | 'li
       if (last && length([last[last.length - 1], pts[0]]) < 200) last.push(...pts); else ways.push(pts);
     }
     const seen: string[] = [];
-    for (const p of ways) for (const s of stops(year, p, t.reach, t.not, t.opened)) {
+    for (const p of ways) for (const s of stops(year, p, t.reach, t.not, t.opened).map((q) => ({ ...q, name: t.called?.[q.name] ?? q.name }))) {
       if (ways.length === 1 && seen.includes(s.name)) continue; seen.push(s.name);
       const same = stations.find((q) => (length([[q.x, q.y], [s.x, s.y]]) < (q.name === s.name ? 160 : 25)));
       if (same) { if (!same.lines.includes(i)) same.lines.push(i); } else stations.push({ name: s.name, x: +s.x.toFixed(8), y: +s.y.toFixed(8), lines: [i] });
