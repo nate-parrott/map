@@ -15,7 +15,8 @@ export type VertexAttribute = { location: number; format: VertexFormat; offset: 
 export type VertexLayout = { stride: number; step: 'vertex' | 'instance'; attributes: VertexAttribute[] };
 /** `keep`: leaves the colour alone, for a pass that only lays down depth */
 export type BlendMode = 'none' | 'alpha' | 'multiply' | 'keep';
-export type TextureFormat = 'rgba8' | 'depth24' | 'depth32f';
+/** `screen`: as the screen has it, which pictures need that are smoothed */
+export type TextureFormat = 'rgba8' | 'screen' | 'depth24' | 'depth32f';
 
 export interface Buffer { readonly size: number; destroy(): void }
 export interface Texture { readonly width: number; readonly height: number; readonly format: TextureFormat; destroy(): void }
@@ -37,8 +38,12 @@ export type PipelineDesc = {
 
 export type RenderPassDesc = {
   label: string;
-  /** Absent: render to the swapchain. With `samples` > 1 the edges are smoothed on the way into the textures, depth too. */
-  target?: { color?: Texture; depth?: Texture; samples?: number };
+  /** Absent: render to the swapchain. */
+  target?: { color?: Texture; depth?: Texture };
+  /** Smooth the edges on the way there, in depth too. Needless for a picture that is smooth already. */
+  smooth?: boolean;
+  /** Drawn as if it were to be smoothed, but never gets there. */
+  unseen?: boolean;
   clearColor?: [number, number, number, number];
   clearDepth?: boolean;
 };

@@ -42,6 +42,40 @@ class GLPipeline implements Pipeline {
   constructor(readonly desc: PipelineDesc, readonly program: WebGLProgram) { this.label = desc.label; }
 }
 
+/** per pixel, where edges are smoothed: as many as browsers take for a canvas */
+const SAMPLES = 4;
+/** Smoothed pixels can only be put on the screen from the same format. */
+const screenFormat = (gl: WebGL2RenderingContext) => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); return gl.getParameter(gl.ALPHA_BITS) ? gl.RGBA8 : gl.RGB8; };
+function smoothing(gl: WebGL2RenderingContext, w: number, h: number, color: number) {
+  const fbo = gl.createFramebuffer()!, most = gl.getParameter(gl.MAX_SAMPLES);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  const buffers = [[color, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]].map(([format, at]) => {
+    const r = gl.createRenderbuffer()!;
+    gl.bindRenderbuffer(gl.RENDERBUFFER, r);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(SAMPLES, most), format, w, h);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r);
+    return r;
+  });
+  return { fbo, buffers };
+}
+/** Tries it out: can a smoothed picture be put on this canvas, and is it the same one? */
+function canSmooth(gl: WebGL2RenderingContext) {
+  if (gl.getParameter(gl.MAX_SAMPLES) < SAMPLES) return false;
+  const { fbo, buffers } = smoothing(gl, 4, 4, screenFormat(gl)), px = new Uint8Array(4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  let ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  if (ok) {
+    gl.clearColor(1, 0.4, 0.2, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+    gl.blitFramebuffer(0, 0, 4, 4, 0, 0, 4, 4, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.readPixels(1, 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    ok = [255, 102, 51].every((v, i) => Math.abs(px[i] - v) < 3);
+  }
+  gl.deleteFramebuffer(fbo); buffers.forEach((b) => gl.deleteRenderbuffer(b));
+  return gl.getError() === gl.NO_ERROR && ok;
+}
+
 export class WebGL2Device implements Device {
   readonly backend = 'webgl2';
   readonly clipZ = 'neg-one-to-one';
@@ -64,10 +98,25 @@ export class WebGL2Device implements Device {
   private queries: WebGLQuery[] = [];
   private measuring = false;
 
-  constructor(readonly canvas: HTMLCanvasElement, antialias = true) {
-    const gl = canvas.getContext('webgl2', { antialias, alpha: false, depth: true, powerPreference: 'high-performance', desynchronized: false });
+  /** Edges on the screen are smoothed here rather than by the canvas, which would do it to every picture put on it. */
+  private smooths = false;
+  readonly canvas: HTMLCanvasElement;
+  /** the format of the screen, and of what is smoothed for it */
+  private opaque: number;
+
+  /** May put a new canvas in the place of the one given: see `canvas`. */
+  constructor(canvas: HTMLCanvasElement, antialias = true) {
+    // (a canvas that only takes finished pictures needs no depth)
+    const context = (bare: boolean) => canvas.getContext('webgl2', { antialias: antialias && !bare, alpha: false, depth: !bare, powerPreference: 'high-performance', desynchronized: false });
+    let gl = context(antialias);
+    if (gl && antialias && !(this.smooths = canSmooth(gl))) {
+      // what a canvas was once asked for stays, so asking it to do the smoothing after all takes another
+      const fresh = canvas.cloneNode() as HTMLCanvasElement;
+      canvas.replaceWith(fresh); canvas = fresh;
+      gl = context(false);
+    }
     if (!gl) throw new Error('WebGL2 is not available');
-    this.gl = gl;
+    this.gl = gl; this.canvas = canvas; this.opaque = screenFormat(gl);
     canvas.addEventListener('webglcontextlost', () => this.onLost());
     this.timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
     this.uniformAlignment = Math.max(256, gl.getParameter(gl.UNIFORM_BUFFER_OFFSET_ALIGNMENT));
@@ -98,18 +147,15 @@ export class WebGL2Device implements Device {
       for (const [key, fbo] of this.fbos) if (key.split('/').includes(String(id))) {
         gl.deleteFramebuffer(fbo);
         this.fbos.delete(key);
-        for (const r of this.smooth.get(key)?.buffers ?? []) gl.deleteRenderbuffer(r);
-        if (this.smooth.has(key)) gl.deleteFramebuffer(this.smooth.get(key)!.fbo);
-        this.smooth.delete(key);
       }
     });
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, t.handle);
-    const internal = format === 'rgba8' ? gl.RGBA8 : format === 'depth24' ? gl.DEPTH_COMPONENT24 : gl.DEPTH_COMPONENT32F;
+    const internal = format === 'rgba8' ? gl.RGBA8 : format === 'screen' ? this.opaque : format === 'depth24' ? gl.DEPTH_COMPONENT24 : gl.DEPTH_COMPONENT32F;
     const levels = opts?.mipmaps ? Math.floor(Math.log2(Math.max(width, height))) + 1 : 1;
     gl.texStorage2D(gl.TEXTURE_2D, levels, internal, width, height);
     const wrap = sampler === 'linear-repeat' ? gl.REPEAT : gl.CLAMP_TO_EDGE;
-    const linear = format === 'rgba8' || sampler === 'compare';
+    const linear = format === 'rgba8' || format === 'screen' || sampler === 'compare';
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, linear ? gl.LINEAR : gl.NEAREST);
@@ -196,13 +242,13 @@ export class WebGL2Device implements Device {
   }
 
   pass(desc: RenderPassDesc, encode: (p: RenderPass) => void) {
-    const gl = this.gl, color = desc.target?.color as GLTexture | undefined, depth = desc.target?.depth as GLTexture | undefined, smooth = color && depth && desc.target!.samples! > 1;
+    const gl = this.gl, color = desc.target?.color as GLTexture | undefined, depth = desc.target?.depth as GLTexture | undefined, smooth = !!desc.smooth && (desc.target ? !!color && !!depth : this.smooths);
     let w = this.canvas.width, h = this.canvas.height;
     if (desc.target) {
       const t = (color ?? depth)!;
       w = t.width; h = t.height;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, smooth ? this.smoothed(color, depth, desc.target.samples!) : this.framebuffer(color, depth));
-    } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, smooth ? this.smoothed(w, h) : this.framebuffer(color, depth));
+    } else gl.bindFramebuffer(gl.FRAMEBUFFER, smooth ? this.smoothed(w, h) : null);
     gl.viewport(0, 0, w, h);
     let mask = 0;
     if (desc.clearColor) { gl.clearColor(...desc.clearColor); mask |= gl.COLOR_BUFFER_BIT; }
@@ -211,8 +257,11 @@ export class WebGL2Device implements Device {
     const p = new GLRenderPass(this);
     encode(p);
     if (smooth) {
-      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.framebuffer(color, depth));
-      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+      if (!desc.unseen) {
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, desc.target ? this.framebuffer(color, depth) : null);
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.store!.fbo);
+        gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT | (desc.target ? gl.DEPTH_BUFFER_BIT : 0), gl.NEAREST);
+      }
       gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
       return;
     }
@@ -233,23 +282,17 @@ export class WebGL2Device implements Device {
     return f;
   }
 
-  /** Several samples per pixel to draw into, for a pair of textures. */
-  private smooth = new Map<string, { fbo: WebGLFramebuffer; buffers: WebGLRenderbuffer[] }>();
-  private smoothed(color: GLTexture, depth: GLTexture, samples: number) {
-    const gl = this.gl, key = `${color.id}/${depth.id}`, have = this.smooth.get(key);
-    if (have) return have.fbo;
-    this.framebuffer(color, depth); // (both go when either texture does)
-    const fbo = gl.createFramebuffer()!, most = gl.getParameter(gl.MAX_SAMPLES);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    const buffers = ([[gl.RGBA8, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]] as const).map(([format, at]) => {
-      const r = gl.createRenderbuffer()!;
-      gl.bindRenderbuffer(gl.RENDERBUFFER, r);
-      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(samples, most), format, color.width, color.height);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r);
-      return r;
-    });
-    this.smooth.set(key, { fbo, buffers });
-    return fbo;
+  /**
+   * Several samples per pixel to draw into, for the screen or a pair of textures. It is big, and new ones are slow, so
+   * there is one for all: a smaller picture takes a corner of it.
+   */
+  private store: { fbo: WebGLFramebuffer; buffers: WebGLRenderbuffer[]; w: number; h: number } | null = null;
+  private smoothed(w: number, h: number) {
+    const gl = this.gl, s = this.store;
+    // (3 to 2 pixels per point, as in motion, is 2.25 times)
+    if (s && s.w >= w && s.h >= h && s.w * s.h < w * h * 3) return s.fbo;
+    if (s) { gl.deleteFramebuffer(s.fbo); s.buffers.forEach((b) => gl.deleteRenderbuffer(b)); }
+    return (this.store = { ...smoothing(gl, w, h, this.opaque), w, h }).fbo;
   }
 
   bindVao(layouts: VertexLayout[], buffers: (GLBuffer | undefined)[], offsets: number[], index: GLBuffer | undefined) {

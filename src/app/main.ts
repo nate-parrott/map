@@ -23,7 +23,6 @@ import { Years } from './years.ts';
 
 const city = cityAt(location.pathname), tilesOf = (era: Era | null) => `${import.meta.env.BASE_URL}tiles/${city.id}${era ? `-${era.id}` : ''}`;
 const named = (era: Era | null) => { document.title = `${city.name}${era ? ` in ${era.year}` : ''} · Clay Map`; };
-const canvas = document.querySelector<HTMLCanvasElement>('#map')!;
 const compass = document.querySelector<HTMLButtonElement>('#compass')!;
 const pill = document.querySelector<HTMLButtonElement>('#debug')!;
 const params = new URLSearchParams(location.search);
@@ -39,7 +38,7 @@ await document.fonts.load('600 16px "Fredoka Variable"');
 const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply());
 let dpr = perf.ratio, resolution = new Resolution(dpr, perf.s.auto);
-const device = new WebGL2Device(canvas, perf.s.msaa);
+const device = new WebGL2Device(document.querySelector<HTMLCanvasElement>('#map')!, perf.s.msaa), { canvas } = device;
 // The address holds the view, so starting over brings it back. Not twice in a row, in case that is what goes wrong.
 device.onLost = () => {
   const again = () => { if (document.hidden || Date.now() - Number(sessionStorage.getItem('clay-map-lost') ?? 0) < 20000) return; sessionStorage.setItem('clay-map-lost', String(Date.now())); location.reload(); };

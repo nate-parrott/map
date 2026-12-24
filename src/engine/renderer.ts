@@ -1,4 +1,4 @@
-import type { BlendMode, Buffer, Device, Pipeline, RenderPass, Texture, VertexLayout } from '../gfx/device.ts';
+import type { BlendMode, Buffer, Device, Pipeline, RenderPass, Texture, TextureFormat, VertexLayout } from '../gfx/device.ts';
 import { type Bygones, INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest, type NodeData } from '../shared/format.ts';
 import { metersPerWorld, xToLon, yToLat } from '../shared/geo.ts';
 import { buildingSize, BUILDING_BASE, cutPx, drawnFront, effectiveMeters, FILLS, frontUnit, GROW_ZOOMS, hexToRgb, leafZoom, LINE_CLASSES, lineWidth, lotUnit, pxPerMeter, REAL, shiftAlong, SIDEWALK, SIGN_BACK, snug, stops, streetness, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../shared/style.ts';
@@ -295,8 +295,8 @@ export class Renderer {
     const w = Math.round(cam.width * dpr), h = Math.round(cam.height * dpr), p = this.photo;
     if (p && p.sharp.width === w && p.sharp.height === h) return p;
     this.develop();
-    const k = Math.min(1, BLUR_DPR / dpr), make = (k: number, format: 'rgba8' | 'depth24') => this.device.createTexture(Math.round(w * k), Math.round(h * k), format, 'linear-clamp');
-    return (this.photo = { sharp: make(1, 'rgba8'), depth: make(1, 'depth24'), small: make(k, 'rgba8'), blurred: make(k, 'rgba8') });
+    const k = Math.min(1, BLUR_DPR / dpr), make = (k: number, format: TextureFormat) => this.device.createTexture(Math.round(w * k), Math.round(h * k), format, 'linear-clamp');
+    return (this.photo = { sharp: make(1, 'screen'), depth: make(1, 'depth24'), small: make(k, 'rgba8'), blurred: make(k, 'rgba8') });
   }
   /** 0..1: how much of the miniature blur there is at a zoom. */
   private blurred(zoom: number) { return this.miniature === 'always' ? 1 : this.miniature ? smoothstep(BLUR_FROM, BLUR_FULL, zoom) : 0; }
@@ -400,7 +400,7 @@ export class Renderer {
     this.fresh = 1; this.labels.thrifty = true;
     this.scene.step(1000, cam.zoom);
     const map = this.stage(cam, dpr, 16, false);
-    this.device.pass({ label: 'warm', clearDepth: true }, (p) => { map.land(p); map.solid(p); map.flat(p); map.names(p); });
+    this.device.pass({ label: 'warm', clearDepth: true, smooth: this.q.msaa, unseen: true }, (p) => { map.land(p); map.solid(p); map.flat(p); map.names(p); });
     this.device.endFrame();
     const more = this.fresh < 0 || this.labels.starved || this.tiles.missing > 0;
     this.wave = null; this.fresh = Infinity; this.labels.thrifty = false;
@@ -416,8 +416,7 @@ export class Renderer {
     // the film stays in the camera: it is big, and new film is slow
     if (old?.photo) { this.develop(); this.photo = old.photo; old.photo = null; }
     const maps = [...(old ? [old.stage(cam, dpr, dt, false)] : []), this.stage(cam, dpr, dt, true)], top = maps[maps.length - 1], { film, lens, sea } = top;
-    // (at 3 pixels to a point edges need less smoothing, and a phone has less room)
-    dev.pass({ label: 'main', target: film ? { color: film.sharp, depth: film.depth, samples: this.q.msaa ? (dpr > 2 ? 2 : 4) : 1 } : undefined, clearColor: [...sea, 1], clearDepth: true }, (p) => {
+    dev.pass({ label: 'main', target: film ? { color: film.sharp, depth: film.depth } : undefined, smooth: this.q.msaa, clearColor: [...sea, 1], clearDepth: true }, (p) => {
       // What fades in is see-through, so lay the land's colours down first: otherwise it would fade in
       // over the water colour the frame was cleared to. The flat map is drawn again over it after the
       // models, as always, and that covers what reaches below ground.
