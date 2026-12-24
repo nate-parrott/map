@@ -43,8 +43,8 @@ export class Ghosts {
     return this.nodes.flatMap(({ data: q }, i) => {
       const dx = (d.x - q.x) * mpw, dy = (d.y - q.y) * mpw, r = Math.max(12, q.radius * q.unitMeters), far = Math.hypot(dx, dy);
       // (a model's corners reach further than what stands on it)
-      const on = q.span ? Math.abs(dx * Math.cos(q.rot) - dy * Math.sin(q.rot)) < q.span / 2 && Math.abs(dx * Math.sin(q.rot) + dy * Math.cos(q.rot)) < 25 : far < Math.max(r, own) * 0.85;
-      return on || (d.kind === 'station' && !q.span && far < r + BESIDE) ? [{ ghost: this.set.ghosts[i], beside: !on, far }] : [];
+      const on = q.span ? Math.abs(dx * Math.cos(q.rot) - dy * Math.sin(q.rot)) < q.span / 2 && Math.abs(dx * Math.sin(q.rot) + dy * Math.cos(q.rot)) < 15 : far < Math.max(r, own) * 0.85;
+      return on || (d.kind === 'station' && !q.span && far < Math.max(r + BESIDE, r * 2.05)) ? [{ ghost: this.set.ghosts[i], beside: !on, far }] : [];
     }).sort((a, b) => a.far - b.far).slice(0, 2);
   }
   dispose() { for (const b of [this.v, this.i, this.at]) b.destroy(); }
