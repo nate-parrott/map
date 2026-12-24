@@ -10,7 +10,7 @@ const ATLAS = 2048, ATLAS_H = 4096;
 const MAX = 256, MAX_GROUND = 128;
 /** ms to fade a label in / out */
 const FADE_IN = 160, FADE_OUT = 130;
-type Glyph = { u: number; v: number; w: number; h: number };
+type Glyph = { u: number; v: number; w: number; h: number; theme: Theme };
 
 export class LabelLayer {
   private tex: Texture;
@@ -26,6 +26,8 @@ export class LabelLayer {
   /** rasterising text is the one slow thing here, so new words are spread over frames */
   private budget = 0;
   starved = false;
+  /** let every new word wait its turn, not just the streets' */
+  thrifty = false;
   /** some label is part way through fading in or out: draw another frame */
   fading = false;
   /** every label on screen or fading out: how opaque (0..1) and where it last stood */
@@ -47,18 +49,20 @@ export class LabelLayer {
   }
   private glyph(l: LabelData): Glyph | null {
     let g = this.glyphs.get(l);
-    if (g) return g;
-    if ((l.kind === 'street' || l.kind === 'track') && this.budget-- <= 0) { this.starved = true; return null; }
+    if (g?.theme === this.theme) return g;
+    // (until its turn comes a word keeps the colours it had by day, or by night)
+    if ((g || this.thrifty || l.kind === 'street' || l.kind === 'track') && this.budget-- <= 0) { this.starved = true; return g ?? null; }
     const r = this.raster(l, this.scale, this.theme), s = this.shelf;
+    if (g && g.w === r.width && g.h === r.height) { this.device.writeTexture(this.tex, g.u, g.v, g.w, g.h, r.data); g.theme = this.theme; return g; }
     if (s.x + r.width > ATLAS) { s.x = 0; s.y += s.h + 2; s.h = 0; }
     if (s.y + r.height > ATLAS_H) { this.clear(); return null; }
     this.device.writeTexture(this.tex, s.x, s.y, r.width, r.height, r.data);
-    g = { u: s.x, v: s.y, w: r.width, h: r.height };
+    g = { u: s.x, v: s.y, w: r.width, h: r.height, theme: this.theme };
     s.x += r.width + 2; s.h = Math.max(s.h, r.height);
     this.glyphs.set(l, g);
     return g;
   }
-  /** Forget every rasterised label (theme change, a font arrived). */
+  /** Forget every rasterised label (a font arrived). */
   clear() { this.glyphs.clear(); this.shelf = { x: 0, y: 0, h: 0 }; }
   /** on screen, or still fading out */
   has(l: LabelData) { return this.fades.has(l); }
@@ -98,7 +102,7 @@ export class LabelLayer {
     p.drawIndexed((this.ground - this.above) * 6);
   }
   /** Call before the frame's first layout. */
-  setTheme(theme: Theme) { if (theme !== this.theme) { this.theme = theme; this.clear(); } }
+  setTheme(theme: Theme) { this.theme = theme; }
   /**
    * Greedy placement by rank. Labels already on screen win ties and put up with a tighter squeeze than
    * new ones, so nothing blinks while panning. `moving`: the map is, and lettering goes with it

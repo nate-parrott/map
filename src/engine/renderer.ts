@@ -386,8 +386,23 @@ export class Renderer {
   /** Height in px that buildings end at, 0 = they don't. */
   private cut(zoom: number) { return cutPx(zoom, this.mpw, this.sized); }
 
-  /** Everything that a first frame would be late for: tiles must have come. */
-  warm(cam: Camera, dpr: number) { this.scene.step(1000, cam.zoom); this.stage(cam, dpr, 16, false); }
+  /** tiles whose buffers have been drawn from once; how many more may be this frame, while warming up */
+  private met = new WeakSet<Tile>(); private fresh = Infinity;
+  /**
+   * A tile's first drawing takes long, and so does a word's. This gets a few of them out of the way, by drawing a frame in
+   * which nothing has arrived yet (another has to go over it). Returns true while there are more.
+   */
+  warm(cam: Camera, dpr: number): boolean {
+    this.wave = { leaving: false, x: 0, y: 0, r: -1e6, k: 1e-3, hush: 1, part: 0, turn: true };
+    this.fresh = 1; this.labels.thrifty = true;
+    this.scene.step(1000, cam.zoom);
+    const map = this.stage(cam, dpr, 16, false);
+    this.device.pass({ label: 'warm', clearDepth: true }, (p) => { map.land(p); map.solid(p); map.flat(p); map.names(p); });
+    this.device.endFrame();
+    const more = this.fresh < 0 || this.labels.starved || this.tiles.missing > 0;
+    this.wave = null; this.fresh = Infinity; this.labels.thrifty = false;
+    return more;
+  }
   /**
    * Draws the map, and what is left of the year before it (`old`) in the same picture, so that each hides what is behind it.
    * Returns true while an eased state change still needs frames.
@@ -395,6 +410,8 @@ export class Renderer {
   render(cam: Camera, dpr: number, dt: number, old: Renderer | null = null): boolean {
     const dev = this.device;
     dev.beginFrame();
+    // the film stays in the camera: it is big, and new film is slow
+    if (old?.photo) { this.develop(); this.photo = old.photo; old.photo = null; }
     const maps = [...(old ? [old.stage(cam, dpr, dt, false)] : []), this.stage(cam, dpr, dt, true)], top = maps[maps.length - 1], { film, lens, sea } = top;
     // (at 3 pixels to a point edges need less smoothing, and a phone has less room)
     dev.pass({ label: 'main', target: film ? { color: film.sharp, depth: film.depth, samples: this.q.msaa ? (dpr > 2 ? 2 : 4) : 1 } : undefined, clearColor: [...sea, 1], clearDepth: true }, (p) => {
@@ -444,10 +461,11 @@ export class Renderer {
       t.wet!.forEach((w, i) => { const cx = i % cells, cy = Math.floor(i / cells); if (w && this.tiles.inView(t, cx / cells, cy / cells, 1 / cells)) water.push(...cam.toWorld((t.x + cx / cells) * k, (t.y + cy / cells) * k), side); });
     }
     const bank = stops(MIRROR_REACH, cam.zoom), byWater = (x: number, y: number, side: number) => { for (let i = 0; i < water.length; i += 3) if (water[i] < x + side + bank && water[i] + water[i + 2] > x - bank && water[i + 1] > y - side - bank && water[i + 1] - water[i + 2] < y + bank) return true; return false; };
-    const tileDraws: { t: Tile; d: number; casing: number; props: number }[] = [], { wave } = this;
+    const tileDraws: { t: Tile; d: number; casing: number; props: number }[] = [], { wave } = this, warming = this.fresh < Infinity;
     for (const { t, n, x: px, y: py } of this.tiles.parts) {
       const k = 1 / 2 ** t.z, [ox, oy] = cam.toWorld(t.x * k, t.y * k);
-      if (wave && !present(wave, ox + (px / n) * k * ws, oy - (py / n) * k * ws, (k * ws) / n)) continue;
+      if (warming) { if (!this.met.has(t) && --this.fresh < 0) continue; this.met.add(t); }
+      else if (wave && !present(wave, ox + (px / n) * k * ws, oy - (py / n) * k * ws, (k * ws) / n)) continue;
       // which square of the tile to draw (see in_part in common.wgsl)
       const part = n > 1 ? n + 128 * (px + 128 * py) : 0;
       const { unit, prop, pow, heightBoost } = this.scaleOf(t);
@@ -456,7 +474,7 @@ export class Renderer {
       tileDraws.push({ t, d, casing, props });
       const cells = t.head!.cells, seen = Array.from({ length: cells * cells }, (_, i) => {
         const cx = i % cells, cy = Math.floor(i / cells);
-        return cx * n < (px + 1) * cells && (cx + 1) * n > px * cells && cy * n < (py + 1) * cells && (cy + 1) * n > py * cells && (!wave || present(wave, ox + (cx / cells) * k * ws, oy - (cy / cells) * k * ws, (k * ws) / cells)) && this.tiles.inView(t, cx / cells, cy / cells, 1 / cells);
+        return cx * n < (px + 1) * cells && (cx + 1) * n > px * cells && cy * n < (py + 1) * cells && (cy + 1) * n > py * cells && (!wave || warming || present(wave, ox + (cx / cells) * k * ws, oy - (cy / cells) * k * ws, (k * ws) / cells)) && this.tiles.inView(t, cx / cells, cy / cells, 1 / cells);
       });
       const wet = seen.map((s, i) => s && water.length > 0 && byWater(ox + ((i % cells) / cells) * k * ws, oy - (Math.floor(i / cells) / cells) * k * ws, (k * ws) / cells));
       if (t.inst) for (const r of t.runs!) {

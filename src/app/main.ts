@@ -101,7 +101,7 @@ function enter(before?: Env) {
 }
 let trip = 0, fetching: AbortController | null = null;
 /** the year being fetched; the one giving way to another, and how; where to after that */
-let coming: Renderer | null = null, passing: { was: Renderer; passage: Passage } | null = null, onward: Era | null | undefined, opening: string | undefined;
+let coming: Renderer | null = null, passing: { was: Renderer; passage: Passage } | null = null, onward: Era | null | undefined, opening: string | undefined, cold = true;
 const years = new Years(calm);
 /** seconds without a byte after which a year is given up on */
 const PATIENCE = 20;
@@ -126,8 +126,10 @@ async function travel(to: Era | null, open?: string) {
     const making = build(to, (p) => at(p <= 0.35 ? p * 0.15 : 0.05 + (p - 0.35)), signal);
     making.then((r) => { if (signal.aborted) r.dispose(); }, () => {});
     next = await Promise.race([making, new Promise<never>((_, no) => signal.addEventListener('abort', () => no(signal.reason)))]);
-    coming = next;
-    for (let i = 0; mine === trip && (next.prepare(cam) || !i); i++) {
+    next.setQuality(perf.s);
+    coming = next; cold = true;
+    invalidate();
+    for (let i = 0, warming = 0; mine === trip && (next.prepare(cam) || !i || (cold && warming++ < 60 && !calm && !document.hidden)); i++) {
       if (next.tiles.lost) throw new Error(`${next.tiles.lost} tiles didn’t come`);
       at(0.7 + 0.3 * next.tiles.part);
       await new Promise((r) => setTimeout(r, 50));
@@ -148,7 +150,6 @@ async function travel(to: Era | null, open?: string) {
   next.miniature = was.miniature; next.scene.ghosts = settings.view.ghosts;
   if (calm) dissolve();
   renderer = next;
-  renderer.setQuality(perf.s);
   enter(calm ? undefined : was.env);
   renderer.env.time = was.env.time;
   ui.enter(renderer, tilesOf(to));
@@ -158,7 +159,6 @@ async function travel(to: Era | null, open?: string) {
   history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
   if (calm) { was.dispose(); land(open); }
   else {
-    renderer.warm(cam, dpr);
     passing = { was, passage: new Passage(was, renderer, cam.x, cam.y, forward) };
     skies.race(renderer.env, 2300, forward ? 1 : -1);
   }
@@ -197,7 +197,7 @@ function dissolve() {
 }
 
 function apply() {
-  renderer.setQuality(perf.s); passing?.was.setQuality(perf.s);
+  for (const r of [renderer, passing?.was, coming]) r?.setQuality(perf.s);
   dpr = perf.ratio; resolution = new Resolution(dpr, perf.s.auto);
   resize();
 }
@@ -229,6 +229,15 @@ function frame(t: number) {
   if (ratio !== dpr) { dpr = ratio; resize(); }
   if (haunt && settings.view.ghosts && !renderer.era) haunt.look(renderer, cam.zoom);
   const t0 = performance.now(), was = passing && pass(dt) ? passing!.was : null;
+  if (coming && !calm) {
+    // under the frame that is about to be drawn, in the same light
+    const { look, ...sky } = env;
+    Object.assign(coming.env, sky); coming.miniature = renderer.miniature;
+    configureText(coming.net.routes);
+    cold = coming.warm(cam, dpr);
+    configureText(renderer.net.routes);
+    busy = true;
+  }
   busy = renderer.render(cam, dpr, dt, was) || busy;
   const cpu = performance.now() - t0;
   loading.tiles(renderer.tiles.missing);
