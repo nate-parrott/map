@@ -176,6 +176,9 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           # one commit without a past: every bake kept would add ~400 MB to the repository
           was=$(git rev-parse HEAD) now=$(git commit-tree "$(git write-tree)" -m "Deploy $from at $domain, with new tiles")
+          # the way back, see AGENT_README.md
+          refs="repos/$GITHUB_REPOSITORY/git/refs"
+          gh api -X PATCH "$refs/heads/gh-pages-before" -f sha="$was" -F force=true --silent 2>/dev/null || gh api "$refs" -f ref=refs/heads/gh-pages-before -f sha="$was" --silent
           git push --force-with-lease=gh-pages:"$was" origin "$now:refs/heads/gh-pages"
           version() { jq .version "$1"; }
           map=tiles/$(jq -r '.[0] | if . == "nyc" then . else "nyc-\(.)" end' <<< "$SETS")/map.json want=$(version "$map")
