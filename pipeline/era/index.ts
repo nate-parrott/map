@@ -360,7 +360,7 @@ export function historic(t: SourceTile, bare = false): SourceTile {
     if (then.gone) continue;
     if (l.cls === C.link && !l.name && !motorway.some((p) => Math.hypot(p[0] - l.pts[0][0], p[1] - l.pts[0][1]) < close)) continue;
     const known = BRIDGES.find(([re]) => re.test(l.name ?? ''))?.[1], opened = known ?? (Y >= 1950 ? 0 : 9999);
-    if (l.bridge && known !== undefined && known > Y && /Bridge/.test(l.name!)) continue; // its ramps on land too
+    if ((l.bridge || RURAL) && known !== undefined && known > Y && /Bridge/.test(l.name!)) continue; // its ramps on land too
     const grid = Y > 1850 && /Avenue$|^Broadway$/.test(l.name ?? '');
     const name = known !== undefined && known > Y && /Bridge/.test(l.name!) ? undefined : then.name; // (an unbuilt bridge's ramps on land go without)
     let run: Pt[] = [];
