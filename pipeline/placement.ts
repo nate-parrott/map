@@ -272,7 +272,9 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
       const rot = Math.atan2(b.ay, b.ax), W = (effectiveMeters(b.w, bs.pow) * bs.unit * px) / 2, D = (effectiveMeters(b.d, bs.pow) * bs.unit * px) / 2;
       for (const fit of [0.99, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4]) {
         const hw = W * snug(fit, s), hd = D * snug(fit, s);
-        if (!free(b.fx! - Math.sin(rot) * hd, b.fy! - Math.cos(rot) * hd, rot, hw * 0.75, hd * 0.75, STREET | LAND | BUILT, null)) continue;
+        const cx = b.fx! - Math.sin(rot) * hd, cy = b.fy! - Math.cos(rot) * hd;
+        let all = 0, hit = 0;
+        if (g.obb(cx, cy, Math.cos(rot), -Math.sin(rot), hw * 0.75, hd * 0.75, (k) => { if (k < 0 || g.data[k] & LAND) return true; all++; if (g.data[k] & (STREET | BUILT)) hit++; }) || hit > all * 0.1) continue;
         const i = { ...makeBuilding(b, s), fit, anim: 5 + fit };
         if (!inSight(b, i)) continue;
         raise(b, i);
