@@ -396,7 +396,7 @@ export class Renderer {
    * which nothing has arrived yet (another has to go over it). Returns true while there are more.
    */
   warm(cam: Camera, dpr: number): boolean {
-    this.wave = { leaving: false, x: 0, y: 0, r: -1e6, k: 1e-3, hush: 1, part: 0, turn: true };
+    this.wave = { leaving: false, x: 0, y: 0, r: -1e6, k: 1e-3, hush: 1, part: 0, turn: true, ahead: 0 };
     this.fresh = 1; this.labels.thrifty = true;
     this.scene.step(1000, cam.zoom);
     const map = this.stage(cam, dpr, 16, false);
@@ -602,10 +602,14 @@ export class Renderer {
     dev.writeBuffer(this.drawBuf, 0, this.draws.subarray(0, (this.drawCount * DRAW_STRIDE) / 4));
 
     if (stale) {
+    // What is going down is lower by the next frame, and under the shade of its own roof if that were cast from where the roof is now: it would flicker.
+    const front = (r: number) => dev.writeBuffer(this.frameBuf, (WAVE + 2) * 4, new Float32Array([r])), sinks = wave?.leaving && wave.ahead;
+    if (sinks) front(wave.r + wave.ahead);
     if (this.q.shadow) dev.pass({ label: 'shadow', target: { depth: this.shadowTex }, clearDepth: true }, (p) => { p.setPipeline(this.pipes.shadow); this.drawModels(p, true, true, true, false, cam.zoom < 17 ? this.slim.cast : null); });
     dev.pass({ label: 'occlusion', target: { color: this.occlTex, depth: this.occlDepth }, clearColor: [0, 0, 0, 0], clearDepth: true }, (p) => { if (this.q.occlusion) { p.setPipeline(this.pipes.occl); this.drawModels(p, true, false, false, false, this.slim.above); } });
     for (const [src, dst, d] of [[this.occlTex, this.occlTmp, blurH], [this.occlTmp, this.occlTex, blurV]] as const)
       dev.pass({ label: 'blur', target: { color: dst } }, (p) => { p.setPipeline(this.pipes.blur); this.bind(p, d); p.setTexture(0, src); p.draw(3); });
+    if (sinks) front(wave.r);
     }
 
     // The mirror under the water. A still view redraws it as often as its shade.
