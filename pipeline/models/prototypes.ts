@@ -48,8 +48,8 @@ export function share<T extends Worn>(all: T[], ease: number): T[] {
   for (const group of kinds.values()) {
     // (kinds that share their sizes are told apart by the model of their own, which none of the others may wear)
     // From some way off the likes of them, which differ by an awning, may.
-    const { sizes } = wardrobe.get(group[0].proto)!, alike = ease > 0.7, own = new Map(group.map((i) => [i, alike ? sizes : wardrobe!.get(i.proto)!.sizes]));
-    const may = group.map((i) => { const off = own.get(i)!.map((s) => strain(s, i.w, i.d, i.h)), most = Math.min(...off) + ease * Math.max(0.25, Math.min(1.6, 25 / Math.max(i.w, i.h, i.d))); return off.map((o, k) => (o <= most ? o : Infinity)); });
+    const { sizes } = wardrobe.get(group[0].proto)!, alike = ease > 0.95, own = new Map(group.map((i) => [i, alike ? sizes : wardrobe!.get(i.proto)!.sizes]));
+    const may = group.map((i) => { const off = own.get(i)!.map((s) => strain(s, i.w, i.d, i.h)), most = Math.min(...off) + ease * Math.max(0.25, Math.min(1.6, 25 / Math.max(i.w, i.d, i.h / 2))); return off.map((o, k) => (o <= most ? o : Infinity)); });
     const left = new Set(group.keys());
     while (left.size) {
       let best = -1, score = 0;

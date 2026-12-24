@@ -505,7 +505,7 @@ const shopsOf = (closeUp: boolean, t: TileId): Pick<TileHeader, 'hosts' | 'pois'
   return { hosts: list.map((b) => { const h = hostOf(b)!; return [h.id, h.w, h.h, h.seed, +h.fit.toFixed(2), h.early ? 1 : 0, h.born]; }), pois };
 };
 /** How far buildings may be from the size of their model so that neighbours can share one, by level (see `share`). */
-const EASE: Record<number, number> = { 12: 2, 13: 1.6, 14: 1.2, 15: 1, 16: 0.5 };
+const EASE: Record<number, number> = { 12: 2, 13: 1.8, 14: 1.3, 15: 1.1, 16: 0.65 };
 let totalBytes = 0;
 for (const [z, tiles] of levels) {
   let levelBytes = 0, levelInst = 0;

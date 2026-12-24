@@ -236,7 +236,7 @@ if (!ERA) {
         if (H > 70) c.color('#8d9ba1', 0.35).box(sw + 0.3, sd + 0.3, H * 0.52, 3.4, HARD);
         c.anchor('f', 'f', 's').color(TINT, 0.85).box(sw - 1.8, sd - 1.8, H - 0.3, 0.45, HARD); c.anchor('f', 'f', 'f');
         c.color(PLANT, 0.1).at(k ? sw * 0.27 : 0, 0, 0, () => c.box(sw * (k ? 0.34 : 0.62), sd * 0.56, H - 0.1, 3.6, { bevel: 0.2 })); // (the lower one's stands clear of the taller)
-        c.color(RIB, 0.3); const m = count(sw, 9), q = count(sd, 9);
+        c.color(RIB, 0.3); const every = Clay.quality < 1 ? 18 : 9, m = count(sw, every), q = count(sd, every);
         for (const s of [-1, 1]) { for (let i = 0; i <= m; i++) c.at(sw * (i / m - 0.5), (s * sd) / 2, 0, () => c.box(0.5, 0.7, foot, H - foot - 2, HARD)); for (let i = 1; i < q; i++) c.at((s * sw) / 2, sd * (i / q - 0.5), 0, () => c.box(0.7, 0.5, foot, H - foot - 2, HARD)); }
       });
     };
@@ -250,22 +250,22 @@ if (!ERA) {
 }
 family('stoneTower', [[17, 28, 47], [36, 28, 62], [57, 43, 75], [28, 26, 40], [46, 28, 45], [104, 60, 44]], (c, w, d, h) => {
   // the setback law in stone: each stage stands in from the one below, and only slim ones go up to a point
-  const blocky = w > 90, a = h * (blocky ? 0.7 : 0.6), b = h * 0.82, slim = Math.min(w, d) - 13 < 11 && w < 34, e = Math.min(4, Math.min(w, d) * 0.12), big = w > 50;
+  const near = Clay.quality === 1, blocky = w > 90, a = h * (blocky ? 0.7 : 0.6), b = h * 0.82, slim = Math.min(w, d) - 13 < 11 && w < 34, e = Math.min(4, Math.min(w, d) * 0.12), big = w > 50;
   if (big) { c.color(TINT, 0.98).anchor('s', 's', 0).box(w, d, 0, 9.5, { bevel: 0.2, win: [3.2, 4.6] }); courted(c, w, d, 9, a, h, blocky ? [0] : [-w * 0.33, w * 0.33], blocky ? w * 0.13 : 8, d * (blocky ? 0.36 : 0.3), [3, 3.7], false); }
-  else { body(c, w, d, a, 0.2); c.color(TINT, 0.92); piers(c, w, d, 4.5, a - 5.4, 5.6, { round: true, deep: 0.6 }); }
-  c.color(STONE, 0.45).anchor('s', 's', 0).box(w + 0.6, d + 0.6, 0, 5, { bevel: 0.15, win: [4, 5] });
-  const F: 'f' = 'f', band = (x: number, tw: number, td: number, z: number) => c.at(x, 0, 0, () => c.color(STONE, 0.5).box(tw + 0.7, td + 0.7, z - 0.8, 0.9, { bevel: 0.2 }));
+  else { body(c, w, d, a, 0.2); c.color(TINT, 0.92); if (near) piers(c, w, d, 4.5, a - 5.4, 5.6, { round: true, deep: 0.6 }); }
+  c.color(STONE, 0.45).anchor('s', 's', 0).box(w + 0.6, d + 0.6, 0, 5, { bevel: near ? 0.15 : 0, win: [4, 5] });
+  const F: 'f' = 'f', band = (x: number, tw: number, td: number, z: number) => c.at(x, 0, 0, () => c.color(STONE, 0.5).box(tw + 0.7, td + 0.7, z - 0.8, 0.9, near ? { bevel: 0.2 } : HARD));
   c.anchor(F, F, F); if (!big) band(0, w, d, a);
   for (const x of blocky ? [-0.27, 0.27] : [0]) {
     const W = blocky ? w * 0.4 : big ? w * 0.62 : w, tw = W - e * 2, td = d - e * 2, uw = W - e * 4.6, ud = d - e * 4.6;
     c.at(w * x, 0, 0, () => c.color(TINT, 0.97).box(tw, td, a, b - a, { bevel: 0.2, win: [2.8, 3.5] })); band(w * x, tw, td, b);
     c.at(w * x, 0, 0, () => {
       c.color(TINT, 0.95).box(uw, ud, b, h - b, { bevel: 0.2, win: [2.8, 3.5] });
-      if (slim) { c.color('#cf9f57', 0.1).hip(uw + 0.6, ud + 0.6, h - 0.1, Math.min(uw, ud) * 0.75, Math.max(0, uw - ud)); c.color('#f0c56a').cyl(0.26, h + Math.min(uw, ud) * 0.7, 3.4, { seg: 5, bevel: 0 }); }
+      if (slim) { c.color('#cf9f57', 0.1).hip(uw + 0.6, ud + 0.6, h - 0.1, Math.min(uw, ud) * 0.75, Math.max(0, uw - ud)); if (near) c.color('#f0c56a').cyl(0.26, h + Math.min(uw, ud) * 0.7, 3.4, { seg: 5, bevel: 0 }); }
       else { c.color(STONE, 0.5).box(uw + 0.7, ud + 0.7, h - 0.9, 1.1, { bevel: 0.25 }); c.color(TINT, 0.85).box(uw * 0.42, ud * 0.5, h, 4, { bevel: 0.2 }); c.color('#7f9b8c', 0.1).hip(uw * 0.46, ud * 0.56, h + 3.9, 2.4, Math.max(0, uw * 0.42 - ud * 0.5)); c.at(uw * 0.34, ud * 0.2, 0, () => waterTower(c, 0, 0, h, 1.15)); }
     });
   }
-  along(c, w, count(w, 55), -d / 2 - 0.3, -1, 0, () => { c.color(STONE, 0.3).box(6.5, 1, 0, 6.6, { bevel: 0.15 }); c.at(0, -0.4, 0, () => door(c, 3.2, 5, '#5b4636')); });
+  along(c, w, count(w, 55), -d / 2 - 0.3, -1, 0, () => { c.color(STONE, 0.3).box(6.5, 1, 0, 6.6, near ? { bevel: 0.15 } : HARD); if (near) c.at(0, -0.4, 0, () => door(c, 3.2, 5, '#5b4636')); });
   return count(a, 3.8);
 }, true);
 
@@ -277,7 +277,7 @@ family('warehouse', [[28, 29, 6], [56, 36, 9], [104, 52, 9], [38, 31, 9]], (c, w
   c.color(TINT, 0.92); piers(c, w, d, 0, H + 0.3, w / m, { wide: 0.9, round: true, ends: true });
   c.color('#d9c8b4', 0.4).anchor('s', -1, 1).at(0, -d / 2 + 0.2, 0, () => c.box(w + 0.4, 1, H - 0.2, 0.8, SOFT));
   along(c, w, count(w, 40), -d / 2 + 0.2, -1, 1, () => c.color('#d9c8b4', 0.45).box((w / m) * 1.6, 1.06, H + 0.4, 1.2, { bevel: 0.15 }));
-  along(c, w, m, -d / 2, -1, 0, (i) => { if (i % 4 === 3) { c.color('#8d5b48').box(1.6, 0.4, 0, 2.5, SOFT); return; } c.color(i % 3 ? '#4f5d66' : '#6f8790').box(4, 0.4, 0, 3.5, SOFT); c.color('#d9a441').at(0, -0.35, 0, () => c.box(4.4, 0.7, 0, 0.7, HARD)); c.color('#8a4c3c').at(0, -0.9, 0, () => c.box(4.8, 1.6, 3.8, 0.25, HARD)); });
+  along(c, w, m, -d / 2, -1, 0, (i) => { if (i % 4 === 3) { c.color('#8d5b48').box(1.6, 0.4, 0, 2.5, SOFT); return; } c.color(i % 3 ? '#4f5d66' : '#6f8790').box(4, 0.4, 0, 3.5, SOFT); if (Clay.quality === 1) c.color('#d9a441').at(0, -0.35, 0, () => c.box(4.4, 0.7, 0, 0.7, HARD)); c.color('#8a4c3c').at(0, -0.9, 0, () => c.box(4.8, 1.6, 3.8, 0.25, HARD)); });
   along(c, w, l, 0, 0, 1, () => { c.color('#c9d3d0').box(4.4, d - 9, H - 0.2, 1.3, { bevel: 0, win: [2, 1.3], glass: true }); c.color('#8fa6a8').slab([[-2.8, H + 1], [2.8, H + 1], [0, H + 2.2]], d - 8, SOFT); });
   for (let i = 0; i < l; i++) { const f = i / l - 0.5 + 0.5 / l + 0.36 / l; c.color('#c9b8a4').anchor(f * 2, i % 2 ? 0.5 : -0.4, 1).at(w * f, d * (i % 2 ? 0.25 : -0.2), 0, () => c.cyl(0.8, H - 0.2, 1.4, { seg: 8, bevel: 0.1 })); }
   return count(H, 4.2);
