@@ -381,6 +381,23 @@ function rowHouse(p: Pt, k: number, q: number): { w: number; d: number; h: numbe
 }
 /** One at the edge of town, on its own lot. */
 const cottage = (k: number, q: number): ReturnType<typeof rowHouse> => ({ w: 8 + 3 * k, d: 8 + 2 * q, h: 5.5 + 2.5 * k, gap: 0.35, more: { weight: 1.8, wear: q < 0.45 ? { proto: 'houseBrown', tints: PAINT.timber } : q < 0.75 ? { proto: Y < 1700 ? 'dutchHouse' : 'houseRed', tints: PAINT.dutch } : { proto: Y < 1700 ? 'dutchFarm' : 'colonial', tints: ['#f6edda', '#f3dfb4', '#e7d7c3', '#f2e6d2'].map(hex) } } });
+/** Behind the houses, where a block is deeper than two rows of them: workshops, stables and rear houses, in rows of their own, with yards between. */
+function backLots(pieces: Piece[], index: RoadIndex, free: (b: Building) => boolean, put: (b: Building) => void) {
+  for (const row of [47, 71, 95, 119]) for (const s of pieces) {
+    const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / M;
+    if (L < 6 || !isStreet(s.cls) || built([(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2]) < 0.95) continue;
+    const ux = (s.b[0] - s.a[0]) / (L * M), uy = (s.b[1] - s.a[1]) / (L * M);
+    for (const e of [-1, 1]) for (let run = 0; run < L;) {
+      const k = hash(Math.round((s.a[0] + ux * run * M) * 1e8), Math.round((s.a[1] + uy * run * M) * 1e8), e + row), q = hash(Math.round(k * 1e6), row, 62), wide = 8 + 5 * k, at = run + wide / 2;
+      run += wide;
+      if (at > L || hash(Math.round(q * 1e6), row, 63) < 0.3) continue;
+      const x = s.a[0] + (ux * at - uy * row * e) * M, y = s.a[1] + (uy * at + ux * row * e) * M, r = index.nearest(x, y);
+      if (r && r.d / M < row - 2.5) continue; // no deeper than that
+      const b = make(x, y, Math.atan2(-uy, ux), wide * 0.97, 9 + 3 * q, Y < 1900 ? 5.5 + 4.5 * k : 7 + 6 * k, { wear: q < 0.4 ? { proto: 'loft', tints: ['#c0755a', '#b9694f', '#a96350', '#cdb79a'].map(hex) } : q < 0.75 ? { proto: 'tenement', tints: PAINT.georgian } : { proto: 'barn', tints: ['#b5533f', '#a8553f', '#a7825c', '#9c7350'].map(hex) } });
+      if (free(b) && !OPEN.has(groundAt([x, y]))) put(b);
+    }
+  }
+}
 /** Rows of houses along the streets of the towns, farms along the roads between them, sheds on the piers. */
 export function oldBuildings(pieces: Piece[], index: RoadIndex): Building[] {
   const out: Building[] = [], taken = new Taken(), add = (b: Building) => { out.push(b); taken.add(b); };
@@ -401,6 +418,7 @@ export function oldBuildings(pieces: Piece[], index: RoadIndex): Building[] {
       add(church ? make(x, y, Math.atan2(-uy, ux), 13, 24, 13, { use: 1, notable: true }) : make(x, y, Math.atan2(-uy, ux), h.w, h.d, h.h, h.more));
     }
   }
+  if (Y > 1800) backLots(pieces, index, (b) => taken.free(b.x, b.y, b.w * 0.46), add);
   // farms: a house and a barn a little way off the road
   const farm = (x: number, y: number, rot: number, k: number) => {
     if (wetAt([x, y]) || fringe([x, y]) > -FRINGE.out * 0.5 || within([x, y], CENTRAL_PARK) || !taken.free(x, y, 40)) return;
@@ -434,7 +452,9 @@ const pierSheds = () => (Y < 1800 ? [] : allPiers().filter((_, i) => i % 5).map(
 
 /** Houses along the streets of 1911 and 1955 where nothing stands today: car parks, plazas and building sites. */
 export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Building[] {
-  const x0 = lonToX(-74.02), y0 = latToY(40.835), cell = 4 * M, w = Math.ceil((lonToX(-73.93) - x0) / cell), h = Math.ceil((latToY(40.70) - y0) / cell), full = new Uint8Array(w * h);
+  const x0 = lonToX(-74.05), y0 = latToY(40.90), cell = 4 * M, w = Math.ceil((lonToX(-73.75) - x0) / cell), h = Math.ceil((latToY(40.57) - y0) / cell), full = new Uint8Array(w * h);
+  // Manhattan, and in 1911 all that was town already in 1865, Brooklyn's housing projects among it
+  const core = (p: Pt) => (p[0] > lonToX(-74.02) && p[0] < lonToX(-73.93) && p[1] > latToY(40.835) && p[1] < latToY(40.70)) || (Y < 1930 && towns.some((t) => within(p, t)));
   /** every square of a building's plan, grown by `pad` metres: takes them, or says whether all are free */
   const plan = (b: Building, pad: number, take: boolean) => {
     const hw = b.w / 2 + pad, hd = b.d / 2 + pad;
@@ -449,7 +469,7 @@ export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Bu
   const added: Building[] = [], period = Y < 1930 ? 1898 : 1922;
   for (const s of pieces) {
     const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / M;
-    if (L < 12 || !isStreet(s.cls) || s.a[0] < x0 || s.a[1] < y0) continue;
+    if (L < 12 || !isStreet(s.cls) || !core(s.a)) continue;
     const ux = (s.b[0] - s.a[0]) / (L * M), uy = (s.b[1] - s.a[1]) / (L * M);
     for (const e of [-1, 1]) for (let run = 6; run < L - 6;) {
       const k = hash(Math.round((s.a[0] + ux * run * M) * 1e8), Math.round((s.a[1] + uy * run * M) * 1e8), e + 60), q = hash(Math.round(k * 1e6), e, 61), wide = 7.6 + 5 * k, deep = 17 + 6 * q, at = run + wide / 2, off = 10.5 + deep / 2;
@@ -460,6 +480,13 @@ export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Bu
       if ((r && r.d / M < off - 3) || OPEN.has(groundAt([b.x, b.y]))) continue;
       plan(b, 0, true); added.push(b);
     }
+  }
+  if (Y < 1930) {
+    // elsewhere only where the houses stand close: much of the rest was still fields
+    const side = 100 * M, count = new Map<string, number>(), key = (x: number, y: number) => `${Math.floor(x / side)},${Math.floor(y / side)}`;
+    for (const b of all) count.set(key(b.x, b.y), (count.get(key(b.x, b.y)) ?? 0) + 1);
+    const close = (b: Building) => { let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) n += count.get(key(b.x + i * side, b.y + j * side)) ?? 0; return n > 90; };
+    backLots(pieces, index, (b) => (core([b.x, b.y]) || close(b)) && plan(b, 2, false), (b) => { plan(b, 0, true); added.push(b); });
   }
   return added;
 }
