@@ -9,6 +9,7 @@ import { EARTH_CIRCUMFERENCE, latToY, lonToX } from '../src/shared/geo.ts';
 import { MAX_LEVEL, MIN_LEVEL, type TileId } from '../src/shared/region.ts';
 import { CITY, DATA, ERA, worldBox } from './city.ts';
 import { CLOSE, WIDE } from './era/places.ts';
+import { villageClose, villageWide } from './era/villages.ts';
 import type { Pt } from './osm.ts';
 import { Grid } from './raster.ts';
 
@@ -51,7 +52,7 @@ export function levelTiles(): Map<number, TileId[]> {
     for (const p of out.get(z - 1)!) {
       const [x0, y0, x1, y1] = [p.x * k, p.y * k, (p.x + 1) * k, (p.y + 1) * k], a = AROUND[z];
       // an earlier year is drawn finer only around the harbour, and has streets close up only where it had a town
-      const wanted = ERA && z > 12 ? (z > 14 ? CLOSE[ERA.id] : [WIDE]).some((b) => { const q = worldBox(b), r = NEAR; return x0 < q.x1 && x1 > q.x0 && y0 < q.y1 && y1 > q.y0 && (!r || (x0 < r.x + r.r && x1 > r.x - r.r && y0 < r.y + r.r && y1 > r.y - r.r)); }) : a ? x0 < AREA.x1 + a && x1 > AREA.x0 - a && y0 < AREA.y1 + a && y1 > AREA.y0 - a : touches(x0, y0, x1, y1, MARGIN);
+      const wanted = ERA && z > 12 ? (z > 14 ? [...CLOSE[ERA.id], ...villageClose] : [WIDE, ...villageWide]).some((b) => { const q = worldBox(b), r = NEAR; return x0 < q.x1 && x1 > q.x0 && y0 < q.y1 && y1 > q.y0 && (!r || (x0 < r.x + r.r && x1 > r.x - r.r && y0 < r.y + r.r && y1 > r.y - r.r)); }) : a ? x0 < AREA.x1 + a && x1 > AREA.x0 - a && y0 < AREA.y1 + a && y1 > AREA.y0 - a : touches(x0, y0, x1, y1, MARGIN);
       if (wanted) for (let i = 0; i < 4; i++) tiles.push({ z, x: p.x * 2 + (i & 1), y: p.y * 2 + (i >> 1) });
     }
     out.set(z, tiles);

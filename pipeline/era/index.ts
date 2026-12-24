@@ -10,6 +10,7 @@ import { fillKind as K, isStreet, lineClass as C } from '../../src/shared/style.
 import { curve } from '../transit.ts';
 import { dated } from './dated.ts';
 import { BRIDGES, BROOKS, ELS, LATER, NAMES, NOT_YET, PATCHES, PIERS, ROADS, TOWNS, VILLAGES } from './places.ts';
+import { VILLAGE } from './villages.ts';
 
 const Y = ERA?.year ?? 9999, M = 1 / (EARTH_CIRCUMFERENCE * Math.cos((40.72 * Math.PI) / 180));
 /** nearly all of it countryside */
@@ -64,8 +65,38 @@ function settled(x: number, y: number) {
   for (const r of roads) if (x > r.box[0] - 1500 * M && x < r.box[2] + 1500 * M && y > r.box[1] - 1500 * M && y < r.box[3] + 1500 * M) s = Math.max(s, (Y < 1700 ? 0.55 : 0.9) - near(p, r.pts) / (Y < 1700 ? 1400 : 2600));
   return Math.max(0, s);
 }
+// ------------------------------------------------------------- the old towns
+const homes = VILLAGE.map((v) => ({ v, deep: (v.deep ?? 90) + 25, streets: v.streets.map((s) => ({ ...boxed(curve(world(s.pts))), ...s, line: curve(world(s.pts)) })) }));
+const offLine = (p: Pt, line: Pt[]) => { let d = 1e9; for (let i = 0; i + 1 < line.length; i++) { const a = line[i], b = line[i + 1], x = b[0] - a[0], y = b[1] - a[1], u = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1))); d = Math.min(d, Math.hypot(a[0] + x * u - p[0], a[1] + y * u - p[1]) / M); } return d; };
+/** Is it a village's own ground, or within `more` metres of it? */
+const inVillage = (p: Pt, more = 0) => homes.some((h) => h.streets.some((s) => s.every && p[0] > s.box[0] - (h.deep + more) * M && p[0] < s.box[2] + (h.deep + more) * M && p[1] > s.box[1] - (h.deep + more) * M && p[1] < s.box[3] + (h.deep + more) * M && offLine(p, s.line) < h.deep + more));
+type Lot = { x: number; y: number; rot: number; /** away from the street */ ox: number; oy: number; k: number; q: number; wide: number; strip: Shape; kind: number };
+let allLots: Lot[] | null = null;
+/** Each house's place along the streets of the villages, and its strip of land behind. */
+function lots(): Lot[] {
+  if (allLots) return allLots;
+  allLots = [];
+  const kept = homes.flatMap((h) => [...h.v.ground.map((g) => shape(g.pts)), ...h.v.raised.map((r) => boxed(ribbon([[lonToX(r.at[0]) - 26 * M, latToY(r.at[1])], [lonToX(r.at[0]) + 26 * M, latToY(r.at[1])]], 26 * M)))]);
+  for (const h of homes) for (const s of h.streets) if (s.every) for (const e of s.only ? [s.only] : [-1, 1]) {
+    let carry = 14 + (e > 0 ? s.every * 0.45 : 0);
+    for (let i = 0; i + 1 < s.line.length; i++) {
+      const [a, b] = [s.line[i], s.line[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) / M, ux = (b[0] - a[0]) / (L * M), uy = (b[1] - a[1]) / (L * M), ox = -uy * e, oy = ux * e;
+      for (; carry < L;) {
+        const gx = a[0] + ux * carry * M, gy = a[1] + uy * carry * M, k = hash(Math.round(gx * 1e8), Math.round(gy * 1e8), 61), q = hash(Math.round(gy * 1e8), Math.round(gx * 1e8), 62), wide = s.every * (0.72 + 0.56 * k), at = (along: number, back: number): Pt => [gx + (ux * along + ox * back) * M, gy + (uy * along + oy * back) * M];
+        carry += wide;
+        const [x, y] = at(0, 13 + 5 * q), clear = h.streets.every((o) => o === s || offLine([x, y], o.line) > 17) && !kept.some((g) => within([x, y], g)) && !wetAt([x, y]);
+        if (!clear) continue;
+        const deep = h.deep - 25, near = 34, far = near + deep * (0.55 + 0.45 * q), half = wide / 2 - 2.5;
+        allLots.push({ x, y, rot: Math.atan2(-uy * -e, ux * -e), ox, oy, k, q, wide, strip: boxed([at(-half, near), at(half, near), at(half, far), at(-half, far)]), kind: q < 0.3 ? K.crop : q < 0.52 ? K.farm : q < 0.78 ? K.park : K.grass });
+      }
+      carry -= L;
+    }
+  }
+  return allLots;
+}
+
 /** woods where this is above 0 */
-const wooded = (x: number, y: number) => noise(x, y, 900, 1) * 0.5 + noise(x, y, 330, 2) * 0.32 + noise(x, y, 120, 3) * 0.18 - (Y < 1650 ? 0.30 : Y < 1700 ? 0.33 : Y < 1800 ? 0.46 : 0.52) - settled(x, y) * (Y < 1700 ? 0.42 : 0.26);
+const wooded = (x: number, y: number) => noise(x, y, 900, 1) * 0.5 + noise(x, y, 330, 2) * 0.32 + noise(x, y, 120, 3) * 0.18 - (Y < 1650 ? 0.30 : Y < 1700 ? 0.33 : Y < 1800 ? 0.46 : 0.52) - settled(x, y) * (Y < 1700 ? 0.42 : 0.26) - (homes.length && inVillage([x, y], 40) ? 1 : 0);
 
 /** Outlines of where f > 0 on a square, tile-local, exteriors the way source tiles wind them. */
 function contour(f: (u: number, v: number) => number, n: number): Pt[][] {
@@ -107,7 +138,7 @@ function fields(x0: number, y0: number, side: number, put: (kind: number, ring: 
     const c = back((i + 0.5) * fw, (j + 0.5) * fh);
     if (Math.abs(c[0] - mid[0]) > side * 0.6 + fh || Math.abs(c[1] - mid[1]) > side * 0.6 + fh) continue;
     const s = settled(c[0], c[1]), k = hash(i, j, 7);
-    if (inTown(c) || s < 0.12 || k > s * (Y < 1700 ? 0.75 : 1.05) || wooded(c[0], c[1]) > 0.10 || wetAt(c)) continue;
+    if (inTown(c) || inVillage(c) || s < 0.12 || k > s * (Y < 1700 ? 0.75 : 1.05) || wooded(c[0], c[1]) > 0.10 || wetAt(c)) continue;
     const kind = hash(i, j, 8), gap = 4 * M, a = i * fw + gap, b = (i + 1) * fw - gap, t = j * fh + gap, e = (j + 1) * fh - gap;
     put(kind < 0.42 ? K.farm : kind < 0.7 ? K.crop : kind < 0.94 ? K.grass : K.park, [back(a, t), back(b, t), back(b, e), back(a, e)]);
   }
@@ -202,6 +233,12 @@ export function historic(t: SourceTile, bare = false): SourceTile {
     if (Y > 1857 && here(CENTRAL_PARK)) paint(K.park, CENTRAL_PARK.pts, 14);
     for (const v of villages) paint(K.grass, Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2, r = (150 + 60 * hash(i, Math.round(v[0] * 1e6), 5)) * M; return [v[0] + Math.cos(a) * r, v[1] + Math.sin(a) * r] as Pt; }), 13);
     for (const s of towns) if (here(s)) paint(K.residential, s.pts, 15);
+    // a village: worn ground along its streets, a strip of land behind each house, and its churchyard
+    if (!bare) for (const h of homes) {
+      for (const s of h.streets) if (s.every && here(s, 200 * M)) paint(K.residential, ribbon(s.line, 31 * M), 17);
+      for (const g of h.v.ground) { const q = shape(g.pts); if (here(q)) paint(K[g.kind], q.pts, 19); }
+    }
+    if (!bare && t.id.z >= 12) for (const l of lots()) if (here(l.strip)) paint(l.kind, l.strip.pts, 18);
   }
   // (marsh drawn along a shore that has been drawn too lies on what is left of today's)
   for (const p of patches) if (here(p)) paint(p.kind, p.pts, p.order);
@@ -266,6 +303,7 @@ export function historic(t: SourceTile, bare = false): SourceTile {
     flush();
   };
   for (const r of roads) lay(r, { cls: Y < 1650 ? C.minor : C.tertiary, name: r.name, bridge: false, oneway: false }, true);
+  if (!bare) for (const h of homes) for (const s of h.streets) if (!s.road) lay(s, { cls: C.minor, name: s.name ?? '', bridge: false, oneway: false }, true);
   for (const r of rails) lay(r, { cls: C.rail, bridge: r.bridge, oneway: false }, !r.bridge);
   return out;
 }
@@ -297,6 +335,22 @@ function rowHouse(p: Pt, k: number, q: number): { w: number; d: number; h: numbe
   if (manhattan) return { w: 7 + 1.5 * k, d: 14 + 3 * q, h: 11.5 + 2.5 * k, gap: p[1] < latToY(40.752) ? 0.35 : 0.06, more: { lot: lot('A4', q < 0.75 ? 1875 : 1860) } };
   return { w: 6.8 + 1.5 * k, d: 12 + 3 * q, h: 9 + 3 * k, gap: 0.14, more: { lot: lot(q < 0.45 ? 'B2' : 'A4', q < 0.7 ? 1855 : 1875) } };
 }
+const CLAPBOARD = ['#f6edda', '#f3dfb4', '#e7d7c3', '#f2e6d2', '#dcc7a6'].map(hex), SHINGLES = ['#b08d68', '#a07f5e', '#c2a27c', '#94735a'].map(hex);
+/** The villages' churches and halls, then a house on each lot, most with a barn behind. */
+function villageHouses(taken: Taken, add: (b: Building) => void) {
+  for (const { v } of homes) for (const r of v.raised) {
+    const x = lonToX(r.at[0]), y = latToY(r.at[1]), a = ((180 - r.front) * Math.PI) / 180, top = { weight: 9, notable: true };
+    add(r.what === 'dutchChurch' ? make(x, y, a, 19, 16, 19, { ...top, wear: { proto: 'dutchChurch', tints: ['#b9ab95', '#c4b59c'].map(hex) } }) : r.what === 'church' ? make(x, y, a, 15, 27, 15, { ...top, use: 1 }) : r.what === 'mill' ? make(x, y, a, 9, 9, 17, { ...top, wear: { proto: 'villageMill', tints: SHINGLES } })
+      : r.what === 'meeting' ? make(x, y, a, 13, 11, 9, { ...top, wear: { proto: 'colonial', tints: SHINGLES } }) : r.what === 'hall' ? make(x, y, a, 15, 11, 11, { ...top, wear: { proto: 'federal', tints: CLAPBOARD } }) : make(x, y, a, 14, 9, 8, { ...top, wear: { proto: 'dutchFarm', tints: PAINT.dutch } }));
+  }
+  for (const l of lots()) {
+    const { x, y, k, q } = l, old = Y < 1700 ? k < 0.75 : Y < 1800 ? k < 0.62 : k < 0.24;
+    if (!taken.free(x, y, 9)) continue;
+    add(make(x, y, l.rot, old ? 12 + 4 * q : 9 + 3 * q, 8.5 + q, old ? 7.5 : Y < 1800 ? 8 : 9, { weight: 3 + 4 * q, notable: q > 0.55, wear: old ? { proto: 'dutchFarm', tints: k < 0.3 ? PAINT.dutch : SHINGLES } : { proto: Y < 1700 ? 'houseBrown' : k < 0.86 ? 'colonial' : 'houseRed', tints: Y < 1700 ? PAINT.timber : CLAPBOARD } }));
+    const side = k < 0.5 ? -1 : 1, bx = x + (l.ox * 27 - l.oy * side * l.wide * 0.24) * M, by = y + (l.oy * 27 + l.ox * side * l.wide * 0.24) * M;
+    if (hash(Math.round(x * 1e8), Math.round(y * 1e8), 63) < 0.62 && l.wide > 34 && !wetAt([bx, by]) && taken.free(bx, by, 9)) add(make(bx, by, l.rot, 9, 12, 7.5, { weight: 1.6, wear: { proto: 'barn', tints: ['#b5533f', '#a8553f', '#a7825c', '#9c7350'].map(hex) } }));
+  }
+}
 /** Rows of houses along the streets of the towns, farms along the roads between them, sheds on the piers. */
 export function oldBuildings(pieces: Piece[], index: RoadIndex): Building[] {
   const out: Building[] = [], taken = new Taken(), add = (b: Building) => { out.push(b); taken.add(b); };
@@ -317,9 +371,10 @@ export function oldBuildings(pieces: Piece[], index: RoadIndex): Building[] {
       add(church ? make(x, y, Math.atan2(-uy, ux), 13, 24, 13, { use: 1, notable: true }) : make(x, y, Math.atan2(-uy, ux), h.w, h.d, h.h, h.more));
     }
   }
+  villageHouses(taken, add);
   // farms: a house and a barn a little way off the road
   const farm = (x: number, y: number, rot: number, k: number) => {
-    if (wetAt([x, y]) || inTown([x, y]) || within([x, y], CENTRAL_PARK) || !taken.free(x, y, 40)) return;
+    if (wetAt([x, y]) || inTown([x, y]) || inVillage([x, y], 20) || within([x, y], CENTRAL_PARK) || !taken.free(x, y, 40)) return;
     add(make(x, y, rot, 11 + 3 * k, 9, 8, { wear: Y < 1700 || k < 0.35 ? { proto: Y < 1800 ? 'dutchFarm' : 'houseRed', tints: PAINT.dutch } : { proto: k < 0.7 ? 'colonial' : 'houseBlue', tints: ['#f6edda', '#f3dfb4', '#e7d7c3', '#f2e6d2'].map(hex) }, weight: 5, notable: true }));
     const bx = x + (Math.cos(rot) * 24 - Math.sin(rot) * 12) * M, by = y - (Math.sin(rot) * 24 + Math.cos(rot) * 12) * M;
     if (!wetAt([bx, by])) add(make(bx, by, rot + 1.57, 11, 16, 8.5, { wear: { proto: 'barn', tints: ['#b5533f', '#a8553f', '#a7825c', '#9c7350'].map(hex) }, weight: 3 }));
