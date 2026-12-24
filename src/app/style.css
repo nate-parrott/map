@@ -44,6 +44,10 @@ button { color: inherit; }
 #years[hidden] { display: none; }
 #years button { display: grid; grid-template-columns: 54px 1fr; align-items: baseline; gap: 8px; text-align: left; padding: 8px 12px; border: 0; border-radius: 12px; background: none; cursor: pointer; }
 #years button:hover { background: var(--line); } #years [aria-current] { background: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: var(--well); }
+#years button { position: relative; } #years [aria-busy='true'] { background: var(--line); box-shadow: var(--well); } #years:has([aria-busy='true']) [aria-current] { background: none; box-shadow: none; }
+#years [aria-busy='true']::after { position: absolute; left: 12px; right: 12px; bottom: 3px; height: 4px; border-radius: 2px; }
+#yearbtn { position: relative; } #yearbtn[aria-busy='true']::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--accent) calc(max(.04, var(--way, 0)) * 1turn), var(--line) 0); mask: radial-gradient(closest-side, #0000 calc(100% - 4.5px), #000 calc(100% - 4px)); }
+#say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #years b { font-weight: calc(600 + var(--dw)); font-size: calc(17px * var(--fs)); font-variant-numeric: tabular-nums; }
 #years span { color: var(--soft); font-size: calc(13px * var(--fs)); line-height: 1.35; } #years strong { display: block; color: var(--ink, inherit); font-size: calc(15px * var(--fs)); font-weight: calc(600 + var(--dw)); }
 #years p { margin: 4px 12px 6px; color: var(--soft); font-size: calc(12px * var(--fs)); }
@@ -57,7 +61,15 @@ button { color: inherit; }
 #when i { position: absolute; inset: 0 0 auto; display: block; will-change: translate; font-style: normal; }
 #when b { display: grid; place-items: center; height: 70px; font-size: 50px; line-height: 1; font-weight: calc(600 + var(--dw)); color: var(--accent); }
 #when p { margin: 0; height: 0; overflow: hidden; opacity: 0; font-size: calc(17px * var(--fs)); font-weight: calc(600 + var(--dw)); transition: height .3s cubic-bezier(.2, 1.3, .4, 1), opacity .3s; white-space: nowrap; }
-#when.there p { height: 32px; line-height: 38px; opacity: 1; }
+#when.there p, #when.wait p { height: 32px; line-height: 38px; opacity: 1; }
+#when u { display: block; height: 0; border-radius: 4px; overflow: hidden; background: var(--line); box-shadow: var(--well); transition: height .3s, margin .3s; }
+#when.wait u { height: 8px; margin: 6px 4px 2px; }
+#when u::before, #years [aria-busy='true']::after { content: ''; display: block; background: var(--mark); transform-origin: 0 50%; transform: scaleX(max(.04, var(--way, 0))); transition: transform .3s; }
+#when u::before { height: 100%; border-radius: inherit; }
+/* (one that is as good as here just goes) */
+#when.wait p, #when.wait u { transition-delay: .25s; }
+/* the open list would cover it, and has a bar of its own */
+@media (max-height: 900px) { #years:not([hidden]) ~ #when.wait { opacity: 0; } }
 @keyframes come { from { opacity: 0; scale: .86; } }
 /* the map as it was, fading off the new one */
 .was { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -124,8 +136,9 @@ button { color: inherit; }
 .links a { display: grid; text-decoration: none; color: inherit; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--line) 55%, transparent); margin-bottom: 4px; }
 .links img { width: calc(100% + 24px); margin: -8px -12px 8px; height: 132px; object-fit: cover; border-radius: 12px 12px 0 0; background: var(--line); }
 .away { display: flex; flex-wrap: wrap; gap: 6px; }
-.away a { color: var(--accent); text-decoration: none; font-size: calc(13px * var(--fs)); font-weight: calc(600 + var(--dw)); padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--line) 55%, transparent); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.away a:hover { background: var(--line); }
+.away a, .then { color: var(--accent); text-decoration: none; font-size: calc(13px * var(--fs)); font-weight: calc(600 + var(--dw)); padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--line) 55%, transparent); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.then { border: 0; font-family: inherit; cursor: pointer; }
+.away a:hover, .then:hover { background: var(--line); }
 .links a:hover, .near li:hover { background: var(--line); }
 .links b { font-weight: calc(600 + var(--dw)); font-size: calc(13.5px * var(--fs)); line-height: 1.3; }
 .links span { color: var(--accent); font-size: calc(12.5px * var(--fs)); }

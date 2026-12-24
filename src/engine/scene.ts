@@ -11,6 +11,8 @@ export class SceneNode {
   show = 0; pop = 0; lift = 0;
   /** last drawn screen box, for picking */
   sx = 0; sy = 0; top = 0; half = 0; seen = false;
+  /** something that is gone: a live place is where it would be drawn */
+  hidden = false;
   /** dropped pins and search results that have no place on the map of their own */
   temporary = false;
   /** a small business that came with a tile and leaves with it */
@@ -27,6 +29,8 @@ export class Scene {
   searching = false;
   /** the model of a dropped pin */
   readonly dropped: number;
+  /** what is gone is shown too */
+  ghosts = true;
   /** `rise`: things are out or not, and take a moment to get there; otherwise they grow with the zoom. `overrides`: births set by hand, and gaps filled (density.ts). */
   constructor(readonly manifest: MapManifest, private rise: boolean, overrides?: Overrides, mpw = 0) {
     if (overrides) settle(manifest.nodes, manifest.labels, overrides, mpw);
@@ -97,7 +101,7 @@ export class Scene {
   unit(n: SceneNode, zoom: number, mpw: number) {
     const d = n.data, lot = d.base !== undefined && this.manifest.bases[d.base].lot;
     // a sign on a real building keeps its size on screen; a little building is never smaller than life
-    const own = d.kind === 'landmark' ? landmarkUnit(zoom, d.unitMeters, d.scale, mpw) : d.base === undefined || lot || this.hosted(d, zoom) ? pinUnit(zoom) * d.scale : Math.max(venueUnit(zoom) * d.scale, pxPerMeter(zoom, mpw) * 1.45);
+    const own = d.kind === 'landmark' || d.kind === 'ghost' ? landmarkUnit(zoom, d.unitMeters, d.scale, mpw) : d.base === undefined || lot || this.hosted(d, zoom) ? pinUnit(zoom) * d.scale : Math.max(venueUnit(zoom) * d.scale, pxPerMeter(zoom, mpw) * 1.45);
     return this.ease(d, zoom) * own * (1 + n.pop * 0.42);
   }
   /** 0..1: how far a place has moved from its own little building onto the real one it is in. */
@@ -121,6 +125,7 @@ export class Scene {
       // whoever is open or marked gets the wall to themselves
       if (show && d.host && !this.forced(n) && front.some((f) => f.host!.id === d.host!.id && Math.abs(f.along! - d.along!) < 8)) show = 0;
       if (this.searching && d.kind === 'venue' && !this.forced(n)) show = 0;
+      if (d.kind === 'ghost' && (!this.ghosts || ((this.searching || n.hidden) && !this.forced(n)))) show = 0;
       // a dropped pin is already a marker, so it just stands there
       const plain = d.model === this.dropped, pop = plain ? 0 : n.selected ? 1 : n.matched ? 0.5 : n.hovered ? 0.35 : 0, lift = plain ? 0 : (n.selected ? 10 : 0) + (n.marked ? 11 : 0) + (n.matched ? 4 : 0);
       // growth that only follows the zoom tracks it exactly; state changes ease
@@ -138,7 +143,7 @@ export class Scene {
       if (!n.seen || n.show < 0.3) continue;
       const pad = 5;
       if (x < n.sx - n.half - pad || x > n.sx + n.half + pad || y < n.top - pad || y > n.sy + n.half * 0.6 + pad) continue;
-      const d = Math.hypot(x - n.sx, y - (n.sy + n.top) / 2) / (n.half + 10) + (n.data.span ? 1.5 : 0);
+      const d = Math.hypot(x - n.sx, y - (n.sy + n.top) / 2) / (n.half + 10) + (n.data.span ? 1.5 : 0) + (n.data.kind === 'ghost' ? 2 : 0); // (what is there goes before what was)
       if (d < bd) { bd = d; best = n; }
     }
     return best;

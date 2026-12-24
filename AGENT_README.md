@@ -51,6 +51,13 @@ the table at the end. `enrich` and San Francisco were not run again.
   bake is meant to have more tiles, change the table along with it.
 - Publishing replaces `gh-pages` with a single commit, and shares a queue with `page.yml`. If main moved on during the bake, the newest page is published.
   If the push or the wait for the site fails, `gh run rerun RUN --failed` repeats only that part.
+- The way back: before it publishes, the job points the branch `gh-pages-before` at the page and tiles that were live. To return to them:
+
+      r=repos/nate-parrott/map/git; gh api -X PATCH $r/refs/heads/gh-pages -F force=true -f sha="$(gh api $r/ref/heads/gh-pages-before --jq .object.sha)"
+
+  GitHub Pages follows within a few minutes. That is the old page too, so take whatever needs the new tiles out of main before the next change to the
+  page: `page.yml` puts main's page around the tiles it finds. The next publish moves `gh-pages-before` on. If all is well after a day, delete it
+  (`gh api -X DELETE $r/refs/heads/gh-pages-before`), as it holds some 400 MB in the repository.
 
 ## Downloads (`data/`)
 

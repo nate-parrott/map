@@ -40,14 +40,14 @@ export class Ui {
   /** 1 while a station is in focus; main eases env.focus toward it */
   focus = 0;
 
-  constructor(private city: City, tiles: string, private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void, private travel: (to: Era | null) => void) {
+  constructor(private city: City, tiles: string, private r: Renderer, private cam: Camera, private input: Input, private live: LiveFeeds, private skies: Skies, private dirty: () => void, private travel: (to: Era | null, open?: string) => void, private searching: () => Promise<void>) {
     this.mpw = metersPerWorld(r.manifest.center[1]);
     this.search = this.enter(r, tiles);
     input.onTap = (x, y) => this.tap(x, y);
     input.onDoubleTap = () => clearTimeout(this.pending);
     input.onHover = (x, y, type) => { if (type === 'mouse') this.hover(x, y); };
     $('#map').addEventListener('pointerleave', () => { this.tip.hidden = true; this.mouse = null; });
-    this.box.onfocus = () => { void this.search.load().then(() => this.query()); };
+    this.box.onfocus = () => { void this.search.load().then(() => this.query()); void this.searching().then(() => { if (document.activeElement === this.box) this.query(); }); };
     this.box.oninput = () => this.query();
     this.box.onkeydown = (e) => { if (e.key === 'Enter' && this.hits[0]) { this.open(this.hits[0]); this.box.blur(); } if (e.key === 'Escape') this.clearSearch(); };
     $('#clear').onclick = () => this.clearSearch();
@@ -131,13 +131,15 @@ export class Ui {
     const id = this.mouse && this.idAt(...this.mouse);
     if (id) this.toast(await navigator.clipboard.writeText(id).then(() => `Copied ${id}`, () => `Couldn’t copy ${id}`));
   }
-  toast(text: string) {
+  /** For those who hear the page rather than see it. */
+  say(text: string) { $('#say').textContent = text; }
+  toast(text: string, ms = 1800) {
     const el = $('#toast');
     el.hidden = true; void el.offsetWidth; // a second one arrives afresh
     el.textContent = text;
     el.hidden = false;
     clearTimeout(this.toasting);
-    this.toasting = window.setTimeout(() => { el.hidden = true; }, 1800);
+    this.toasting = window.setTimeout(() => { el.hidden = true; }, ms);
   }
   private mover(x: number, y: number): { v: Mover; d: number } | null {
     let best: { v: Mover; d: number } | null = null;
@@ -193,7 +195,8 @@ export class Ui {
       if (bart.length) body += `<p>BART ${esc(bart.join(', '))}</p>`;
       if (this.city.live) { this.ticking = () => this.arrivals(at); body += `<div class="live">${this.arrivals(at)}</div>`; }
       body += `<p class="note">${one} stations on a one-seat ride (bright lines), ${half} within 30 minutes. Fainter lines are one change away.${this.city.live ? '' : ' Times come from the timetable.'}<span class="hover"> Point at any stop for travel time.</span></p>`;
-    } else if (card?.work) kicker = [card.hood, WORK_NAME[card.work.kind]].filter(Boolean).join(' · ');
+    } else if (d.kind === 'ghost') kicker = `Gone · ${this.r.gone(d.id)!.years}`;
+    else if (card?.work) kicker = [card.hood, WORK_NAME[card.work.kind]].filter(Boolean).join(' · ');
     else kicker = d.kind === 'landmark' ? (card?.built ? `Landmark · ${card.built}` : 'Landmark') : d.id.startsWith('drop-') ? 'Dropped pin' : [card?.hood, d.venue ? tradeName(d.venue) : ''].filter(Boolean).join(' · ');
     if (card) {
       const w = card.work, still = w && card.links[0]?.image ? card.links[0] : null;
@@ -201,7 +204,9 @@ export class Ui {
       if (w) body += `<p class="work"><b>${esc(w.title)}</b> ${esc(w.by)}, ${esc(w.year)}</p>`;
       body += `<p>${esc(card.blurb)}</p>`;
       if (card.address) body += `<p class="note">${esc(card.address)}</p>`;
-      body += this.placeLinks(d, card.address ?? '', card.website ?? '');
+      const was = d.kind === 'ghost' ? this.r.gone(d.id)! : null, then = was && ERAS.find((e) => e.id === was.era);
+      if (then) body += `<p class="away"><button class="then" data-year="${then.id}" data-open="${esc(was.as!)}">See it in ${then.year}</button></p>`;
+      if (!was) body += this.placeLinks(d, card.address ?? '', card.website ?? '');
       body += this.lodgers(d);
       if (card.links.length) body += `<ul class="links">${card.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${l.image && l !== still ? `<img src="${esc(l.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<b>${esc(l.title)}</b><span>${esc(l.source)}</span></a></li>`).join('')}</ul>`;
     } else if (d.station === undefined) {
@@ -209,10 +214,12 @@ export class Ui {
       else body += this.placeLinks(d, '', '');
       body += this.lodgers(d) + this.around(d.x, d.y, d.id);
     }
-    this.show(kicker, d.name, body, n, n.seen ? [n.sx, (n.sy + n.top) / 2] : null);
+    this.show(kicker, d.name, body, d.kind === 'ghost' ? null : n, n.seen ? [n.sx, (n.sy + n.top) / 2] : null);
     requestAnimationFrame(() => this.reveal(d.x, d.y));
     this.dirty();
   }
+  /** Opens the card of a place by its id, if this map has it. */
+  openId(id: string) { const n = this.r.scene.byId.get(id); if (n) this.select(n); }
   /** Who else is in the building. */
   private lodgers(d: NodeData) {
     const all = this.r.scene.occupants(d), row = ([id, name, kind]: (typeof all)[number]) => `<li data-node="${esc(id)}"><b>${esc(name)}</b><i>${esc(tradeName(kind))}</i></li>`, FEW = 8;
@@ -273,7 +280,7 @@ export class Ui {
     const M = this.mpw, dist = (n: { x: number; y: number }) => Math.hypot(n.x - x, n.y - y) * M;
     const hood = [...this.r.manifest.hoods].sort((a, b) => dist(a) - dist(b))[0], park = this.r.scene.labels.filter((l) => l.kind === 'park').sort((a, b) => dist(a) - dist(b))[0];
     const st = this.r.net.stations.map((s) => ({ s, d: dist(s) })).sort((a, b) => a.d - b.d).slice(0, 3).filter((q) => q.d < 1800);
-    const near = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station' && n.data.id !== self).map((n) => ({ n, d: dist(n.data) })).sort((a, b) => a.d - b.d).slice(0, 5).filter((q) => q.d < 900);
+    const near = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station' && n.data.kind !== 'ghost' && n.data.id !== self).map((n) => ({ n, d: dist(n.data) })).sort((a, b) => a.d - b.d).slice(0, 5).filter((q) => q.d < 900);
     let h = '';
     if (hood && dist(hood) < 2500) h += `<p>In or near <button class="link" data-hood="${esc(hood.name)}">${esc(hood.name)}</button>${park && dist(park) < 300 ? `, by ${esc(park.text)}` : ''}.</p>`;
     if (st.length) h += `<ul class="near">${st.map((q) => `<li data-node="${this.r.manifest.nodes[q.s.node].id}"><b>${esc(q.s.name)}</b><span class="bullets">${q.s.routes.slice(0, 7).map((r) => this.bullet(r)).join('')}</span><i>${Math.max(1, Math.round(q.d / 80))} min walk</i></li>`).join('')}</ul>`;
@@ -286,7 +293,7 @@ export class Ui {
   }
   private showHood(h: HoodData) {
     this.deselect();
-    const M = this.mpw, inside = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station').map((n) => ({ n, d: Math.hypot(n.data.x - h.x, n.data.y - h.y) * M, named: this.r.manifest.cards[n.data.id]?.hood === h.name }))
+    const M = this.mpw, inside = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station' && n.data.kind !== 'ghost').map((n) => ({ n, d: Math.hypot(n.data.x - h.x, n.data.y - h.y) * M, named: this.r.manifest.cards[n.data.id]?.hood === h.name }))
       .filter((q) => q.named || q.d < 900).sort((a, b) => Number(b.named) - Number(a.named) || a.n.data.rank - b.n.data.rank || a.d - b.d).slice(0, 7);
     let body = `<p>${esc(h.blurb)}</p>`;
     for (const f of h.facts) body += `<p class="fact">${esc(f)}</p>`;
@@ -392,6 +399,8 @@ export class Ui {
   private sheetClick(e: MouseEvent) {
     const t = e.target as HTMLElement;
     if (t.closest('.x')) return this.close();
+    const then = t.closest<HTMLElement>('[data-year]');
+    if (then) { this.close(); return this.travel(ERAS.find((q) => q.id === then.dataset.year) ?? null, then.dataset.open); } // (its card opens again there)
     const hood = t.closest<HTMLElement>('[data-hood]');
     if (hood) { const h = this.r.manifest.hoods.find((q) => q.name === hood.dataset.hood); if (h) this.showHood(h); return; }
     const li = t.closest<HTMLElement>('[data-node]');
@@ -444,7 +453,7 @@ export class Ui {
     if (h.hood) { this.showHood(h.hood); this.go(h.x, h.y, 14.8); return; }
     const n = this.nodeFor(h);
     this.select(n);
-    this.go(h.x, h.y, Math.max(this.cam.zoom, 15.8), n);
+    this.go(h.x, h.y, Math.max(this.cam.zoom, 15.8, n.data.kind === 'ghost' ? n.data.birth + 0.4 : 0), n);
   }
   private asked = '';
   /** The search box names the place in view: a neighbourhood up close, then its borough, then the city. Call once a frame. */
@@ -497,8 +506,12 @@ export class Ui {
   /** The years on offer. Only New York has any. */
   private yearPanel() {
     $('#yearbtn').onclick = () => this.openPanel('years');
-    $('#years').onclick = (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-era]'); if (b) this.travel(ERAS.find((q) => q.id === b.dataset.era) ?? null); };
+    $('#years').onclick = (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-era]'); if (!b) return; const to = ERAS.find((q) => q.id === b.dataset.era) ?? null; if (to === this.r.era) this.openPanel(null); this.travel(to); };
+    const row = (e: Era | null) => `<button data-era="${e?.id ?? ''}"><b>${e?.year ?? 'Today'}</b><span><strong>${esc(e?.title ?? this.city.name)}</strong>${esc(e?.blurb ?? 'The city as it is now, with live trains and weather.')}</span></button>`;
+    $('#years').innerHTML = [...ERAS, null].map(row).join('') + '<p>An experiment. Shores, streets and buildings of past years are partly guesswork.</p>';
   }
+  /** How much of the year on its way is here, 0–1: for the bars and the ring in the style sheet. */
+  way(part: number) { document.documentElement.style.setProperty('--way', part.toFixed(2)); return part; }
   /** `going`: the year on its way, while the map still shows another */
   year(going?: Era | null) {
     const at = this.r.era, button = $<HTMLButtonElement>('#yearbtn');
@@ -506,8 +519,17 @@ export class Ui {
     button.setAttribute('aria-busy', String(going !== undefined));
     const now = (going === undefined ? at : going)?.year ?? 'Today';
     button.title = going === undefined ? `Year: ${now}` : `Going to ${now}…`; button.setAttribute('aria-label', button.title);
-    const row = (e: Era | null) => `<button data-era="${e?.id ?? ''}"${e === at ? ' aria-current="true"' : ''}><b>${e?.year ?? 'Today'}</b><span><strong>${esc(e?.title ?? this.city.name)}</strong>${esc(e?.blurb ?? 'The city as it is now, with live trains and weather.')}</span></button>`;
-    $('#years').innerHTML = [...ERAS, null].map(row).join('') + '<p>An experiment. Shores, streets and buildings of past years are partly guesswork.</p>';
+    for (const b of $('#years').querySelectorAll<HTMLElement>('[data-era]')) {
+      const is = (e: Era | null | undefined) => e !== undefined && b.dataset.era === (e?.id ?? '');
+      b.toggleAttribute('aria-current', is(at)); if (is(at)) b.setAttribute('aria-current', 'true');
+      b.setAttribute('aria-busy', String(is(going)));
+    }
+    if (going !== undefined) {
+      $('#toast').hidden = true;
+      this.say(`Loading ${going?.year ?? 'today’s city'}`);
+      // on a phone the list would hide both the map and the counter that shows how it's going
+      if (matchMedia('(max-width: 640px), (max-height: 500px)').matches && !$('#years').hidden) { this.openPanel(null); button.focus({ preventScroll: true }); }
+    } else this.say('');
     $('#past').hidden = !at; $('#credits').hidden = $('#sources').hidden = !!at;
   }
   private openPanel(which: 'sky' | 'settings' | 'cities' | 'years' | null) {

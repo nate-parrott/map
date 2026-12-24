@@ -5,15 +5,16 @@ const now = new Date().getFullYear(), ease = (t: number) => t * t * (3 - 2 * t);
 export class Years {
   private el = document.createElement('div');
   private wheels: HTMLElement[];
-  private title = document.createElement('p');
+  private title = document.createElement('p'); private bar = document.createElement('u');
   private from = now; private to = now; private year = now;
   /** ms: when waiting began (0: not waiting) */
   private since = 0; private timer = 0;
-  constructor() {
+  /** `still`: the wheels don't turn, they only say where one is going */
+  constructor(private still: boolean) {
     this.el.id = 'when'; this.el.hidden = true; this.el.setAttribute('aria-hidden', 'true');
     // (a 0 again after the 9, to roll on to)
     this.el.innerHTML = `<div>${`<span><i>${[...'01234567890'].map((d) => `<b>${d}</b>`).join('')}</i></span>`.repeat(4)}</div>`;
-    this.el.append(this.title);
+    this.el.append(this.title, this.bar);
     this.wheels = [...this.el.querySelectorAll('i')];
     document.body.append(this.el);
   }
@@ -22,10 +23,11 @@ export class Years {
     clearTimeout(this.timer);
     if (this.el.hidden || !this.since) this.year = from?.year ?? now;
     this.from = this.year; this.to = to?.year ?? now;
-    this.title.textContent = ''; this.el.classList.remove('there', 'gone');
+    this.title.textContent = `Loading ${to?.year ?? 'today'}…`; this.el.classList.remove('there', 'gone'); this.el.classList.add('wait');
+    if (this.still) this.year = this.to;
     this.write(); this.el.hidden = false;
     this.since = performance.now();
-    this.wait();
+    if (!this.still) this.wait();
   }
   private wait = () => {
     if (!this.since) return;
@@ -36,13 +38,14 @@ export class Years {
   };
   /** `part`: how far along the change is, 0..1 */
   at(part: number) {
-    if (this.since) { this.since = 0; this.from = this.year; }
+    if (this.since) { this.since = 0; this.from = this.year; this.el.classList.remove('wait'); }
     this.year = this.from + (this.to - this.from) * ease(Math.min(1, part / 0.86));
     this.write();
   }
   land(era: Era | null, city: string) {
+    this.since = 0;
     this.title.textContent = era?.title ?? `${city} today`;
-    this.el.classList.add('there');
+    this.el.classList.remove('wait'); this.el.classList.add('there');
     this.leave(1500);
   }
   /** No change after all. */

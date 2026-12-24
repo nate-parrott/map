@@ -18,6 +18,7 @@ const pretty = (s: string) => { const t = s.replace(/_/g, ' ').replace(/;\s*/g, 
 
 export class Search {
   private index: { hit: Hit; name: string; what: string; boost: number }[] = [];
+  private gone: typeof this.index = [];
   private ready: Promise<void> | null = null;
   /** neighbourhood names, for saying which of several a result is */
   private areas: { name: string; x: number; y: number }[];
@@ -29,7 +30,7 @@ export class Search {
       const poi: PoiIndex = await (await fetch(`${this.base}/pois.json?v=${this.version}`)).json();
       for (const n of this.scene.nodes) {
         const d = n.data, c = this.cards[d.id];
-        if (n.temporary || n.local) continue;
+        if (n.temporary || n.local || d.kind === 'ghost') continue;
         const st = d.station === undefined ? null : this.net.stations[d.station], sub = d.kind === 'station' ? `${st!.kind === 'ferry' ? 'Ferry landing' : 'Station'} · ${st!.routes.map((r) => this.net.routes.get(r)?.name ?? r).join(' ')}` : d.kind === 'landmark' ? 'Landmark' : d.venue ? tradeName(d.venue) : '';
         this.index.push({ hit: { key: d.id, name: d.name, sub, x: d.x, y: d.y, score: 0, node: n }, name: fold(d.name), what: fold([d.venue ?? '', ...(c?.tags ?? []), c?.hood ?? '', d.kind === 'landmark' ? 'landmark' : ''].join(' ')), boost: d.kind === 'station' ? 0.6 : 1.3 });
       }
@@ -44,9 +45,11 @@ export class Search {
   run(text: string, cx: number, cy: number, reach: number): Hit[] {
     const q = fold(text);
     if (q.length < 2) return [];
+    // what is gone comes a little after the rest of the map, and can be switched off
+    if (!this.gone.length) this.gone = this.scene.nodes.filter((n) => n.data.kind === 'ghost').map((n) => ({ hit: { key: n.data.id, name: n.data.name, sub: 'Gone', x: n.data.x, y: n.data.y, score: 0, node: n }, name: fold(n.data.name), what: '', boost: -0.5 }));
     const words = q.split(' '), out: Hit[] = [];
     const sense = words.map((w) => MEANS[w] ?? MEANS[w.replace(/s$/, '')] ?? [w]);
-    for (const e of this.index) {
+    for (const e of this.scene.ghosts ? [...this.index, ...this.gone] : this.index) {
       let s = e.boost;
       const isA = sense.every((ms) => ms.some((m) => ` ${e.what} `.includes(` ${m}`)));
       // asked for a kind of place: a near one beats a far one that has the word in its name

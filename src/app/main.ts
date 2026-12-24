@@ -9,6 +9,7 @@ import { WebGL2Device } from '../gfx/webgl2.ts';
 import { latToY, lonToX, xToLon, yToLat } from '../shared/geo.ts';
 import { cityAt } from '../shared/cities.ts';
 import { type Era, eraOf } from '../shared/eras.ts';
+import { Haunt } from './ghosts.ts';
 import { loadElevation } from './elevation.ts';
 import { Input } from './input.ts';
 import { Loading } from './loading.ts';
@@ -45,7 +46,7 @@ device.onLost = () => {
   document.addEventListener('visibilitychange', again); again();
 };
 const hills = city.hills && !params.has('flat') ? loadElevation().catch((e) => { console.warn('no terrain', e); return undefined; }) : undefined;
-const build = (era: Era | null, progress: (part: number) => void) => Renderer.create(device, tilesOf(era), rasterizeText, Math.min(3, native), perf.s, city, progress, era);
+const build = (era: Era | null, progress: (part: number) => void, signal?: AbortSignal) => Renderer.create(device, tilesOf(era), rasterizeText, Math.min(3, native), perf.s, city, progress, era, signal);
 let renderer = await build(start, (p) => loading.at(0.1 + 0.6 * p));
 
 const cam = new Camera();
@@ -74,13 +75,16 @@ const live = new LiveFeeds(city, tilesOf(null), invalidate);
 const skies = new Skies(city.center, invalidate);
 if (params.has('time')) skies.time = params.get('time') as TimeMode;
 if (params.has('weather')) skies.weather = params.get('weather') as WeatherMode;
+/** what is gone, on today's map */
+const haunt = city.id === 'nyc' ? new Haunt(device, `${import.meta.env.BASE_URL}ghosts/${city.id}.bin`, invalidate) : null;
 const settings = new Settings(() => { renderer.relabel(); invalidate(); }, (v) => {
   if (input.turning && !v.turning) { cam.bearing = 0; cam.tilt = 0; }
   input.turning = v.turning; renderer.miniature = params.has('miniature') ? 'always' : v.miniature;
+  renderer.scene.ghosts = v.ghosts;
   invalidate();
 });
 await settings.apply();
-const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to) => void travel(to));
+const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to, open) => void travel(to, open), async () => { if (!haunt || !settings.view.ghosts || renderer.era) return; await haunt.fetch(); if (!renderer.era) haunt.look(renderer, cam.zoom); });
 enter();
 /** What the renderer and the rest of the page need of each other, whichever year is showing. */
 function enter(before?: Env) {
@@ -95,44 +99,65 @@ function enter(before?: Env) {
   if (era) renderer.life.show.cars = era.year > 1920;
   else { renderer.life.live = live.data; if (city.live && !params.has('nolive')) live.start(); }
 }
-let trip = 0;
+let trip = 0, fetching: AbortController | null = null;
 /** the year being fetched; the one giving way to another, and how; where to after that */
-let coming: Renderer | null = null, passing: { was: Renderer; passage: Passage } | null = null, onward: Era | null | undefined;
-const years = new Years();
+let coming: Renderer | null = null, passing: { was: Renderer; passage: Passage } | null = null, onward: Era | null | undefined, opening: string | undefined;
+const years = new Years(calm);
+/** seconds without a byte after which a year is given up on */
+const PATIENCE = 20;
 /** To another year, or back to today: the map on screen stays until the other can take its place. */
-async function travel(to: Era | null) {
-  if (passing) { onward = to; passing.passage.hurry(); ui.year(to); return; }
-  const mine = ++trip;
-  coming?.dispose(); coming = null;
-  if (to === renderer.era) { ui.year(); years.stay(); return; }
+async function travel(to: Era | null, open?: string) {
+  if (passing) { onward = to; passing.passage.hurry(); ui.way(0); ui.year(to); return; }
+  const mine = ++trip, going = fetching;
+  coming?.dispose(); coming = fetching = null;
+  going?.abort();
+  if (to === renderer.era) { ui.year(); years.stay(); if (going) ui.say(`Staying in ${to?.year ?? 'today’s city'}`); return; }
   ui.year(to);
   const forward = (to?.year ?? Infinity) > (renderer.era?.year ?? Infinity);
-  if (!calm) years.set(renderer.era, to);
-  let next: Renderer;
+  years.set(renderer.era, to);
+  const stop = (fetching = new AbortController()), { signal } = stop;
+  let next: Renderer, way = 0, heard = 0, quiet = 0;
+  // (panning meanwhile asks for more, but the bar doesn't go back)
+  const at = (part: number) => { if (part !== heard) quiet = 0; heard = part; if (part > way && mine === trip) way = ui.way(part); };
+  ui.way(0);
+  // (counted, not timed: a phone in a pocket is no slow connection)
+  const watch = window.setInterval(() => { if (++quiet > PATIENCE) stop.abort(new Error('nothing more arrives')); }, 1000);
   try {
-    next = await build(to, () => {});
-    if (mine !== trip) { next.dispose(); return; }
+    const making = build(to, (p) => at(p <= 0.35 ? p * 0.15 : 0.05 + (p - 0.35)), signal);
+    making.then((r) => { if (signal.aborted) r.dispose(); }, () => {});
+    next = await Promise.race([making, new Promise<never>((_, no) => signal.addEventListener('abort', () => no(signal.reason)))]);
     coming = next;
-    for (let i = 0; i < 160 && mine === trip && (next.prepare(cam) || !i); i++) await new Promise((r) => setTimeout(r, 50));
+    for (let i = 0; mine === trip && (next.prepare(cam) || !i); i++) {
+      if (next.tiles.lost) throw new Error(`${next.tiles.lost} tiles didn’t come`);
+      at(0.7 + 0.3 * next.tiles.part);
+      await new Promise((r) => setTimeout(r, 50));
+      signal.throwIfAborted();
+    }
+    if (next.tiles.lost && mine === trip) throw new Error(`${next.tiles.lost} tiles didn’t come`);
   } catch (e) {
+    if (mine !== trip) return;
     console.warn(e);
-    if (mine === trip) { coming = null; ui.year(); years.stay(); ui.toast(`${to?.year ?? 'Today'} didn’t load. Try again in a moment.`); }
+    coming?.dispose(); coming = fetching = null;
+    ui.year(); years.stay();
+    ui.toast(navigator.onLine ? `${to?.year ?? 'Today'} didn’t load. Try again in a moment.` : `You’re offline. ${to?.year ?? 'Today'} has to be downloaded first.`, 4000);
     return;
-  }
+  } finally { clearInterval(watch); }
   if (mine !== trip) return;
-  coming = null;
+  coming = fetching = null;
   const was = renderer;
-  next.miniature = was.miniature;
+  next.miniature = was.miniature; next.scene.ghosts = settings.view.ghosts;
   if (calm) dissolve();
   renderer = next;
   renderer.setQuality(perf.s);
   enter(calm ? undefined : was.env);
   renderer.env.time = was.env.time;
   ui.enter(renderer, tilesOf(to));
-  named(to);
+  opening = calm ? undefined : open;
+  if (calm && open) ui.openId(open);
+  named(to); ui.say(document.title.split(' · ')[0]);
   if (to) params.set('year', to.id); else params.delete('year');
   history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
-  if (calm) was.dispose();
+  if (calm) { was.dispose(); years.land(to, city.name); }
   else {
     renderer.warm(cam, dpr);
     passing = { was, passage: new Passage(was, renderer, cam.x, cam.y, forward) };
@@ -152,6 +177,8 @@ function pass(dt: number) {
   was.dispose();
   passing = null;
   years.land(renderer.era, city.name);
+  if (opening && onward === undefined) ui.openId(opening);
+  opening = undefined;
   if (onward !== undefined) { const to = onward; onward = undefined; void travel(to); }
   return false;
 }
@@ -196,6 +223,7 @@ function frame(t: number) {
   const ratio = resolution.next(gap, moves && moved, t - movedAt);
   moved = moves;
   if (ratio !== dpr) { dpr = ratio; resize(); }
+  if (haunt && settings.view.ghosts && !renderer.era) haunt.look(renderer, cam.zoom);
   const t0 = performance.now(), was = passing && pass(dt) ? passing!.was : null;
   busy = renderer.render(cam, dpr, dt, was) || busy;
   const cpu = performance.now() - t0;
