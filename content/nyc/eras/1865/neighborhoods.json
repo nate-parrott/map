@@ -380,9 +380,9 @@
     "url": "https://archive.org/details/historyofseveral02bo"
    },
    {
-    "title": "New York City Cemetery Project, Westchester Square",
-    "source": "New York City Cemetery Project",
-    "url": "https://nycemetery.wordpress.com/2021/01/18/st-peters-church-cemetery-friends-cemetery-westchester-square/"
+    "title": "French, Gazetteer of the State of New York (1860)",
+    "source": "French",
+    "url": "https://archive.org/details/cu31924081310470"
    }
   ]
  },
@@ -399,11 +399,6 @@
   "town": true,
   "links": [
    {
-    "title": "Wikipedia, Eastchester, New York",
-    "source": "Wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Eastchester,_New_York"
-   },
-   {
     "title": "French, Gazetteer of the State of New York (1860)",
     "source": "French",
     "url": "https://archive.org/details/cu31924081310470"
@@ -412,6 +407,11 @@
     "title": "National Park Service, Saint Paul’s Church",
     "source": "National Park Service",
     "url": "https://www.nps.gov/sapa/learn/historyculture/index.htm"
+   },
+   {
+    "title": "Boroughs of New York City, worldstatesmen.org",
+    "source": "Boroughs of New York City",
+    "url": "https://www.worldstatesmen.org/US_NYBOROUGHS.html"
    }
   ]
  },

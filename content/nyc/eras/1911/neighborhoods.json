@@ -100,19 +100,19 @@
   "town": true,
   "links": [
    {
+    "title": "Historic Richmond Town, Third County Courthouse",
+    "source": "Historic Richmond Town",
+    "url": "https://www.historicrichmondtown.org/exhibit-third-county-courthouse"
+   },
+   {
     "title": "Bayles, History of Richmond County (1887)",
     "source": "Bayles",
     "url": "https://archive.org/details/historyofrichmon00bayl"
    },
    {
-    "title": "Clute, Annals of Staten Island (1877)",
-    "source": "Clute",
-    "url": "https://archive.org/details/annalsofstatenis00clut"
-   },
-   {
-    "title": "New York census by county, 1698-1771 (from O’Callaghan)",
-    "source": "New York census by county",
-    "url": "https://alansinger.net/wp-content/uploads/2020/01/1698-1771.new-york-co.-census.pdf"
+    "title": "Wikipedia, Richmondtown, Staten Island",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Richmondtown,_Staten_Island"
    }
   ]
  },
