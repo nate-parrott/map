@@ -55,9 +55,12 @@ export const BROOKS: { to: number; half: number; pts: Pt[] }[] = [
   { to: 1850, half: 7, pts: [[-73.9880, 40.7570], [-73.9930, 40.7590], [-73.9975, 40.7605], [-74.0025, 40.7625]] }, // the Great Kill
   { to: 1676, half: 8, pts: [[-74.0114, 40.7030], [-74.0117, 40.7043], [-74.0113, 40.7056]] }, // the canal up Broad Street
   { to: 1868, half: 16, pts: [[-73.9985, 40.6680], [-73.9955, 40.6720], [-73.9905, 40.6745], [-73.9880, 40.6790], [-73.9860, 40.6820]] }, // Gowanus Creek
+  { to: 1914, half: 16, pts: [[-73.9088, 40.8748], [-73.9052, 40.8764], [-73.9048, 40.8782], [-73.9062, 40.8788], [-73.9092, 40.8794], [-73.9128, 40.8785], [-73.9165, 40.8762]] }, // Spuyten Duyvil Creek, the long way round Marble Hill
 ];
 /** Ground that was something else. */
 export const PATCHES: Patch[] = [
+  { kind: 'grass', over: true, from: 0, to: 1895, pts: [[-73.9168, 40.8757], [-73.9160, 40.8738], [-73.9098, 40.8724], [-73.9090, 40.8740], [-73.9105, 40.8755]] }, // before the ship canal
+  { kind: 'residential', from: 1850, to: 1925, pts: [[-73.9450, 40.8395], [-73.9400, 40.8375], [-73.9376, 40.8405], [-73.9430, 40.8432]] }, // before the medical center, Washington Heights
   // working waterfronts and streets where there are lawns now
   { kind: 'industrial', from: 1850, to: 1990, pts: [[-74.0170, 40.7050], [-74.0125, 40.7190], [-74.0095, 40.7290], [-74.0075, 40.7420], [-74.0060, 40.7490], [-73.9960, 40.7630], [-73.9915, 40.7715], [-73.9965, 40.7740], [-74.0150, 40.7550], [-74.0200, 40.7350], [-74.0220, 40.7050]] },
   { kind: 'railyard', from: 1850, to: 2005, pts: [[-74.0060, 40.7528], [-73.9995, 40.7520], [-73.9985, 40.7565], [-74.0030, 40.7590], [-74.0078, 40.7540]] },
@@ -126,4 +129,5 @@ export const NOT_YET: { to: number; road: RegExp }[] = [
   { to: 1900, road: /^(Kenmare|Delancey Street South|Trinity Place|Battery Place|Holland|Lincoln|Lenox|Vesey Place|North End|South End|River Terrace|Liberty Place|Murray Hill|Sutton|Asser|Beekman Place|United Nations|Riverside|Joe DiMaggio)/ },
 ];
 /** Lenape places: a clearing with planting fields around it. */
-export const VILLAGES: Pt[] = [[-73.9790, 40.7125], [-74.0070, 40.7375], [-74.0000, 40.7178], [-73.9455, 40.7955], [-73.9245, 40.8690], [-73.9895, 40.6935], [-73.9040, 40.6370], [-73.9440, 40.6280], [-73.8480, 40.8110], [-73.8870, 40.6630]];
+export const VILLAGES: Pt[] = [[-73.9790, 40.7125], [-74.0070, 40.7375], [-74.0000, 40.7178], [-73.9455, 40.7955], [-73.9245, 40.8690], [-73.9895, 40.6935], [-73.9040, 40.6370], [-73.9440, 40.6280], [-73.8480, 40.8110], [-73.8870, 40.6630],
+  [-73.9185, 40.8815], [-74.0300, 40.6085], [-73.7600, 40.6030], [-73.9025, 40.7325], [-73.7531, 40.7650], [-74.2505, 40.4998]];
