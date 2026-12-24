@@ -401,6 +401,7 @@ function onTrack(b: Building) {
 }
 /** Behind the houses, where a block is deeper than two rows of them: workshops, stables and rear houses, in rows of their own, with yards between. */
 function backLots(pieces: Piece[], index: RoadIndex, free: (b: Building) => boolean, put: (b: Building) => void) {
+  const manhattan = (x: number, y: number) => x > lonToX(-74.02) && x < lonToX(-73.93) && y < latToY(40.7) && (x < lonToX(-73.97) || y < latToY(40.745));
   for (const row of [47, 71, 95, 119]) for (const s of pieces) {
     const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / M;
     if (L < 6 || !isStreet(s.cls) || built([(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2]) < 0.95) continue;
@@ -408,10 +409,10 @@ function backLots(pieces: Piece[], index: RoadIndex, free: (b: Building) => bool
     for (const e of [-1, 1]) for (let run = 0; run < L;) {
       const k = hash(Math.round((s.a[0] + ux * run * M) * 1e8), Math.round((s.a[1] + uy * run * M) * 1e8), e + row), q = hash(Math.round(k * 1e6), row, 62), wide = 8 + 5 * k, at = run + wide / 2;
       run += wide;
-      if (at > L || hash(Math.round(q * 1e6), row, 63) < 0.3) continue;
+      if (at > L || hash(Math.round(q * 1e6), row, 63) < (Y < 1900 || manhattan(s.a[0], s.a[1]) ? 0.3 : 0.85)) continue;
       const x = s.a[0] + (ux * at - uy * row * e) * M, y = s.a[1] + (uy * at + ux * row * e) * M, r = index.nearest(x, y);
       if (r && r.d / M < row - 2.5) continue; // no deeper than that
-      const b = make(x, y, Math.atan2(-uy, ux), wide * 0.97, 9 + 3 * q, Y < 1900 ? 5.5 + 4.5 * k : 7 + 6 * k, { wear: q < 0.4 ? { proto: 'loft', tints: ['#c0755a', '#b9694f', '#a96350', '#cdb79a'].map(hex) } : q < 0.75 ? { proto: 'tenement', tints: PAINT.georgian } : { proto: 'barn', tints: ['#b5533f', '#a8553f', '#a7825c', '#9c7350'].map(hex) } });
+      const b = make(x, y, Math.atan2(-uy, ux), wide * 0.97, 9 + 3 * q, Y < 1900 ? 5.5 + 4.5 * k : q < 0.75 ? 7 + 6 * k : 5 + 2 * k, { wear: q < 0.4 ? { proto: 'loft', tints: ['#c0755a', '#b9694f', '#a96350', '#cdb79a'].map(hex) } : q < 0.75 ? { proto: 'tenement', tints: PAINT.georgian } : { proto: Y < 1900 ? 'barn' : 'loft', tints: ['#b5533f', '#a8553f', '#a7825c', '#9c7350'].map(hex) } });
       if (free(b) && !OPEN.has(groundAt([x, y]))) put(b);
     }
   }
