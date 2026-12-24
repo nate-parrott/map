@@ -1,5 +1,6 @@
 // The traffic of a past year, beside its tiles: `npx tsx pipeline/era/life/bake.ts 1865` writes public/life/nyc-1865.{json,bin}.
 // It is kept in git and goes out with the page. Needs data/osm (`npm run fetch`).
+import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Bygones, MapManifest, MeshRange } from '../../../src/shared/format.ts';
 import type { Pt } from '../../osm.ts';
@@ -7,17 +8,19 @@ import type { Clay } from '../../clay.ts';
 import { ERA } from '../../city.ts';
 import { LINES, STRAYS } from './lines.ts';
 import { LIFE } from './models.ts';
-import { length, narrowest, offStreet, trace, wander, world } from './trace.ts';
+import { afloat, aground, length, narrowest, offStreet, sail, trace, wander, world } from './trace.ts';
 
 if (!ERA) throw new Error('which year?');
 const rgb = (h = '#ffffff') => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map((v) => +v.toFixed(3)) as [number, number, number]; };
 const flat = (p: Pt[]) => p.flatMap(([x, y]) => [+x.toFixed(9), +y.toFixed(9)]), traced: Pt[][] = [];
+const boatWay = (v: Pt[], dock = false, room = 150) => { const p = dock ? afloat(v, 17) : v; return dock && !aground(p).length ? p : sail(p, dock ? 45 : room); };
 const lines: Bygones['lines'] = (LINES[ERA.year] ?? []).map((l) => {
-  const { pts, strayed } = l.by ? trace(l.via, l.by) : { pts: l.via.map(world), strayed: new Map<string, number>() }, m = length(pts);
+  const { pts, strayed } = l.by ? trace(l.via, l.by) : { pts: l.on === 'water' ? boatWay(l.via.map(world), l.dock, l.room) : l.via.map(world), strayed: new Map<string, number>() }, m = length(pts);
   console.log(`${l.label}: ${(m / 1000).toFixed(1)} km, ${pts.length} points${[...strayed].filter(([, d]) => d > 15).map(([n, d]) => `, ${Math.round(d)} m on ${n || 'a street without a name'}`).join('')}`);
   if (l.by) for (const o of offStreet(pts)) console.log('   off the streets:', o);
+  if (l.on === 'water') for (const o of aground(pts)) console.log('   aground:', o);
   if (l.by) traced.push(pts);
-  const { via: _, by: __, tint, ...rest } = l;
+  const { via: _, by: __, room: ___, tint, ...rest } = l;
   return { ...rest, tint: rgb(tint), ...(l.by && { cls: narrowest(pts) }), pts: flat(pts) };
 });
 (STRAYS[ERA.year] ?? []).forEach((s, seed) => {
@@ -34,5 +37,5 @@ for (const b of vb) { bin.set(b, o); o += b.byteLength; }
 for (const b of ib) { bin.set(new Uint8Array(b.buffer, b.byteOffset, b.byteLength), o); o += b.byteLength; }
 mkdirSync('public/life', { recursive: true });
 writeFileSync(`public/life/nyc-${ERA.id}.bin`, bin);
-writeFileSync(`public/life/nyc-${ERA.id}.json`, JSON.stringify({ models, vertexBytes: v, lines } satisfies Bygones));
+writeFileSync(`public/life/nyc-${ERA.id}.json`, JSON.stringify({ models, vertexBytes: v, bytes: bin.byteLength, version: createHash('sha256').update(bin).digest('hex').slice(0, 10), lines } satisfies Bygones));
 console.log(models.map((m) => `${m.name} ${m.hi.indexCount / 3}/${m.lo.indexCount / 3} triangles`).join(', '), `· ${(bin.byteLength / 1000).toFixed(0)} kB`);

@@ -1,7 +1,7 @@
 // Finds a line's way along the streets that are on that year's map: from one place to the next, by the streets it is said to have run on.
 import { existsSync, readdirSync } from 'node:fs';
 import { EARTH_CIRCUMFERENCE, latToY, lonToX, yToLat } from '../../../src/shared/geo.ts';
-import { isStreet, lineClass, lineWidth } from '../../../src/shared/style.ts';
+import { FILLS, isStreet, lineClass, lineWidth } from '../../../src/shared/style.ts';
 import { loadTile, type Pt } from '../../osm.ts';
 
 const Z = 15, N = 2 ** Z;
@@ -101,4 +101,63 @@ export function narrowest(p: Pt[]): number {
   const m = new Map<number, number>(); let all = 0;
   for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], n = Math.ceil(length([a, b]) / 8); for (let k = 0; k < n; k++) { const x = a[0] + ((b[0] - a[0]) * (k + 0.5)) / n, y = a[1] + ((b[1] - a[1]) * (k + 0.5)) / n, near = around(x, y, 13).sort((p, q) => Math.hypot(nodes[p].x - x, nodes[p].y - y) - Math.hypot(nodes[q].x - x, nodes[q].y - y))[0]; if (near !== undefined) { all++; m.set(nodes[near].cls, (m.get(nodes[near].cls) ?? 0) + 1); } } }
   return [...m].filter(([, n]) => n > all * 0.12).sort((a, b) => lineWidth(a[0], 18) - lineWidth(b[0], 18))[0]?.[0] ?? lineClass.minor;
+}
+const inRing = (p: Pt, r: Pt[]) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < ((r[j][0] - r[i][0]) * (p[1] - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+/** Is there water here that year? (piers aren't) */
+export function wet(p: Pt): boolean {
+  const n = 2 ** 14, t = loadTile({ z: 14, x: Math.floor(p[0] * n), y: Math.floor(p[1] * n) }), q: Pt = [p[0] * n - Math.floor(p[0] * n), p[1] * n - Math.floor(p[1] * n)];
+  if (!t) return true;
+  for (let i = t.fills.length - 1; i >= 0; i--) { const f = t.fills[i]; let c = false; for (const r of f.rings) if (inRing(q, r)) c = !c; if (c) return FILLS[f.kind].name === 'water'; }
+  return false;
+}
+/** A crossing from shore to shore: the ends are drawn in to where a boat of this half length floats. */
+export function afloat(p: Pt[], half: number): Pt[] {
+  const end = (a: Pt, b: Pt): Pt => { const L = length([a, b]), at = (m: number): Pt => [a[0] + ((b[0] - a[0]) * m) / L, a[1] + ((b[1] - a[1]) * m) / L]; let m = 0; while (m < L * 0.45 && !(wet(at(m)) && wet(at(m + 12)))) m += 4; return at(Math.min(L * 0.45, m + half)); };
+  return [end(p[0], p[1]), ...p.slice(1, -1), end(p[p.length - 1], p[p.length - 2])];
+}
+/** Stretches of a way on the water that aren't, for a look. */
+export function aground(p: Pt[]): string[] {
+  const out: string[] = []; let run = 0, from: Pt = p[0];
+  for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], n = Math.ceil(length([a, b]) / 10); for (let k = 0; k <= n; k++) { const q: Pt = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n], w = wet(q); if (!w) { if (!run) from = q; run += 10; } if ((w || (i === p.length - 1 && k === n)) && run) { out.push(`${run} m at ${yToLat(from[1]).toFixed(4)}/${(from[0] * 360 - 180).toFixed(4)}`); run = 0; } } }
+  return out;
+}
+// ---- the way by water: a grid of the harbour, each square knowing how far it is from the shore
+const SIDE = 15, SQ = SIDE * M, HARBOR = { x: lonToX(-74.075), y: latToY(40.895), w: Math.round((lonToX(-73.9) - lonToX(-74.075)) / SQ), h: Math.round((latToY(40.635) - latToY(40.895)) / SQ) };
+let deep: Float32Array | null = null;
+function depths(): Float32Array {
+  if (deep) return deep;
+  const { x: x0, y: y0, w, h } = HARBOR, n = 2 ** 14, d = new Float32Array(w * h).fill(1e6), dry = (x: number, y: number, v: number) => { if (x >= 0 && y >= 0 && x < w && y < h) d[y * w + x] = v; };
+  for (let ty = Math.floor(y0 * n); ty <= (y0 + h * SQ) * n; ty++) for (let tx = Math.floor(x0 * n); tx <= (x0 + w * SQ) * n; tx++) {
+    const t = loadTile({ z: 14, x: tx, y: ty }); if (!t) continue;
+    const a = Math.ceil((ty / n - y0) / SQ), b = Math.ceil(((ty + 1) / n - y0) / SQ);
+    for (let y = a; y < b; y++) { const q = (y0 + y * SQ) * n - ty; for (const f of t.fills) {
+      const cut: number[] = []; for (const r of f.rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > q !== r[j][1] > q) cut.push(((r[j][0] - r[i][0]) * (q - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]);
+      cut.sort((u, v) => u - v); const v = FILLS[f.kind].name === 'water' ? 1e6 : 0;
+      for (let i = 0; i + 1 < cut.length; i += 2) for (let x = Math.ceil(((tx + Math.max(0, cut[i])) / n - x0) / SQ); x < ((tx + Math.min(1, cut[i + 1])) / n - x0) / SQ; x++) dry(x, y, v);
+    } }
+  }
+  const go = (x: number, y: number, s: number) => { const i = y * w + x; let v = d[i]; for (const [dx, dy, c] of [[-s, 0, 1], [0, -s, 1], [-s, -s, 1.41], [s, -s, 1.41]]) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h) v = Math.min(v, d[Y * w + X] + c); } d[i] = v; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) go(x, y, 1);
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) go(x, y, -1);
+  return (deep = d);
+}
+/** By water from point to point, keeping `room` metres off the shore where there is that much. */
+export function sail(via: Pt[], room: number): Pt[] {
+  const d = depths(), { x: x0, y: y0, w, h } = HARBOR, want = room / SIDE, out: Pt[] = [via[0]];
+  const cost = (i: number) => (d[i] < 1 ? 60 : 1 + 9 * Math.max(0, 1 - d[i] / want) ** 2);
+  for (let k = 1; k < via.length; k++) {
+    const cell = (p: Pt) => Math.round((p[1] - y0) / SQ) * w + Math.round((p[0] - x0) / SQ), a = cell(via[k - 1]), b = cell(via[k]), g = new Map([[a, 0]]), from = new Map<number, number>(), done = new Set<number>(), heap: [number, number][] = [[0, a]];
+    const far = (i: number) => Math.hypot((i % w) - (b % w), Math.floor(i / w) - Math.floor(b / w));
+    while (heap.length) {
+      const [, i] = heap[0], last = heap.pop()!; if (heap.length) { heap[0] = last; for (let p = 0; ; ) { let c = 2 * p + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= heap[p][0]) break; [heap[c], heap[p]] = [heap[p], heap[c]]; p = c; } }
+      if (i === b) break; if (done.has(i)) continue; done.add(i); const X = i % w, Y = Math.floor(i / w);
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { if ((!dx && !dy) || (Math.abs(dx) !== 1 && Math.abs(dy) !== 1) || X + dx < 0 || X + dx >= w || Y + dy < 0 || Y + dy >= h) continue;
+        const j = (Y + dy) * w + X + dx, v = g.get(i)! + Math.hypot(dx, dy) * cost(j); if (v < (g.get(j) ?? Infinity)) { g.set(j, v); from.set(j, i); heap.push([v + far(j), j]); for (let c = heap.length - 1; c; ) { const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; [heap[c], heap[p]] = [heap[p], heap[c]]; c = p; } } }
+    }
+    const back: Pt[] = []; for (let i = from.get(b); i !== undefined && i !== a; i = from.get(i)) back.push([x0 + (i % w) * SQ, y0 + Math.floor(i / w) * SQ]);
+    out.push(...back.reverse(), via[k]);
+  }
+  // no boat turns on a corner
+  let p = thin(out, (room < 100 ? 7 : 35) * M); for (let r = 0; r < 3; r++) p = [p[0], ...p.slice(1).flatMap((b, i): Pt[] => { const a = p[i]; return [[a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]]; }), p[p.length - 1]];
+  return thin(p, 2 * M);
 }
