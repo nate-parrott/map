@@ -64,6 +64,65 @@ function settled(x: number, y: number) {
   for (const r of roads) if (x > r.box[0] - 1500 * M && x < r.box[2] + 1500 * M && y > r.box[1] - 1500 * M && y < r.box[3] + 1500 * M) s = Math.max(s, (Y < 1700 ? 0.55 : 0.9) - near(p, r.pts) / (Y < 1700 ? 1400 : 2600));
   return Math.max(0, s);
 }
+// ------------------------------------------------------------- edge of town
+/** How a town thins out into the country, in metres: how far in and out of its outline that reaches, how far the outline
+ * wanders from the one drawn, how much further out it goes along a country road, and how far streets are laid out ahead of the houses. */
+const FRINGE = Y < 1700 ? { in: 15, out: 170, sway: 25, road: 90, ahead: [0, 0] } : Y < 1800 ? { in: 200, out: 400, sway: 200, road: 640, ahead: [-60, 260] } : { in: 280, out: 430, sway: 210, road: 620, ahead: [-90, 520] };
+type Side = { a: Pt; b: Pt; open: boolean };
+let sides: Side[] | null = null;
+/** The towns' outlines in short pieces: `open` where there is country beyond, and not a river or the next town. */
+function outlines(): Side[] {
+  if (sides) return sides;
+  const all: Side[] = [];
+  for (const t of towns) t.pts.forEach((p, i) => {
+    const q = t.pts[(i + 1) % t.pts.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.round(L / (90 * M))), at = (f: number): Pt => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+    let nx = -(q[1] - p[1]) / L, ny = (q[0] - p[0]) / L;
+    for (let j = 0; j < k; j++) {
+      const m = at((j + 0.5) / k), off = (d: number): Pt => [m[0] + nx * d * M, m[1] + ny * d * M];
+      if (within(off(8), t)) { nx = -nx; ny = -ny; }
+      if (towns.some((o) => o !== t && within(m, o))) continue; // inside another
+      all.push({ a: at(j / k), b: at((j + 1) / k), open: [150, 300, 450].filter((d) => wetAt(off(d))).length < 2 && !towns.some((o) => o !== t && within(off(60), o)) });
+    }
+  });
+  return (sides = all);
+}
+const reach = 2200 * M, townBoxes = towns.map((t): Box => [t.box[0] - reach, t.box[1] - reach, t.box[2] + reach, t.box[3] + reach]);
+const byTown = (x: number, y: number) => townBoxes.some((b) => x > b[0] && x < b[2] && y > b[1] && y < b[3]);
+const FAR = 2000;
+const segment = (p: Pt, a: Pt, b: Pt) => { const x = b[0] - a[0], y = b[1] - a[1], u = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1))); return Math.hypot(a[0] + x * u - p[0], a[1] + y * u - p[1]) / M; };
+/** the few pieces that can be the nearest open or shut one, kept for each 200 m square */
+const squares = new Map<string, Side[]>();
+function about(p: Pt): Side[] {
+  const i = Math.floor(p[0] / (200 * M)), j = Math.floor(p[1] / (200 * M)), key = `${i},${j}`;
+  let few = squares.get(key);
+  if (!few) {
+    const c: Pt = [(i + 0.5) * 200 * M, (j + 0.5) * 200 * M], all = outlines().map((s) => ({ s, d: segment(c, s.a, s.b) })), least = [false, true].map((o) => Math.min(FAR, ...all.filter((q) => q.s.open === o).map((q) => q.d)));
+    squares.set(key, (few = all.filter((q) => q.d <= least[+q.s.open] + 285).map((q) => q.s)));
+  }
+  return few;
+}
+/** metres into town (above 0) or out of it, from the side that faces the country; a strip along the water belongs to the town behind it */
+function townward(p: Pt) {
+  if (!byTown(p[0], p[1])) return -FAR;
+  let open = FAR, shut = FAR;
+  for (const s of about(p)) { const d = segment(p, s.a, s.b); if (s.open) open = Math.min(open, d); else shut = Math.min(shut, d); }
+  return inTown(p) || (shut < 160 && shut < open) ? open : -open;
+}
+/** the same from an outline that wanders */
+const fringe = (p: Pt) => { const d = townward(p); return Math.abs(d) >= FAR ? d : d + ((noise(p[0], p[1], 460, 31) - 0.5) * 1.5 + (noise(p[0], p[1], 170, 32) - 0.5) * 0.9) * FRINGE.sway; };
+const ease = (t: number) => soft(Math.max(0, Math.min(1, t)));
+/** share of the lots that are built on, 0..1: the town goes on longest beside the roads out of it */
+function built(p: Pt) {
+  const d = fringe(p);
+  if (d >= FRINGE.in) return 1;
+  let by = 1e9;
+  for (const r of roads) if (p[0] > r.box[0] - 90 * M && p[0] < r.box[2] + 90 * M && p[1] > r.box[1] - 90 * M && p[1] < r.box[3] + 90 * M) for (let i = 0; i + 1 < r.pts.length; i++) by = Math.min(by, segment(p, r.pts[i], r.pts[i + 1]));
+  return Math.max(ease((d + FRINGE.out * 0.8) / (FRINGE.in + FRINGE.out * 0.8)), by < 60 ? 0.5 * ease((d + FRINGE.out + FRINGE.road) / (FRINGE.out + FRINGE.road)) : 0);
+}
+const spell = (s: string) => { let h = 7; for (let i = 0; i < s.length; i++) h = Math.imul(h, 31) + s.charCodeAt(i); return h; };
+/** Is a street of today laid out there? Each ends where it likes, some well past the last house. */
+const laidOut = (p: Pt, name = '') => { const [a, b] = FRINGE.ahead; if (!a && !b) return inTown(p); const d = townward(p); return d > -(name ? a + (b - a) * hash(spell(name), 3, 33) : 0); };
+
 /** woods where this is above 0 */
 const wooded = (x: number, y: number) => noise(x, y, 900, 1) * 0.5 + noise(x, y, 330, 2) * 0.32 + noise(x, y, 120, 3) * 0.18 - (Y < 1650 ? 0.30 : Y < 1700 ? 0.33 : Y < 1800 ? 0.46 : 0.52) - settled(x, y) * (Y < 1700 ? 0.42 : 0.26);
 
@@ -100,16 +159,29 @@ function contour(f: (u: number, v: number) => number, n: number): Pt[][] {
 /** Fields, fenced off square to one another; bigger and fewer the earlier. */
 const FIELD: Pt = Y < 1700 ? [95, 150] : Y < 1800 ? [130, 210] : [120, 230], TURN = 0.5061; // (the island's own angle)
 const cs = Math.cos(TURN), sn = Math.sin(TURN);
-function fields(x0: number, y0: number, side: number, put: (kind: number, ring: Pt[]) => void) {
+function fields(x0: number, y0: number, side: number, put: (kind: number, ring: Pt[], order: number) => void) {
   const mid: Pt = [x0 + side / 2, y0 + side / 2], r = side * 0.75, [fw, fh] = FIELD.map((m) => m * M), u0 = mid[0] * cs + mid[1] * sn, v0 = -mid[0] * sn + mid[1] * cs;
   const back = (u: number, v: number): Pt => [u * cs - v * sn, u * sn + v * cs];
   for (let j = Math.floor((v0 - r) / fh); j <= (v0 + r) / fh; j++) for (let i = Math.floor((u0 - r) / fw); i <= (u0 + r) / fw; i++) {
     const c = back((i + 0.5) * fw, (j + 0.5) * fh);
     if (Math.abs(c[0] - mid[0]) > side * 0.6 + fh || Math.abs(c[1] - mid[1]) > side * 0.6 + fh) continue;
-    const s = settled(c[0], c[1]), k = hash(i, j, 7);
-    if (inTown(c) || s < 0.12 || k > s * (Y < 1700 ? 0.75 : 1.05) || wooded(c[0], c[1]) > 0.10 || wetAt(c)) continue;
+    const s = settled(c[0], c[1]), k = hash(i, j, 7), into = Y > 1650 ? fringe(c) : -FAR;
+    if (into > FRINGE.in * 1.6 || s < 0.12 || wooded(c[0], c[1]) > 0.10) continue;
+    // whole fields are few at first; between them and the last houses are gardens, orchards and paddocks, and lots nobody uses
+    if (k > s * (Y < 1700 ? 0.75 : 1.05) * ease((-into - FRINGE.out * 0.35) / (FRINGE.out * 1.5))) {
+      if (into < -FRINGE.out * 2) continue;
+      const often = into > 0 ? 0.34 * (1 - into / (FRINGE.in * 1.6)) : 0.34 + 0.2 * ease(-into / FRINGE.out) - 0.4 * ease(-into / FRINGE.out - 1);
+      for (let q = 0; q < 6; q++) {
+        const h = hash(i * 2 + (q & 1), j * 3 + (q >> 1), 34), g = hash(i * 2 + (q & 1), j * 3 + (q >> 1), 35), m = back((i + 0.25 + (q & 1) * 0.5) * fw, (j + 1 / 6 + (q >> 1) / 3) * fh);
+        if (h > often * (Y < 1800 ? 1.25 : 1) || wetAt(m) || (Y > 1857 && within(m, CENTRAL_PARK))) continue;
+        const inset = (5 + 9 * hash(i * 2 + (q & 1), j * 3 + (q >> 1), 36)) * M, a = (i + (q & 1) * 0.5) * fw + inset, b = (i + (q & 1) * 0.5 + 0.5) * fw - inset, t = (j + (q >> 1) / 3) * fh + inset, e = (j + (q >> 1) / 3 + 1 / 3) * fh - inset;
+        put(g < (Y < 1800 ? 0.44 : 0.36) ? K.park : g < 0.62 ? K.crop : g < 0.74 ? K.farm : K.grass, [back(a, t), back(b, t), back(b, e), back(a, e)], 17);
+      }
+      continue;
+    }
+    if (wetAt(c)) continue;
     const kind = hash(i, j, 8), gap = 4 * M, a = i * fw + gap, b = (i + 1) * fw - gap, t = j * fh + gap, e = (j + 1) * fh - gap;
-    put(kind < 0.42 ? K.farm : kind < 0.7 ? K.crop : kind < 0.94 ? K.grass : K.park, [back(a, t), back(b, t), back(b, e), back(a, e)]);
+    put(kind < 0.42 ? K.farm : kind < 0.7 ? K.crop : kind < 0.94 ? K.grass : K.park, [back(a, t), back(b, t), back(b, e), back(a, e)], into > -FRINGE.out * 2 && !(Y > 1857 && within(c, CENTRAL_PARK)) ? 17 : 12);
   }
 }
 
@@ -194,14 +266,24 @@ export function historic(t: SourceTile, bare = false): SourceTile {
   if (RURAL) {
     const res = t.id.z >= 13 ? 56 : 72, woods = contour((u, v) => wooded(x0 + u * side, y0 + v * side), res);
     // (outlines first, each with its holes)
-    let poly: Pt[][] = [];
-    const flush = () => { if (poly.length) out.fills.push({ kind: K.wood, order: 11, rings: poly }); poly = []; };
-    for (const r of woods) { if (area(r) > 0) flush(); poly.push(r); }
-    flush();
-    if (t.id.z >= 12 && !bare) fields(x0, y0, side, (kind, r) => paint(kind, r, 12));
+    const spread = (kind: number, rings: Pt[][], order: number) => {
+      let poly: Pt[][] = [];
+      const flush = () => { if (poly.length) out.fills.push({ kind, order, rings: poly }); poly = []; };
+      for (const r of rings) { if (area(r) > 0) flush(); poly.push(r); }
+      flush();
+    };
+    spread(K.wood, woods, 11);
+    if (t.id.z >= 12 && !bare) fields(x0, y0, side, paint);
     if (Y > 1857 && here(CENTRAL_PARK)) paint(K.park, CENTRAL_PARK.pts, 14);
     for (const v of villages) paint(K.grass, Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2, r = (150 + 60 * hash(i, Math.round(v[0] * 1e6), 5)) * M; return [v[0] + Math.cos(a) * r, v[1] + Math.sin(a) * r] as Pt; }), 13);
-    for (const s of towns) if (here(s)) paint(K.residential, s.pts, 15);
+    // (`bare` is what the outlines themselves are worked out from)
+    if (bare || Y < 1650) { for (const s of towns) if (here(s)) paint(K.residential, s.pts, 15); }
+    else if (towns.some((s) => here(s, 900 * M))) {
+      const at = (f: (p: Pt) => number) => contour((u, v) => f([x0 + u * side, y0 + v * side]), res);
+      spread(K.residential, at((p) => (fringe(p) + FRINGE.out * 0.3) / 100), 15);
+      // commons: rough grass between the last houses and the first fields, in patches
+      if (t.id.z >= 12) spread(K.grass, at((p) => noise(p[0], p[1], 260, 37) * 0.6 + noise(p[0], p[1], 95, 38) * 0.4 - (Y < 1800 ? 0.44 : 0.5) - 0.35 * Math.abs(fringe(p) / FRINGE.out + 0.45)), 16);
+    }
   }
   // (marsh drawn along a shore that has been drawn too lies on what is left of today's)
   for (const p of patches) if (here(p)) paint(p.kind, p.pts, p.order);
@@ -239,7 +321,7 @@ export function historic(t: SourceTile, bare = false): SourceTile {
     const flush = () => { if (run.length > 1) out.lines.push({ ...l, cls: RURAL ? Math.min(Math.max(l.cls, C.minor), Y < 1800 ? C.minor : C.tertiary) : l.cls, name, pts: run }); run = []; };
     for (let i = 0; i + 1 < l.pts.length; i++) {
       const m: Pt = [(l.pts[i][0] + l.pts[i + 1][0]) / 2, (l.pts[i][1] + l.pts[i + 1][1]) / 2], w = toW(m);
-      const ok = !within(w, LANDFILL) && (!RURAL || inTown(w) || (grid && w[0] > lonToX(-74.01) && w[0] < lonToX(-73.93) && w[1] > latToY(40.80) && w[1] < latToY(40.74) && !within(w, CENTRAL_PARK))) && (l.bridge ? opened <= Y || !spans(l.pts[i], l.pts[i + 1]) : !wetHere(m));
+      const ok = !within(w, LANDFILL) && (!RURAL || (laidOut(w, l.name) && !(Y > 1857 && within(w, CENTRAL_PARK))) || (grid && w[0] > lonToX(-74.01) && w[0] < lonToX(-73.93) && w[1] > latToY(40.80) && w[1] < latToY(40.74) && !within(w, CENTRAL_PARK))) && (l.bridge ? opened <= Y || !spans(l.pts[i], l.pts[i + 1]) : !wetHere(m));
       if (!ok) { flush(); continue; }
       if (!run.length) run.push(l.pts[i]);
       run.push(l.pts[i + 1]);
@@ -297,29 +379,31 @@ function rowHouse(p: Pt, k: number, q: number): { w: number; d: number; h: numbe
   if (manhattan) return { w: 7 + 1.5 * k, d: 14 + 3 * q, h: 11.5 + 2.5 * k, gap: p[1] < latToY(40.752) ? 0.35 : 0.06, more: { lot: lot('A4', q < 0.75 ? 1875 : 1860) } };
   return { w: 6.8 + 1.5 * k, d: 12 + 3 * q, h: 9 + 3 * k, gap: 0.14, more: { lot: lot(q < 0.45 ? 'B2' : 'A4', q < 0.7 ? 1855 : 1875) } };
 }
+/** One at the edge of town, on its own lot. */
+const cottage = (k: number, q: number): ReturnType<typeof rowHouse> => ({ w: 8 + 3 * k, d: 8 + 2 * q, h: 5.5 + 2.5 * k, gap: 0.35, more: { weight: 1.8, wear: q < 0.45 ? { proto: 'houseBrown', tints: PAINT.timber } : q < 0.75 ? { proto: Y < 1700 ? 'dutchHouse' : 'houseRed', tints: PAINT.dutch } : { proto: Y < 1700 ? 'dutchFarm' : 'colonial', tints: ['#f6edda', '#f3dfb4', '#e7d7c3', '#f2e6d2'].map(hex) } } });
 /** Rows of houses along the streets of the towns, farms along the roads between them, sheds on the piers. */
 export function oldBuildings(pieces: Piece[], index: RoadIndex): Building[] {
   const out: Building[] = [], taken = new Taken(), add = (b: Building) => { out.push(b); taken.add(b); };
   const setback = Y < 1700 ? 5.5 : Y < 1800 ? 7 : 9.5;
   if (Y > 1650) for (const s of pieces) {
-    const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / M;
-    if (L < 6 || !inTown([(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2])) continue;
+    const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / M, share = L < 6 ? 0 : built([(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2]);
+    if (share < 0.02) continue;
     const ux = (s.b[0] - s.a[0]) / (L * M), uy = (s.b[1] - s.a[1]) / (L * M);
     for (const e of [-1, 1]) for (let run = 0, i = 0; run < L; i++) {
-      const g: Pt = [s.a[0] + ux * run * M, s.a[1] + uy * run * M], k = hash(Math.round(g[0] * 1e8), Math.round(g[1] * 1e8), e), q = hash(Math.round(g[1] * 1e8), Math.round(g[0] * 1e8), e + 5), h = rowHouse(g, k, q);
+      const g: Pt = [s.a[0] + ux * run * M, s.a[1] + uy * run * M], k = hash(Math.round(g[0] * 1e8), Math.round(g[1] * 1e8), e), q = hash(Math.round(g[1] * 1e8), Math.round(g[0] * 1e8), e + 5), alone = share < 0.2 + 0.5 * hash(Math.round(g[0] * 1e8), e, 39), h = alone ? cottage(k, q) : rowHouse(g, k, q);
       const at = run + h.w / 2, off = setback + h.d / 2, x = s.a[0] + (ux * at - uy * off * e) * M, y = s.a[1] + (uy * at + ux * off * e) * M;
       run += h.w;
-      if (at > L || hash(i, Math.round(g[0] * 1e8), 9) < h.gap || !taken.free(x, y, h.w * 0.46)) continue;
+      if (at > L || hash(i, Math.round(g[0] * 1e8), 9) < h.gap || (share < 1 && hash(Math.round(g[1] * 1e8), i, 40) > share) || !taken.free(x, y, h.w * 0.46)) continue;
       const r = index.nearest(x, y);
       if (r && r.d / M < off - 2.5) continue; // a cross street
       if (wetAt([x, y]) || wetAt([x - uy * e * h.d * 0.5 * M, y + ux * e * h.d * 0.5 * M])) continue;
-      const church = Y > 1700 && k > 0.9945;
+      const church = Y > 1700 && k > 0.9945 && !alone;
       add(church ? make(x, y, Math.atan2(-uy, ux), 13, 24, 13, { use: 1, notable: true }) : make(x, y, Math.atan2(-uy, ux), h.w, h.d, h.h, h.more));
     }
   }
   // farms: a house and a barn a little way off the road
   const farm = (x: number, y: number, rot: number, k: number) => {
-    if (wetAt([x, y]) || inTown([x, y]) || within([x, y], CENTRAL_PARK) || !taken.free(x, y, 40)) return;
+    if (wetAt([x, y]) || fringe([x, y]) > -FRINGE.out * 0.5 || within([x, y], CENTRAL_PARK) || !taken.free(x, y, 40)) return;
     add(make(x, y, rot, 11 + 3 * k, 9, 8, { wear: Y < 1700 || k < 0.35 ? { proto: Y < 1800 ? 'dutchFarm' : 'houseRed', tints: PAINT.dutch } : { proto: k < 0.7 ? 'colonial' : 'houseBlue', tints: ['#f6edda', '#f3dfb4', '#e7d7c3', '#f2e6d2'].map(hex) }, weight: 5, notable: true }));
     const bx = x + (Math.cos(rot) * 24 - Math.sin(rot) * 12) * M, by = y - (Math.sin(rot) * 24 + Math.cos(rot) * 12) * M;
     if (!wetAt([bx, by])) add(make(bx, by, rot + 1.57, 11, 16, 8.5, { wear: { proto: 'barn', tints: ['#b5533f', '#a8553f', '#a7825c', '#9c7350'].map(hex) }, weight: 3 }));
