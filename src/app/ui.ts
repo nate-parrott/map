@@ -313,7 +313,7 @@ export class Ui {
   }
   /** A past year's railway, or a station on it. */
   private showTrack(station: string | null, lines: { name: string; kind: string; note: string }[]) {
-    const kind = { subway: 'Subway', el: 'Elevated railway', rail: 'Railroad', horsecar: 'Horsecar line' }[lines[0].kind], year = this.r.era?.year ?? '';
+    const year = this.r.era?.year ?? '', kind = { subway: 'Subway', el: 'Elevated railway', rail: 'Railroad', street: +year < 1900 ? 'Horsecar line' : +year < 1930 ? 'Streetcar line' : 'Trolley line' }[lines[0].kind];
     this.deselect();
     this.show(station ? `Station · ${year}` : `${kind} · ${year}`, station ?? lines[0].name, lines.map((l) => `<p class="status">${station ? `<b>${esc(l.name)}</b><br>` : ''}${esc(l.note)}</p>`).join(''), null, null);
     this.dirty();

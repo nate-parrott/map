@@ -129,7 +129,7 @@ function makePipes(device: Device) {
 }
 
 /** Years with something in public/life. */
-const BYGONE_YEARS = new Set(['1865', '1911']);
+const BYGONE_YEARS = new Set(['1865', '1911', '1955']);
 async function bygones(at: string): Promise<{ data: Bygones; bin: ArrayBuffer } | null> {
   try {
     const a = await fetch(`${at}.json`);

@@ -20,6 +20,11 @@ const wheeler = { model: 'paddle-ferry', on: 'water' as const, dock: true, unit:
 const crossing = (label: string, a: Pt, b: Pt, tint = '#b9563f') => ({ ...wheeler, label, tint, via: [a, b], gap: 1e5 });
 const EAST: Pt[] = [[-74.0400, 40.6500], [-74.0165, 40.6960], [-73.9735, 40.7090], [-73.9680, 40.7400], [-73.9385, 40.7780], [-73.9120, 40.7920]];
 const HUDSON: Pt[] = [[-74.0480, 40.6500], [-74.0220, 40.7120], [-74.0080, 40.7640], [-73.9620, 40.8300], [-73.9270, 40.8900]];
+const WIKI = 'Wikipedia: Coney Island Avenue Line, McDonald Avenue Line, Church Avenue Line, Queensboro Bridge, Staten Island Ferry; List of streetcar lines in Brooklyn', trolley = { model: 'trolley', note: 'One of the last trolleys in the city.', gap: 700, speed: 6, stop: 420, wait: 7 };
+/** 1911. Lines under an el are left out: there is no room for both. Dates: Wikipedia's lists of streetcar lines in Manhattan and Brooklyn, of ferries across the East River and the Hudson, and the lines' own articles. */
+const LISTS = 'Wikipedia: List of streetcar lines in Manhattan, in Brooklyn; List of ferries across the East River, across the Hudson River', electric = { model: 'streetcar', note: 'An electric streetcar. In Manhattan the current came from a slot between the rails, since wires overhead were banned.', gap: 420, speed: 5, stop: 330, wait: 6, source: LISTS };
+const wired = { ...electric, model: 'streetcar-pole', note: 'An electric trolley, with a pole up to its wire.', gap: 560 };
+const boat = (label: string, years: string, a: Pt, b: Pt, tint = '#b9563f') => ({ ...crossing(label, a, b, tint), note: `A steam ferry, the same at both ends, so it never had to turn round. ${years}`, source: LISTS });
 export const LINES: Record<number, Line[]> = {
   1865: [
     { ...car, label: 'Third Avenue horsecar', tint: '#c9503c', via: [ParkRow, [-74.0025, 40.7125], [-73.9958, 40.7168], [-73.9908, 40.7285], [-73.9345, 40.8045]], by: on('Park Row', 'Chatham Square', 'Bowery', 'Cooper Square', '3rd Avenue'), source: MILLER },
@@ -56,6 +61,52 @@ export const LINES: Record<number, Line[]> = {
     { model: 'sidewheeler', on: 'water', unit: 2.6, from: 11.6, speed: 6.5, stop: 1e5, wait: 1, gap: 5200, label: 'Hudson River steamboat', note: 'Sidewheelers carried passengers up the river to Albany and the towns between.', tint: '#ffffff', room: 600, via: HUDSON, source: MILLER },
     { model: 'schooner', on: 'water', unit: 2.4, from: 12, speed: 3, stop: 1e5, wait: 1, gap: 2400, label: 'Schooner', note: 'Schooners worked along the coast with coal, brick, lumber and oysters.', tint: '#ffffff', via: EAST, source: 'National Park Service, Maritime Heritage theme study: large vessels (npgallery.nps.gov)' },
     { model: 'sloop', on: 'water', unit: 2.4, from: 12.4, speed: 2.6, stop: 1e5, wait: 1, gap: 3600, label: 'Hudson River sloop', note: 'Sloops brought brick, lumber and hay down the river to the city.', tint: '#ffffff', room: 330, via: HUDSON, source: 'Hudson River Maritime Museum (hrmm.org), Scenic Hudson' },
+  ],
+  1911: [
+    // in two, for want of an unbroken Broadway between 17th and 45th Streets on this map
+    { ...electric, label: 'Broadway streetcar', tint: '#c9a24f', via: [[-74.0129, 40.7056], [-74.0087, 40.7113], [-74.0010, 40.7205], [-73.9910, 40.7345]], by: on('Broadway') },
+    { ...electric, label: 'Broadway streetcar', tint: '#c9a24f', via: [[-73.9843, 40.7610], [-73.9799, 40.7659]], by: on('Broadway') },
+    { ...electric, label: 'Lexington Avenue streetcar', tint: '#7a8f5a', via: [[-73.9895, 40.7412], [-73.9838, 40.7397], [-73.9414, 40.7985], [-73.9497, 40.8020], [-73.9363, 40.8206]], by: on('East 23rd Street', 'Lexington Avenue', 'East 116th Street', 'West 116th Street', 'Lenox Avenue', 'Malcolm X Boulevard') },
+    { ...electric, label: 'Fourth and Madison Avenues streetcar', tint: '#b5614a', via: [ParkRow, [-74.0003, 40.7170], [-73.9947, 40.7187], [-73.9905, 40.7295], [-73.9819, 40.7455], [-73.9779, 40.7519]], by: on('Park Row', 'Centre Street', 'Grand Street', 'Bowery', 'Cooper Square', '4th Avenue', 'Union Square East', 'Park Avenue South', 'Park Avenue') },
+    { ...electric, label: 'Fourth and Madison Avenues streetcar', tint: '#b5614a', via: [[-73.9790, 40.7532], [-73.9347, 40.8133]], by: on('Madison Avenue') },
+    { ...electric, label: 'Seventh Avenue streetcar', tint: '#5f8f7c', via: [[-73.9990, 40.7345], [-74.0009, 40.7363], [-73.9870, 40.7562]], by: on('Greenwich Avenue', '7th Avenue') },
+    { ...electric, label: 'Eighth Avenue streetcar', tint: '#5b6f9e', via: [[-74.0077, 40.7235], [-74.0052, 40.7388], [-73.9819, 40.7680], [-73.9585, 40.8003]], by: on('Hudson Street', '8th Avenue', 'Central Park West', 'Frederick Douglass Boulevard') },
+    { ...electric, label: 'Eighth Street streetcar', tint: '#a2557c', via: [[-74.0095, 40.7326], [-74.0003, 40.7338], [-73.9975, 40.7325], [-73.9910, 40.7300]], by: on('Christopher Street', 'Greenwich Avenue', 'West 8th Street', 'East 8th Street') },
+    { ...electric, label: '14th Street streetcar', tint: '#c98a4a', via: [[-74.0060, 40.7407], [-73.9822, 40.7308]], by: on('West 14th Street', 'East 14th Street') },
+    { ...electric, label: '23rd Street streetcar', tint: '#8c6f9e', via: [[-74.0068, 40.7487], [-73.9783, 40.7367]], by: on('West 23rd Street', 'East 23rd Street') },
+    { ...electric, label: '34th Street streetcar', tint: '#6f8f6a', via: [[-73.9990, 40.7552], [-73.9738, 40.7443]], by: on('West 34th Street', 'East 34th Street') },
+    { ...electric, label: '42nd Street streetcar', tint: '#b5614a', via: [[-74.0000, 40.7604], [-73.9697, 40.7488]], by: on('West 42nd Street', 'East 42nd Street') },
+    { ...electric, label: '59th Street streetcar', tint: '#c9a24f', via: [[-73.9815, 40.7677], [-73.9617, 40.7592]], by: on('West 59th Street', 'Central Park South', 'East 59th Street', 'Columbus Circle') },
+    { ...electric, label: '86th Street streetcar', tint: '#5b6f9e', via: [[-73.9690, 40.7856], [-73.9590, 40.7812], [-73.9515, 40.7781]], by: on('West 86th Street', 'East 86th Street', '86th Street Transverse', '86th Street Transverse Road') },
+    { ...electric, label: '125th Street streetcar', tint: '#a2557c', via: [[-73.9581, 40.8158], [-73.9500, 40.8107], [-73.9335, 40.8037]], by: on('West 125th Street', 'East 125th Street', 'Dr. Martin Luther King Jr. Boulevard') },
+    { ...car, label: 'Bleecker Street horsecar', note: 'Two horses pulled it. Most of the city had gone electric, but horses worked this line until July 1917.', tint: '#d9a13b', via: [[-74.0043, 40.7372], [-73.9950, 40.7258]], by: on('Bleecker Street'), source: LISTS },
+    { ...electric, model: 'motor-coach', label: 'Fifth Avenue bus', note: 'A motor bus with an open top. They had taken over from horse-drawn stages by 1907, and there were never streetcars on the avenue.', tint: '#5f7a58', gap: 380, via: [[-73.9965, 40.7317], [-73.9581, 40.7850]], by: on('5th Avenue'), source: 'Wikipedia: Fifth Avenue Coach Company, Fourth and Madison Avenues Line' },
+    { ...wired, label: 'Flatbush Avenue trolley', tint: '#c98a4a', via: [[-73.9825, 40.6905], [-73.9695, 40.6745], [-73.9632, 40.6620], [-73.9475, 40.6320], [-73.9300, 40.6165]], by: on('Flatbush Avenue', 'Grand Army Plaza', 'Plaza Street West', 'Plaza Street East') },
+    { ...wired, label: 'DeKalb Avenue trolley', tint: '#5b6f9e', via: [[-73.9815, 40.6900], [-73.9180, 40.7035]], by: on('DeKalb Avenue') },
+    { ...wired, label: 'Bergen Street trolley', tint: '#7a8f5a', via: [[-73.9930, 40.6872], [-73.9225, 40.6750]], by: on('Bergen Street') },
+    { ...wired, label: 'Church Avenue trolley', tint: '#b5614a', via: [[-73.9797, 40.6440], [-73.9305, 40.6520], [-73.9130, 40.6560]], by: on('Church Avenue') },
+    { ...wired, label: 'Coney Island Avenue trolley', tint: '#6f8f6a', via: [[-73.9715, 40.6500], [-73.9610, 40.5785]], by: on('Coney Island Avenue') },
+    { model: 'island-ferry', on: 'water', dock: true, unit: 2.6, from: 11.6, speed: 6, stop: 1e5, wait: 45, gap: 3500, label: 'Staten Island Ferry', note: 'Boats from South Ferry to St. George. The city had run them itself since October 1905.', tint: '#d9a13b', via: [[-74.0125, 40.7000], [-74.0720, 40.6440]], source: 'Wikipedia: Staten Island Ferry' },
+    boat('39th Street Ferry', 'This one ran from South Ferry until 1938.', [-74.0110, 40.6995], [-74.0170, 40.6595], '#c99a3f'),
+    boat('Fulton Ferry', 'This one stopped in 1924.', [-74.0022, 40.7063], [-73.9935, 40.7040]),
+    boat('Wall Street Ferry', 'This one ran from 1853 to 1912.', [-74.0058, 40.7046], [-73.9985, 40.6965], '#5f8a5a'),
+    boat('34th Street Ferry', 'This one ran from 1859 to 1925, for Long Island trains.', [-73.9705, 40.7435], [-73.9610, 40.7425], '#4d7a8c'),
+    boat('Astoria Ferry', 'This one ran until January 1919.', [-73.9410, 40.7795], [-73.9365, 40.7725], '#c99a3f'),
+    boat('Liberty Street Ferry', 'This one met the trains of the Central Railroad of New Jersey, and ran until 1967.', [-74.0168, 40.7100], [-74.0345, 40.7075], '#5f8a5a'),
+    boat('Jersey City Ferry, Cortlandt Street', 'This one met the trains of the Pennsylvania Railroad, and ran until 1949.', [-74.0135, 40.7110], [-74.0325, 40.7160]),
+    boat('Desbrosses Street Ferry', 'This one ran from 1862 to 1930, for the Pennsylvania Railroad.', [-74.0105, 40.7235], [-74.0325, 40.7165], '#7c5f8f'),
+    boat('Hoboken Ferry, Barclay Street', 'This one ran until 1967, for the Lackawanna Railroad.', [-74.0125, 40.7145], [-74.0275, 40.7350], '#5f8a5a'),
+    boat('Christopher Street Ferry', 'This one ran to Hoboken from 1838 to 1955.', [-74.0112, 40.7330], [-74.0275, 40.7355], '#c99a3f'),
+    boat('Pavonia Ferry', 'This one ran until 1958, for the Erie Railroad.', [-74.0140, 40.7168], [-74.0325, 40.7270], '#4d7a8c'),
+    boat('Weehawken Ferry', 'This one ran from 42nd Street until 1959, for the West Shore Railroad.', [-74.0035, 40.7615], [-74.0180, 40.7660]),
+    boat('125th Street Ferry', 'This one ran to Edgewater from 1903 to 1941.', [-73.9620, 40.8185], [-73.9745, 40.8220], '#5f8a5a'),
+  ],
+  1955: [
+    { ...trolley, label: 'Church Avenue trolley', tint: '#6f8f6a', via: [[-74.0105, 40.6560], [-73.9895, 40.6447], [-73.9797, 40.6440], [-73.9305, 40.6520], [-73.9130, 40.6560]], by: on('39th Street', '14th Avenue', '15th Avenue', '16th Avenue', '37th Street', '36th Street', 'Church Avenue'), source: WIKI },
+    { ...trolley, label: 'McDonald Avenue trolley', tint: '#6f8f6a', via: [[-73.9797, 40.6440], [-73.9740, 40.5905]], by: on('McDonald Avenue'), source: WIKI },
+    { ...trolley, label: 'Coney Island Avenue trolley', tint: '#6f8f6a', via: [[-73.9715, 40.6500], [-73.9610, 40.5785]], by: on('Coney Island Avenue'), source: WIKI },
+    { ...trolley, label: 'Queensboro Bridge trolley', tint: '#b5614a', via: [[-73.9640, 40.7600], [-73.9395, 40.7506]], source: WIKI },
+    { model: 'island-ferry', on: 'water', dock: true, unit: 2.6, from: 11.6, speed: 6, stop: 1e5, wait: 45, gap: 3500, label: 'Staten Island Ferry', note: 'City boats from South Ferry to St. George. The ride cost a nickel.', tint: '#d9a13b', via: [[-74.0125, 40.7000], [-74.0720, 40.6440]], source: WIKI },
   ],
 };
 /** What went about with no line to keep to: how many ways, in which box, and what is met on them, by share. Where each goes is made up; that they were there is not. */

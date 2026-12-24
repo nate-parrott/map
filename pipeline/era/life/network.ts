@@ -3,7 +3,7 @@ import type { Bygones } from '../../../src/shared/format.ts';
 import type { Pt } from '../../osm.ts';
 import { byRail, stops } from './rails.ts';
 import { LINES } from './lines.ts';
-import { HORSECARS, TRACKS } from './tracks.ts';
+import { CARS, TRACKS } from './tracks.ts';
 import { length, M, thin, trace, world } from './trace.ts';
 
 const flat = (p: Pt[]) => p.flatMap(([x, y]) => [+x.toFixed(8), +y.toFixed(8)]);
@@ -31,7 +31,7 @@ export function network(year: number): Pick<Bygones, 'tracks' | 'stations' | 'li
       if (last && length([last[last.length - 1], pts[0]]) < 200) last.push(...pts); else ways.push(pts);
     }
     const seen: string[] = [];
-    for (const p of ways) for (const s of stops(year, p, t.reach, t.not, t.opened).map((q) => ({ ...q, name: t.called?.[q.name] ?? q.name }))) {
+    for (const p of ways) for (const s of stops(t.stood ?? year, p, t.reach, t.not, t.opened).map((q) => ({ ...q, name: t.called?.[q.name] ?? q.name }))) {
       if (ways.length === 1 && seen.includes(s.name)) continue; seen.push(s.name);
       const same = stations.find((q) => (length([[q.x, q.y], [s.x, s.y]]) < (q.name === s.name ? 160 : 25)));
       if (same) { if (!same.lines.includes(i)) same.lines.push(i); } else stations.push({ name: s.name, x: +s.x.toFixed(8), y: +s.y.toFixed(8), lines: [i] });
@@ -40,11 +40,11 @@ export function network(year: number): Pick<Bygones, 'tracks' | 'stations' | 'li
     tracks.push({ name: t.name, kind: t.kind, color: t.color, note: `${t.years} ${t.now}`, ...(t.aside && { aside: t.aside }), ...(t.under && { under: t.under }), ways: ways.map(flat), far: ways.flatMap((p) => straights(p, 4200, 45, 900)), near: ways.flatMap((p) => straights(p, 800, 7, 120)) });
     if (t.train) for (const p of ways) if (length(p) > 1500) lines.push({ label: `${t.name} train`, note: t.years, ...t.train, source: 'OpenHistoricalMap (CC0), OpenStreetMap (ODbL)', on: 'rail', pts: flat(p) });
   });
-  // the horsecar lines, under their cars: a line in two pieces is one
+  // the horsecar and trolley lines, under their cars: a line in two pieces is one
   for (const l of LINES[year] ?? []) {
-    const says = HORSECARS[l.label]; if (!says || !l.by) continue;
+    const says = CARS[`${year} ${l.label}`] ?? CARS[l.label]; if (!says || !l.by) continue;
     const p = thin(trace(l.via, l.by).pts, 3 * M), had = tracks.find((t) => t.name === l.label), near = straights(p, 900, 7, 120);
-    if (had) { had.ways.push(flat(p)); had.near.push(...near); } else tracks.push({ name: l.label, kind: 'horsecar', color: l.tint!, note: `${says.years} ${says.now}`.trim(), ways: [flat(p)], far: [], near });
+    if (had) { had.ways.push(flat(p)); had.near.push(...near); } else tracks.push({ name: l.label, kind: 'street', color: l.tint!, note: `${says.years} ${says.now}`.trim(), ways: [flat(p)], far: [], near });
   }
   return { tracks, stations, lines };
 }
