@@ -46,7 +46,7 @@ export class Search {
     const q = fold(text);
     if (q.length < 2) return [];
     // what is gone comes a little after the rest of the map, and can be switched off
-    if (!this.gone.length) this.gone = this.scene.nodes.filter((n) => n.data.kind === 'ghost').map((n) => ({ hit: { key: n.data.id, name: n.data.name, sub: 'Gone', x: n.data.x, y: n.data.y, score: 0, node: n }, name: fold(n.data.name), what: '', boost: 1.1 }));
+    if (!this.gone.length) this.gone = this.scene.nodes.filter((n) => n.data.kind === 'ghost').map((n) => ({ hit: { key: n.data.id, name: n.data.name, sub: 'Gone', x: n.data.x, y: n.data.y, score: 0, node: n }, name: fold(n.data.name), what: '', boost: -0.5 }));
     const words = q.split(' '), out: Hit[] = [];
     const sense = words.map((w) => MEANS[w] ?? MEANS[w.replace(/s$/, '')] ?? [w]);
     for (const e of this.scene.ghosts ? [...this.index, ...this.gone] : this.index) {
