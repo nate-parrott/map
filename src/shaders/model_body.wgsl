@@ -255,12 +255,17 @@ fn rooms(p: vec2<f32>, ext: vec2<f32>, px: f32, v: vec3<f32>, l: vec3<f32>, seed
   var corner = -past;
   var boards = mix(clay * 0.72, vec3<f32>(0.50, 0.33, 0.20), 0.35 + 0.45 * k2);
   if (hash(vec2<f32>(seed, k)) > 0.86) { boards = vec3<f32>(0.42, 0.47, 0.44); }
+  // by night: a lamp in the middle of the room, if someone is in
+  let awake = 1.0 - frame.lamp_a.w * 0.55;
+  var lamp = step(awake, fract(k * 29.0)) * mix(1.0, 0.5, smoothstep(0.5, 3.6, length(q)));
   if (office) {
     boards = mix(vec3<f32>(0.40, 0.25, 0.155), vec3<f32>(0.34, 0.235, 0.165), k2);
     // long tables and rugs, few and far between, and fainter from further off
     let pitch = vec2<f32>(7.6, 5.4);
     let u = select(q, q.yx, turn); let g = floor(u / pitch); let h = hash(g + seed); let rug = h > 0.72;
     let d = abs(u - (g + 0.5) * pitch) - select(vec2<f32>(2.5, 0.95), vec2<f32>(2.2, 1.5), rug);
+    // few big floors are lit, brightest out in the open, and never evenly
+    lamp = step(1.0 - frame.lamp_a.w * 0.32, fract(k * 29.0)) * mix(0.3, 0.75, smoothstep(0.0, 7.0, corner)) * (0.8 + 0.2 * sin(u.x * 0.21 + seed) * cos(u.y * 0.27 + seed * 1.7));
     let there = smoothstep(px, -px, max(d.x, d.y)) * step(0.32, h) * step(0.8, corner) * mix(0.35, 0.9, smoothstep(0.35, 0.12, px));
     let wood = mix(vec3<f32>(0.74, 0.55, 0.36), vec3<f32>(0.60, 0.40, 0.24), step(0.52, h));
     boards = mix(boards, select(wood, mix(vec3<f32>(0.44, 0.13, 0.09), vec3<f32>(0.17, 0.26, 0.29), step(0.86, h)), rug), there);
@@ -284,7 +289,7 @@ fn rooms(p: vec2<f32>, ext: vec2<f32>, px: f32, v: vec3<f32>, l: vec3<f32>, seed
   o.n = mix(o.n, n, side * open);
   o.sun = mix(1.0, mix(1.0 - shade, 0.75, side), open);
   o.ao = mix(1.0, mix(mix(0.6, 0.95, smoothstep(0.0, 1.2, corner)), 0.8, side), open);
-  o.glow = open * step(1.0 - frame.lamp_a.w * 0.55, fract(k * 29.0)) * mix(0.55 + 0.45 * smoothstep(0.0, 2.0, corner), 0.6, side);
+  o.glow = open * lamp * mix(0.6 + 0.4 * smoothstep(0.0, 1.6, corner), 0.8, side);
   return o;
 }
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
@@ -324,7 +329,8 @@ fn rooms(p: vec2<f32>, ext: vec2<f32>, px: f32, v: vec3<f32>, l: vec3<f32>, seed
     let r = rooms(vec2<f32>(d.x * c + d.y * s, d.y * c - d.x * s) / i.kit.w, i.plot.zw / i.kit.w, 0.6 / (i.kit.w * frame.params.z), vec3<f32>(v.x * c + v.y * s, v.y * c - v.x * s, v.z), vec3<f32>(l.x * c + l.y * s, l.y * c - l.x * s, l.z), i.seed, base);
     base = r.base; local_sun = r.sun; local_ao = r.ao;
     n = vec3<f32>(r.n.x * c - r.n.y * s, r.n.x * s + r.n.y * c, r.n.z);
-    glow += frame.lamp_a.rgb * r.glow * night * frame.lamp_b.w * 0.45;
+    // (it lights what's there, so floor, walls and tables stay apart)
+    glow += mix(frame.lamp_a.rgb, frame.lamp_b.rgb, 0.6) * (r.base * 0.6 + dot(r.base, vec3<f32>(0.2, 0.3, 0.1))) * r.glow * night * frame.lamp_b.w * 0.8;
   }
   if (i.material >= 1u && i.material <= 4u && !sliced) {
     let curtain = i.material == 4u;
