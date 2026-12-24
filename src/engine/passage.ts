@@ -16,8 +16,8 @@ export type Wave = {
   x: number; y: number; r: number; k: number;
   /** how far the labels have faded out; how far along everything is */
   hush: number; part: number;
-  /** its shade is redrawn this frame (the two take turns) */
-  turn: boolean;
+  /** its shade is redrawn this frame (the two take turns); px: how much farther out the front will be in the next, which has to do with the same shade */
+  turn: boolean; ahead: number;
 };
 /** Beats since the front came by. The same as `since_front` in common.wgsl. */
 export function sinceFront(w: Wave, x: number, y: number) {
@@ -41,7 +41,7 @@ export function present(w: Wave, x: number, y: number, side: number) {
 
 /** One year giving way to another: a front crosses the map, and behind it stands the other city. */
 export class Passage {
-  private t = 0; private pace = 1; private odd = false;
+  private t = 0; private pace = 1; private odd = false; private r = NaN;
   /** `forward`: later years spread out from the middle, earlier ones close in on it */
   constructor(readonly from: Renderer, readonly to: Renderer, private x: number, private y: number, private forward: boolean) {}
   /** 0..1 */
@@ -56,9 +56,10 @@ export class Passage {
     const reach = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([a, b]) => { const p = cam.plane(a, b); return Math.hypot(p[0] - x, p[1] - y); })), beat = reach * BEAT;
     // out from the middle it sets off gently; closing in it first has the far corners to get through
     const s = this.forward ? part - 0.06 * Math.sin(part * Math.PI * 2) : 1 - (1 - part) ** 1.3, out = (reach + (BEFORE + AFTER) * beat) * s;
-    const r = this.forward ? out - BEFORE * beat : reach + BEFORE * beat - out, k = (this.forward ? 1 : -1) / beat;
-    this.from.wave = { leaving: true, x, y, r, k, part, hush: smoothstep(0, 0.14, part), turn: this.odd };
-    this.to.wave = { leaving: false, x, y, r, k, part, hush: 1 - smoothstep(0.84, 1, part), turn: !this.odd };
+    const r = this.forward ? out - BEFORE * beat : reach + BEFORE * beat - out, k = (this.forward ? 1 : -1) / beat, ahead = r - this.r || 0;
+    this.r = r;
+    this.from.wave = { leaving: true, x, y, r, k, part, hush: smoothstep(0, 0.14, part), turn: this.odd, ahead };
+    this.to.wave = { leaving: false, x, y, r, k, part, hush: 1 - smoothstep(0.84, 1, part), turn: !this.odd, ahead };
     if (part >= 1) this.to.wave = null;
     return part < 1;
   }
