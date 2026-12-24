@@ -1116,12 +1116,17 @@
  },
  "beaver-pond": {
   "built": "",
-  "blurb": "The pond by the old trail that became Jamaica Avenue. The Lenape word for beaver gave Jamaica its name. The pond was ordered filled in 1906, and Beaver Road traces its edge.",
+  "blurb": "This pond lay just south of what became the village of Jamaica. The Lenape word for beaver gave Jamaica its name. In 1906 a grand jury urged the city to fill the pond, and it was gone by 1909. Beaver Road traces its old north shore.",
   "links": [
    {
     "title": "Beaver Pond (Queens)",
     "source": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/Beaver_Pond_(Queens)"
+   },
+   {
+    "title": "Beaver Road",
+    "source": "Forgotten New York",
+    "url": "https://forgotten-ny.com/2014/07/beaver-road-jamaica/"
    }
   ]
  },
@@ -1138,7 +1143,7 @@
  },
  "split-rock": {
   "built": "",
-  "blurb": "A glacial boulder broken in two. Anne Hutchinson, banished from Massachusetts for her preaching, settled near here in 1642. She was killed the next year in an attack during Kieft’s War, a war the Dutch director had begun with massacres of Native people. The spot is approximate.",
+  "blurb": "A glacial boulder broken in two. Anne Hutchinson, banished from Massachusetts for her preaching, settled near here in 1642. She was killed the next year in an attack during Kieft’s War, a war the Dutch director had begun with massacres of Native people. Where her house stood is not known.",
   "links": [
    {
     "title": "Anne Hutchinson",
@@ -1165,12 +1170,17 @@
  },
  "hunter-island": {
   "built": "",
-  "blurb": "The Siwanoy called this shore Laap-Ha-Wach King, “place of stringing beads”, for the wampum made here. Two great boulders, the Gray Mare and Mishow, were used in their ceremonies and are still in the park.",
+  "blurb": "The Siwanoy called this area Laap-Ha-Wach King, “place of stringing beads”. These shores were a source of wampum. Two great boulders, the Gray Mare and Mishow, were used in their ceremonies. Both are still in the park, though only the top of Mishow shows.",
   "links": [
    {
     "title": "Hunter Island (Bronx)",
     "source": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/Hunter_Island_(Bronx)"
+   },
+   {
+    "title": "Pelham Bay Park",
+    "source": "NYC Parks",
+    "url": "https://www.nycgovparks.org/parks/pelham-bay-park/highlights/11658"
    }
   ]
  },
@@ -1192,7 +1202,7 @@
  },
  "hell-gate-water": {
   "built": "",
-  "blurb": "Rocks and colliding tides made this the most feared water in the harbor. The Dutch captain Adriaen Block sailed through around 1614 and named it Hellegat. Army engineers blasted the rocks out in the late 1800s.",
+  "blurb": "Rocks and colliding tides made this strait hazardous for ships. The Dutch captain Adriaen Block sailed through around 1614 and called the whole East River Hellegat. The name stuck here. Army engineers blasted the rocks out in the late 1800s.",
   "links": [
    {
     "title": "Hell Gate",
@@ -1213,8 +1223,8 @@
   ]
  },
  "company-slave-house": {
-  "built": "recorded 1643 to 1657",
-  "blurb": "The West India Company owned many of the Africans who built the town. From at least 1643 to 1657 it housed them here, on a lane called the Slijcksteeg.",
+  "built": "before 1643 to about 1662",
+  "blurb": "The West India Company owned many of the Africans who built the town. From before 1643 it housed them here, on a lane called the Slijcksteeg.",
   "links": [
    {
     "title": "Family and Community",
@@ -1225,6 +1235,11 @@
     "title": "Walking the Streets of New Amsterdam",
     "source": "NYC Municipal Archives",
     "url": "https://www.archives.nyc/blog/5/9/2025/janes-walk-2025-walking-the-streets-of-new-amsterdam"
+   },
+   {
+    "title": "The Company’s slave house",
+    "source": "New Amsterdam History Center",
+    "url": "https://encyclopedia.nahc-mapping.org/lots/taxlotm10"
    }
   ]
  },
@@ -1261,13 +1276,18 @@
   ]
  },
  "brouwer-mill": {
-  "built": "about 1645",
+  "built": "before 1661",
   "blurb": "Adam Brouwer, once a Company soldier, ground grain here with the tide of Gowanus Creek. It was the first mill in Breuckelen. The creek is now the Gowanus Canal. The spot is approximate.",
   "links": [
    {
     "title": "Gowanus Canal",
     "source": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/Gowanus_Canal"
+   },
+   {
+    "title": "The First New Netherland Tide Mill",
+    "source": "Tide Mill Institute",
+    "url": "https://www.tidemillinstitute.org/the-first-new-netherland-tide-mill/"
    }
   ]
  },
@@ -1371,6 +1391,11 @@
     "title": "Marble Hill, Manhattan",
     "source": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/Marble_Hill,_Manhattan"
+   },
+   {
+    "title": "Van Cortlandt Park",
+    "source": "NYC Parks",
+    "url": "https://www.nycgovparks.org/parks/VanCortlandtPark/highlights/11620"
    }
   ]
  },
@@ -1484,7 +1509,7 @@
  },
  "sandy-ground": {
   "built": "settled from 1828",
-  "blurb": "A free Black community that made its living from oysters, and a stop on the Underground Railroad. Pollution ended the oystering around 1916, and a fire in 1963 took most of the old houses.",
+  "blurb": "A free Black community that made its living from oysters, and a stop on the Underground Railroad. Pollution ended the oystering around 1916, and a fire in 1963 took many of the old houses.",
   "links": [
    {
     "title": "Sandy Ground",
@@ -1516,13 +1541,18 @@
   ]
  },
  "blackwells-asylum": {
-  "built": "1841",
+  "built": "opened 1839",
   "blurb": "The entrance tower of the city’s asylum. In 1887 the reporter Nellie Bly got herself committed here and wrote about how the patients were treated; it later became Metropolitan Hospital.",
   "links": [
    {
     "title": "The Octagon",
     "source": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/The_Octagon_(Roosevelt_Island)"
+   },
+   {
+    "title": "The Octagon",
+    "source": "Roosevelt Island Historical Society",
+    "url": "https://rihs.us/?page_id=401"
    }
   ]
  },
@@ -1550,7 +1580,7 @@
  },
  "winter-garden-1850": {
   "built": "1850-1867",
-  "blurb": "On November 25, 1864, Edwin Booth and his two actor brothers played Julius Caesar here for one night only. Confederate sympathizers set fires around the city during the show, one in the hotel next door. The next April the youngest brother, John Wilkes Booth, shot Lincoln.",
+  "blurb": "On November 25, 1864, Edwin Booth and his two actor brothers played Julius Caesar here for one night only. Confederate sympathizers set fires around the city during the show, one in the hotel next door. The next April the youngest of the three, John Wilkes Booth, shot Lincoln.",
   "links": [
    {
     "title": "Winter Garden Theatre (1850)",
@@ -1681,6 +1711,11 @@
     "title": "North Beach",
     "source": "Smithsonian, William Steinway Diary",
     "url": "https://americanhistory.si.edu/steinwaydiary/annotations/?id=955"
+   },
+   {
+    "title": "The history of Bowery Bay Beach",
+    "source": "6sqft",
+    "url": "https://www.6sqft.com/the-history-of-bowery-bay-beach-the-coney-island-of-queens/"
    }
   ]
  },
@@ -1697,7 +1732,7 @@
  },
  "north-brother": {
   "built": "hospital from 1885",
-  "blurb": "A quarantine hospital. In 1904 the burning steamer General Slocum was run aground here, and about 1,021 people died, most of them from the German Lower East Side. Mary Mallon, called Typhoid Mary, was confined here for more than two decades.",
+  "blurb": "A quarantine hospital. In 1904 the burning steamer General Slocum was run aground here, and about 1,021 people died, most of them from the German Lower East Side. Mary Mallon, called Typhoid Mary, was confined here from 1907 to 1910, and again from 1915 until she died in 1938.",
   "links": [
    {
     "title": "North Brother Island",
@@ -1771,7 +1806,7 @@
   ]
  },
  "hudson-terminal": {
-  "built": "1908-1971",
+  "built": "1908-1972",
   "blurb": "Twin 22-story towers over a station for the trains under the Hudson. They were the largest office buildings in the world when they opened, and came down for the World Trade Center.",
   "links": [
    {
@@ -1952,7 +1987,7 @@
   ]
  },
  "rockaways-playland": {
-  "built": "1902-1980s",
+  "built": "1902-1985",
   "blurb": "A seaside amusement park for more than 80 summers. Its wooden coaster, the Atom Smasher, was filmed for This Is Cinerama in 1952.",
   "links": [
    {
