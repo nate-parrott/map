@@ -101,7 +101,7 @@ export const BRIDGES: [RegExp, number][] = [
   [/Kosciuszko/, 1939], [/Whitestone/, 1939], [/Marine Parkway|Hodges/, 1937], [/Cross Bay/, 1939], [/Bayonne/, 1931], [/Goethals/, 1928], [/Outerbridge/, 1928], [/Roosevelt Island Bridge|36th Avenue/, 1955], [/Union Street|Carroll Street|3rd Street|9th Street/, 1889], [/Pelham|Shore Road/, 1908], [/Grand Street|Metropolitan/, 1903],
 ];
 /** Highways that came later than 1955. */
-export const LATER = /Staten Island Expressway|West Shore|Korean War|Luther King|Prospect Expressway|Nassau Expressway|Bruckner Expressway|Sheridan|Clearview|Throgs Neck|Verrazz|New Jersey Turnpike|Trans-Manhattan|Newark Bay/;
+export const LATER = /Staten Island Expressway|West Shore|Korean War|Prospect Expressway|Nassau Expressway|Bruckner Expressway|Sheridan|Clearview|Throgs Neck|Verrazz|New Jersey Turnpike|Trans-Manhattan|Newark Bay/;
 /** Avenues with a train overhead, and between which latitudes. */
 export const ELS: { road: RegExp; from: number; to: number; south: number; north: number; west?: number; east?: number }[] = [
   { road: /^(3rd|Third) Avenue$/, from: 1878, to: 1956, south: 40.7290, north: 40.8060, west: -73.995 },
@@ -114,13 +114,6 @@ export const ELS: { road: RegExp; from: number; to: number; south: number; north
   { road: /^(Frederick Douglass Boulevard|8th Avenue)$/, from: 1879, to: 1940, south: 40.8005, north: 40.8310, west: -73.96, east: -73.93 },
   { road: /^Myrtle Avenue$/, from: 1888, to: 1969, south: 40.68, north: 40.70, west: -73.99, east: -73.92 },
   { road: /^Fulton Street$/, from: 1888, to: 1940, south: 40.6740, north: 40.7000, west: -73.993, east: -73.90 },
-];
-/** What a street was called; the first year of it. */
-export const NAMES: { from: number; to: number; of: Record<string, string> }[] = [
-  { from: 1640, to: 1665, of: { Broadway: 'Heere Straet', 'Broad Street': 'Heere Gracht', 'Pearl Street': 'Perel Straet', 'Stone Street': 'Brouwer Straet', 'Wall Street': 'De Cingel', 'Beaver Street': 'Bever Gracht', 'Bridge Street': 'Brugh Straet', 'William Street': 'Smee Straet', 'Marketfield Street': 'Marckvelt', 'Whitehall Street': 'Marckvelt', 'South William Street': 'Slyck Steegh', 'New Street': 'Nieuw Straet' } },
-  { from: 1700, to: 1783, of: { Broadway: 'Broad Way', 'Liberty Street': 'Crown Street', 'Pine Street': 'King Street', 'Cedar Street': 'Little Queen Street', 'Pearl Street': 'Queen Street', 'William Street': 'Smith Street', 'Hanover Street': 'Hanover Square', 'Centre Street': 'Magazine Street', 'Nassau Street': 'Nassau Street', 'Bowery': 'Bowery Lane', 'Duane Street': 'Barley Street', 'West Broadway': 'Chapel Street' } },
-  { from: 1850, to: 1945, of: { 'Avenue of the Americas': '6th Avenue', 'Park Avenue': '4th Avenue', 'Columbus Avenue': '9th Avenue', 'Amsterdam Avenue': '10th Avenue', 'Lafayette Street': 'Lafayette Place', 'Park Avenue South': '4th Avenue', 'Adam Clayton Powell Jr. Boulevard': '7th Avenue', 'Malcolm X Boulevard': 'Lenox Avenue', 'Frederick Douglass Boulevard': '8th Avenue' } },
-  { from: 1945, to: 1970, of: { 'Adam Clayton Powell Jr. Boulevard': '7th Avenue', 'Malcolm X Boulevard': 'Lenox Avenue', 'Frederick Douglass Boulevard': '8th Avenue', 'Park Avenue South': '4th Avenue' } },
 ];
 /** Streets of today inside the old town that weren't there yet. */
 export const NOT_YET: { to: number; road: RegExp }[] = [
