@@ -62,10 +62,13 @@ for (const { x: tx, y: ty } of detailTiles()) {
   }
   const uses = t.pois.filter((p) => p.kind === 'place_of_worship' || p.kind === 'school').map((p) => ({ p: w(p.p), use: p.kind === 'school' ? USE.school : p.detail === 'christian' ? USE.church : USE.temple }));
   const industry = t.fills.filter((f) => f.kind === fillKind.industrial || f.kind === fillKind.railyard);
-  const here: Building[] = [];
+  const here: Building[] = [], middle = (r: Pt[]): Pt => [r.reduce((n, p) => n + p[0], 0) / r.length, r.reduce((n, p) => n + p[1], 0) / r.length];
   for (const b of t.buildings) {
     const o = orientedBox(b.ring.map((p) => { const q = w(p); return [q[0] * MPW, -q[1] * MPW] as Pt; }));
     if (!o || o.area < 25) continue;
+    // no height, and other buildings on top: it lies underground, like the train shed that reaches from Grand Central to
+    // 50th Street, and would keep all of theirs off the map
+    if (!b.height && o.area > 3000 && t.buildings.filter((q) => q.height > 0 && inside(middle(q.ring), b.ring)).length > 1) continue;
     const x = o.cx * M, y = -o.cy * M;
     // a building cut by the tile seam appears in both tiles; the one holding its centre keeps it
     if (Math.floor(x * N15) !== tx || Math.floor(y * N15) !== ty) continue;
