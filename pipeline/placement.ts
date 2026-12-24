@@ -431,14 +431,11 @@ export function makeBuilding(b: Building, s: number): Instance {
   if (ERA && proto === 'stoneTower' && r < 0.6) proto = 'prewarTower'; // gilded crowns, but not on all of them
   const t = pick(tints, r2);
   const v = 0.94 + r * 0.12;
-  const cl = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
-  const model = sized(proto, w, d, h), rows = model.rows ?? (model.proto === proto ? known?.rows : undefined);
-  // windows of a size with the real ones, however long the wall
-  const glass = /^(glass|condo)Tower/.test(proto), pane = glass ? 3.4 : h > 30 ? 3.2 : 2.8;
+  const m = sized(proto, w, d, h, known);
   return {
-    x: b.fx!, y: b.fy!, rot: Math.atan2(ay, ax), birth: s - r * 0.2, proto: protoIndex[model.proto],
+    x: b.fx!, y: b.fy!, rot: Math.atan2(ay, ax), birth: s - r * 0.2, proto: protoIndex[m.proto],
     w: Math.min(w, 150) * 0.985, d: Math.min(d, 150) * 0.985, h: Math.max(h, 5) * (0.965 + r2 * 0.07), scale: 1, tint: t.map((c) => Math.min(255, Math.round(c * v))) as [number, number, number],
-    cols: (model.proto === proto ? known?.cols : undefined) ?? cl(Math.round(w / pane), 2, 60), colsD: cl(Math.round(d / Math.max(3, pane)), 2, 60), rows: rows ?? cl(Math.round(h / (glass ? 4 : 3.7)), 1, 90),
+    cols: m.cols, colsD: m.colsD, rows: m.rows,
     seed: Math.floor(r * 255), r: 0, anim: 0,
   };
 }
