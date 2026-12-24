@@ -40,12 +40,15 @@ const GROUPS: [string, Choice[]][] = [
 export class Perf {
   open = false;
   s: Settings;
+  /** what was picked in the panel, now or on an earlier visit */
+  private chosen: Partial<Settings> = {};
   private base: Settings;
   private presets: Record<string, Partial<Settings>>;
   private el = document.querySelector<HTMLElement>('#perf')!;
   private last = 0; private frames = 0; private cpu = 0; private active = 0; private slowest = 0;
 
-  constructor(q: Quality, private native: number, private changed: () => void) {
+  /** `easier`: 1 or 2 to ask less of the graphics chip than was chosen, for this visit only. */
+  constructor(q: Quality, private native: number, private changed: () => void, easier = 0) {
     this.base = { ...q, resolution: 0, auto: true, idle: 30 };
     this.presets = {
       Fast: { ...this.base, resolution: 1, shadow: 1024, shadowSoft: 1, shadeEvery: 4, hold: 0.5, mesh: 0.7, detail: false, grain: false, mirror: false, idle: 15 },
@@ -56,8 +59,16 @@ export class Perf {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
       // only values the panel could have set
-      for (const [, cs] of GROUPS) for (const c of cs) if (c.options.some(([v]) => v === saved[c.key])) (this.s[c.key] as unknown) = saved[c.key];
+      for (const [, cs] of GROUPS) for (const c of cs) if (c.options.some(([v]) => v === saved[c.key])) (this.chosen[c.key] as unknown) = saved[c.key];
     } catch { /* private window or nothing saved */ }
+    Object.assign(this.s, this.chosen);
+    if (easier) {
+      const less = this.presets[easier > 1 ? 'Fast' : 'Balanced'] as Settings, { s } = this;
+      for (const k of ['shadow', 'mesh', 'idle'] as const) s[k] = Math.min(s[k], less[k]);
+      for (const k of ['shadeEvery', 'hold'] as const) s[k] = Math.max(s[k], less[k]);
+      for (const k of ['detail', 'grain', 'mirror'] as const) s[k] &&= less[k];
+      s.shadowSoft = less.shadowSoft; s.resolution = Math.min(this.ratio, less.resolution);
+    }
     this.build();
   }
   get ratio() { return this.s.resolution || Math.min(this.native, 3); }
@@ -70,8 +81,8 @@ export class Perf {
   }
   private set(patch: Partial<Settings>) {
     const msaa = this.s.msaa;
-    Object.assign(this.s, patch);
-    try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch { /* lasts for this visit */ }
+    Object.assign(this.s, patch); Object.assign(this.chosen, patch);
+    try { localStorage.setItem(KEY, JSON.stringify(this.chosen)); } catch { /* lasts for this visit */ }
     this.paint();
     if (this.s.msaa !== msaa) { location.reload(); return; }
     this.changed();

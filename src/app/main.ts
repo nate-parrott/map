@@ -13,6 +13,7 @@ import { Haunt } from './ghosts.ts';
 import { loadElevation } from './elevation.ts';
 import { Input } from './input.ts';
 import { Loading } from './loading.ts';
+import { easier, graphics, sky as skyBefore, startOver } from './lost.ts';
 import { Perf, Resolution } from './perf.ts';
 import { LiveFeeds } from './live.ts';
 import { Settings } from './settings.ts';
@@ -37,14 +38,11 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || params.ha
 document.documentElement.dataset.theme = !start && (params.has('time') ? params.get('time') === 'night' : sunAltitude(city.center) < -0.04) ? 'night' : 'day';
 await document.fonts.load('600 16px "Fredoka Variable"');
 const native = devicePixelRatio || 1;
-const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply());
+const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply(), easier);
 let dpr = perf.ratio, resolution = new Resolution(dpr, perf.s.auto);
+await graphics();
 const device = new WebGL2Device(canvas, perf.s.msaa);
-// The address holds the view, so starting over brings it back. Not twice in a row, in case that is what goes wrong.
-device.onLost = () => {
-  const again = () => { if (document.hidden || Date.now() - Number(sessionStorage.getItem('clay-map-lost') ?? 0) < 20000) return; sessionStorage.setItem('clay-map-lost', String(Date.now())); location.reload(); };
-  document.addEventListener('visibilitychange', again); again();
-};
+device.onLost = () => startOver(() => { address(); return { time: skies.time, weather: skies.weather }; });
 const hills = city.hills && !params.has('flat') ? loadElevation().catch((e) => { console.warn('no terrain', e); return undefined; }) : undefined;
 const build = (era: Era | null, progress: (part: number) => void, signal?: AbortSignal) => Renderer.create(device, tilesOf(era), rasterizeText, Math.min(3, native), perf.s, city, progress, era, signal);
 let renderer = await build(start, (p) => loading.at(0.1 + 0.6 * p));
@@ -73,8 +71,8 @@ function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(
 const input = new Input(canvas, cam, invalidate);
 const live = new LiveFeeds(city, tilesOf(null), invalidate);
 const skies = new Skies(city.center, invalidate);
-if (params.has('time')) skies.time = params.get('time') as TimeMode;
-if (params.has('weather')) skies.weather = params.get('weather') as WeatherMode;
+if (params.has('time') || skyBefore.time) skies.time = skyBefore.time ?? params.get('time') as TimeMode;
+if (params.has('weather') || skyBefore.weather) skies.weather = skyBefore.weather ?? params.get('weather') as WeatherMode;
 /** what is gone, on today's map */
 const haunt = city.id === 'nyc' ? new Haunt(device, `${import.meta.env.BASE_URL}ghosts/${city.id}.bin`, invalidate) : null;
 const settings = new Settings(() => { renderer.relabel(); invalidate(); }, (v) => {
@@ -249,7 +247,7 @@ function frame(t: number) {
   device.timing = perf.open;
   perf.frame({ t, gap, cpu, gpu: device.gpuMs, acting, text: () => `${device.stats.draws} draws · ${(device.stats.triangles / 1e3).toFixed(0)}k triangles · ${canvas.width}×${canvas.height} (${dpr}×)\n${renderer.tiles.visible.length} tiles at level ${[...new Set(renderer.tiles.visible.map((v) => v.z))].sort().join(', ')} · ${live.data.trips.length} trains · ${live.data.vehicles.size} buses and boats · ${skies.realName.toLowerCase()}` });
   clearTimeout(hashTimer);
-  hashTimer = window.setTimeout(() => history.replaceState(null, '', `${location.search}#${cam.zoom.toFixed(2)}/${yToLat(cam.y).toFixed(5)}/${xToLon(cam.x).toFixed(5)}/${cam.bearing.toFixed(0)}/${cam.tilt.toFixed(0)}`), 250);
+  hashTimer = window.setTimeout(address, 250);
   if (busy) invalidate();
   else if (!document.hidden) {
     clearTimeout(ambient);
@@ -257,6 +255,8 @@ function frame(t: number) {
     else schedule();
   }
 }
+/** Puts the view into the address. */
+function address() { history.replaceState(null, '', `${location.search}#${cam.zoom.toFixed(2)}/${yToLat(cam.y).toFixed(5)}/${xToLon(cam.x).toFixed(5)}/${cam.bearing.toFixed(0)}/${cam.tilt.toFixed(0)}`); }
 function resize() {
   cam.width = innerWidth; cam.height = innerHeight;
   device.resize(Math.round(innerWidth * dpr), Math.round(innerHeight * dpr));
