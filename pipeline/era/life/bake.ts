@@ -9,6 +9,7 @@ import { ERA } from '../../city.ts';
 import { LINES, STRAYS } from './lines.ts';
 import { LIFE } from './models.ts';
 import { network } from './network.ts';
+import { along, roadClass } from './roads.ts';
 import { afloat, aground, length, narrowest, offStreet, sail, trace, wander, world } from './trace.ts';
 
 if (!ERA) throw new Error('which year?');
@@ -16,13 +17,13 @@ const rgb = (h = '#ffffff') => { const n = parseInt(h.slice(1), 16); return [(n 
 const flat = (p: Pt[]) => p.flatMap(([x, y]) => [+x.toFixed(9), +y.toFixed(9)]), traced: Pt[][] = [];
 const boatWay = (v: Pt[], dock = false, room = 150) => { const p = dock ? afloat(v, 17) : v; return dock && !aground(p).length ? p : sail(p, dock ? 45 : room); };
 const lines: Bygones['lines'] = (LINES[ERA.year] ?? []).map((l) => {
-  const { pts, strayed } = l.by ? trace(l.via, l.by) : { pts: l.on === 'water' ? boatWay(l.via.map(world), l.dock, l.room) : l.via.map(world), strayed: new Map<string, number>() }, m = length(pts);
+  const { pts, strayed } = l.road ? { pts: along(l.road), strayed: new Map<string, number>() } : l.by ? trace(l.via, l.by) : { pts: l.on === 'water' ? boatWay(l.via.map(world), l.dock, l.room) : l.via.map(world), strayed: new Map<string, number>() }, m = length(pts);
   console.log(`${l.label}: ${(m / 1000).toFixed(1)} km, ${pts.length} points${[...strayed].filter(([, d]) => d > 15).map(([n, d]) => `, ${Math.round(d)} m on ${n || 'a street without a name'}`).join('')}`);
   if (l.by) for (const o of offStreet(pts)) console.log('   off the streets:', o);
   if (l.on === 'water') for (const o of aground(pts)) console.log('   aground:', o);
   if (l.by) traced.push(pts);
-  const { via: _, by: __, room: ___, tint, ...rest } = l;
-  return { ...rest, tint: rgb(tint), ...(l.by && { cls: narrowest(pts) }), pts: flat(pts) };
+  const { via: _, by: __, room: ___, road: ____, tint, ...rest } = l;
+  return { ...rest, tint: rgb(tint), ...(l.by && { cls: narrowest(pts) }), ...(l.road && { cls: roadClass }), pts: flat(pts) };
 });
 (STRAYS[ERA.year] ?? []).forEach((s, seed) => {
   const ways = wander(s.box, s.ways, s.long, 7 + seed, traced), all = s.of.reduce((a, o) => a + o.share, 0);

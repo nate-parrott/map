@@ -3,7 +3,8 @@ import type { Bygones } from '../../../src/shared/format.ts';
 import type { Pt } from '../../osm.ts';
 import { byRail, stops } from './rails.ts';
 import { LINES } from './lines.ts';
-import { CARS, TRACKS } from './tracks.ts';
+import { along } from './roads.ts';
+import { CARS, HIGHWAYS, TRACKS } from './tracks.ts';
 import { length, M, thin, trace, world } from './trace.ts';
 
 const flat = (p: Pt[]) => p.flatMap(([x, y]) => [+x.toFixed(8), +y.toFixed(8)]);
@@ -46,5 +47,7 @@ export function network(year: number): Pick<Bygones, 'tracks' | 'stations' | 'li
     const p = thin(trace(l.via, l.by).pts, 3 * M), had = tracks.find((t) => t.name === l.label), near = straights(p, 900, 7, 120);
     if (had) { had.ways.push(flat(p)); had.near.push(...near); } else tracks.push({ name: l.label, kind: 'street', color: l.tint!, note: `${says.years} ${says.now}`.trim(), ways: [flat(p)], far: [], near });
   }
+  // the roads out of town
+  for (const r of HIGHWAYS[year] ?? []) { const p = thin(along(r.road), 3 * M); tracks.push({ name: r.name, kind: 'road', color: '#8a5c3a', note: r.note, ways: [flat(p)], far: straights(p, 2600, 45, 900), near: straights(p, 900, 12, 120) }); }
   return { tracks, stations, lines };
 }
