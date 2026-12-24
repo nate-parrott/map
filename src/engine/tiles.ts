@@ -203,7 +203,7 @@ export class TileSet {
     if (head.fillCount) { t.fillV = d.createBuffer('vertex', sec('fillV')); t.fillI = d.createBuffer('index', sec('fillI')); }
     if (head.edgeCount) { t.edgeV = d.createBuffer('vertex', sec('edgeV')); t.edgeI = d.createBuffer('index', sec('edgeI')); }
     if (this.covered && head.sections.lineI[1]) uncover(t, buf, base + head.sections.lineV[0], base + head.sections.lineI[0], head.sections.lineI[1] / 4, this.covered);
-    if (head.sections.lineI[1]) { t.lineV = d.createBuffer('vertex', sec('lineV')); t.lineI = d.createBuffer('index', sec('lineI')); }
+    if (head.sections.lineI[1]) { t.lineV = d.createBuffer('vertex', sec('lineV')); t.lineI = d.createBuffer('index', d.lead(new Uint32Array(buf, base + head.sections.lineI[0], head.sections.lineI[1] / 4))); }
     const inst = sec('inst');
     if (inst.byteLength) {
       t.inst = d.createBuffer('vertex', inst);

@@ -46,6 +46,7 @@ export class WebGL2Device implements Device {
   readonly backend = 'webgl2';
   readonly clipZ = 'neg-one-to-one';
   readonly uniformAlignment: number;
+  private flatFirst: boolean;
   stats: FrameStats = { draws: 0, triangles: 0 };
   readonly gl: WebGL2RenderingContext;
   private fbos = new Map<string, WebGLFramebuffer>();
@@ -69,6 +70,11 @@ export class WebGL2Device implements Device {
     if (!gl) throw new Error('WebGL2 is not available');
     this.gl = gl;
     canvas.addEventListener('webglcontextlost', () => this.onLost());
+    // Metal reads what a triangle passes flat off its first corner, WebGL off its last. To make up for that Safari writes every list
+    // of indices anew for each draw: over 5 GB of them after one zoom, and then it takes the map away. So ask for the first.
+    const flat = gl.getExtension('WEBGL_provoking_vertex');
+    flat?.provokingVertexWEBGL(flat.FIRST_VERTEX_CONVENTION_WEBGL);
+    this.flatFirst = !!flat;
     this.timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
     this.uniformAlignment = Math.max(256, gl.getParameter(gl.UNIFORM_BUFFER_OFFSET_ALIGNMENT));
   }
@@ -82,6 +88,11 @@ export class WebGL2Device implements Device {
     if (typeof data === 'number') gl.bufferData(target, data, gl.DYNAMIC_DRAW);
     else gl.bufferData(target, data, usage === 'uniform' ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
     return b;
+  }
+
+  lead<T extends Uint16Array | Uint32Array>(index: T): T {
+    if (this.flatFirst) for (let i = 0; i < index.length; i += 3) { const last = index[i + 2]; index[i + 2] = index[i + 1]; index[i + 1] = index[i]; index[i] = last; }
+    return index;
   }
 
   writeBuffer(buffer: Buffer, offset: number, data: ArrayBufferView) {

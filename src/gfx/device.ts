@@ -66,6 +66,8 @@ export interface Device {
   timing: boolean;
   readonly gpuMs: number | null;
   createBuffer(usage: BufferUsage, data: ArrayBufferView | number): Buffer;
+  /** Indices of triangles whose corners don't all pass on the same flat values: turns each so that they come from its last one, on any device. */
+  lead<T extends Uint16Array | Uint32Array>(index: T): T;
   writeBuffer(buffer: Buffer, offset: number, data: ArrayBufferView): void;
   createTexture(width: number, height: number, format: TextureFormat, sampler: SamplerMode, opts?: { mipmaps?: boolean }): Texture;
   writeTexture(texture: Texture, x: number, y: number, width: number, height: number, rgba: Uint8Array | Uint8ClampedArray): void;

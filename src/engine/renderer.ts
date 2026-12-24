@@ -247,7 +247,7 @@ export class Renderer {
     this.modelV = device.createBuffer('vertex', new Uint8Array(models, 0, manifest.vertexBytes));
     const index = new Uint16Array(models, manifest.vertexBytes), light = slim(manifest, models, index.length), all = new Uint16Array(index.length + light.indices.length);
     all.set(index); all.set(light.indices, index.length);
-    this.modelI = device.createBuffer('index', all); this.slim = light;
+    this.modelI = device.createBuffer('index', device.lead(all)); this.slim = light;
     this.dynBuf = device.createBuffer('vertex', this.dynData.byteLength);
     FILLS.forEach((f, i) => { this.frame.set([f.pattern, 0, 0, 0], FILL_AT + i * 4 + 128); });
   }
