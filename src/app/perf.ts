@@ -15,7 +15,7 @@ const onOff = (key: keyof Settings, label: string, note?: string): Choice => ({ 
 const GROUPS: [string, Choice[]][] = [
   ['Frame', [
     { key: 'resolution', label: 'Resolution', options: [[0, 'Screen'], [3, '3×'], [2, '2×'], [1.5, '1.5×'], [1.25, '1.25×'], [1, '1×'], [0.75, '0.75×']] },
-    onOff('auto', 'Lower it in motion if slow'),
+    onOff('auto', 'Lower it in motion'),
     { key: 'idle', label: 'Idle frame rate', options: [[60, '60 fps'], [30, '30 fps'], [15, '15 fps'], [8, '8 fps'], [0, '1 fps']] },
     onOff('msaa', 'Smooth edges', 'reloads the page'),
   ]],
@@ -107,14 +107,14 @@ export class Perf {
   }
 }
 
-/** Pixels per css pixel: the full number at rest; in motion fewer, but only if that is what makes it smoother. */
+/** Pixels per css pixel: the full number at rest; in motion `brisk`, or fewer still, but only if that is what makes it smoother. */
 export class Resolution {
   private moving: number;
   private gaps: number[] = [];
   /** how it ran before any pixels were given up */
   private before = 0;
   private settled = false;
-  constructor(private full: number, private auto: boolean) { this.moving = full; }
+  constructor(private full: number, private auto: boolean, private brisk = full) { this.moving = brisk; }
   /** Call for every frame; `gap`: ms since the one before, `moved`: the map did, in both. */
   next(gap: number, moved: boolean, still: number): number {
     if (moved && gap < 100) this.gaps.push(gap);
@@ -129,7 +129,7 @@ export class Resolution {
         else {
           this.settled = true;
           // No smoother with fewer pixels, so they aren't what is slow (Low Power Mode holds pages to 30 fps, for one).
-          if (gap > this.before * 0.85) this.moving = this.full;
+          if (gap > this.before * 0.85) this.moving = this.brisk;
         }
       }
     }
