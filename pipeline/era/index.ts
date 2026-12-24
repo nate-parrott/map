@@ -383,20 +383,22 @@ function rowHouse(p: Pt, k: number, q: number): { w: number; d: number; h: numbe
 /** One at the edge of town, on its own lot. */
 const cottage = (k: number, q: number): ReturnType<typeof rowHouse> => ({ w: 8 + 3 * k, d: 8 + 2 * q, h: 5.5 + 2.5 * k, gap: 0.35, more: { weight: 1.8, wear: q < 0.45 ? { proto: 'houseBrown', tints: PAINT.timber } : q < 0.75 ? { proto: Y < 1700 ? 'dutchHouse' : 'houseRed', tints: PAINT.dutch } : { proto: Y < 1700 ? 'dutchFarm' : 'colonial', tints: ['#f6edda', '#f3dfb4', '#e7d7c3', '#f2e6d2'].map(hex) } } });
 /** squares of 2 m within 8 m of a railroad in the open, from the lines that the year's trains run on (public/life) */
-const onTrack = (() => {
+const beds = (() => {
   const file = `public/life/nyc-${Y}.json`, side = 2 * M, key = (x: number, y: number) => Math.floor(y / side) * 67108864 + Math.floor(x / side), beds = new Set<number>();
   const tracks: { kind: string; under?: boolean; ways: number[][] }[] = (existsSync(file) && JSON.parse(readFileSync(file, 'utf8')).tracks) || [];
   for (const t of tracks) if (t.kind === 'rail' && !t.under) for (const w of t.ways) for (let i = 0; i + 3 < w.length; i += 2) {
     const dx = w[i + 2] - w[i], dy = w[i + 3] - w[i + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / side));
     for (let q = 0; q <= n; q++) for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) if (u * u + v * v <= 17) beds.add(key(w[i] + (dx * q) / n + u * side, w[i + 1] + (dy * q) / n + v * side));
   }
-  return (b: Building) => {
-    if (!beds.size) return false;
-    const nu = Math.ceil(b.w / 2), nv = Math.ceil(b.d / 2);
-    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = (i / nu - 0.5) * b.w, v = (j / nv - 0.5) * b.d; if (beds.has(key(b.x + (b.ax * u + b.ay * v) * M, b.y - (b.ay * u - b.ax * v) * M))) return true; }
-    return false;
-  };
+  return { any: beds.size > 0, at: (x: number, y: number) => beds.has(key(x, y)) };
 })();
+export const trackAt = beds.at;
+function onTrack(b: Building) {
+  if (!beds.any) return false;
+  const nu = Math.ceil(b.w / 2), nv = Math.ceil(b.d / 2);
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = (i / nu - 0.5) * b.w, v = (j / nv - 0.5) * b.d; if (beds.at(b.x + (b.ax * u + b.ay * v) * M, b.y - (b.ay * u - b.ax * v) * M)) return true; }
+  return false;
+}
 /** Behind the houses, where a block is deeper than two rows of them: workshops, stables and rear houses, in rows of their own, with yards between. */
 function backLots(pieces: Piece[], index: RoadIndex, free: (b: Building) => boolean, put: (b: Building) => void) {
   for (const row of [47, 71, 95, 119]) for (const s of pieces) {

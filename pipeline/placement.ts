@@ -5,6 +5,7 @@
 // there is always room) and add candidates that now fit between roads, water,
 // landmarks and each other at their *exaggerated* size. Tiles then hold a strict
 // superset of their parent's objects: no popping and no overlaps at any zoom.
+import { trackAt } from './era/index.ts';
 import { buildingGap, isShopping, isStreet, buildingSize, effectiveMeters, fillKind, landmarkUnit, leafZoom, lineClass, lineWidth, lotUnit, pinUnit, REAL, snug, stops, venueUnit } from '../src/shared/style.ts';
 import { TILE_PX } from '../src/shared/geo.ts';
 import { MAX_LEVEL, type TileId } from '../src/shared/region.ts';
@@ -328,6 +329,7 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
         for (let a = 0; a < 8 && open; a++) if (kinds.at(cx + Math.cos(a * 0.785) * 26 * px, cy + Math.sin(a * 0.785) * 26 * px) !== K.water) open = false;
         if (!open || kinds.at(cx + 1e-9, cy) === 255) continue;
       } else {
+        if (ERA && trackAt(cx, cy)) continue;
         const road = p.roads.nearest(cx, cy);
         if (stone && near(cx, cy, 95 * px)) continue;
         if (road && road.d < (yard && s >= 18 ? 20 : yard ? 11 : 8) * m) continue;
@@ -351,7 +353,7 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
         const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
         for (; carry < L; carry += gap) for (const side of [-1, 1]) {
           const cx = a[0] + ux * carry - uy * off * side, cy = a[1] + uy * carry + ux * off * side;
-          if (rand() > leafy || !inLevel(cx, cy) || NO_BUILD.has(kinds.at(cx, cy))) continue;
+          if (rand() > leafy || (ERA && trackAt(cx, cy)) || !inLevel(cx, cy) || NO_BUILD.has(kinds.at(cx, cy))) continue;
           const scale = 0.55 + rand() * 0.25;
           if (!free(cx, cy, 0, 1.6 * scale * unitW, 1.6 * scale * unitW, ROAD | OBJ | LAND | PIN, null)) continue;
           accept(prop(rand() < 0.7 ? 'treeRound' : 'treeOval', cx, cy, rand() * 6, s - rand() * 0.2, scale, 1.6, pick(TINTS.tree, rand())));
