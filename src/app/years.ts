@@ -42,17 +42,18 @@ export class Years {
     this.year = this.from + (this.to - this.from) * ease(Math.min(1, part / 0.86));
     this.write();
   }
-  land(era: Era | null, city: string) {
+  /** There; `then` once the wheels are out of the way. */
+  land(era: Era | null, city: string, then?: () => void) {
     this.since = 0;
     this.title.textContent = era?.title ?? `${city} today`;
     this.el.classList.remove('wait'); this.el.classList.add('there');
-    this.leave(1500);
+    this.leave(then ? 1100 : 1500, then);
   }
   /** No change after all. */
   stay() { if (this.since) { this.since = 0; this.leave(0); } }
-  private leave(after: number) {
+  private leave(after: number, then?: () => void) {
     clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => { this.el.classList.add('gone'); this.timer = window.setTimeout(() => { this.el.hidden = true; }, 350); }, after);
+    this.timer = window.setTimeout(() => { this.el.classList.add('gone'); then?.(); this.timer = window.setTimeout(() => { this.el.hidden = true; }, 350); }, after);
   }
   /** Each wheel moves on as the one after it goes from 9 to 0; the last runs with the years. */
   private write() {
