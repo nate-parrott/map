@@ -12,6 +12,8 @@ export type Tile = {
   lastUsed: number; lastDrawn: number; priority: number;
   /** how much of it has arrived, 0–1 */
   got?: number;
+  /** downloads of it that failed in a row */
+  misses?: number;
   head?: TileHeader; runs?: TileRun[];
   fillV?: Buffer; fillI?: Buffer; edgeV?: Buffer; edgeI?: Buffer; lineV?: Buffer; lineI?: Buffer; inst?: Buffer;
   /** what `inst` holds, for pointing at things: 12 floats each, see bake.ts */
@@ -23,6 +25,8 @@ export type Tile = {
 export type Part = { t: Tile; n: number; x: number; y: number };
 export const within = (p: Part, u: number, v: number) => u * p.n >= p.x && u * p.n < p.x + 1 && v * p.n >= p.y && v * p.n < p.y + 1;
 const MAX_READY = 150, PARALLEL = 10;
+/** A tile that didn't come (a tunnel, a flaky network) may be asked for again after 2 s, then 4 s, 8 s and at most this many ms. */
+const RETRY_MAX = 15e3;
 /** How far past the edge of the screen tiles are fetched (1 = not at all), and how many of those at a time. */
 const AHEAD = 1.75, PARALLEL_AHEAD = 5, AHEAD_PRIORITY = 200;
 
@@ -179,8 +183,13 @@ export class TileSet {
       if (t.priority >= AHEAD_PRIORITY && this.loading >= PARALLEL_AHEAD) break;
       t.state = 'loading'; t.got = 0;
       this.loading++;
-      fetchGzip(`${this.base}/${t.key}.clay?v=${this.manifest.version}`, (p) => { t.got = p; }, this.stop.signal).then((buf) => { if (!this.gone) this.upload(t, buf); }).catch((e) => { if (!this.gone) console.warn(e); t.state = 'failed'; }).finally(() => { this.loading--; this.onLoad(); });
+      fetchGzip(`${this.base}/${t.key}.clay?v=${this.manifest.version}`, (p) => { t.got = p; }, this.stop.signal).then((buf) => { if (!this.gone) this.upload(t, buf); }).catch((e) => { t.state = 'failed'; if (!this.gone) { console.warn(e); this.later(t); } }).finally(() => { this.loading--; this.onLoad(); });
     }
+  }
+  /** Until then it counts as lost, which is what stops a trip to another year. */
+  private later(t: Tile) {
+    t.misses = (t.misses ?? 0) + 1;
+    setTimeout(() => { if (!this.gone && t.state === 'failed') { t.state = 'idle'; this.onLoad(); } }, Math.min(RETRY_MAX, 1000 * 2 ** t.misses));
   }
   private upload(t: Tile, buf: ArrayBuffer) {
     const dv = new DataView(buf);
@@ -201,7 +210,7 @@ export class TileSet {
       const f = (t.things = new Float32Array(inst.slice().buffer));
       t.runs = head.runs.map((r) => ({ proto: r.proto, cell: r.cell, offset: r.start * INSTANCE_STRIDE, births: Float32Array.from({ length: r.count }, (_, i) => f[((r.start + i) * INSTANCE_STRIDE) / 4 + 3]) }));
     } else t.runs = [];
-    t.state = 'ready';
+    t.state = 'ready'; t.misses = 0;
     this.ready.add(t);
   }
   private free(t: Tile) {
