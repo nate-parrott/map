@@ -64,9 +64,11 @@ export type Quality = {
   shadeEvery: number;
   /** holds objects back by this many zoom levels; mesh detail (1 = normal, higher = finer) */
   hold: number; mesh: number;
+  /** roofs, windows and walls close up */
+  detail: boolean;
   trees: boolean; grain: boolean; /** water shows what stands beside it */ mirror: boolean; weather: boolean; streets: boolean; vehicles: boolean; wildlife: boolean; clouds: boolean;
 };
-export const FULL_QUALITY: Quality = { msaa: true, shadow: 2048, shadowSoft: 2, occlusion: true, shadeEvery: 2, hold: 0, mesh: 1, trees: true, grain: true, mirror: true, weather: true, streets: true, vehicles: true, wildlife: true, clouds: true };
+export const FULL_QUALITY: Quality = { msaa: true, shadow: 2048, shadowSoft: 2, occlusion: true, shadeEvery: 2, hold: 0, mesh: 1, detail: true, trees: true, grain: true, mirror: true, weather: true, streets: true, vehicles: true, wildlife: true, clouds: true };
 const OCCL = 384;
 /** how far the ground gives way to models in the depth test */
 const UNDER = { constant: 8, slope: 4 };
@@ -102,6 +104,8 @@ function makePipes(device: Device) {
     model: pipe('model', 'model', MODEL_LAYOUT, 'none', 'test-write', 'back'),
     // only while something is coming up and see-through: opaque is much cheaper
     rising: pipe('rising', 'model', MODEL_LAYOUT, 'alpha', 'test-write', 'back'),
+    plain: pipe('model plain', 'model_plain', MODEL_LAYOUT, 'none', 'test-write', 'back'),
+    plainRising: pipe('rising plain', 'model_plain', MODEL_LAYOUT, 'alpha', 'test-write', 'back'),
     // what is gone: its depth first, so that only its outside shows
     ghostDepth: pipe('ghost depth', 'ghost', MODEL_LAYOUT, 'keep', 'test-write', 'back'),
     ghost: pipe('ghost', 'ghost', MODEL_LAYOUT, 'alpha', 'test', 'back'),
@@ -643,7 +647,7 @@ export class Renderer {
           p.drawIndexed(hills.count);
         }
         lights(p);
-        p.setPipeline(fading ? this.pipes.rising : this.pipes.model); this.drawModels(p, false);
+        p.setPipeline(this.q.detail ? (fading ? this.pipes.rising : this.pipes.model) : fading ? this.pipes.plainRising : this.pipes.plain); this.drawModels(p, false);
       },
       flat: (p: RenderPass) => { if (!hills) paint(p); },
       gone: (p: RenderPass) => { if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); } },
