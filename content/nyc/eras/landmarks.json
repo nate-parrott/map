@@ -223,9 +223,9 @@
   "blurb": "Windmills by the fort ground the town’s grain and sawed its timber. They show in the earliest pictures of the town.",
   "links": [
    {
-    "title": "New Amsterdam",
+    "title": "New Amsterdam’s windmills",
     "source": "Wikipedia",
-    "url": "https://en.wikipedia.org/wiki/New_Amsterdam"
+    "url": "https://en.wikipedia.org/wiki/New_Amsterdam%27s_windmills"
    }
   ]
  },
@@ -447,7 +447,7 @@
  },
  "fort-washington": {
   "built": "1776",
-  "blurb": "A fort on the highest ground of the island. It fell in November 1776, and some 2,800 Americans were taken prisoner. Bennett Park has its outline in stone.",
+  "blurb": "A fort on the highest ground of the island. It fell in November 1776, and some 2,800 Americans were taken prisoner. Paving in Bennett Park traces part of its walls.",
   "links": [
    {
     "title": "Battle of Fort Washington",
@@ -455,9 +455,9 @@
     "url": "https://en.wikipedia.org/wiki/Battle_of_Fort_Washington"
    },
    {
-    "title": "Bennett Park (New York City)",
-    "source": "Wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Bennett_Park_(New_York_City)"
+    "title": "Bennett Park",
+    "source": "NYC Parks",
+    "url": "https://www.nycgovparks.org/parks/bennett-park/history"
    }
   ]
  },
@@ -794,7 +794,7 @@
  },
  "dreamland": {
   "built": "1904-1911",
-  "blurb": "Luna Park’s all-white rival. It burned to the ground in the early hours of May 27, 1911.",
+  "blurb": "Luna Park’s rival, painted white until its last season. Nearly all of it burned in the early hours of May 27, 1911.",
   "links": [
    {
     "title": "Dreamland (Coney Island, 1904)",
@@ -919,7 +919,7 @@
  },
  "third-ave-el": {
   "built": "1878-1955",
-  "blurb": "The last elevated line in Manhattan carried its last passengers on May 12, 1955. Tearing it down let the light into Third Avenue.",
+  "blurb": "Manhattan’s last el, apart from the stretches of the 1 train that still run above the street, carried its last passengers on May 12, 1955. Tearing it down let the light into Third Avenue.",
   "links": [
    {
     "title": "IRT Third Avenue Line",
@@ -990,7 +990,7 @@
  },
  "washington-market": {
   "built": "1812-1960s",
-  "blurb": "The city’s wholesale larder, busiest in the middle of the night. It moved to Hunts Point in the 1960s.",
+  "blurb": "The city’s wholesale larder. It moved to Hunts Point in the 1960s.",
   "links": [
    {
     "title": "Washington Market",
