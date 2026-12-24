@@ -129,7 +129,7 @@ async function travel(to: Era | null, open?: string) {
     next.setQuality(perf.s);
     coming = next; cold = true;
     invalidate();
-    for (let i = 0; mine === trip && (next.prepare(cam) || !i || (cold && !calm && !document.hidden)); i++) {
+    for (let i = 0, warming = 0; mine === trip && (next.prepare(cam) || !i || (cold && warming++ < 60 && !calm && !document.hidden)); i++) {
       if (next.tiles.lost) throw new Error(`${next.tiles.lost} tiles didn’t come`);
       at(0.7 + 0.3 * next.tiles.part);
       await new Promise((r) => setTimeout(r, 50));
