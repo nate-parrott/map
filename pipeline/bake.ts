@@ -430,7 +430,7 @@ for (const [z, tiles] of levels) {
 }
 {
   const late = buildings.filter((b) => b.shy !== undefined);
-  log(`${late.length} towers waited for a landmark to be seen: ${late.filter((b) => (b.inst?.birth ?? 99) > 16.7).length} until street zoom`);
+  log(`${late.length} towers waited for a landmark to be seen: ${late.filter((b) => (b.inst?.birth ?? 99) > 16.7).length} until street zoom, ${buildings.filter((b) => b.low).length} stand lower`);
 }
 
 // ------------------------------------------- signs: who hangs one on the building they are in, and from which zoom

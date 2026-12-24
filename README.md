@@ -52,7 +52,9 @@ tile-level swaps don't pop. Buildings hang off the middle of their street front,
 On screen, sizes follow the zoom with a short lag (`EASE` in `renderer.ts`), which fades out as buildings reach true scale.
 
 How many buildings show is a share that rises with zoom (`share` in `pipeline/city.ts`), raised where a neighbourhood has few,
-large buildings so Midtown doesn't look emptier than Bed-Stuy (`weight` in `placement`). Landmarks, venues and stations can be moved
+large buildings so Midtown doesn't look emptier than Bed-Stuy (`weight` in `placement`). From z15.25 a building that would leave too little of a landmark
+to be seen from the south stands lower (`pipeline/sights.ts`), which stops showing by z17, where all buildings end at a cut anyway. Those of 200 m and more keep
+their height. `npx tsx tools/sights.ts TILES` lists how much of each shows. Landmarks, venues and stations can be moved
 without a bake: `src/shared/overrides.ts` sets a place's zoom by its id (press K over it to copy the id), hides it, and fills the gaps:
 where nothing stands within `room` px, a place may come up to `ahead` zoom levels early, small at first (`engine/density.ts`).
 `npx tsx tools/check-density.ts` tests it. Nothing stands before z12.5: the widest views belong to the landmarks. From there to z14 the gaps are filled

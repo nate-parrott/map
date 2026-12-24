@@ -612,7 +612,7 @@ export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Bu
       run += wide;
       const b = make(s.a[0] + (ux * at - uy * off * e) * M, s.a[1] + (uy * at + ux * off * e) * M, Math.atan2(-uy, ux), wide * 0.99, deep, island ? 13 + 6 * q : 9.5 + 4 * q, { lot: lot(island ? (q < 0.62 ? 'C4' : q < 0.85 ? 'C7' : 'L1') : q < 0.5 ? 'B2' : 'A4', period) });
       if (!island && hash(Math.round(q * 1e6), e, 64) < 0.38) continue; // (rows with gaps: enough to say town, at a price)
-      if (!plan(b, -0.5, false) || onTrack(b) || underEl(b)) continue;
+      if (!plan(b, -0.5, false) || onTrack(b) || underEl(b) || overWater(b)) continue;
       const r = index.nearest(b.x, b.y);
       if ((r && r.d / M < off - 3) || OPEN.has(groundAt([b.x, b.y]))) continue;
       plan(b, 0, true); added.push(b);
@@ -623,7 +623,7 @@ export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Bu
     const side = 100 * M, count = new Map<string, number>(), key = (x: number, y: number) => `${Math.floor(x / side)},${Math.floor(y / side)}`;
     for (const b of all) count.set(key(b.x, b.y), (count.get(key(b.x, b.y)) ?? 0) + 1);
     const close = (b: Building) => { let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) n += count.get(key(b.x + i * side, b.y + j * side)) ?? 0; return n > 90; };
-    backLots(pieces, index, (b) => (core([b.x, b.y]) || close(b)) && plan(b, 2, false) && !onTrack(b) && !underEl(b), (b) => { plan(b, 0, true); added.push(b); });
+    backLots(pieces, index, (b) => (core([b.x, b.y]) || close(b)) && plan(b, 2, false) && !onTrack(b) && !underEl(b) && !overWater(b), (b) => { plan(b, 0, true); added.push(b); });
   }
   return added;
 }
@@ -641,6 +641,9 @@ const roadway = (() => {
     return false;
   };
 })();
+
+/** The East River piers of 23rd to 28th Street, where Waterside Plaza and its neighbours stand today: nobody lived out there */
+const WATERSIDE = shape([[-73.97456, 40.73555], [-73.97442, 40.73519], [-73.97356, 40.73490], [-73.97244, 40.73580], [-73.97232, 40.73818], [-73.97327, 40.73818], [-73.97333, 40.73688], [-73.97380, 40.73652], [-73.97380, 40.73616], [-73.97404, 40.73562]]), overWater = (b: Building) => Y < 1930 && within([b.x, b.y], WATERSIDE);
 
 /** Idlewild and La Guardia: hangars and terminals of today, where there was a field or a marsh */
 const AIRFIELDS = [shape([[-73.8230, 40.6480], [-73.8200, 40.6620], [-73.7860, 40.6625], [-73.7470, 40.6520], [-73.7450, 40.6300], [-73.7700, 40.6200], [-73.8000, 40.6280]]), shape([[-73.8890, 40.7690], [-73.8710, 40.7690], [-73.8580, 40.7650], [-73.8530, 40.7720], [-73.8700, 40.7870], [-73.8900, 40.7800]])];
@@ -671,7 +674,7 @@ export function wound(all: Building[]): Building[] {
     }
   }
   console.log(`${stood.length} buildings said to be older than ${Y} left out of streets closed since: ${stood.slice(0, 60).map((b) => `${b.lot?.year ?? '?'} ${Math.round(b.w)}x${Math.round(b.d)}@${yToLat(b.y).toFixed(4)},${xToLon(b.x).toFixed(4)}`).join(' ')}`);
-  const clear = out.filter((b) => !underEl(b));
-  if (clear.length < out.length) console.log(`${out.length - clear.length} buildings in the way of an el left out: ${out.filter(underEl).slice(0, 40).map((b) => `${Math.round(b.w)}x${Math.round(b.d)}@${((Math.atan(Math.sinh(Math.PI * (1 - 2 * b.y))) * 180) / Math.PI).toFixed(4)},${(b.x * 360 - 180).toFixed(4)}`).join(' ')}`);
+  const dry = out.filter((b) => !overWater(b)), clear = dry.filter((b) => !underEl(b));
+  if (clear.length < dry.length) console.log(`${dry.length - clear.length} buildings in the way of an el left out: ${dry.filter(underEl).slice(0, 40).map((b) => `${Math.round(b.w)}x${Math.round(b.d)}@${((Math.atan(Math.sinh(Math.PI * (1 - 2 * b.y))) * 180) / Math.PI).toFixed(4)},${(b.x * 360 - 180).toFixed(4)}`).join(' ')}`);
   return [...clear, ...pierSheds()];
 }

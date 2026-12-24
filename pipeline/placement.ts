@@ -16,6 +16,7 @@ import type { Line, Pt, SourceTile } from './osm.ts';
 import type { Mooring } from '../src/shared/format.ts';
 import { beyondWide, byHomes, offVillage } from './era/index.ts';
 import { dress, type Lot } from './stock.ts';
+import { Sights, usualLean } from './sights.ts';
 import type { TransitLine } from './transit.ts';
 
 export type Instance = {
@@ -33,7 +34,7 @@ export type Instance = {
 export type PlacedPin = { x: number; y: number; birth: number; rot: number; /** stands behind its point, like a building */ back: boolean; /** a filling station's lot: ground of its own */ lot?: boolean; /** from street zoom on it is a sign on the building it is in, and takes no ground */ hosted?: boolean };
 /** a model picked by hand */
 export type Wear = { proto: string; tints: [number, number, number][] };
-export type Building = { wear?: Wear; x: number; y: number; ax: number; ay: number; w: number; d: number; h: number; area: number; pri: number; use: number; done: boolean; rank: number; notable: boolean; /** zoom at which it first had to wait, or not to hide a landmark */ shy?: number; /** on Times Square: wears lit signs */ signs?: boolean; /** how much likelier it is to stand than one in a row of brownstones: where buildings are few and large, each has to do more of the talking */ weight: number; /** 0..1: how much of the city around it is towers */ tall: number; /** set by `face`: class of the street it fronts, and the middle of that front */ cls?: number; fx?: number; fy?: number; /** a venue is in it, whose own little building stands here until street zoom */ hold?: boolean; /** businesses hang their signs on it, so it had better be there */ wanted?: boolean; /** how it stands on the map, once it does */ inst?: Instance; /** what the city's records say about it */ lot?: Lot };
+export type Building = { wear?: Wear; x: number; y: number; ax: number; ay: number; w: number; d: number; h: number; area: number; pri: number; use: number; done: boolean; rank: number; notable: boolean; /** zoom at which it first had to wait, or not to hide a landmark */ shy?: number; /** share of its height it stands at, for the same reason */ low?: number; /** on Times Square: wears lit signs */ signs?: boolean; /** how much likelier it is to stand than one in a row of brownstones: where buildings are few and large, each has to do more of the talking */ weight: number; /** 0..1: how much of the city around it is towers */ tall: number; /** set by `face`: class of the street it fronts, and the middle of that front */ cls?: number; fx?: number; fy?: number; /** a venue is in it, whose own little building stands here until street zoom */ hold?: boolean; /** businesses hang their signs on it, so it had better be there */ wanted?: boolean; /** how it stands on the map, once it does */ inst?: Instance; /** what the city's records say about it */ lot?: Lot };
 export const USE = { none: 0, church: 1, temple: 2, school: 3, industrial: 4 };
 export type PlacedLandmark = { x: number; y: number; rot: number; hw: number; hd: number; cx: number; cy: number; rank: number; scale: number; unitMeters: number; /** its top, in model units */ tall: number; birth: number; /** zoom at which it reaches full size */ full: number; span?: number; landmarkIndex: number };
 
@@ -118,6 +119,8 @@ const STREET = 1, OBJ = 2, LAND = 4, BUILT = 8, PIN = 16, RAIL = 32, ROAD = STRE
 const TALL = 40, GIANT = 100;
 /** until this zoom towers keep from hiding landmarks */
 const SEEN = 16.8, HIDDEN = 0.45;
+/** from here on nothing of LOW metres or more adds to what is in the way of the well-known ones: it stands lower, down to the last of LOWEST of its height. The very tallest are looked for themselves */
+const CLOSER = 15.2, LOW = 20, LOWEST = [1, 0.7, 0.5, 0.35, 0.25], KEEP = 200;
 const K = fillKind;
 const NO_BUILD = new Set([K.water, K.park, K.grass, K.wood, K.cemetery, K.pitch, K.sand, K.wetland, K.pier, K.railyard, K.airport, K.farm, K.crop, 255]);
 
@@ -234,11 +237,12 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
       if (bad) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) if (bad.has(kinds.at(x + (a * hw * c - b * hd * sn) * 0.8, y + (a * hw * sn + b * hd * c) * 0.8))) return false;
       return !g.obb(x, y, c, sn, hw, hd, (k) => k < 0 || (g.data[k] & mask) !== 0);
     };
-    const accept = (i: Instance) => { p.instances.add(i); inst.push(i); stamp(i); };
+    const known = s > CLOSER && s < SEEN ? new Sights(landmarks, s, mpw, p.instances) : null;
+    const accept = (i: Instance) => { p.instances.add(i); inst.push(i); stamp(i); known?.built(i); };
     const raise = (b: Building, i: Instance) => { b.done = true; b.inst = i; accept(i); };
 
     // --- landmarks stay in sight: a tower that would cover about half of one waits, or stands smaller
-    const lean = (stops([[11, 24], [15.5, 40]], s) - 15 * Math.max(0, Math.min(1, (s - 14.6) / 1.8))) * (Math.PI / 180), flat = Math.cos(lean), up = Math.sin(lean);
+    const lean = usualLean(s) * (Math.PI / 180), flat = Math.cos(lean), up = Math.sin(lean);
     const sights = s < SEEN ? landmarks.filter((l) => !l.span && l.birth <= s + 0.5).map((l) => ({ l, u: landmarkUnit(Math.max(s, l.birth), l.unitMeters, l.scale, mpw) })) : [];
     const hides = (b: Building, i: Instance) => {
       if (b.h < TALL || !sights.length) return false;
@@ -259,7 +263,16 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
         return sum / 3 > HIDDEN;
       });
     };
-    const inSight = (b: Building, i: Instance) => { if (!hides(b, i)) return true; b.shy ??= s; return false; };
+    /** the building as it may stand here, at the size it was tried at, or null if it has to wait */
+    const inSight = (b: Building, i: Instance): Instance | null => {
+      if (!known || b.h < LOW || b.h >= KEEP) { if (!hides(b, i)) return i; b.shy ??= s; return null; }
+      const lower = LOWEST.filter((k) => k === 1 || b.h * k >= LOW * 0.6);
+      for (const k of lower) {
+        const j = k === 1 ? i : { ...makeBuilding({ ...b, h: b.h * k }, s), fit: i.fit, early: i.early, anim: i.anim };
+        if (!hides(b, j) && !known.hides(j, k === lower[lower.length - 1])) { if (k < 1) b.low = k; return j; }
+      }
+      b.shy ??= s; return null;
+    };
 
     // --- buildings
     const pad = buildingGap(s) * px;
@@ -272,10 +285,13 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
       const rot = Math.atan2(b.ay, b.ax), W = (effectiveMeters(b.w, bs.pow) * bs.unit * px) / 2, D = (effectiveMeters(b.d, bs.pow) * bs.unit * px) / 2;
       for (const fit of [0.99, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4]) {
         const hw = W * snug(fit, s), hd = D * snug(fit, s);
-        if (!free(b.fx! - Math.sin(rot) * hd, b.fy! - Math.cos(rot) * hd, rot, hw * 0.75, hd * 0.75, STREET | LAND | BUILT, null)) continue;
+        const cx = b.fx! - Math.sin(rot) * hd, cy = b.fy! - Math.cos(rot) * hd;
+        let all = 0, hit = 0;
+        if (g.obb(cx, cy, Math.cos(rot), -Math.sin(rot), hw * 0.75, hd * 0.75, (k) => { if (k < 0 || g.data[k] & LAND) return true; all++; if (g.data[k] & (STREET | BUILT)) hit++; }) || hit > all * 0.1) continue;
         const i = { ...makeBuilding(b, s), fit, anim: 5 + fit };
-        if (!inSight(b, i)) continue;
-        raise(b, i);
+        const j = inSight(b, i);
+        if (!j) continue;
+        raise(b, j);
         break;
       }
     }
@@ -287,7 +303,8 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
       const ok = real ? !(g.at(b.x, b.y) & (b.hold || b.area > BIG ? LAND | BUILT : LAND | PIN | OBJ)) : free(cx, cy, rot, hw * 0.9 + pad, hd * 0.9 + pad, BUILT, null) && free(cx, cy, rot, hw * 0.9, hd * 0.9, ROAD | OBJ | LAND | PIN, b.area > 1500 && s >= 15.5 ? null : NO_BUILD_SOFT);
       if (!ok) continue;
       const i = makeBuilding(b, s);
-      if (real || inSight(b, i)) raise(b, i);
+      const j = real ? i : inSight(b, i);
+      if (j) raise(b, j);
     }
     // A big footprint nearly always touches something: a tree, or the shops on its own front. Neither
     // stands in its way, and where its neighbours do, it starts out smaller. Otherwise blocks of a few
@@ -300,8 +317,9 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
         // low roofs don't hide a tree
         if (!free(cx, cy, rot, hw + pad, hd + pad, BUILT, null) || !free(cx, cy, rot, hw, hd, ROAD | LAND | (b.h < 14 ? OBJ : 0), b.area > 1500 ? null : NO_BUILD_SOFT)) continue;
         const i = { ...makeBuilding(b, s), fit, anim: 5 + fit };
-        if (!inSight(b, i)) continue;
-        raise(b, i);
+        const j = inSight(b, i);
+        if (!j) continue;
+        raise(b, j);
         break;
       }
     }
@@ -317,8 +335,9 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
         const hw = W * fit * 0.9, hd = D * fit * 0.9, cx = b.fx! - Math.sin(rot) * hd / 0.9, cy = b.fy! - Math.cos(rot) * hd / 0.9, gap = pad * (cover ? 0.25 : 0.45);
         if (!free(cx, cy, rot, hw + gap, hd + gap, BUILT, null) || !free(cx, cy, rot, hw, hd, ROAD | OBJ | LAND | PIN, NO_BUILD_SOFT)) continue;
         const i = { ...makeBuilding(b, s), fit, early: true, anim: 6 + fit };
-        if (!inSight(b, i)) continue;
-        raise(b, i);
+        const j = inSight(b, i);
+        if (!j) continue;
+        raise(b, j);
         break;
       }
     }
