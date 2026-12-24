@@ -13,6 +13,7 @@ import { protoIndex } from './models/prototypes.ts';
 import { Grid } from './raster.ts';
 import type { Line, Pt, SourceTile } from './osm.ts';
 import type { Mooring } from '../src/shared/format.ts';
+import { beyondWide, offVillage } from './era/index.ts';
 import { dress, type Lot } from './stock.ts';
 import type { TransitLine } from './transit.ts';
 
@@ -318,6 +319,8 @@ function placeChunk(p: PlacementInput, chunkX: number, chunkY: number, tiles: Ti
       else if (k === K.sand) { prob = s >= 13 ? 0.10 : 0; proto = 'umbrella'; }
       else if (k === K.water) { if (s > 15 || late) continue; prob = 0.012; proto = 'sailboat'; }
       if (r0 > prob || !inLevel(cx, cy)) continue;
+      if (ERA && ((s > 16 && r0 > prob * (s > 17 ? 0.06 : 0.3) && offVillage(cx, cy)) || (s > 13 && s < 15 && r0 > prob * 0.4 && beyondWide(cx, cy)))) continue;
+      if (ERA && s > 14 && (proto === 'treeBig' || proto === 'conifer') && offVillage(cx, cy)) proto = 'treeOval';
       const boat = k === K.water, stone = MONUMENT[proto];
       const scale = boat ? 1.25 + r2 * 0.3 : proto === 'umbrella' ? 1.1 : stone ? 1.15 + r2 * 0.4 : yard ? 0.5 + r2 * 0.25 : 0.72 + r2 * 0.5;
       const r = boat ? 6 : stone ?? (proto === 'treeBig' ? 3.6 : proto === 'bush' ? 1.8 : proto === 'graves' ? 3 : 2.7);

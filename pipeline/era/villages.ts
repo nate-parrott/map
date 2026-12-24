@@ -6,17 +6,19 @@ import type { Pt } from '../osm.ts';
 type Around = { west: number; south: number; east: number; north: number };
 type Street = {
   pts: Pt[]; name?: string; from?: number; to?: number;
-  /** already drawn, as one of the country roads */
-  road?: true;
+  /** already drawn, as one of the country roads (since this year) */
+  road?: boolean | number;
   /** metres from one house to the next along each side; none without it */
   every?: number;
   /** only houses on this side: 1 is the right hand going along */
   only?: 1 | -1;
 };
-type Raised = { what: 'dutchChurch' | 'church' | 'meeting' | 'hall' | 'mill' | 'house'; at: Pt; /** which way its door looks, degrees from north */ front: number; from?: number; to?: number };
+type Raised = { what: 'dutchChurch' | 'octagon' | 'church' | 'meeting' | 'hall' | 'mill' | 'house'; at: Pt; /** which way its door looks, degrees from north */ front: number; from?: number; to?: number };
 type Ground = { kind: 'cemetery' | 'park' | 'grass' | 'crop' | 'farm' | 'water' | 'wetland' | 'land'; pts: Pt[]; from?: number; to?: number };
 export type Village = {
   id: string; from: number; to: number; streets: Street[]; raised?: Raised[]; ground?: Ground[];
+  /** where houses stand closest: its church or crossing */
+  heart?: Pt;
   /** how deep the lots go, metres */
   deep?: number;
   /** years it is baked close up */
@@ -44,38 +46,38 @@ const ALL: Village[] = [
   {
     id: 'flatlands', from: 1636, to: 1896, deep: 110, close: [1660, 1776, 1865],
     streets: [
-      { every: 60, name: 'King’s Highway', pts: [[-73.9327, 40.6291], [-73.9324, 40.6275], [-73.9326, 40.6264], [-73.9342, 40.6248], [-73.9352, 40.6241], [-73.9360, 40.6229], [-73.9375, 40.6222], [-73.9401, 40.6211]] },
+      { road: 1700, every: 60, name: 'King’s Highway', pts: [[-73.9327, 40.6291], [-73.9324, 40.6275], [-73.9326, 40.6264], [-73.9342, 40.6248], [-73.9352, 40.6241], [-73.9360, 40.6229], [-73.9375, 40.6222], [-73.9401, 40.6211]] },
       { every: 85, name: 'Road to the bay', pts: [[-73.9383, 40.6240], [-73.9370, 40.6228], [-73.9353, 40.6212], [-73.9329, 40.6190]] },
     ],
-    raised: [{ what: 'dutchChurch', at: [-73.9366, 40.6238], front: 160, from: 1663, to: 1794 }, { what: 'church', at: [-73.9366, 40.6238], front: 160, from: 1794 }],
+    raised: [{ what: 'octagon', at: [-73.9366, 40.6238], front: 160, from: 1663, to: 1794 }, { what: 'church', at: [-73.9366, 40.6238], front: 160, from: 1794 }],
     ground: [{ kind: 'cemetery', from: 1663, pts: [[-73.9370, 40.6245], [-73.9360, 40.6246], [-73.9357, 40.6241], [-73.9366, 40.6236]] }],
   },
   {
     id: 'new-utrecht', from: 1657, to: 1894, deep: 110, close: [1660, 1776, 1865],
     streets: [
-      { every: 54, name: 'Main Road', pts: [[-74.0078, 40.6123], [-74.0060, 40.6113], [-74.0042, 40.6104], [-74.0027, 40.6096], [-74.0013, 40.6083], [-73.9992, 40.6071]] },
+      { road: 1700, every: 54, name: 'Main Road', pts: [[-74.0078, 40.6123], [-74.0060, 40.6113], [-74.0042, 40.6104], [-74.0027, 40.6096], [-74.0013, 40.6083], [-73.9992, 40.6071]] },
       { every: 80, from: 1700, name: 'Road to Flatbush', pts: [[-74.0013, 40.6083], [-74.0001, 40.6093], [-73.9975, 40.6119], [-73.9952, 40.6142]] },
     ],
-    raised: [{ what: 'dutchChurch', at: [-74.0060, 40.6117], front: 215, from: 1700, to: 1828 }, { what: 'church', at: [-73.9999, 40.6100], front: 130, from: 1829 }],
-    ground: [{ kind: 'cemetery', from: 1654, pts: [[-74.0070, 40.6124], [-74.0062, 40.6130], [-74.0051, 40.6124], [-74.0060, 40.6115]] }, { kind: 'grass', from: 1700, pts: [[-74.0006, 40.6096], [-74.0001, 40.6101], [-73.9994, 40.6097], [-74.0000, 40.6091]] }],
+    raised: [{ what: 'octagon', at: [-74.00587, 40.61079], front: 38, from: 1700, to: 1828 }, { what: 'church', at: [-73.9999, 40.6100], front: 130, from: 1829 }],
+    ground: [{ kind: 'cemetery', from: 1654, pts: [[-74.0065, 40.6111], [-74.0053, 40.6106], [-74.0058, 40.6101], [-74.0069, 40.6107]] }, { kind: 'grass', from: 1700, pts: [[-74.0006, 40.6096], [-74.0001, 40.6101], [-73.9994, 40.6097], [-74.0000, 40.6091]] }],
   },
   { // the square: two streets crossing, a road all round it, and the farms fanning out from there
     id: 'gravesend', from: 1645, to: 1894, deep: 60, close: [1660, 1776, 1865],
     streets: [
       { every: 48, only: 1, name: 'Village Road', pts: [[-73.9751, 40.5966], [-73.9715, 40.5964], [-73.9720, 40.5938], [-73.9754, 40.5941], [-73.9751, 40.5966]] },
       { every: 70, name: 'Neck Road', pts: [[-73.9752, 40.5954], [-73.9736, 40.5953], [-73.9717, 40.5951]] },
-      { name: 'Gravesend Road', pts: [[-73.9732, 40.5966], [-73.9735, 40.5953], [-73.9738, 40.5940]] },
+      { name: 'Gravesend Road', pts: [[-73.9728, 40.6045], [-73.9732, 40.5966], [-73.9735, 40.5953], [-73.9738, 40.5940]] },
     ],
-    raised: [{ what: 'dutchChurch', at: [-73.9728, 40.5959], front: 270, from: 1763, to: 1834 }, { what: 'church', at: [-73.9728, 40.5959], front: 270, from: 1834 }],
+    raised: [{ what: 'dutchChurch', at: [-73.9728, 40.5959], front: 270, from: 1720, to: 1834 }, { what: 'church', at: [-73.9728, 40.5959], front: 270, from: 1834 }],
     ground: [{ kind: 'cemetery', from: 1650, pts: [[-73.9751, 40.5951], [-73.9741, 40.59505], [-73.9742, 40.5944], [-73.9752, 40.5945]] }],
   },
   {
-    id: 'bushwick', from: 1660, to: 1855, deep: 90, close: [1660, 1776],
+    id: 'bushwick', from: 1660, to: 1870, deep: 90, close: [1660, 1776, 1865],
     streets: [
       { every: 46, name: 'Woodpoint Road', pts: [[-73.9398, 40.7196], [-73.9405, 40.7187], [-73.9418, 40.7170], [-73.9421, 40.7161], [-73.9422, 40.7149], [-73.9416, 40.7137], [-73.9400, 40.7112]] },
-      { every: 80, from: 1700, name: 'Road to Newtown', pts: [[-73.9422, 40.7150], [-73.9399, 40.7158], [-73.9364, 40.7167]] },
+      { road: true, every: 80, from: 1700, name: 'Road to Newtown', pts: [[-73.9422, 40.7150], [-73.9399, 40.7158], [-73.9364, 40.7167]] },
     ],
-    raised: [{ what: 'dutchChurch', at: [-73.9410, 40.7164], front: 250, from: 1711, to: 1829 }],
+    raised: [{ what: 'octagon', at: [-73.9413, 40.7164], front: 250, from: 1711, to: 1829 }, { what: 'church', at: [-73.9413, 40.7164], front: 250, from: 1829 }],
     ground: [{ kind: 'cemetery', from: 1711, pts: [[-73.9408, 40.7167], [-73.9400, 40.7166], [-73.9402, 40.7161], [-73.9409, 40.7161]] }],
   },
   // ---- Queens
@@ -93,7 +95,7 @@ const ALL: Village[] = [
     id: 'newtown', from: 1652, to: 1898, deep: 100, close: [1776, 1865],
     streets: [
       { every: 52, name: 'Main Street', pts: [[-73.8811, 40.7419], [-73.8787, 40.7401], [-73.8779, 40.7394], [-73.8772, 40.7381], [-73.8775, 40.7366]] },
-      { every: 70, name: 'Road to Maspeth', pts: [[-73.8775, 40.7366], [-73.8811, 40.7356], [-73.8835, 40.7339]] },
+      { road: true, every: 70, name: 'Road to Maspeth', pts: [[-73.8775, 40.7366], [-73.8811, 40.7356], [-73.8835, 40.7339]] },
       { every: 85, name: 'Road to Jamaica', from: 1660, pts: [[-73.8775, 40.7366], [-73.8761, 40.7354], [-73.8740, 40.7345]] },
     ],
     raised: [{ what: 'meeting', at: [-73.8767, 40.7363], front: 260, from: 1660, to: 1716 }, { what: 'church', at: [-73.8767, 40.7362], front: 260, from: 1716 }, { what: 'church', at: [-73.8783, 40.7390], front: 60, from: 1735 }],
@@ -101,7 +103,7 @@ const ALL: Village[] = [
   {
     id: 'jamaica', from: 1656, to: 1898, deep: 110, close: [1776, 1865],
     streets: [
-      { every: 50, name: 'King’s Highway', pts: [[-73.8069, 40.7018], [-73.8055, 40.7019], [-73.8023, 40.7027], [-73.7991, 40.7038], [-73.7974, 40.7045], [-73.7949, 40.7055], [-73.7931, 40.7062]] },
+      { road: true, every: 50, name: 'King’s Highway', pts: [[-73.8069, 40.7018], [-73.8055, 40.7019], [-73.8023, 40.7027], [-73.7991, 40.7038], [-73.7974, 40.7045], [-73.7949, 40.7055], [-73.7931, 40.7062]] },
       { every: 80, from: 1700, name: 'Road to Flushing', pts: [[-73.8003, 40.7035], [-73.8017, 40.7058], [-73.8033, 40.7084]] },
       { every: 80, from: 1800, name: 'Union Avenue', pts: [[-73.7991, 40.7038], [-73.7974, 40.7014]] },
     ],
@@ -154,7 +156,7 @@ const ALL: Village[] = [
   },
   {
     id: 'eastchester', from: 1664, to: 1895, deep: 90, close: [1865],
-    streets: [{ every: 75, name: 'Boston Post Road', pts: [[-73.8285, 40.8858], [-73.8272, 40.8880], [-73.8272, 40.8908], [-73.8262, 40.8925]] }],
+    streets: [{ road: true, every: 75, name: 'Boston Post Road', pts: [[-73.8285, 40.8858], [-73.8272, 40.8880], [-73.8272, 40.8908], [-73.8262, 40.8925]] }],
     raised: [{ what: 'meeting', at: [-73.8256, 40.8929], front: 230, from: 1700, to: 1787 }, { what: 'church', at: [-73.8256, 40.8929], front: 230, from: 1787 }],
     ground: [{ kind: 'cemetery', from: 1704, pts: [[-73.8255, 40.8934], [-73.8244, 40.8932], [-73.8246, 40.8925], [-73.8255, 40.8926]] }],
   },
@@ -179,7 +181,7 @@ const ALL: Village[] = [
   {
     id: 'richmond', from: 1728, to: 1898, deep: 90, close: [1776, 1865],
     streets: [
-      { every: 46, name: 'Richmond Road', pts: [[-74.1479, 40.5709], [-74.1470, 40.5719], [-74.1457, 40.5719], [-74.1420, 40.5723], [-74.1383, 40.5728]] },
+      { road: true, every: 46, name: 'Richmond Road', pts: [[-74.1479, 40.5709], [-74.1470, 40.5719], [-74.1457, 40.5719], [-74.1420, 40.5723], [-74.1383, 40.5728]] },
       { every: 60, name: 'Centre Street', pts: [[-74.1479, 40.5709], [-74.1460, 40.5710], [-74.1440, 40.5713]] },
     ],
     raised: [{ what: 'church', at: [-74.1476, 40.5731], front: 190, from: 1712 }],
@@ -258,8 +260,8 @@ const ALL: Village[] = [
     ],
   },
 ];
-export const VILLAGE = ERA && ERA.year < 1900 ? ALL.filter(here).map((v) => ({ ...v, streets: v.streets.filter(here), raised: (v.raised ?? []).filter(here), ground: (v.ground ?? []).filter(here) })) : [];
+export const VILLAGE = ERA && ERA.year < 1900 ? ALL.filter(here).map((v) => ({ ...v, streets: v.streets.filter(here).map((s) => ({ ...s, road: s.road === true || (s.road ?? 9999) <= ERA!.year })), raised: (v.raised ?? []).filter(here), ground: (v.ground ?? []).filter(here) })) : [];
 
 const around = (v: Village, m: number): Around => { const p = v.streets.flatMap((s) => s.pts), lon = p.map((q) => q[0]), lat = p.map((q) => q[1]), k = m / 111000; return { west: Math.min(...lon) - k / 0.76, south: Math.min(...lat) - k, east: Math.max(...lon) + k / 0.76, north: Math.max(...lat) + k }; };
 /** Around each: what is baked at z13 and z14, and at z15 and on. */
-export const villageWide = VILLAGE.map((v) => around(v, 500)), villageClose = VILLAGE.filter((v) => v.close?.includes(ERA!.year)).map((v) => around(v, 130));
+export const villageWide = VILLAGE.map((v) => around(v, 150)), villageClose = VILLAGE.filter((v) => v.close?.includes(ERA!.year)).map((v) => around(v, 60));

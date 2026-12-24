@@ -9,7 +9,7 @@ import { EARTH_CIRCUMFERENCE, latToY, lonToX } from '../../src/shared/geo.ts';
 import { fillKind as K, isStreet, lineClass as C } from '../../src/shared/style.ts';
 import { curve } from '../transit.ts';
 import { dated } from './dated.ts';
-import { BRIDGES, BROOKS, ELS, LATER, NAMES, NOT_YET, PATCHES, PIERS, ROADS, TOWNS, VILLAGES } from './places.ts';
+import { BRIDGES, BROOKS, CLOSE, ELS, LATER, NAMES, NOT_YET, PATCHES, PIERS, ROADS, TOWNS, VILLAGES, WIDE } from './places.ts';
 import { VILLAGE } from './villages.ts';
 
 const Y = ERA?.year ?? 9999, M = 1 / (EARTH_CIRCUMFERENCE * Math.cos((40.72 * Math.PI) / 180));
@@ -66,7 +66,7 @@ function settled(x: number, y: number) {
   return Math.max(0, s);
 }
 // ------------------------------------------------------------- the old towns
-const homes = VILLAGE.map((v) => ({ v, deep: (v.deep ?? 90) + 25, streets: v.streets.map((s) => ({ ...boxed(curve(world(s.pts))), ...s, line: curve(world(s.pts)) })) }));
+const homes = VILLAGE.map((v) => ({ v, deep: (v.deep ?? 90) + 25, heart: world([v.heart ?? v.raised.find((r) => r.what !== 'hall')?.at ?? v.streets[0].pts[v.streets[0].pts.length >> 1]])[0], streets: v.streets.map((s) => { const b = boxed(curve(world(s.pts))); return { ...s, ...b, line: b.pts }; }) }));
 const offLine = (p: Pt, line: Pt[]) => { let d = 1e9; for (let i = 0; i + 1 < line.length; i++) { const a = line[i], b = line[i + 1], x = b[0] - a[0], y = b[1] - a[1], u = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1))); d = Math.min(d, Math.hypot(a[0] + x * u - p[0], a[1] + y * u - p[1]) / M); } return d; };
 /** Is it a village's own ground, or within `more` metres of it? */
 const inVillage = (p: Pt, more = 0) => homes.some((h) => h.streets.some((s) => s.every && p[0] > s.box[0] - (h.deep + more) * M && p[0] < s.box[2] + (h.deep + more) * M && p[1] > s.box[1] - (h.deep + more) * M && p[1] < s.box[3] + (h.deep + more) * M && offLine(p, s.line) < h.deep + more));
@@ -76,17 +76,17 @@ let allLots: Lot[] | null = null;
 function lots(): Lot[] {
   if (allLots) return allLots;
   allLots = [];
-  const kept = homes.flatMap((h) => [...h.v.ground.map((g) => shape(g.pts)), ...h.v.raised.map((r) => boxed(ribbon([[lonToX(r.at[0]) - 26 * M, latToY(r.at[1])], [lonToX(r.at[0]) + 26 * M, latToY(r.at[1])]], 26 * M)))]);
+  const kept = homes.flatMap((h) => [...h.v.ground.map((g) => shape(g.pts)), ...h.v.raised.map((r) => boxed(ribbon([[lonToX(r.at[0]) - 34 * M, latToY(r.at[1])], [lonToX(r.at[0]) + 34 * M, latToY(r.at[1])]], 34 * M)))]);
   for (const h of homes) for (const s of h.streets) if (s.every) for (const e of s.only ? [s.only] : [-1, 1]) {
     let carry = 14 + (e > 0 ? s.every * 0.45 : 0);
     for (let i = 0; i + 1 < s.line.length; i++) {
       const [a, b] = [s.line[i], s.line[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) / M, ux = (b[0] - a[0]) / (L * M), uy = (b[1] - a[1]) / (L * M), ox = -uy * e, oy = ux * e;
       for (; carry < L;) {
-        const gx = a[0] + ux * carry * M, gy = a[1] + uy * carry * M, k = hash(Math.round(gx * 1e8), Math.round(gy * 1e8), 61), q = hash(Math.round(gy * 1e8), Math.round(gx * 1e8), 62), wide = s.every * (0.72 + 0.56 * k), at = (along: number, back: number): Pt => [gx + (ux * along + ox * back) * M, gy + (uy * along + oy * back) * M];
+        const gx = a[0] + ux * carry * M, gy = a[1] + uy * carry * M, k = hash(Math.round(gx * 1e8), Math.round(gy * 1e8), 61), q = hash(Math.round(gy * 1e8), Math.round(gx * 1e8), 62), u = Math.min(1, Math.hypot(gx - h.heart[0], gy - h.heart[1]) / (650 * M)), gapped = hash(Math.round(gx * 1e8), Math.round(gy * 1e8), 64) < 0.04 + 0.26 * u, wide = s.every * (0.5 + 0.55 * k + 0.75 * u * q), at = (along: number, back: number): Pt => [gx + (ux * along + ox * back) * M, gy + (uy * along + oy * back) * M];
         carry += wide;
-        const [x, y] = at(0, 13 + 5 * q), clear = h.streets.every((o) => o === s || offLine([x, y], o.line) > 17) && !kept.some((g) => within([x, y], g)) && !wetAt([x, y]);
-        if (!clear) continue;
-        const deep = h.deep - 25, near = 34, far = near + deep * (0.55 + 0.45 * q), half = wide / 2 - 2.5;
+        const [x, y] = at(0, 10 + 9 * k * q + (q > 0.88 ? 9 : 0)), clear = h.streets.every((o) => o === s || offLine([x, y], o.line) > 17) && !kept.some((g) => within([x, y], g)) && !wetAt([x, y]);
+        if (!clear || gapped) continue;
+        const deep = h.deep - 25, near = 11, far = near + deep * (0.55 + 0.45 * q), half = wide / 2 - 1;
         allLots.push({ x, y, rot: Math.atan2(-uy * -e, ux * -e), ox, oy, k, q, wide, strip: boxed([at(-half, near), at(half, near), at(half, far), at(-half, far)]), kind: q < 0.3 ? K.crop : q < 0.52 ? K.farm : q < 0.78 ? K.park : K.grass });
       }
       carry -= L;
@@ -138,7 +138,7 @@ function fields(x0: number, y0: number, side: number, put: (kind: number, ring: 
     const c = back((i + 0.5) * fw, (j + 0.5) * fh);
     if (Math.abs(c[0] - mid[0]) > side * 0.6 + fh || Math.abs(c[1] - mid[1]) > side * 0.6 + fh) continue;
     const s = settled(c[0], c[1]), k = hash(i, j, 7);
-    if (inTown(c) || inVillage(c) || s < 0.12 || k > s * (Y < 1700 ? 0.75 : 1.05) || wooded(c[0], c[1]) > 0.10 || wetAt(c)) continue;
+    if (inTown(c) || (!inVillage(c, 130) && (s < 0.12 || k > s * (Y < 1700 ? 0.75 : 1.05))) || wooded(c[0], c[1]) > 0.10 || wetAt(c)) continue;
     const kind = hash(i, j, 8), gap = 4 * M, a = i * fw + gap, b = (i + 1) * fw - gap, t = j * fh + gap, e = (j + 1) * fh - gap;
     put(kind < 0.42 ? K.farm : kind < 0.7 ? K.crop : kind < 0.94 ? K.grass : K.park, [back(a, t), back(b, t), back(b, e), back(a, e)]);
   }
@@ -235,7 +235,7 @@ export function historic(t: SourceTile, bare = false): SourceTile {
     for (const s of towns) if (here(s)) paint(K.residential, s.pts, 15);
     // a village: worn ground along its streets, a strip of land behind each house, and its churchyard
     if (!bare) for (const h of homes) {
-      for (const s of h.streets) if (s.every && here(s, 200 * M)) paint(K.residential, ribbon(s.line, 31 * M), 17);
+      for (const s of h.streets) if (s.every && here(s, 200 * M)) paint(K.residential, ribbon(s.line, 12 * M), 17);
       for (const g of h.v.ground) { const q = shape(g.pts); if (here(q)) paint(K[g.kind], q.pts, 19); }
     }
     if (!bare && t.id.z >= 12) for (const l of lots()) if (here(l.strip)) paint(l.kind, l.strip.pts, 18);
@@ -339,18 +339,25 @@ const CLAPBOARD = ['#f6edda', '#f3dfb4', '#e7d7c3', '#f2e6d2', '#dcc7a6'].map(he
 /** The villages' churches and halls, then a house on each lot, most with a barn behind. */
 function villageHouses(taken: Taken, add: (b: Building) => void) {
   for (const { v } of homes) for (const r of v.raised) {
-    const x = lonToX(r.at[0]), y = latToY(r.at[1]), a = ((180 - r.front) * Math.PI) / 180, top = { weight: 9, notable: true };
-    add(r.what === 'dutchChurch' ? make(x, y, a, 19, 16, 19, { ...top, wear: { proto: 'dutchChurch', tints: ['#b9ab95', '#c4b59c'].map(hex) } }) : r.what === 'church' ? make(x, y, a, 15, 27, 15, { ...top, use: 1 }) : r.what === 'mill' ? make(x, y, a, 9, 9, 17, { ...top, wear: { proto: 'villageMill', tints: SHINGLES } })
+    const x = lonToX(r.at[0]), y = latToY(r.at[1]), a = ((180 - r.front) * Math.PI) / 180, top = { weight: 9, notable: true, rank: 0, pri: 1e6 };
+    add(r.what === 'dutchChurch' ? make(x, y, a, 25, 21, 25, { ...top, wear: { proto: 'dutchChurch', tints: ['#b9ab95', '#c4b59c'].map(hex) } }) : r.what === 'octagon' ? make(x, y, a, 23, 23, 24, { ...top, wear: { proto: 'octagon', tints: (v.id === 'new-utrecht' ? ['#b9ab95', '#c4b59c'] : ['#a98a68', '#b39674']).map(hex) } }) : r.what === 'church' ? make(x, y, a, 18, 32, 18, { ...top, use: 1 }) : r.what === 'mill' ? make(x, y, a, 9, 9, 17, { ...top, wear: { proto: 'villageMill', tints: SHINGLES } })
       : r.what === 'meeting' ? make(x, y, a, 13, 11, 9, { ...top, wear: { proto: 'colonial', tints: SHINGLES } }) : r.what === 'hall' ? make(x, y, a, 15, 11, 11, { ...top, wear: { proto: 'federal', tints: CLAPBOARD } }) : make(x, y, a, 14, 9, 8, { ...top, wear: { proto: 'dutchFarm', tints: PAINT.dutch } }));
   }
   for (const l of lots()) {
     const { x, y, k, q } = l, old = Y < 1700 ? k < 0.75 : Y < 1800 ? k < 0.62 : k < 0.24;
     if (!taken.free(x, y, 9)) continue;
-    add(make(x, y, l.rot, old ? 12 + 4 * q : 9 + 3 * q, 8.5 + q, old ? 7.5 : Y < 1800 ? 8 : 9, { weight: 3 + 4 * q, notable: q > 0.55, wear: old ? { proto: 'dutchFarm', tints: k < 0.3 ? PAINT.dutch : SHINGLES } : { proto: Y < 1700 ? 'houseBrown' : k < 0.86 ? 'colonial' : 'houseRed', tints: Y < 1700 ? PAINT.timber : CLAPBOARD } }));
-    const side = k < 0.5 ? -1 : 1, bx = x + (l.ox * 27 - l.oy * side * l.wide * 0.24) * M, by = y + (l.oy * 27 + l.ox * side * l.wide * 0.24) * M;
-    if (hash(Math.round(x * 1e8), Math.round(y * 1e8), 63) < 0.62 && l.wide > 34 && !wetAt([bx, by]) && taken.free(bx, by, 9)) add(make(bx, by, l.rot, 9, 12, 7.5, { weight: 1.6, wear: { proto: 'barn', tints: ['#b5533f', '#a8553f', '#a7825c', '#9c7350'].map(hex) } }));
+    // gable or long side to the road, in three sizes
+    const size = k < 0.2 ? 0.82 : k > 0.8 ? 1.2 : 1, turned = hash(Math.round(x * 1e8), Math.round(y * 1e8), 65) < 0.35 ? Math.PI / 2 : 0;
+    add(make(x, y, l.rot + turned, (old ? 13 : 10) * size, 9 * size, (old ? 7.5 : 8.5) * size, { weight: 3 + 4 * q, notable: true, pri: 1e5 + 1e4 * q, wear: old ? { proto: 'dutchFarm', tints: k < 0.3 ? PAINT.dutch : SHINGLES } : { proto: Y < 1700 ? 'houseBrown' : 'colonial', tints: Y < 1700 ? PAINT.timber : CLAPBOARD } }));
+    const side = k < 0.5 ? -1 : 1, back = 36 + 8 * q, bx = x + (l.ox * back - l.oy * side * l.wide * 0.2) * M, by = y + (l.oy * back + l.ox * side * l.wide * 0.2) * M;
+    // a barn to every two or three houses, well behind them, and only once the houses stand
+    if (hash(Math.round(x * 1e8), Math.round(y * 1e8), 63) < 0.4 && !wetAt([bx, by]) && homes.every((h) => h.streets.every((s) => offLine([bx, by], s.line) > 30)) && taken.free(bx, by, 9)) add(make(bx, by, l.rot, 9, 12, 7.5, { weight: 1, rank: 0.85, pri: -1, wear: { proto: 'barn', tints: ['#a7825c', '#9c7350', '#8d6a4b', '#a8553f'].map(hex) } }));
   }
 }
+/** Past the villages' own lots, on ground baked for their sake alone: it gets no more trees up close than it had from afar. */
+export const offVillage = (x: number, y: number) => homes.length > 0 && !inVillage([x, y], 45) && !CLOSE[ERA!.id].some((b) => x > lonToX(b.west) && x < lonToX(b.east) && y > latToY(b.north) && y < latToY(b.south));
+/** outside what was baked at z13 and z14 before */
+export const beyondWide = (x: number, y: number) => !!ERA && !(x > lonToX(WIDE.west) && x < lonToX(WIDE.east) && y > latToY(WIDE.north) && y < latToY(WIDE.south));
 /** Rows of houses along the streets of the towns, farms along the roads between them, sheds on the piers. */
 export function oldBuildings(pieces: Piece[], index: RoadIndex): Building[] {
   const out: Building[] = [], taken = new Taken(), add = (b: Building) => { out.push(b); taken.add(b); };

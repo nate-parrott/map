@@ -11,4 +11,12 @@ building('dutchChurch', [19, 16, 20], (c, w, d) => {
   c.color('#efe2c4').anchor(0, 0, 1).cyl(1.35, eave + 7.4, 2.2, { seg: 8, bevel: 0.1 }); c.color('#6b5142').cone(1.75, eave + 9.5, 3.9, 8); c.color('#d9a441').ball(0.32, eave + 13.3, 8, 6);
   c.color('#5a4032').anchor(0, -1, 0).at(0, -d / 2 - 0.03, 0, () => c.slab(archShape(3.0, 4.0, 8), 0.3, { bevel: 0.08 }));
 });
+// eight sides under one steep roof, a little open belfry on top: "resembling a haystack"
+building('octagon', [18, 18, 19], (c) => {
+  const eave = 5.2;
+  c.color(TINT, 1).anchor('s', 's', 's').cyl(8.6, 0, eave, { seg: 8, bevel: 0.15 });
+  c.color('#6f5442', 0.1).anchor('s', 's', 1).cone(9.6, eave - 0.1, 9.2, 8, 0.12);
+  c.color('#efe2c4').anchor(0, 0, 1).cyl(1.3, eave + 7.6, 2.2, { seg: 8, bevel: 0.1 }); c.color('#6b5142').cone(1.75, eave + 9.6, 2.9, 8); c.color('#d9a441').ball(0.32, eave + 12.6, 8, 6);
+  c.color('#5a4032').anchor(0, -1, 0).at(0, -8.05, 0, () => c.slab(archShape(2.8, 3.8, 8), 0.5, { bevel: 0.08 }));
+});
 building('villageMill', [9, 9, 17], (c) => { c.anchor('s', 's', 's'); mill(c, 0, 0, 3); });

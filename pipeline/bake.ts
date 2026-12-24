@@ -83,7 +83,7 @@ for (const { x: tx, y: ty } of detailTiles()) {
   }
   for (const b of here) {
     const vol = Math.log10(b.area * b.h);
-    b.pri = hash2(b.x * 2.1, b.y * 5.7) * 1.5 + (vol - 3) * 0.35 + (b.use === USE.church ? 0.75 : b.use === USE.school || b.use === USE.temple ? 0.45 : 0) + (b.h > 60 ? 0.5 : 0);
+    b.pri ||= hash2(b.x * 2.1, b.y * 5.7) * 1.5 + (vol - 3) * 0.35 + (b.use === USE.church ? 0.75 : b.use === USE.school || b.use === USE.temple ? 0.45 : 0) + (b.h > 60 ? 0.5 : 0);
     // churches, schools and towers carry the skyline, so they jump the queue
     b.notable = b.use === USE.church || b.use === USE.temple || b.h > 90 || (b.use === USE.school && b.rank < 0.5);
     buildings.push(b);
