@@ -8,6 +8,7 @@ import type { Host, LabelData, MapManifest, MeshRange, Mooring, NodeData, Runway
 import { NEVER, TILE_MAGIC } from '../src/shared/format.ts';
 import type { Clay } from './clay.ts';
 import { buildFills, buildLines, Bytes, quadrant, type Ribbon } from './geometry.ts';
+import { share } from './models/prototypes.ts';
 import { BASES, LANDMARKS, PROTOS, protoIndex, VENUE_STYLE } from './models/index.ts';
 import { CITY, ERA, TUNE, worldBox } from './city.ts';
 import { fillGaps, oldBuildings, wound } from './era/index.ts';
@@ -503,6 +504,8 @@ const shopsOf = (closeUp: boolean, t: TileId): Pick<TileHeader, 'hosts' | 'pois'
   const pois = small.within(t.x / n, t.y / n, (t.x + 1) / n, (t.y + 1) / n).map((q): TileHeader['pois'][number] => [q.id, q.name, q.trade, +(q.x * n - t.x).toFixed(5), +(q.y * n - t.y).toFixed(5), +q.rot.toFixed(3), q.birth, q.website, q.address, q.host ? index(q.host) : -1, q.along, q.base, q.more]);
   return { hosts: list.map((b) => { const h = hostOf(b)!; return [h.id, h.w, h.h, h.seed, +h.fit.toFixed(2), h.early ? 1 : 0, h.born]; }), pois };
 };
+/** How far buildings may be from the size of their model so that neighbours can share one, by level (see `share`). */
+const EASE: Record<number, number> = { 12: 2, 13: 1.8, 14: 1.3, 15: 1.1, 16: 0.65 };
 let totalBytes = 0;
 for (const [z, tiles] of levels) {
   let levelBytes = 0, levelInst = 0;
@@ -532,11 +535,12 @@ for (const [z, tiles] of levels) {
     const most = z === MAX_LEVEL ? 3 : leafTiles.has(tileKey(t)) ? 5 : 2;
     // (every kind of thing is a draw of its own in each square: open country gets by with few)
     const cells = ERA ? Math.min(most, Math.max(1, Math.round(Math.sqrt(mine.length / 200)))) : most, groups = new Map<number, Instance[]>();
+    const squares = new Map<number, Instance[]>();
     for (const i of mine) {
-      const cx = Math.min(cells - 1, Math.floor((i.x * n - t.x) * cells)), cy = Math.min(cells - 1, Math.floor((i.y * n - t.y) * cells)), k = i.proto * 64 + cy * cells + cx;
-      const a = groups.get(k);
-      if (a) a.push(i); else groups.set(k, [i]);
+      const cx = Math.min(cells - 1, Math.floor((i.x * n - t.x) * cells)), cy = Math.min(cells - 1, Math.floor((i.y * n - t.y) * cells)), k = cy * cells + cx, a = squares.get(k);
+      if (a) a.push(i); else squares.set(k, [i]);
     }
+    for (const [k, all] of squares) for (const i of share(all, EASE[z] ?? 2.5)) { const a = groups.get(i.proto * 64 + k); if (a) a.push(i); else groups.set(i.proto * 64 + k, [i]); }
     for (let p = 0; p < PROTOS.length; p++) {
      for (let cell = 0; cell < cells * cells; cell++) {
       const g = (groups.get(p * 64 + cell) ?? []).sort((a, b) => a.birth - b.birth);

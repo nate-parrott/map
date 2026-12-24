@@ -10,7 +10,7 @@ import { buildingGap, isShopping, isStreet, buildingSize, effectiveMeters, fillK
 import { TILE_PX } from '../src/shared/geo.ts';
 import { MAX_LEVEL, type TileId } from '../src/shared/region.ts';
 import { ERA, TUNE } from './city.ts';
-import { protoIndex } from './models/prototypes.ts';
+import { protoIndex, sized } from './models/prototypes.ts';
 import { Grid } from './raster.ts';
 import type { Line, Pt, SourceTile } from './osm.ts';
 import type { Mooring } from '../src/shared/format.ts';
@@ -437,12 +437,11 @@ export function makeBuilding(b: Building, s: number): Instance {
   if (ERA && proto === 'stoneTower' && r < 0.6) proto = 'prewarTower'; // gilded crowns, but not on all of them
   const t = pick(tints, r2);
   const v = 0.94 + r * 0.12;
-  const cl = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
-  const tall = h > 30;
+  const m = sized(proto, w, d, h, known);
   return {
-    x: b.fx!, y: b.fy!, rot: Math.atan2(ay, ax), birth: s - r * 0.2, proto: protoIndex[proto],
+    x: b.fx!, y: b.fy!, rot: Math.atan2(ay, ax), birth: s - r * 0.2, proto: protoIndex[m.proto],
     w: Math.min(w, 150) * 0.985, d: Math.min(d, 150) * 0.985, h: Math.max(h, 5) * (0.965 + r2 * 0.07), scale: 1, tint: t.map((c) => Math.min(255, Math.round(c * v))) as [number, number, number],
-    cols: known?.cols ?? cl(Math.round(w / (tall ? 4.5 : 2.7)), 2, 9), colsD: cl(Math.round(d / (tall ? 4.5 : 3.4)), 2, 9), rows: known?.rows ?? cl(Math.round(h / (tall ? 7 : 3.7)), 1, 16),
+    cols: m.cols, colsD: m.colsD, rows: m.rows,
     seed: Math.floor(r * 255), r: 0, anim: 0,
   };
 }
