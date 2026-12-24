@@ -131,3 +131,25 @@ const sloop = (far: boolean) => (c: Clay) => {
   c.color('#8a6a48').tube([[4.1, 0, 0.9], [6.4, 0, 1.45]], 0.08, 4); mast(c, 1.2, 8); gaff(c, 1.2, 1.6, 6, 5, 0.9); jib(c, 1.2, 1.4, 5.8, 5, 0.35);
 };
 thing('sloop', sloop(false), sloop(true));
+
+// ---- on rails
+// An el car: wooden, clerestory, an open gated platform at each end. The subway's and the railways' electric cars pass for the same at this size.
+thing('el-car', (c) => {
+  c.color('#3b322e').box(7.0, 1.5, 0.5, 0.22, { bevel: 0.04 }); for (const x of [-2.5, 2.5]) c.at(x, 0, 0, () => c.box(1.7, 1.3, 0.08, 0.44, { bevel: 0.06 }));
+  c.color('#ffffff', 1).box(6.0, 1.86, 0.7, 0.72, { bevel: 0.05 }); c.color('#2f3e49').box(5.86, 1.72, 1.42, 0.6, { bevel: 0 }); c.color('#ffffff', 1); for (let i = 0; i <= 10; i++) for (const y of [-0.87, 0.87]) c.at(-2.9 + i * 0.58, y, 0, () => c.box(0.16, 0.1, 1.42, 0.62, { bevel: 0 })); c.box(6.0, 1.86, 2.0, 0.16, { bevel: 0.03 });
+  c.color('#8f8478').box(7.0, 1.96, 2.14, 0.14, { bevel: 0.06, r: 0.3 }).box(6.2, 1.0, 2.26, 0.24, { bevel: 0.07 });
+  c.color('#5a5350'); for (const e of [-1, 1]) { for (const y of [-0.8, 0, 0.8]) c.at(e * 3.42, y, 0.7, () => post(c, 0.045, 0, 1.46, 4)); c.at(e * 3.42, 0, 0, () => c.box(0.05, 1.6, 1.18, 0.07, { bevel: 0 })); }
+}, (c) => { c.color('#3b322e'); block(c, 0, 0, 0.1, 6.8, 1.3, 0.6); c.color('#ffffff', 1); block(c, 0, 0, 0.7, 6.4, 1.86, 0.72); c.color('#3d4a53'); block(c, 0, 0, 1.42, 6.1, 1.76, 0.6); c.color('#8f8478'); block(c, 0, 0, 2.02, 7, 1.96, 0.3); });
+// A steam engine with its tender, and the coaches it pulls.
+thing('steam-engine', (c) => {
+  c.color('#2f2d30').box(5.0, 1.3, 0.62, 0.2, { bevel: 0.04 }); c.with(() => { c.at(0.9, 0, 1.42).rotY(90); post(c, 0.56, -1.5, 3.1, 12); }); c.color('#4a474a').with(() => { c.at(2.3, 0, 1.42).rotY(90); post(c, 0.6, 0, 0.3, 12); });
+  c.color('#2f2d30').at(2.2, 0, 1.8, () => post(c, 0.17, 0, 0.85, 8, 0.24)); c.color('#b98d45').at(1.1, 0, 1.86, () => c.ball(0.26, 0.05, 8, 5)); c.at(0.3, 0, 1.86, () => c.ball(0.22, 0.04, 8, 5));
+  c.color('#3d3a3c').at(-1.35, 0, 0, () => { c.box(1.3, 1.7, 0.8, 1.3, { bevel: 0.04 }); c.box(1.5, 1.86, 2.24, 0.14, { bevel: 0.05 }); }); c.color('#b9c3c4').at(-1.35, 0, 0, () => c.box(0.8, 1.74, 1.56, 0.46, { bevel: 0 }));
+  c.color('#5a5350'); for (const s of [-1, 1]) { for (const x of [-0.9, 0.35]) c.at(x, s * 0.68, 0.55, () => c.with(() => { c.rotX(90); post(c, 0.55, -0.07, 0.14, 12); })); for (const x of [1.45, 2.05]) c.at(x, s * 0.62, 0.3, () => c.with(() => { c.rotX(90); post(c, 0.3, -0.06, 0.12, 9); })); }
+  c.color('#a8462f').at(2.75, 0, 0, () => c.box(0.3, 1.3, 0.1, 0.5, { bevel: 0.03 })); c.glow(true).color('#ffdf9a').at(2.62, 0, 0, () => c.ball(0.14, 2.0, 7, 5)); c.glow(false);
+  c.color('#3d3a3c').at(-3.45, 0, 0, () => { c.box(2.3, 1.6, 0.55, 1.05, { bevel: 0.05 }); c.color('#231f20').box(1.9, 1.2, 1.56, 0.2, { bevel: 0.08 }); c.color('#5a5350').box(1.9, 1.2, 0.1, 0.46, { bevel: 0.04 }); });
+}, (c) => { c.color('#2f2d30'); block(c, 0.9, 0, 0.1, 3.6, 1.1, 1.85); block(c, 2.2, 0, 1.9, 0.4, 0.4, 0.8); c.color('#3d3a3c'); block(c, -1.35, 0, 0.3, 1.4, 1.8, 2.05); block(c, -3.45, 0, 0.2, 2.3, 1.6, 1.45); });
+thing('coach', (c) => {
+  for (const x of [-2.4, 2.4]) c.color('#3b322e').at(x, 0, 0, () => c.box(1.7, 1.3, 0.08, 0.5, { bevel: 0.06 })); c.color('#ffffff', 1).box(6.6, 1.86, 0.56, 0.8, { bevel: 0.05 }); c.color('#e9dcb0').box(6.4, 1.78, 1.36, 0.6, { bevel: 0 }); c.color('#ffffff', 1); for (let i = 0; i <= 11; i++) for (const y of [-0.87, 0.87]) c.at(-3.2 + i * 0.582, y, 0, () => c.box(0.2, 0.1, 1.36, 0.62, { bevel: 0 })); c.box(6.6, 1.86, 1.94, 0.14, { bevel: 0.03 });
+  c.color('#6f6a66').box(7.0, 1.94, 2.06, 0.14, { bevel: 0.06, r: 0.3 }).box(6.2, 0.95, 2.18, 0.24, { bevel: 0.07 });
+}, (c) => { c.color('#3b322e'); block(c, 0, 0, 0.1, 6.4, 1.3, 0.5); c.color('#ffffff', 1); block(c, 0, 0, 0.56, 6.6, 1.86, 0.8); c.color('#d9cda6'); block(c, 0, 0, 1.36, 6.4, 1.78, 0.62); c.color('#6f6a66'); block(c, 0, 0, 1.98, 7, 1.94, 0.3); });
