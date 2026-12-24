@@ -275,7 +275,7 @@ family('warehouse', [[28, 29, 6], [56, 36, 9], [104, 52, 9], [38, 31, 9]], (c, w
   const H = h - 1.6, m = count(w, 9), l = count(w, 19);
   c.color(TINT, 1).anchor('s', 's', 's'); c.slice = true; c.box(w, d, 0, H, { bevel: 0.2 }); c.slice = false;
   c.color(TINT, 0.92); piers(c, w, d, 0, H + 0.3, w / m, { wide: 0.9, round: true, ends: true });
-  c.color('#d9c8b4', 0.4).anchor('s', -1, 1).at(0, -d / 2 + 0.2, 0, () => c.box(w + 0.4, 0.9, H - 0.2, 0.8, SOFT));
+  c.color('#d9c8b4', 0.4).anchor('s', -1, 1).at(0, -d / 2 + 0.2, 0, () => c.box(w + 0.4, 1, H - 0.2, 0.8, SOFT));
   along(c, w, count(w, 40), -d / 2 + 0.2, -1, 1, () => c.color('#d9c8b4', 0.45).box((w / m) * 1.6, 1.06, H + 0.4, 1.2, { bevel: 0.15 }));
   along(c, w, m, -d / 2, -1, 0, (i) => { if (i % 4 === 3) { c.color('#8d5b48').box(1.6, 0.4, 0, 2.5, SOFT); return; } c.color(i % 3 ? '#4f5d66' : '#6f8790').box(4, 0.4, 0, 3.5, SOFT); c.color('#d9a441').at(0, -0.35, 0, () => c.box(4.4, 0.7, 0, 0.7, HARD)); c.color('#8a4c3c').at(0, -0.9, 0, () => c.box(4.8, 1.6, 3.8, 0.25, HARD)); });
   along(c, w, l, 0, 0, 1, () => { c.color('#c9d3d0').box(4.4, d - 9, H - 0.2, 1.3, { bevel: 0, win: [2, 1.3], glass: true }); c.color('#8fa6a8').slab([[-2.8, H + 1], [2.8, H + 1], [0, H + 2.2]], d - 8, SOFT); });
