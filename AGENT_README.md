@@ -142,9 +142,9 @@ What the published bake came to, to compare with:
 | `nyc` | 7,212 | 409 MB |
 | `sf` | 1,716 | 75 MB |
 | `nyc-1609` | 528 | 53 MB |
-| `nyc-1660` | 528 | 51 MB |
-| `nyc-1776` | 612 | 42 MB |
-| `nyc-1865` | 892 | 50 MB |
+| `nyc-1660` | 712 | 46 MB |
+| `nyc-1776` | 928 | 44 MB |
+| `nyc-1865` | 1252 | 53 MB |
 | `nyc-1911` | 1,288 | 88 MB |
 | `nyc-1955` | 1,456 | 103 MB |
 
