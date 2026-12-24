@@ -44,7 +44,8 @@ export class Tracks {
   /** Where lines are named at this zoom: the word, the middle of a straight stretch in world units, its bearing and its metres. */
   named(zoom: number, each: (word: LabelData, x: number, y: number, angle: number, metres: number) => void) {
     const far = zoom < 13.7;
-    this.tracks.forEach((t, i) => { const a = far ? t.far : t.near; for (let k = 0; k < a.length; k += 4) each(this.words[i], a[k], a[k + 1], a[k + 2], a[k + 3]); });
+    // (horsecar lines are many and close together: further out their names only pile up)
+    this.tracks.forEach((t, i) => { if (t.kind === 'horsecar' && zoom < 15.4) return; const a = far ? t.far : t.near; for (let k = 0; k < a.length; k += 4) each(this.words[i], a[k], a[k + 1], a[k + 2], a[k + 3]); });
   }
 
   /** Is there a railway within `reach` world units of a point? */
