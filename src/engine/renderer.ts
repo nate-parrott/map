@@ -222,6 +222,7 @@ export class Renderer {
     this.labels = new LabelLayer(device, raster, scale);
     if (past?.tracks) {
       this.tracks = new Tracks(past.tracks, past.stations ?? []);
+      this.tiles.covered = this.tracks.near(26 / this.mpw);
       const q = this.tracks.mesh(manifest.center);
       this.trackV = device.createBuffer('vertex', q.vertices); this.trackI = device.createBuffer('index', q.indices); this.trackCount = q.indices.length;
       this.scene.labels.push(...this.tracks.labels);

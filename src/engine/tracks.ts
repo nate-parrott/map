@@ -47,6 +47,21 @@ export class Tracks {
     this.tracks.forEach((t, i) => { const a = far ? t.far : t.near; for (let k = 0; k < a.length; k += 4) each(this.words[i], a[k], a[k + 1], a[k + 2], a[k + 3]); });
   }
 
+  /** Is there a railway within `reach` world units of a point? */
+  near(reach: number) {
+    const cells = new Map<number, number[]>(), key = (x: number, y: number) => Math.floor(x / reach) * 2 ** 24 + Math.floor(y / reach);
+    for (const t of this.tracks) for (const p of t.ways) for (let i = 2; i < p.length; i += 2) {
+      const n = Math.ceil(Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / reach) || 1;
+      for (let k = 0; k <= n; k++) { const x = p[i - 2] + ((p[i] - p[i - 2]) * k) / n, y = p[i - 1] + ((p[i + 1] - p[i - 1]) * k) / n, c = key(x, y), had = cells.get(c); if (had) had.push(x, y); else cells.set(c, [x, y]); }
+    }
+    // the points are no further apart than `reach`, so the line is never more than half of that from one
+    const r2 = reach * reach * 1.25;
+    return (x: number, y: number) => {
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = cells.get(key(x + i * reach, y + j * reach)); if (c) for (let k = 0; k < c.length; k += 2) if ((c[k] - x) ** 2 + (c[k + 1] - y) ** 2 < r2) return true; }
+      return false;
+    };
+  }
+
   /** The station or line at a point, `px` world units to the pixel. */
   pick(x: number, y: number, px: number): { station?: Station; lines: Track[] } | null {
     let best = 13 * px, hit: Station | null = null;
