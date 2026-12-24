@@ -24,7 +24,6 @@ import { Years } from './years.ts';
 
 const city = cityAt(location.pathname), tilesOf = (era: Era | null) => `${import.meta.env.BASE_URL}tiles/${city.id}${era ? `-${era.id}` : ''}`;
 const named = (era: Era | null) => { document.title = `${city.name}${era ? ` in ${era.year}` : ''} · Clay Map`; };
-const canvas = document.querySelector<HTMLCanvasElement>('#map')!;
 const compass = document.querySelector<HTMLButtonElement>('#compass')!;
 const pill = document.querySelector<HTMLButtonElement>('#debug')!;
 const params = new URLSearchParams(location.search);
@@ -39,9 +38,11 @@ document.documentElement.dataset.theme = !start && (params.has('time') ? params.
 await document.fonts.load('600 16px "Fredoka Variable"');
 const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply(), easier);
-let dpr = perf.ratio, resolution = new Resolution(dpr, perf.s.auto);
+/** A phone has 3 pixels to a point and little to draw them with; in motion nobody can tell them from 2. */
+const pace = () => new Resolution(perf.ratio, perf.s.auto, mobile && perf.s.auto && !perf.s.resolution ? Math.min(2, perf.ratio) : perf.ratio);
+let dpr = perf.ratio, resolution = pace();
 await graphics();
-const device = new WebGL2Device(canvas, perf.s.msaa);
+const device = new WebGL2Device(document.querySelector<HTMLCanvasElement>('#map')!, perf.s.msaa), { canvas } = device;
 device.onLost = () => startOver(() => { address(); return { time: skies.time, weather: skies.weather }; });
 const hills = city.hills && !params.has('flat') ? loadElevation().catch((e) => { console.warn('no terrain', e); return undefined; }) : undefined;
 const build = (era: Era | null, progress: (part: number) => void, signal?: AbortSignal) => Renderer.create(device, tilesOf(era), rasterizeText, Math.min(3, native), perf.s, city, progress, era, signal);
@@ -196,7 +197,7 @@ function dissolve() {
 
 function apply() {
   for (const r of [renderer, passing?.was, coming]) r?.setQuality(perf.s);
-  dpr = perf.ratio; resolution = new Resolution(dpr, perf.s.auto);
+  dpr = perf.ratio; resolution = pace();
   resize();
 }
 /** where the map was in the last frame, whether it had moved then, and when it last did */
@@ -219,7 +220,7 @@ function frame(t: number) {
   busy = skies.step(env, dt, calm) || busy;
   const df = ui.focus - env.focus;
   if (Math.abs(df) > 0.004) { env.focus += df * (1 - Math.exp(-dt / 90)); busy = true; } else env.focus = ui.focus;
-  const stands = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt}`, moves = stands !== stood;
+  const stands = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt}`, moves = stands !== stood && stood !== '';
   stood = stands;
   if (moves) movedAt = t;
   const ratio = resolution.next(gap, moves && moved, t - movedAt);
