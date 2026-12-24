@@ -1,5 +1,6 @@
 // The map as it was in an earlier year. Bakes go through the same steps as today's; this stands between them and the
 // sources: it repaints each source tile (shores, woods, fields, streets, piers), and says what buildings stood where.
+import { existsSync, readFileSync } from 'node:fs';
 import { clipRing } from '../geometry.ts';
 import { ERA } from '../city.ts';
 import type { Piece } from '../commerce.ts';
@@ -449,6 +450,24 @@ export const byHomes = (x: number, y: number) => homes.length > 0 && !CLOSE[ERA!
 export const beyondWide = (x: number, y: number) => !!ERA && !(x > lonToX(WIDE.west) && x < lonToX(WIDE.east) && y > latToY(WIDE.north) && y < latToY(WIDE.south));
 /** One at the edge of town, on its own lot. */
 const cottage = (k: number, q: number): ReturnType<typeof rowHouse> => ({ w: 8 + 3 * k, d: 8 + 2 * q, h: 5.5 + 2.5 * k, gap: 0.35, more: { weight: 1.8, wear: q < 0.45 ? { proto: 'houseBrown', tints: PAINT.timber } : q < 0.75 ? { proto: Y < 1700 ? 'dutchHouse' : 'houseRed', tints: PAINT.dutch } : { proto: Y < 1700 ? 'dutchFarm' : 'colonial', tints: ['#f6edda', '#f3dfb4', '#e7d7c3', '#f2e6d2'].map(hex) } } });
+/** squares of 2 m within 8 m of a railroad in the open, from the lines that the year's trains run on (public/life) */
+const beds = (() => {
+  const file = `public/life/nyc-${Y}.json`, side = 2 * M, key = (x: number, y: number) => Math.floor(y / side) * 67108864 + Math.floor(x / side), beds = new Set<number>();
+  const tracks: { kind: string; under?: boolean; ways: number[][] }[] = (existsSync(file) && JSON.parse(readFileSync(file, 'utf8')).tracks) || [];
+  for (const t of tracks) if (t.kind === 'rail' && !t.under) for (const w of t.ways) for (let i = 0; i + 3 < w.length; i += 2) {
+    const dx = w[i + 2] - w[i], dy = w[i + 3] - w[i + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / side));
+    for (let q = 0; q <= n; q++) for (let v = -4; v <= 4; v++) for (let u = -4; u <= 4; u++) if (u * u + v * v <= 17) beds.add(key(w[i] + (dx * q) / n + u * side, w[i + 1] + (dy * q) / n + v * side));
+  }
+  return { any: beds.size > 0, at: (x: number, y: number) => beds.has(key(x, y)) };
+})();
+export const trackAt = beds.at;
+function onTrack(b: Building) {
+  if (!beds.any) return false;
+  const nu = Math.ceil(b.w / 2), nv = Math.ceil(b.d / 2);
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = (i / nu - 0.5) * b.w, v = (j / nv - 0.5) * b.d; if (beds.at(b.x + (b.ax * u + b.ay * v) * M, b.y - (b.ay * u - b.ax * v) * M)) return true; }
+  return false;
+}
+const manhattan = (x: number, y: number) => x > lonToX(-74.02) && x < lonToX(-73.93) && y < latToY(40.7) && (x < lonToX(-73.97) || y < latToY(40.745));
 /** Behind the houses, where a block is deeper than two rows of them: workshops, stables and rear houses, in rows of their own, with yards between. */
 function backLots(pieces: Piece[], index: RoadIndex, free: (b: Building) => boolean, put: (b: Building) => void) {
   for (const row of [47, 71, 95, 119]) for (const s of pieces) {
@@ -458,17 +477,17 @@ function backLots(pieces: Piece[], index: RoadIndex, free: (b: Building) => bool
     for (const e of [-1, 1]) for (let run = 0; run < L;) {
       const k = hash(Math.round((s.a[0] + ux * run * M) * 1e8), Math.round((s.a[1] + uy * run * M) * 1e8), e + row), q = hash(Math.round(k * 1e6), row, 62), wide = 8 + 5 * k, at = run + wide / 2;
       run += wide;
-      if (at > L || hash(Math.round(q * 1e6), row, 63) < 0.3) continue;
+      if (at > L || hash(Math.round(q * 1e6), row, 63) < (Y < 1900 || manhattan(s.a[0], s.a[1]) ? 0.3 : 0.85)) continue;
       const x = s.a[0] + (ux * at - uy * row * e) * M, y = s.a[1] + (uy * at + ux * row * e) * M, r = index.nearest(x, y);
       if (r && r.d / M < row - 2.5) continue; // no deeper than that
-      const b = make(x, y, Math.atan2(-uy, ux), wide * 0.97, 9 + 3 * q, Y < 1900 ? 5.5 + 4.5 * k : 7 + 6 * k, { wear: q < 0.4 ? { proto: 'loft', tints: ['#c0755a', '#b9694f', '#a96350', '#cdb79a'].map(hex) } : q < 0.75 ? { proto: 'tenement', tints: PAINT.georgian } : { proto: 'barn', tints: ['#b5533f', '#a8553f', '#a7825c', '#9c7350'].map(hex) } });
+      const b = make(x, y, Math.atan2(-uy, ux), wide * 0.97, 9 + 3 * q, Y < 1900 ? 5.5 + 4.5 * k : q < 0.75 ? 7 + 6 * k : 5 + 2 * k, { wear: q < 0.4 ? { proto: 'loft', tints: ['#c0755a', '#b9694f', '#a96350', '#cdb79a'].map(hex) } : q < 0.75 ? { proto: 'tenement', tints: PAINT.georgian } : { proto: Y < 1900 ? 'barn' : 'loft', tints: ['#b5533f', '#a8553f', '#a7825c', '#9c7350'].map(hex) } });
       if (free(b) && !OPEN.has(groundAt([x, y]))) put(b);
     }
   }
 }
 /** Rows of houses along the streets of the towns, farms along the roads between them, sheds on the piers. */
 export function oldBuildings(pieces: Piece[], index: RoadIndex): Building[] {
-  const out: Building[] = [], taken = new Taken(), add = (b: Building) => { out.push(b); taken.add(b); };
+  const out: Building[] = [], taken = new Taken(), add = (b: Building) => { if (onTrack(b)) return; out.push(b); taken.add(b); };
   const setback = Y < 1700 ? 5.5 : Y < 1800 ? 7 : 9.5;
   if (Y > 1650) for (const s of pieces) {
     const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / M, share = L < 6 ? 0 : built([(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2]);
@@ -540,11 +559,13 @@ export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Bu
     const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) / M;
     if (L < 12 || !isStreet(s.cls) || !core(s.a)) continue;
     const ux = (s.b[0] - s.a[0]) / (L * M), uy = (s.b[1] - s.a[1]) / (L * M);
+    const island = Y > 1930 || manhattan(s.a[0], s.a[1]) || s.a[1] < latToY(40.75);
     for (const e of [-1, 1]) for (let run = 6; run < L - 6;) {
       const k = hash(Math.round((s.a[0] + ux * run * M) * 1e8), Math.round((s.a[1] + uy * run * M) * 1e8), e + 60), q = hash(Math.round(k * 1e6), e, 61), wide = 7.6 + 5 * k, deep = 17 + 6 * q, at = run + wide / 2, off = 10.5 + deep / 2;
       run += wide;
-      const b = make(s.a[0] + (ux * at - uy * off * e) * M, s.a[1] + (uy * at + ux * off * e) * M, Math.atan2(-uy, ux), wide * 0.99, deep, 13 + 6 * q, { lot: lot(q < 0.62 ? 'C4' : q < 0.85 ? 'C7' : 'L1', period) });
-      if (!plan(b, -0.5, false)) continue;
+      const b = make(s.a[0] + (ux * at - uy * off * e) * M, s.a[1] + (uy * at + ux * off * e) * M, Math.atan2(-uy, ux), wide * 0.99, deep, island ? 13 + 6 * q : 9.5 + 4 * q, { lot: lot(island ? (q < 0.62 ? 'C4' : q < 0.85 ? 'C7' : 'L1') : q < 0.5 ? 'B2' : 'A4', period) });
+      if (!island && hash(Math.round(q * 1e6), e, 64) < 0.38) continue; // (rows with gaps: enough to say town, at a price)
+      if (!plan(b, -0.5, false) || onTrack(b)) continue;
       const r = index.nearest(b.x, b.y);
       if ((r && r.d / M < off - 3) || OPEN.has(groundAt([b.x, b.y]))) continue;
       plan(b, 0, true); added.push(b);
@@ -555,7 +576,7 @@ export function fillGaps(all: Building[], pieces: Piece[], index: RoadIndex): Bu
     const side = 100 * M, count = new Map<string, number>(), key = (x: number, y: number) => `${Math.floor(x / side)},${Math.floor(y / side)}`;
     for (const b of all) count.set(key(b.x, b.y), (count.get(key(b.x, b.y)) ?? 0) + 1);
     const close = (b: Building) => { let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) n += count.get(key(b.x + i * side, b.y + j * side)) ?? 0; return n > 90; };
-    backLots(pieces, index, (b) => (core([b.x, b.y]) || close(b)) && plan(b, 2, false), (b) => { plan(b, 0, true); added.push(b); });
+    backLots(pieces, index, (b) => (core([b.x, b.y]) || close(b)) && plan(b, 2, false) && !onTrack(b), (b) => { plan(b, 0, true); added.push(b); });
   }
   return added;
 }
@@ -577,14 +598,15 @@ export function wound(all: Building[]): Building[] {
     const k = b.rank, mid = b.y < latToY(40.77) && b.y > latToY(40.74), works = (b.lot?.works ?? 0) > 0.12, period = Y < 1930 ? 1898 : 1922;
     const dress = (front: number, q: number) => (works || (mid && q < 0.45) ? lot('L1', period) : front > 14 ? lot('C1', period) : lot(q < 0.7 ? 'C4' : 'A4', period, 3, b.lot?.frame ?? 0.3, 0));
     const tall = (q: number) => (works ? 16 + 10 * q : 13.8 + 5 * q);
-    if (b.area < 380) { out.push({ ...b, h: Math.min(b.h, tall(k)), lot: dress(b.w, k), notable: false, signs: false }); continue; }
+    if (b.area < 380) { if (!onTrack(b)) out.push({ ...b, h: Math.min(b.h, tall(k)), lot: dress(b.w, k), notable: false, signs: false }); continue; }
     // a big one stands on a row's worth of lots, facing out both ways
     const long = Math.max(b.w, b.d), wide = Math.min(b.w, b.d), turned = b.d > b.w, rot = Math.atan2(b.ay, b.ax) + (turned ? Math.PI / 2 : 0), c = Math.cos(rot), s = Math.sin(rot), two = wide > 26, deep = two ? wide / 2 - 1.5 : Math.min(wide, 24);
     for (const e of two ? [-1, 1] : [0]) for (let at = -long / 2, i = 0; at < long / 2 - 5; i++) {
       const q = hash(Math.round(b.x * 1e9) + i, Math.round(b.y * 1e9) + e, 51), w = Math.min(works ? 12 + 6 * q : 7.6 + 5 * q, long / 2 - at), u = at + w / 2, v = e * (deep / 2 + 1);
       at += w;
       if (w < 5) continue;
-      out.push(make(b.x + (c * u - s * v) * M, b.y - (s * u + c * v) * M, rot, w * 0.99, Math.min(deep, works ? 26 : 20), tall(q), { lot: dress(w, q), weight: b.weight }));
+      const one = make(b.x + (c * u - s * v) * M, b.y - (s * u + c * v) * M, rot, w * 0.99, Math.min(deep, works ? 26 : 20), tall(q), { lot: dress(w, q), weight: b.weight });
+      if (!onTrack(one)) out.push(one);
     }
   }
   return [...out, ...pierSheds()];
