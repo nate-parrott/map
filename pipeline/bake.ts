@@ -49,7 +49,15 @@ for (const { x: tx, y: ty } of detailTiles()) {
     if (l.name && bridges.has(l.name) && l.bridge) bridges.get(l.name)!.push(...l.pts.map(w));
     if (!isStreet(l.cls)) continue;
     for (let i = 0; i + 1 < l.pts.length; i++) {
-      const a = w(l.pts[i]), b = w(l.pts[i + 1]), k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (60 * M)));
+      let p = l.pts[i], r = l.pts[i + 1];
+      if (ERA) {
+        // cut at the tile's own edges: going by the middle of each piece, below, now and then loses the one across the seam, and a house of that year would stand in the gap
+        let t0 = 0, t1 = 1;
+        for (const c of [0, 1]) { const d = r[c] - p[c], u = (0 - p[c]) / d, v = (1 - p[c]) / d; if (d) { t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } else if (p[c] < 0 || p[c] >= 1) t1 = -1; }
+        if (t1 <= t0) continue;
+        [p, r] = [[p[0] + (r[0] - p[0]) * t0, p[1] + (r[1] - p[1]) * t0], [p[0] + (r[0] - p[0]) * t1, p[1] + (r[1] - p[1]) * t1]];
+      }
+      const a = w(p), b = w(r), k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (60 * M)));
       const at = (q: number): Pt => [a[0] + ((b[0] - a[0]) * q) / k, a[1] + ((b[1] - a[1]) * q) / k];
       // the sliver of neighbouring tiles each tile carries would count twice
       for (let q = 0; q < k; q++) { const A = at(q), B = at(q + 1); if (Math.floor(((A[0] + B[0]) / 2) * N15) === tx && Math.floor(((A[1] + B[1]) / 2) * N15) === ty) pieces.push({ a: A, b: B, cls: l.cls, name: l.bridge ? '' : l.name ?? '', oneway: l.oneway, shops: 0 }); }
