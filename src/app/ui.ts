@@ -91,7 +91,7 @@ export class Ui {
     // on a station, only a tap right on the train means the train
     if (ride && (!under || ride.d < 9)) return this.ride(ride.v, x, y);
     if (under) return this.select(under);
-    const old = this.r.tracks, spot = this.cam.toMercator(x, y), track = !under && old ? (label?.kind === 'stop' ? { station: old.station(label), lines: old.lines(old.station(label)!) } : old.pick(spot[0], spot[1], 1 / this.cam.worldSize)) : null;
+    const old = this.r.tracks, spot = this.cam.toMercator(x, y), track = !under && old ? (label?.kind === 'stop' ? { station: old.station(label), lines: old.lines(old.station(label)!) } : old.pick(spot[0], spot[1], 1 / this.cam.worldSize, this.cam.zoom)) : null;
     if (track) return this.showTrack(track.station?.name ?? null, track.lines);
     if (label?.kind === 'hood') { const h = this.r.manifest.hoods.find((q) => q.name === label.text); if (h) return this.showHood(h); return this.showArea(label); }
     if (label?.kind === 'park') return this.showArea(label);
@@ -191,7 +191,7 @@ export class Ui {
       const s = this.r.net.stations[d.station];
       kicker = this.city.stations[s.kind];
       const one = [...this.reach].filter(([, q]) => q.transfers === 0 && q.stops).length, half = [...this.reach].filter(([, q]) => q.minutes <= 30).length - 1;
-      body += `<p class="bullets big">${s.routes.map((r) => this.bullet(r)).join('')}</p>`;
+      body += `<p class="bullets big">${s.routes.map((r) => this.bullet(r)).join('')}</p>${this.before(d)}`;
       if (before && from !== null && from !== d.station) { const q = before.get(d.station); body += `<p class="trip">From <b>${esc(this.r.net.stations[from].name)}</b> ${this.trip(q)}</p>`; }
       const at = d.station, bart = this.city.id === 'sf' ? s.routes.filter((r) => r.length > 2) : [];
       if (bart.length) body += `<p>BART ${esc(bart.join(', '))}</p>`;
@@ -205,6 +205,7 @@ export class Ui {
       if (still) body += `<a class="still" href="${esc(still.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(still.image!)}" alt="" referrerpolicy="no-referrer"><span>${esc(still.source)}</span></a>`;
       if (w) body += `<p class="work"><b>${esc(w.title)}</b> ${esc(w.by)}, ${esc(w.year)}</p>`;
       body += `<p>${esc(card.blurb)}</p>`;
+      body += this.before(d);
       if (card.address) body += `<p class="note">${esc(card.address)}</p>`;
       const was = d.kind === 'ghost' ? this.r.gone(d.id)! : null, then = was && ERAS.find((e) => e.id === was.era);
       if (then) body += `<p class="away"><button class="then" data-year="${then.id}" data-open="${esc(was.as!)}">See it in ${then.year}</button></p>`;
@@ -212,6 +213,7 @@ export class Ui {
       body += this.lodgers(d);
       if (card.links.length) body += `<ul class="links">${card.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${l.image && l !== still ? `<img src="${esc(l.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<b>${esc(l.title)}</b><span>${esc(l.source)}</span></a></li>`).join('')}</ul>`;
     } else if (d.station === undefined) {
+      body += this.before(d);
       if (d.id.startsWith('p-')) body += `${d.address ? `<p>${esc(d.address)}</p>` : ''}${this.placeLinks(d, d.address ?? '', d.website ?? '')}<p class="note">Listed in OpenStreetMap.</p>`;
       else body += this.placeLinks(d, '', '');
       body += this.lodgers(d) + this.around(d.x, d.y, d.id);
@@ -220,8 +222,13 @@ export class Ui {
     requestAnimationFrame(() => this.reveal(d.x, d.y));
     this.dirty();
   }
+  get showing() { return this.sheet.open; }
   /** Opens the card of a place by its id, if this map has it. */
   openId(id: string) { const n = this.r.scene.byId.get(id); if (n) this.select(n); }
+  /** What stood there once: the way to a ghost that a place of today's is on top of. */
+  private before(d: NodeData) {
+    return this.r.before(d).map(({ ghost: g, beside }) => `<p class="before">${beside ? 'Stood beside it once' : 'Stood here before'}: <button class="link" data-node="${esc(g.id)}">${esc(g.name)}</button>, ${esc(g.years)}</p>`).join('');
+  }
   /** Who else is in the building. */
   private lodgers(d: NodeData) {
     const all = this.r.scene.occupants(d), row = ([id, name, kind]: (typeof all)[number]) => `<li data-node="${esc(id)}"><b>${esc(name)}</b><i>${esc(tradeName(kind))}</i></li>`, FEW = 8;
@@ -306,7 +313,7 @@ export class Ui {
   }
   /** A past year's railway, or a station on it. */
   private showTrack(station: string | null, lines: { name: string; kind: string; note: string }[]) {
-    const kind = { subway: 'Subway', el: 'Elevated railway', rail: 'Railroad' }[lines[0].kind], year = this.r.era?.year ?? '';
+    const kind = { subway: 'Subway', el: 'Elevated railway', rail: 'Railroad', horsecar: 'Horsecar line' }[lines[0].kind], year = this.r.era?.year ?? '';
     this.deselect();
     this.show(station ? `Station · ${year}` : `${kind} · ${year}`, station ?? lines[0].name, lines.map((l) => `<p class="status">${station ? `<b>${esc(l.name)}</b><br>` : ''}${esc(l.note)}</p>`).join(''), null, null);
     this.dirty();

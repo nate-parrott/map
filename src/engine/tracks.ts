@@ -3,7 +3,7 @@ import type { Bygones, LabelData } from '../shared/format.ts';
 import { hexToRgb } from '../shared/style.ts';
 
 type Track = NonNullable<Bygones['tracks']>[number]; type Station = NonNullable<Bygones['stations']>[number];
-const KIND = { subway: 0, el: 1, rail: 2 };
+const KIND = { subway: 0, el: 1, rail: 2, horsecar: 3 };
 /** from this zoom stations are named */
 const NAMED = 14.9;
 
@@ -44,7 +44,8 @@ export class Tracks {
   /** Where lines are named at this zoom: the word, the middle of a straight stretch in world units, its bearing and its metres. */
   named(zoom: number, each: (word: LabelData, x: number, y: number, angle: number, metres: number) => void) {
     const far = zoom < 13.7;
-    this.tracks.forEach((t, i) => { const a = far ? t.far : t.near; for (let k = 0; k < a.length; k += 4) each(this.words[i], a[k], a[k + 1], a[k + 2], a[k + 3]); });
+    // (horsecar lines are many and close together: further out their names only pile up)
+    this.tracks.forEach((t, i) => { if (t.kind === 'horsecar' && zoom < 15.4) return; const a = far ? t.far : t.near; for (let k = 0; k < a.length; k += 4) each(this.words[i], a[k], a[k + 1], a[k + 2], a[k + 3]); });
   }
 
   /** Is there a railway within `reach` world units of a point? */
@@ -63,12 +64,12 @@ export class Tracks {
   }
 
   /** The station or line at a point, `px` world units to the pixel. */
-  pick(x: number, y: number, px: number): { station?: Station; lines: Track[] } | null {
+  pick(x: number, y: number, px: number, zoom: number): { station?: Station; lines: Track[] } | null {
     let best = 13 * px, hit: Station | null = null;
     for (const s of this.stations) { const d = Math.hypot(s.x - x, s.y - y); if (d < best) { best = d; hit = s; } }
     if (hit) return { station: hit, lines: this.lines(hit) };
     let line: Track | null = null; best = 10 * px;
-    for (const t of this.tracks) for (const p of t.ways) for (let i = 2; i < p.length; i += 2) {
+    for (const t of this.tracks) if (t.kind !== 'horsecar' || zoom > 13.6) for (const p of t.ways) for (let i = 2; i < p.length; i += 2) {
       const ax = p[i - 2], ay = p[i - 1], dx = p[i] - ax, dy = p[i + 1] - ay, f = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(ax + dx * f - x, ay + dy * f - y);
       if (d < best) { best = d; line = t; }
     }

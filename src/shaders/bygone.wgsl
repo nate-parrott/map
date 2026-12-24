@@ -9,14 +9,16 @@ struct VOut {
   @location(4) world: vec2<f32>,
   @location(5) @interpolate(flat) half_width: f32,
 };
-// Same layout as route.wgsl. misc: which side, world units down the line, kind (0 subway, 1 el, 2 railroad, 4 station).
+// Same layout as route.wgsl. misc: which side, world units down the line, kind (0 subway, 1 el, 2 railroad, 3 horsecar line, 4 station).
 @vertex fn vs_main(@location(0) pos: vec2<f32>, @location(1) slot: vec2<f32>, @location(2) ext: vec2<f32>, @location(3) misc: vec3<f32>, @location(4) color: vec4<f32>) -> VOut {
   var o: VOut;
   let stop = misc.z > 3.5;
   let zoom = frame.params.x;
   var hw = draw.size.x * select(0.5, 0.42, misc.z > 1.5);
   // close in it is a bed for two tracks, as wide as the trains that pass on it
-  if (misc.z > 0.5 && !stop) { hw = mix(hw, max(hw, 2.2 * draw.size.y), smoothstep(14.2, 15.4, zoom)); }
+  let horse = misc.z > 2.5 && !stop;
+  if (horse) { hw = draw.size.x * 0.34 * smoothstep(13.4, 14.2, zoom); }
+  if (misc.z > 0.5 && !horse && !stop) { hw = mix(hw, max(hw, 2.2 * draw.size.y), smoothstep(14.2, 15.4, zoom)); }
   if (stop) { hw = draw.size.x * 0.78 * smoothstep(12.2, 13.4, zoom); }
   let over = (hw + 0.75) / max(hw, 0.01);
   var w = tile_to_world(pos) + vec2<f32>(ext.x, -ext.y) * (hw + 0.75) * select(1.0, 0.0, hw < 0.05);
@@ -48,7 +50,7 @@ struct VOut {
   // close in the streets are the story, and the line only shows its way
   let alpha = (1.0 - smoothstep(1.0 - aa, 1.0 + aa * 0.5, d)) * mix(0.92, 0.6, smoothstep(16.2, 17.6, zoom));
   var c = i.color * (0.78 + 0.3 * nz);
-  if (i.kind > 0.5) {
+  if (i.kind > 0.5 && i.kind < 2.5) {
     let tie = max(smoothstep(0.62, 0.8, t), smoothstep(0.38, 0.2, t) * grown);
     let much = smoothstep(12.6, 13.8, zoom);
     let two = smoothstep(14.8, 15.8, zoom);

@@ -1,6 +1,6 @@
 // What is gone, see-through on today's map: its own meshes, fetched only once somebody is near enough to see them.
 import type { Buffer, Device, RenderPass } from '../gfx/device.ts';
-import { type GhostSet, INSTANCE_STRIDE, type LabelData } from '../shared/format.ts';
+import { type Ghost, type GhostSet, INSTANCE_STRIDE, type LabelData, type NodeData } from '../shared/format.ts';
 import { pxPerMeter } from '../shared/style.ts';
 import { type Camera, project } from './camera.ts';
 import { type Mat4, smoothstep } from './math.ts';
@@ -11,6 +11,8 @@ export const GHOSTS_FROM = 14.9;
 const BIRTH = [0, 15, 15.3, 15.7, 16.1];
 /** they come after every live name */
 const NAME_RANK = 40;
+/** m: from a station to what it was the stop for */
+const BESIDE = 60;
 /** px: the chalk line around them */
 const LINE = 1.1;
 
@@ -35,6 +37,16 @@ export class Ghosts {
     });
   }
   of(id: string) { return this.set.ghosts.find((g) => g.id === id); }
+  /** What stood on the ground of a live place, and (for a station, as long as its trains) what stood right beside it. */
+  before(d: NodeData, mpw: number): { ghost: Ghost; beside: boolean }[] {
+    const own = d.kind === 'landmark' && !d.span ? d.radius * d.unitMeters : 0;
+    return this.nodes.flatMap(({ data: q }, i) => {
+      const dx = (d.x - q.x) * mpw, dy = (d.y - q.y) * mpw, r = Math.max(12, q.radius * q.unitMeters), far = Math.hypot(dx, dy);
+      // (a model's corners reach further than what stands on it)
+      const on = q.span ? Math.abs(dx * Math.cos(q.rot) - dy * Math.sin(q.rot)) < q.span / 2 && Math.abs(dx * Math.sin(q.rot) + dy * Math.cos(q.rot)) < 15 : far < Math.max(r, own) * 0.85;
+      return on || (d.kind === 'station' && !q.span && far < Math.max(r + BESIDE, r * 2.05)) ? [{ ghost: this.set.ghosts[i], beside: !on, far }] : [];
+    }).sort((a, b) => a.far - b.far).slice(0, 2);
+  }
   dispose() { for (const b of [this.v, this.i, this.at]) b.destroy(); }
   /** Finds what is on screen this frame. `there` 0..1: how much of them all there is; `cut`: px at which tall ones thin out. */
   collect(cam: Camera, vp: Mat4, scene: Scene, sized: number, mpw: number, there: number, cut: number, push: (v: number[]) => number) {

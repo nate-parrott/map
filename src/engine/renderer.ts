@@ -1,5 +1,5 @@
 import type { BlendMode, Buffer, Device, Pipeline, RenderPass, Texture, VertexLayout } from '../gfx/device.ts';
-import { type Bygones, INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest } from '../shared/format.ts';
+import { type Bygones, INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest, type NodeData } from '../shared/format.ts';
 import { metersPerWorld, xToLon, yToLat } from '../shared/geo.ts';
 import { buildingSize, BUILDING_BASE, cutPx, drawnFront, effectiveMeters, FILLS, frontUnit, GROW_ZOOMS, hexToRgb, leafZoom, LINE_CLASSES, lineWidth, lotUnit, pxPerMeter, REAL, shiftAlong, SIDEWALK, SIGN_BACK, snug, stops, streetness, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../shared/style.ts';
 import type { City } from '../shared/cities.ts';
@@ -261,6 +261,8 @@ export class Renderer {
   }
   /** What is known of something that is gone. */
   gone(id: string) { return this.ghosts?.of(id); }
+  /** What is gone from where a place of today's stands, if ghosts are shown. */
+  before(d: NodeData) { return !this.scene.ghosts || d.kind === 'ghost' ? [] : this.ghosts?.before(d, this.mpw) ?? []; }
   /** Fetches what a view needs without drawing it. */
   prepare(cam: Camera) { this.tiles.update(cam, cam.viewProj(this.device.clipZ === 'zero-to-one'), cam.zoom); return this.tiles.missing; }
   setElevation(field: Elevation) {

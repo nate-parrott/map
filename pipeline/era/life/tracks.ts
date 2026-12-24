@@ -5,8 +5,8 @@ import type { Bygones } from '../../../src/shared/format.ts';
 import type { Pt } from '../../osm.ts';
 type Train = Pick<Bygones['lines'][number], 'model' | 'tint' | 'gap' | 'speed' | 'stop' | 'wait' | 'behind' | 'from'>;
 
-export type Way = { via: Pt[]; /** along these tracks */ rails?: RegExp; /** or over these streets; straight on if neither */ by?: RegExp };
-export type Track = { name: string; kind: 'subway' | 'el' | 'rail'; /** when it ran */ years: string; /** what is there now */ now: string; color: string; /** what runs on it, if anything is known */ train?: Train; ways: Way[]; /** stations of these years only */ opened?: [number, number]; /** what some of them were called */ called?: Record<string, string>; /** stations that belong to others, or came later */ not?: RegExp; reach?: number; /** widths to the left, where another lies on top of it */ aside?: number; /** in a tunnel: drawn as the subway is */ under?: true };
+export type Way = { via: Pt[]; /** along these tracks */ rails?: RegExp; /** as they lay in this year, where ours has none on file */ as?: number; /** or over these streets; straight on if neither */ by?: RegExp };
+export type Track = { name: string; kind: NonNullable<Bygones['tracks']>[number]['kind']; /** when it ran */ years: string; /** what is there now */ now: string; color: string; /** what runs on it, if anything is known */ train?: Train; ways: Way[]; /** stations of these years only */ opened?: [number, number]; /** what some of them were called */ called?: Record<string, string>; /** stations that belong to others, or came later */ not?: RegExp; reach?: number; /** widths to the left, where another lies on top of it */ aside?: number; /** in a tunnel: drawn as the subway is */ under?: true };
 /** lat,lon as they are read off a map */
 const at = (s: string): Pt[] => s.trim().split(/\s+/).map((q) => { const [a, b] = q.split(',').map(Number); return [b, a]; });
 const IRT = '#34568b', TUBES = '#3f7f86', EL = '#a8553d', BRT = '#8a5f7c', RAIL = '#6b6259';
@@ -17,7 +17,27 @@ const rgb = (h: string) => [1, 3, 5].map((i) => +(parseInt(h.slice(i, i + 2), 16
 const electric = (tint: string, n = 3, gap = 1500): Train => ({ model: 'el-car', tint: rgb(tint), gap, speed: 8, stop: 650, wait: 12, from: 13.6, behind: cars('el-car', n - 1, 7.15) });
 const steam = (tint: string, n = 4, gap = 5200): Train => ({ model: 'steam-engine', tint: rgb(tint), gap, speed: 11, stop: 2200, wait: 25, from: 13.2, behind: cars('coach', n, 7.15, 8.3) });
 
+/** The horsecar lines are in lines.ts, with their cars; here is what their cards say. Two had no article: Miller and the Times have them running. */
+export const HORSECARS: Record<string, { years: string; now: string }> = {
+  'Third Avenue horsecar': { years: 'Opened in 1853.', now: 'Today: the M101, M102 and M103 buses.' },
+  'Second Avenue horsecar': { years: 'Opened in 1853 and 1854.', now: 'Today: the M15 bus.' },
+  'Fourth Avenue horsecar': { years: 'Running since 1832. It was the first street railway in the world.', now: 'Today: the M1, M2, M3 and M4 buses, on Madison and Fifth.' },
+  'Sixth Avenue horsecar': { years: 'Opened in 1852.', now: 'Today: parts of the M5, M7 and M55 buses.' },
+  'Broadway and Seventh Avenue horsecar': { years: 'The Broadway branch opened in 1864, the Seventh Avenue one by the end of 1865.', now: 'Today: the M7 and M20 buses run down Seventh Avenue.' },
+  'Eighth Avenue horsecar': { years: 'Opened in 1852.', now: 'Today: the M20 bus.' },
+  'Ninth Avenue horsecar': { years: 'Opened in 1859.', now: 'Today: the M11 bus.' },
+  'Belt Line horsecar, west side': { years: 'Running by 1865.', now: '' }, 'Belt Line horsecar, east side': { years: 'Running by 1865.', now: '' }, '42nd Street and Grand Street Ferry horsecar': { years: 'Running by 1864.', now: '' },
+};
 export const TRACKS: Record<number, Track[]> = {
+  1865: [
+    { name: 'Hudson River Railroad', kind: 'rail', color: RAIL, years: 'Opened from 1849 to 1851, up the river to Albany.', now: 'Today: Amtrak, joined by Metro-North north of Spuyten Duyvil.', train: steam('#7f9460', 3), ways: [{ via: at('40.7600,-74.0000 40.8200,-73.9600 40.8742,-73.9205 40.9100,-73.9130'), rails: /Hudson/, as: 1911 }] },
+    { name: 'New York and Harlem Railroad', kind: 'rail', color: RAIL, years: 'Open to Harlem since 1837.', now: 'Today: Metro-North.', train: steam('#a8483c', 3), ways: [{ via: at('40.7527,-73.9772 40.7600,-73.9745 40.7950,-73.9470'), by: /^(Park|4th) Avenue$/ }, { via: at('40.7950,-73.9470 40.8080,-73.9340 40.8200,-73.9230 40.8600,-73.8905 40.8950,-73.8630'), rails: /Harlem|Hudson/ }] },
+    { name: 'Long Island Rail Road', kind: 'rail', color: RAIL, years: 'Trains have left from Hunters Point since 1861.', now: 'Today: still the Long Island Rail Road.', train: steam('#c98f3e', 3), ways: [{ via: at('40.7430,-73.9560 40.7196,-73.8448 40.7000,-73.8080 40.7170,-73.7360'), rails: /Main Line/ }] },
+    { name: 'New York and Flushing Railroad', kind: 'rail', color: RAIL, years: 'Opened from Hunters Point to Flushing in 1854.', now: 'Today: the Port Washington Branch of the Long Island Rail Road.', train: steam('#7f9460', 2), ways: [{ via: at('40.7457,-73.9050 40.7580,-73.8310'), rails: /Port Wash/, as: 1911 }] },
+    { name: 'Staten Island Rail Road', kind: 'rail', color: RAIL, years: 'Open to Tottenville since 1860.', now: 'Today: the Staten Island Railway.', train: steam('#a8483c', 2), ways: [{ via: at('40.6214,-74.0714 40.5128,-74.2520'), rails: /Staten Island/ }] },
+    { name: 'Brooklyn, Bath and Coney Island Railroad', kind: 'rail', color: RAIL, years: 'Open to Coney Island since 1864.', now: 'Today: the D runs close to it.', train: steam('#7f9460', 2), ways: [{ via: at('40.6460,-73.9960 40.6190,-73.9985 40.5776,-73.9812'), rails: /West End/, as: 1911 }] },
+    { name: 'Brooklyn and Rockaway Beach Railroad', kind: 'rail', color: RAIL, years: 'Opened to Canarsie in October 1865.', now: 'Today: the L, as far as Rockaway Parkway.', train: steam('#a8483c', 2), ways: [{ via: at('40.6779,-73.9039 40.6458,-73.9025 40.6305,-73.8881'), rails: /BMT Canar|Fulton/, as: 1911 }], not: /Rockaway Parkway/ },
+  ],
   1911: [
     { name: 'Interborough Subway', kind: 'subway', color: IRT, opened: [1904, 1911], years: 'The first subway, opened from City Hall in 1904 and to Brooklyn in 1908.', now: 'Today: parts of the 1, 2, 3, 4, 5 and 6, and the 42nd Street shuttle.', train: electric('#c25a43'),
       ways: [{ via: at('40.6844,-73.9777 40.6921,-73.9890 40.7075,-74.0122 40.7222,-73.9972 40.7402,-73.9864 40.7525,-73.9783 40.7557,-73.9859 40.7944,-73.9717 40.8494,-73.9333 40.8899,-73.8983'), rails: /IRT (Lex|42nd|Broadway|Eastern)|Joralemon/ }] },

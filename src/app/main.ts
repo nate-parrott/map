@@ -152,18 +152,23 @@ async function travel(to: Era | null, open?: string) {
   enter(calm ? undefined : was.env);
   renderer.env.time = was.env.time;
   ui.enter(renderer, tilesOf(to));
-  opening = calm ? undefined : open;
-  if (calm && open) ui.openId(open);
+  opening = open;
   named(to); ui.say(document.title.split(' · ')[0]);
   if (to) params.set('year', to.id); else params.delete('year');
   history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`);
-  if (calm) { was.dispose(); years.land(to, city.name); }
+  if (calm) { was.dispose(); land(open); }
   else {
     renderer.warm(cam, dpr);
     passing = { was, passage: new Passage(was, renderer, cam.x, cam.y, forward) };
     skies.race(renderer.env, 2300, forward ? 1 : -1);
   }
   invalidate();
+}
+/** Arrived, with the card of `open`. On a phone that would lie under the counter, so it waits its turn. */
+function land(open?: string) {
+  const here = renderer, card = () => { if (open && renderer === here && !fetching && !ui.showing) ui.openId(open); };
+  if (open && matchMedia('(max-width: 640px)').matches) years.land(renderer.era, city.name, card);
+  else { years.land(renderer.era, city.name); card(); }
 }
 /** The next frame of a year giving way to another; false when the old one is gone. */
 function pass(dt: number) {
@@ -176,8 +181,7 @@ function pass(dt: number) {
   cam.towers = renderer.towers;
   was.dispose();
   passing = null;
-  years.land(renderer.era, city.name);
-  if (opening && onward === undefined) ui.openId(opening);
+  land(onward === undefined ? opening : undefined);
   opening = undefined;
   if (onward !== undefined) { const to = onward; onward = undefined; void travel(to); }
   return false;
