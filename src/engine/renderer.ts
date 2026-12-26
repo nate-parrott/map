@@ -91,6 +91,7 @@ export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
 /** One set per device: every city and year on it is drawn the same way. */
 const PIPES = new WeakMap<Device, Pipes>();
 type Pipes = ReturnType<typeof makePipes>;
+function pipesOf(device: Device) { let p = PIPES.get(device); if (!p) PIPES.set(device, (p = makePipes(device))); return p; }
 function makePipes(device: Device) {
   const pipe = (label: string, shader: string, buffers: VertexLayout[], blend: BlendMode, depth: 'off' | 'test' | 'test-write', cull: 'none' | 'back' | 'front', depthBias?: { constant: number; slope: number }) => device.createPipeline({ label, shader, buffers, blend, depth, cull, depthBias });
   return {
@@ -131,9 +132,9 @@ function makePipes(device: Device) {
 
 /** Years with something in public/life. */
 const BYGONE_YEARS = new Set(['1660', '1776', '1865', '1911', '1955']);
-async function bygones(at: string): Promise<{ data: Bygones; bin: ArrayBuffer } | null> {
+async function bygones(at: string, get: (url: string) => Promise<Response>): Promise<{ data: Bygones; bin: ArrayBuffer } | null> {
   try {
-    const a = await fetch(`${at}.json`);
+    const a = await get(`${at}.json`);
     if (!a.ok) throw new Error(`${a.status}`);
     // one is no good without the other it was made with
     const data: Bygones = await a.json(), b = await fetch(`${at}.bin?v=${data.version}`), bin = await b.arrayBuffer();
@@ -143,7 +144,6 @@ async function bygones(at: string): Promise<{ data: Bygones; bin: ArrayBuffer } 
 }
 
 export class Renderer {
-  readonly tiles: TileSet;
   private labels: LabelLayer;
   private pipes: Pipes;
   // Hills: the flat map is drawn into `surface` first, which then covers a grid bent to the terrain.
@@ -205,20 +205,28 @@ export class Renderer {
   /** camera of the last frame */
   private stood = '';
 
-  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void, era: Era | null = null, signal?: AbortSignal) {
-    const manifest: MapManifest = await (await fetch(`${base}/map.json`, { signal })).json();
-    progress(0.35);
-    const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`, (p) => progress(0.35 + 0.65 * p), signal);
+  /**
+   * `first`: hears of the tiles as soon as there is a list of them, to ask for those of the first view while the models are still coming.
+   * `get`: how to ask for the small files at the start.
+   */
+  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void, era: Era | null = null, signal?: AbortSignal, first?: (tiles: TileSet, manifest: MapManifest) => void, get: (url: string, signal?: AbortSignal) => Promise<Response> = (url, signal) => fetch(url, { signal })) {
+    pipesOf(device); // (compiled while the rest is on its way)
     // a past year's traffic goes out with the page, not the tiles; a year without any is drawn without
-    const past = era && BYGONE_YEARS.has(era.id) ? await bygones(base.replace(/tiles\/([^/]+)$/, 'life/$1')) : null;
-    return new Renderer(device, base, manifest, past ? joined(manifest, models, past.data, past.bin) : models, raster, scale, q, city, era, past?.data);
+    const going = era && BYGONE_YEARS.has(era.id) ? bygones(base.replace(/tiles\/([^/]+)$/, 'life/$1'), get) : null;
+    const manifest: MapManifest = await (await get(`${base}/map.json`, signal)).json();
+    progress(0.35);
+    const tiles = new TileSet(device, base, manifest);
+    first?.(tiles, manifest);
+    try {
+      const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`, (p) => progress(0.35 + 0.65 * p), signal), past = await going;
+      return new Renderer(device, tiles, manifest, past ? joined(manifest, models, past.data, past.bin) : models, raster, scale, q, city, era, past?.data);
+    } catch (e) { tiles.dispose(); throw e; }
   }
 
-  constructor(readonly device: Device, base: string, readonly manifest: MapManifest, models: ArrayBuffer, raster: TextRasterizer, scale: number, private q: Quality, private city: City, readonly era: Era | null = null, past: Bygones | null = null) {
+  constructor(readonly device: Device, readonly tiles: TileSet, readonly manifest: MapManifest, models: ArrayBuffer, raster: TextRasterizer, scale: number, private q: Quality, private city: City, readonly era: Era | null = null, past: Bygones | null = null) {
     this.env.look = era?.look;
     this.mpw = metersPerWorld(manifest.center[1]);
     manifest.models.forEach((m, i) => { if (/^(tree|conifer|bush|graves|umbrella|headstone|obelisk)/.test(m.name)) this.foliage.add(i); if (this.foliage.has(i) || /^(mausoleum|sailboat)$/.test(m.name)) this.props.add(i); if (m.name.startsWith('train')) this.trains.add(i); });
-    this.tiles = new TileSet(device, base, manifest);
     this.scene = new Scene(manifest, city.rise, OVERRIDES[city.id], this.mpw);
     this.net = new TransitNet(manifest);
     this.life = new Life(manifest, this.net, this.mpw, era && era.year < 1945 ? null : city.runway, past);
@@ -232,8 +240,7 @@ export class Renderer {
       this.trackV = device.createBuffer('vertex', q.vertices); this.trackI = device.createBuffer('index', q.indices); this.trackCount = q.indices.length;
       this.scene.labels.push(...this.tracks.labels);
     }
-    this.pipes = PIPES.get(device) ?? makePipes(device);
-    PIPES.set(device, this.pipes);
+    this.pipes = pipesOf(device);
     this.elevationTex = device.createTexture(1, 1, 'rgba8', 'linear-clamp');
     this.frameBuf = device.createBuffer('uniform', FRAME_FLOATS * 4);
     this.drawBuf = device.createBuffer('uniform', MAX_DRAWS * DRAW_STRIDE);
@@ -250,6 +257,7 @@ export class Renderer {
     this.modelI = device.createBuffer('index', device.lead(all)); this.slim = light;
     this.dynBuf = device.createBuffer('vertex', this.dynData.byteLength);
     FILLS.forEach((f, i) => { this.frame.set([f.pattern, 0, 0, 0], FILL_AT + i * 4 + 128); });
+    tiles.open();
   }
   /** Frees everything this map holds on the GPU, bar what all maps share. */
   dispose() {
@@ -267,7 +275,7 @@ export class Renderer {
   /** What is gone from where a place of today's stands, if ghosts are shown. */
   before(d: NodeData) { return !this.scene.ghosts || d.kind === 'ghost' ? [] : this.ghosts?.before(d, this.mpw) ?? []; }
   /** Fetches what a view needs without drawing it. */
-  prepare(cam: Camera) { this.tiles.update(cam, cam.viewProj(this.device.clipZ === 'zero-to-one'), cam.zoom); return this.tiles.missing; }
+  prepare(cam: Camera) { this.tiles.ask(cam); return this.tiles.missing; }
   setElevation(field: Elevation) {
     this.elevationTex.destroy();
     this.elevationTex = this.device.createTexture(WIDTH, HEIGHT, 'rgba8', 'linear-clamp');

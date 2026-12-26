@@ -86,8 +86,9 @@ export class LiveFeeds {
   private timers: number[] = [];
   constructor(private city: City, private tiles: string, private onUpdate: () => void) {}
   stop() { for (const t of this.timers) clearInterval(t); this.timers = []; }
-  start() {
-    const every = (ms: number, fn: () => Promise<void>) => { const go = () => { if (!document.hidden) fn().then(this.onUpdate).catch((e) => console.info('feed', e.message)); }; go(); this.timers.push(window.setInterval(go, ms)); };
+  /** `after`: what the feeds wait for, so that they don't share the line with the map itself. */
+  start(after: Promise<void>) {
+    const every = (ms: number, fn: () => Promise<void>) => { const go = () => { if (!document.hidden) fn().then(this.onUpdate).catch((e) => console.info('feed', e.message)); }; void after.then(go); this.timers.push(window.setInterval(go, ms)); };
     every(20000, async () => { await Promise.allSettled(SUBWAY.map((u) => this.subway(u))); this.data.trips = [...this.perFeed.values()].flatMap((m) => [...m.values()]); });
     every(30000, () => this.vehicles('bus', `${RELAY}/bus`));
     every(15000, () => this.vehicles('ferry', `${RELAY}/ferry`));
