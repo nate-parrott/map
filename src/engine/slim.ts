@@ -11,7 +11,7 @@ const SIZE = [5, 7, 18];
  * Two more ranges of indices per model, to go after the first `from`; vertices as in the coarse mesh.
  * above: all that shows from straight overhead, for the contact shading. cast: for shadows from far off.
  */
-export function slim(m: MapManifest, bin: ArrayBuffer, from: number): { above: Slim[]; cast: Slim[]; indices: Uint16Array } {
+export function slim(m: Pick<MapManifest, 'models' | 'vertexBytes'>, bin: ArrayBuffer, from: number): { above: Slim[]; cast: Slim[]; indices: Uint16Array } {
   const at = new Int8Array(bin), index = new Uint16Array(bin, m.vertexBytes), detail = new Int16Array(bin), out: number[] = [], above: Slim[] = [], cast: Slim[] = [];
   const keep = (faces: [area: number, i: number][], share: number): Slim => {
     let left = faces.reduce((sum, [a]) => sum + a, 0) * share;

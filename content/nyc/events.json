@@ -1,0 +1,17 @@
+[
+{"id":"test-nye","name":"New Year's Eve ball drop","kind":"fireworks","place":"Times Square","lon":-73.98645,"lat":40.75642,"start":"2026-12-31T18:00","end":"2027-01-01T00:20","rank":1,"when":"Thursday, 6 pm to midnight","blurb":"Test.","links":[{"title":"t","source":"s","url":"https://timessquarenyc.org"}]},
+{"id":"t1","name":"concert","kind":"concert","place":"x","lon":-73.9833,"lat":40.7722,"start":"2026-12-27T18:00","end":"2026-12-27T22:20","rank":2,"when":"x","blurb":"Test.","links":[]},
+{"id":"t2","name":"parade","kind":"parade","place":"x","lon":-73.9450,"lat":40.7960,"start":"2026-12-26T12:00","end":"2026-12-26T22:20","rank":2,"when":"x","blurb":"Test.","links":[]},
+{"id":"t3","name":"market","kind":"market","place":"x","lon":-73.9903,"lat":40.7359,"start":"2026-12-26T18:00","end":"2026-12-26T23:20","rank":1,"when":"x","blurb":"Test.","links":[]},
+{"id":"t4","name":"film","kind":"film","place":"x","lon":-73.9628,"lat":40.7794,"start":"2026-12-28T18:00","end":"2026-12-28T23:20","rank":2,"when":"x","blurb":"Test.","links":[]},
+{"id":"t5","name":"food","kind":"food","place":"x","lon":-73.9973,"lat":40.7158,"start":"2026-12-28T18:00","end":"2026-12-28T23:20","rank":1,"when":"x","blurb":"Test.","links":[]},
+{"id":"t6","name":"sport","kind":"sport","place":"x","lon":-73.9754,"lat":40.6826,"start":"2026-12-28T18:00","end":"2026-12-28T23:20","rank":2,"when":"x","blurb":"Test.","links":[]},
+{"id":"t7","name":"theater","kind":"theater","place":"x","lon":-73.9777,"lat":40.6864,"start":"2026-12-28T18:00","end":"2026-12-28T23:20","rank":2,"when":"x","blurb":"Test.","links":[]},
+{"id":"t8","name":"winter","kind":"winter","place":"x","lon":-73.9840,"lat":40.7536,"start":"2026-12-28T18:00","end":"2026-12-28T23:20","rank":2,"when":"x","blurb":"Test.","links":[]},
+{"id":"t9","name":"talk","kind":"talk","place":"x","lon":-73.9876,"lat":40.7310,"start":"2026-12-28T18:00","end":"2026-12-28T23:20","rank":2,"when":"x","blurb":"Test.","links":[]},
+{"id":"t10","name":"art","kind":"art","place":"x","lon":-73.9638,"lat":40.6712,"start":"2026-12-28T18:00","end":"2026-12-28T23:20","rank":2,"when":"x","blurb":"Test.","links":[]},
+{"id":"t11","name":"holiday","kind":"holiday","place":"x","lon":-74.0060,"lat":40.7127,"start":"2026-12-28T18:00","end":"2026-12-28T23:20","rank":2,"when":"x","blurb":"Test.","links":[]},
+{"id":"t12","name":"dance","kind":"dance","place":"x","lon":-73.9400,"lat":40.8100,"start":"2026-12-28T18:00","end":"2026-12-28T23:20","rank":2,"when":"x","blurb":"Test.","links":[]},
+{"id":"t13","name":"run","kind":"run","place":"x","lon":-73.9650,"lat":40.7710,"start":"2026-12-28T18:00","end":"2026-12-28T23:20","rank":2,"when":"x","blurb":"Test.","links":[]},
+{"id":"t14","name":"animals","kind":"animals","place":"x","lon":-73.8780,"lat":40.8506,"start":"2026-12-28T18:00","end":"2026-12-28T23:20","rank":2,"when":"x","blurb":"Test.","links":[]}
+]
