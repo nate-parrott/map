@@ -16,7 +16,7 @@ struct VOut {
   // taller than life: a building set back from the water still reaches it
   o.pos = frame.view_proj * vec4<f32>(w.xy, -w.z * mix(1.35, 2.0, frame.env.y), 1.0);
   // signs and pins are not part of the city
-  if (v.iparams.x >= 254u) { o.pos = vec4<f32>(2.0, 2.0, 2.0, 1.0); }
+  if (v.iparams.x >= 254u || v.iparams.x == 252u) { o.pos = vec4<f32>(2.0, 2.0, 2.0, 1.0); }
   let n = model_normal(v);
   let material = u32(v.anchor.w * 127.0 + 0.5);
   let night = frame.env.y;

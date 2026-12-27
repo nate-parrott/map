@@ -132,7 +132,7 @@ export class LabelLayer {
       if (x > width || y > height || x + w < 0 || y + h < 0) continue;
       const here = this.shown.has(c.label), pad = (c.label.kind === 'hood' ? 9 : c.label.kind === 'bullets' ? 2 : c.label.kind === 'ghost' ? 10 : 5) - (here ? 8 : 0), give = here ? 14 : 6;
       if (!rides && boxes.some((b) => x - pad < b[2] && x + w + pad > b[0] && y - pad * 0.5 < b[3] && y + h + pad * 0.5 > b[1])) continue;
-      if (c.label.kind !== 'event' && pins.some((b) => x + 8 < b[2] && x + w - 8 > b[0] && y + 6 < b[3] && y + h - 6 > b[1])) continue;
+      if (c.rank > -2 && pins.some((b) => x + 8 < b[2] && x + w - 8 > b[0] && y + 6 < b[3] && y + h - 6 > b[1])) continue;
       // neighbourhood names make way for landmarks in the wide view
       if (c.label.kind === 'hood' && landmarks.some((b) => x + give < b[2] && x + w - give > b[0] && y + give < b[3] && y + h - give > b[1])) continue;
       if ((c.label.kind === 'venue' || c.label.kind === 'ghost') && c.rank > -2 && signs.some((b) => x + give / 2 < b[2] && x + w - give / 2 > b[0] && y + give / 2 < b[3] && y + h - give / 2 > b[1])) continue;
