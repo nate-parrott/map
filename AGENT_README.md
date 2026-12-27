@@ -40,6 +40,15 @@ the table at the end. `enrich` and San Francisco were not run again.
     gh run watch
     gh run download RUN -p 'tiles-*' -D /tmp/new               # /tmp/new/tiles-1911/nyc-1911 …, kept for 14 days
 
+Who can merge but not start a workflow (a GitHub connector, say) asks with a file: a push to main that adds or changes `.github/bake-request.json` bakes what it says.
+
+    { "why": "lore, civic and room", "sets": "nyc", "sources": "kept", "publish": "yes" }
+
+- `sets` and `publish` have to be there, `sources` is `kept` if left out, and nothing else is allowed. `sets` is as above. It bakes main as of that push.
+- On a pull request that touches the file, the run only says whether the request can be read, and what it would bake.
+- The same bake again: change `why`. Reverting to an earlier request asks for that one again; deleting the file bakes nothing.
+- If the same push changes the page, `page.yml` publishes the new page at once, on the old tiles, until the bake is through (about an hour).
+
 - What it reads is attached to the release [`bake-inputs`](https://github.com/nate-parrott/map/releases/tag/bake-inputs). `sources.tar.gz` is `data/` as
   downloaded, so that two bakes differ only by the code (all but NYC Ferry's timetable, whose terms don't clearly allow passing it on: that is fetched each time). `-f sources=fresh` downloads everything again and, once published, keeps that instead.
 - `seeds.tar.gz` holds the shops, websites, link pictures and venue positions. The originals were only on the Mac that baked them:
