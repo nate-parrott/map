@@ -50,7 +50,7 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
   }
   // A venue that *is* a landmark lends its reporting to the landmark's card.
   const words = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ').filter((w) => w.length > 2 && !/^(the|and|new|york|brooklyn)$/.test(w)));
-  const SEPARATE = new Set(['v-grand-central-oyster-bar', 'v-coney-island-usa', 'v-jefferson-market-garden']); // tenants and neighbours, not twins
+  const SEPARATE = new Set(['v-grand-central-oyster-bar', 'v-coney-island-usa', 'v-jefferson-market-garden', 'v-the-whispering-gallery', 'v-city-hall-s-closed-station', 'v-houdini-s-grave', 'v-a-piece-of-the-berlin-wall']); // tenants and neighbours, not twins
   const twin = new Map<string, string>();
   for (const v of venues) for (const l of landmarks) {
     const dx = Math.hypot(lonToX(l.lon) - v.x, latToY(l.lat) - v.y);
