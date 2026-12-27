@@ -55,7 +55,8 @@ export class Events {
   /** One of them, standing at x, y (world px). */
   put(n: SceneNode, x: number, y: number, face: number, unit: number, time: number, put: Put, mark: number, glow: [number, number, number]) {
     const i = this.nodes.indexOf(n), here = this.today.has(n), t = time + i * 1.7, hop = here ? Math.abs(Math.sin(t * 2.1)) * 0.35 * unit : 0;
-    // (airborne: a pin shades no ground and has no mirror image, which spares a phone two of the four times it would be drawn)
+    // airborne: keep it. It leaves the pins out of the ground shading and the water's mirror. Drawn there, they took Safari's graphics process down
+    // on every trip to 1911 (seen in a virtual machine, whose driver gives up on an assertion; other Macs and phones weren't tried).
     put(this.stand, x, y, face, unit, { tint: this.tint[i], lift: n.lift, front: 252, airborne: true });
     put(n.data.model, x, y, face + (here ? Math.sin(t * 1.05) * 0.09 : 0), unit, { tint: glow, lift: n.lift + STAND * unit + hop, front: 252, airborne: true, mark });
     if (!here || n.show < 0.9) return;
