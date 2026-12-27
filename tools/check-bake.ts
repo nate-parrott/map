@@ -48,7 +48,8 @@ for (const set of sets) {
   const a = look(`${old}/${set}`);
   console.log(`\n## ${set}\n\n| | published | new | |\n|---|---|---|---|`);
   for (const k of new Set([...Object.keys(a.n), ...Object.keys(b.n)])) { const p = a.n[k] ?? 0, q = b.n[k] ?? 0; console.log(`| ${k} | ${p} | ${q} | ${p === q ? '' : `${q > p ? '+' : ''}${q - p}${p ? ` (${(((q - p) / p) * 100).toFixed(1)}%)` : ''}`} |`); }
-  for (const k of ['cards', 'cards with a website', 'links with a picture', 'signs of shops', 'places to search', 'their websites', 'their addresses', 'bus stops', 'ferry trips', 'stations and landings', 'landmarks']) if ((b.n[k] ?? 0) < (a.n[k] ?? 0) * 0.85) wrong.push(`${set}: ${k} went from ${a.n[k]} to ${b.n[k] ?? 0}`);
+  // (NYC Ferry's feed drops days gone by: a third of its trips went with the 2026 holiday timetable)
+  for (const k of ['cards', 'cards with a website', 'links with a picture', 'signs of shops', 'places to search', 'their websites', 'their addresses', 'bus stops', 'ferry trips', 'stations and landings', 'landmarks']) if ((b.n[k] ?? 0) < (a.n[k] ?? 0) * (k === 'ferry trips' ? 0.5 : 0.85)) wrong.push(`${set}: ${k} went from ${a.n[k]} to ${b.n[k] ?? 0}`);
   console.log(`\ntiles gone ${some([...a.tiles].filter((t) => !b.tiles.has(t)))}; new ${some([...b.tiles].filter((t) => !a.tiles.has(t)))}`);
   for (const k of Object.keys(a.names) as (keyof typeof a.names)[]) console.log(`${k}s gone ${some([...a.names[k]].filter(([id]) => !b.names[k].has(id)).map(([, v]) => v))}; new ${some([...b.names[k]].filter(([id]) => !a.names[k].has(id)).map(([, v]) => v))}`);
   const shift = [...new Set([...Object.keys(a.uses), ...Object.keys(b.uses)])].map((m) => ({ m, p: a.uses[m] ?? 0, q: b.uses[m] ?? 0 })).filter((u) => Math.abs(u.q - u.p) > Math.max(20, u.p * 0.03)).sort((u, v) => Math.abs(v.q - v.p) - Math.abs(u.q - u.p));
