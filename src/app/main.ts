@@ -11,6 +11,7 @@ import { cityAt } from '../shared/cities.ts';
 import { type Era, eraOf } from '../shared/eras.ts';
 import type { TileSet } from '../engine/tiles.ts';
 import type { MapManifest } from '../shared/format.ts';
+import { WIDE } from '../shared/pack.ts';
 import { get } from './early.ts';
 import { Extra } from './extras.ts';
 import { Haunt } from './ghosts.ts';
@@ -49,7 +50,7 @@ await graphics();
 const device = new WebGL2Device(canvas, perf.s.msaa);
 device.onLost = () => startOver(() => { address(); return { time: skies.time, weather: skies.weather }; });
 const hills = city.hills && !params.has('flat') ? loadElevation().catch((e) => { console.warn('no terrain', e); return undefined; }) : undefined;
-const build = (era: Era | null, progress: (part: number) => void, signal?: AbortSignal, first?: (tiles: TileSet, m: MapManifest) => void) => Renderer.create(device, tilesOf(era), rasterizeText, Math.min(3, native), perf.s, city, progress, era, signal, first, get);
+const build = (era: Era | null, progress: (part: number) => void, signal?: AbortSignal, first?: (tiles: TileSet, m: MapManifest) => void | Promise<boolean>) => Renderer.create(device, tilesOf(era), rasterizeText, Math.min(3, native), perf.s, city, progress, era, signal, first, get);
 const cam = new Camera();
 cam.width = innerWidth; cam.height = innerHeight;
 /** Where the map opens. Known from the list of tiles, so the view's own are on their way before the rest of the map is there. */
@@ -61,7 +62,7 @@ async function look(tiles: TileSet, m: MapManifest) {
   tiles.ask(cam);
 }
 let looking: Promise<void> | undefined;
-let renderer = await build(start, (p) => loading.at(0.1 + 0.6 * p), undefined, (tiles, m) => { looking = look(tiles, m); });
+let renderer = await build(start, (p) => loading.at(0.1 + 0.6 * p), undefined, (tiles, m) => (looking = look(tiles, m)).then(() => cam.zoom > WIDE));
 await looking;
 if (cam.elevation) renderer.setElevation(cam.elevation);
 function readHash(era = renderer.era) {

@@ -3012,6 +3012,683 @@
    }
   ]
  },
+ "federal-hall": {
+  "built": "1834-1842",
+  "blurb": "George Washington was sworn in on this spot in 1789, but not in this building. That one was sold for $425 once City Hall opened in 1812, and torn down. This marble replacement began as a custom house and later stored federal gold, with three turrets on the roof where guards could fire at invaders. In 1924 Prohibition agents planned to keep seized liquor in the vaults, until patriotic societies objected.",
+  "links": [
+   {
+    "title": "Federal Hall",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Federal_Hall"
+   },
+   {
+    "title": "Federal Hall National Memorial",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/feha/index.htm"
+   }
+  ]
+ },
+ "custom-house": {
+  "built": "1902-1907",
+  "blurb": "The twelve statues along the cornice stand for seafaring nations, and one has been edited. In the First World War people objected to Germany, officials decided the statue couldn't be moved, and in 1918 the architect Cass Gilbert was told to swap its insignia for Belgium's. The Smithsonian's American Indian museum is inside now. It's free, and open every day but Christmas.",
+  "links": [
+   {
+    "title": "Alexander Hamilton U.S. Custom House",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Alexander_Hamilton_U.S._Custom_House"
+   },
+   {
+    "title": "National Museum of the American Indian: visit",
+    "source": "Smithsonian",
+    "url": "https://americanindian.si.edu/visit/ny"
+   }
+  ]
+ },
+ "armory-69": {
+  "built": "1904-1906",
+  "blurb": "In 1913 this drill hall held some 1,300 works of modern art, Picasso, Matisse and Duchamp included, and more than 100,000 people came to look. The Knicks played some of their home games here from 1946 to 1960, and the first roller derby matches ever shown on television came from the same floor. It was the city's first armory not modeled on a medieval fortress.",
+  "links": [
+   {
+    "title": "69th Regiment Armory",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/69th_Regiment_Armory"
+   }
+  ]
+ },
+ "park-ave-armory": {
+  "built": "1877-1880",
+  "blurb": "The city approved this armory in 1875 and declined to pay for it, so the Seventh Regiment, nicknamed the Silk Stocking Regiment, raised the money itself. The bill came to $589,438.91. The front door is wide enough for four soldiers side by side and the walls have slots for rifles, while the Veterans Room was decorated by Louis Comfort Tiffany and Stanford White. A men's homeless shelter opened upstairs in 1983.",
+  "links": [
+   {
+    "title": "Park Avenue Armory",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Park_Avenue_Armory"
+   }
+  ]
+ },
+ "kingsbridge-armory": {
+  "built": "1917",
+  "blurb": "It fills a hole the city had already dug for a reservoir, and it may be the largest armory in the world. The drill hall alone is 180,000 square feet without a column. After the Second World War the city offered it to the United Nations as a temporary home, and a plan for the world's biggest indoor ice center died in 2021. In October 2025 the City Council approved the next idea: an event hall, sports and community space, with housing next door.",
+  "links": [
+   {
+    "title": "Kingsbridge Armory",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kingsbridge_Armory"
+   },
+   {
+    "title": "City Council Approves Historic Vision for Kingsbridge Armory",
+    "source": "NYCEDC",
+    "url": "https://edc.nyc/press-release/city-council-approves-historic-vision-kingsbridge-armory-bronx"
+   }
+  ]
+ },
+ "bedford-armory": {
+  "built": "1891-1895",
+  "blurb": "Brooklyn's 23rd Regiment got its castle for $550,000, almost twice the budget, and lightning shattered the flagpole before it was finished. In 1923 William Randolph Hearst rented the place as a film studio after his own burned. The city turned it into a men's homeless shelter in 1982, and its nickname is Castle Grayskull.",
+  "links": [
+   {
+    "title": "23rd Regiment Armory",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/23rd_Regiment_Armory"
+   }
+  ]
+ },
+ "engine-31": {
+  "built": "1895",
+  "blurb": "A Loire château for a fire engine, built over the old Collect Pond, and by 1970 it was sinking into the mud. In 1978 Jon Alpert stopped here while walking a colleague's dog and saw an auction sign on the door. He and Keiko Tsuno moved their community TV center in for $500 a month, and the repairs meant digging down to solid rock. In 2022 they opened a cinema inside that shows only documentaries.",
+  "links": [
+   {
+    "title": "How a Radical TV Studio Kept a Firehouse From Sinking",
+    "source": "Bedford + Bowery",
+    "url": "https://bedfordandbowery.com/2015/12/lights-camera-activism-how-a-radical-tv-studio-kept-a-firehouse-from-sinking/"
+   },
+   {
+    "title": "Firehouse, Engine Company 31",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Firehouse,_Engine_Company_31"
+   },
+   {
+    "title": "Downtown Community Television Center",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Downtown_Community_Television_Center"
+   }
+  ]
+ },
+ "tweed": {
+  "built": "1861-1881",
+  "blurb": "Boss Tweed's ring treated this courthouse as a bank. The city was billed $350,000 for carpet, enough to cover City Hall Park three times, and some offices still had none. Three tables and forty chairs came to $179,729.60. It took 20 years to finish, cost more than twice what the country paid for Alaska, and now houses the Department of Education.",
+  "links": [
+   {
+    "title": "Tweed Courthouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tweed_Courthouse"
+   }
+  ]
+ },
+ "surrogates": {
+  "built": "1899-1907",
+  "blurb": "Wills are settled on the fifth floor, and the Municipal Archives are in the basement. In the 1950s officials microfilmed about 845,000 records here in case of a nuclear bombing. Soon after it opened, reporters found that some of the marble was plaster. The contract had asked for plaster.",
+  "links": [
+   {
+    "title": "Surrogate's Courthouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Surrogate%27s_Courthouse"
+   }
+  ]
+ },
+ "county-courthouse": {
+  "built": "1913-1927",
+  "blurb": "Twelve Angry Men was filmed here, and so was the trial of Santa Claus in Miracle on 34th Street. Guy Lowell won the job in 1913 with a round design that ended up a hexagon, and died two weeks before the dedication in 1927. The George Washington quote inscribed on the front is wrong. He wrote \"due administration of justice\", not \"true\", and the New York Post caught it in 2009.",
+  "links": [
+   {
+    "title": "12 Angry Men (1957 film)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/12_Angry_Men_(1957_film)"
+   },
+   {
+    "title": "New York County Courthouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_York_County_Courthouse"
+   }
+  ],
+  "work": {
+   "kind": "film",
+   "title": "12 Angry Men",
+   "by": "Sidney Lumet",
+   "year": "1957"
+  }
+ },
+ "queensboro-bridge": {
+  "built": "1901-1909",
+  "blurb": "Simon & Garfunkel's \"59th Street Bridge Song\" is about feeling groovy here. This was going to be the Blackwell's Island Bridge until businessmen said the name brought to mind the island's hospitals and asylums, and Irish-American groups then complained that Queensboro sounded British. Trolleys used to stop halfway across, beside an elevator down to the island, until the last one ran on April 7, 1957.",
+  "links": [
+   {
+    "title": "Queensboro Bridge",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Queensboro_Bridge"
+   }
+  ]
+ },
+ "criminal-courts": {
+  "built": "1938-1941",
+  "blurb": "The jail here was always called the Tombs, after an 1838 Egyptian-style prison built on a filled-in pond. A photo shows Harry Thaw, who shot the architect Stanford White, in the Tombs eating a meal sent over from Delmonico's. He also slept in a brass bed. The latest jail tower came down in 2024, and its replacement is due in 2032.",
+  "links": [
+   {
+    "title": "New York City Criminal Court",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_York_City_Criminal_Court"
+   },
+   {
+    "title": "The Tombs",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/The_Tombs"
+   }
+  ]
+ },
+ "bronx-courthouse": {
+  "built": "1931-1934",
+  "blurb": "This is the fortress in The Bonfire of the Vanities, where Tom Wolfe sends his bond salesman to be humiliated. Inside are four murals, each 36 feet long, and one shows Jonas Bronck arriving in 1639. Workers damaged it, and the owner of Jonas Bronck's Beer Co. was among those who asked for it to be fixed.",
+  "links": [
+   {
+    "title": "Bronx County Courthouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bronx_County_Courthouse"
+   },
+   {
+    "title": "The Bonfire of the Vanities",
+    "source": "Kirkus Reviews",
+    "url": "https://www.kirkusreviews.com/book-reviews/tom-wolfe/the-bonfire-of-the-vanities/"
+   }
+  ]
+ },
+ "old-bronx-courthouse": {
+  "built": "1905-1914",
+  "blurb": "Oscar Bluemner said he had drawn this courthouse and been cut out of the credit. He sued, won a quarter of what he asked for, gave up architecture and became a painter. The courts left in 1977 and the windows were sealed with concrete blocks. The city sold it at auction for $130,000 in 1996, and in 2024 it was on the market for $35 million.",
+  "links": [
+   {
+    "title": "Bronx Borough Courthouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bronx_Borough_Courthouse"
+   },
+   {
+    "title": "Old Bronx Courthouse on the market for $35 million",
+    "source": "Welcome2TheBronx",
+    "url": "https://www.welcome2thebronx.com/2024/05/another-bronx-landmark-for-sale-old-bronx-courthouse-on-the-market-for-35-million/"
+   }
+  ]
+ },
+ "queens-boro-hall": {
+  "built": "1940",
+  "blurb": "In 1941 the city moved a marble giant called Civic Virtue out front. People spent decades objecting that it showed virtue as a man and vice as women, and in 2012 it went to Green-Wood Cemetery. An old Redbird subway car stood here too, as a visitor center. That closed for lack of visitors in 2015, and the car sold for $235,700 in 2022.",
+  "links": [
+   {
+    "title": "Queens Borough Hall",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Queens_Borough_Hall"
+   }
+  ]
+ },
+ "si-boro-hall": {
+  "built": "1906",
+  "blurb": "The architect, a Staten Islander, left thirteen niches for murals and promised the job to a fellow islander, Frederick Stahr. When the building was finished in 1906 there was no money for them. Stahr waited thirty years, got funding from the WPA and painted all thirteen. One shows a tavern that had been knocked down three years earlier to widen the road.",
+  "links": [
+   {
+    "title": "Staten Island Borough Hall",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Staten_Island_Borough_Hall"
+   }
+  ]
+ },
+ "old-police-hq": {
+  "built": "1905-1909",
+  "blurb": "Police headquarters until 1973, with 31 cells and two shooting ranges below ground. The 1982 movie Q was filmed in the dome and left a large nest behind, which stayed for years. It's apartments now. A secret tunnel is rumored to have run to the restaurant next door, where there is a passage that goes nowhere.",
+  "links": [
+   {
+    "title": "240 Centre Street",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/240_Centre_Street"
+   }
+  ]
+ },
+ "bellevue": {
+  "built": "1930-1933",
+  "blurb": "The country's oldest public hospital, descended from a 1736 almshouse where City Hall Park is now. This block was its psychiatric building, which the doctor behind it called a \"Temple of Mental Health\". It ran $1.3 million over budget, and an official said the contractor had collected all the money he could get and left for Europe. Norman Mailer and William Burroughs were patients, and in 1984 it began turning into a homeless shelter.",
+  "links": [
+   {
+    "title": "Bellevue Hospital",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bellevue_Hospital"
+   },
+   {
+    "title": "Building Histories: The Bellevue Psychopathic Hospital",
+    "source": "NYC Municipal Archives",
+    "url": "https://www.archives.nyc/blog/2021/4/16/building-histories-the-bellevue-psychopathic-hospital-and-the-rivington-street-bath"
+   }
+  ]
+ },
+ "kings-county": {
+  "built": "1930-1932",
+  "blurb": "In December 1864 Walt Whitman committed his older brother Jesse to the county lunatic asylum here, after Jesse threatened their mother with a chair. Jesse died there in 1870 and was buried on the grounds with no family present. Whitman is said never to have discussed him. The asylum was torn down, and this building went up in the 1930s as part of the hospital that replaced it.",
+  "links": [
+   {
+    "title": "Whitman, Jesse",
+    "source": "The Walt Whitman Archive",
+    "url": "https://whitmanarchive.org/criticism/current/encyclopedia/entry_223.html"
+   },
+   {
+    "title": "Building of the Day: 451 Clarkson Avenue",
+    "source": "Brownstoner",
+    "url": "https://www.brownstoner.com/architecture/building-of-the-day-451-clarkson-avenue/"
+   }
+  ]
+ },
+ "marine-hospital": {
+  "built": "1930s",
+  "blurb": "The National Institutes of Health began at this hospital in 1887 as one room with one employee, Joseph Kinyoun. He proved its worth by finding cholera among passengers on the steamship Alesia. The lab left for Washington in 1891. The hospital, founded in 1831 for retired sailors, later put up this Mayan Revival building, and is now closed for good.",
+  "links": [
+   {
+    "title": "Bayley Seton Hospital",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bayley_Seton_Hospital"
+   },
+   {
+    "title": "NIH's Early Homes",
+    "source": "The NIH Catalyst",
+    "url": "https://irp.nih.gov/catalyst/26/2/nihs-early-homes"
+   }
+  ]
+ },
+ "asser-levy-baths": {
+  "built": "1905-1908",
+  "blurb": "The words \"free public baths\" are still over the men's door. The women's says \"City of New York\". Other bathhouses were kept plain, on the theory that lavishness would \"only keep the poor people away\". The architect Robert Stern compared these arches to the gates of a great amphitheatre. It's a city recreation center now.",
+  "links": [
+   {
+    "title": "Asser Levy Recreation Center",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Asser_Levy_Recreation_Center"
+   }
+  ]
+ },
+ "stone-ave-library": {
+  "built": "1914",
+  "blurb": "Believed to have been the first library in the world just for children. It opened in 1914, and local shops soon complained that the line of kids waiting to get in was blocking their storefronts. The storybook tiles around the fireplace are still there, and so are the benches with carved rabbit heads.",
+  "links": [
+   {
+    "title": "Stone Avenue Library: History",
+    "source": "Brooklyn Public Library",
+    "url": "https://www.bklynlibrary.org/locations/stone-avenue/history"
+   }
+  ]
+ },
+ "bronx-post-office": {
+  "built": "1936-1937",
+  "blurb": "Ben Shahn and Bernarda Bryson painted thirteen murals of American workers in the lobby. One had a Walt Whitman quotation until a Jesuit professor from Fordham objected that it endorsed religious skepticism, and it was swapped for another. The Postal Service sold the building for $19 million in 2014. It sold again in 2025 for $44 million.",
+  "links": [
+   {
+    "title": "Bronx General Post Office",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bronx_General_Post_Office"
+   },
+   {
+    "title": "Maddd Equities buys Bronx General Post Office",
+    "source": "Commercial Observer",
+    "url": "https://commercialobserver.com/2025/07/maddd-equities-buys-bronx-general-post-office/"
+   }
+  ]
+ },
+ "city-college": {
+  "built": "1907",
+  "blurb": "It opened in 1847 as the country's first free public college, so that the children of the rich and the poor could \"take their seats together.\" Its Gothic main hall is built of rock dug out of its own foundations and the subway tunnels. The arguing went on in the basement cafeteria. Irving Howe would leave a political debate in alcove 1 to go to class, and come back to find the same debate going with an entirely different cast of students.",
+  "links": [
+   {
+    "title": "City College of New York",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/City_College_of_New_York"
+   },
+   {
+    "title": "CUNY's 1907 Shepard Hall - Back from the Edge",
+    "source": "Daytonian in Manhattan",
+    "url": "http://daytoninmanhattan.blogspot.com/2011/01/cunys-1907-shepard-hall-back-from-edge.html"
+   }
+  ]
+ },
+ "boys-high": {
+  "built": "1891",
+  "blurb": "Brooklyn's castle for clever boys: Isaac Asimov, Aaron Copland and Norman Mailer all went here. A congressman who did too, Emanuel Celler, wrote that the boys of Brooklyn would tell you, \"It's a hard school.\" The school moved out in 1975, the same year the building became a landmark. On television it has been a hospital: it plays the outside of the Knickerbocker in The Knick.",
+  "links": [
+   {
+    "title": "Boys High School (Brooklyn)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Boys_High_School_(Brooklyn)"
+   },
+   {
+    "title": "NYC Film Locations for Steven Soderbergh's The Knick",
+    "source": "Untapped New York",
+    "url": "https://www.untappedcities.com/nyc-film-locations-for-steven-soderberghs-the-knick/"
+   }
+  ]
+ },
+ "brooklyn-tech": {
+  "built": "1930-33",
+  "blurb": "The mast on the roof is three times the height of the school. The pair of them were the tallest thing in Brooklyn until 2017, and in 1967 the mast brought television into the city's classrooms. Up on the seventh floor was a foundry with a floor of molding sand. The school began in 1922 in a converted warehouse in the shadow of the Manhattan Bridge, which is why that bridge is on its seal and the Brooklyn Bridge isn't.",
+  "links": [
+   {
+    "title": "Brooklyn Technical High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Brooklyn_Technical_High_School"
+   },
+   {
+    "title": "29 Fort Greene Place: A Modern High School With Its Own Mini Skyscraper",
+    "source": "Brownstoner",
+    "url": "https://www.brownstoner.com/architecture/29-fort-greene-place-a-modern-high-school-with-its-own-mini-skyscraper/"
+   }
+  ]
+ },
+ "erasmus-hall": {
+  "built": "1787, 1905-40",
+  "blurb": "The little wooden schoolhouse in the courtyard opened in 1787 with 26 students. Alexander Hamilton and Aaron Burr both chipped in for it. When the school outgrew it, the city built a Gothic quadrangle around it, a piece at a time, so that classes never had to stop. Barbra Streisand finished here; Bobby Fischer and Moe of the Three Stooges dropped out.",
+  "links": [
+   {
+    "title": "Erasmus Hall High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Erasmus_Hall_High_School"
+   }
+  ]
+ },
+ "stuyvesant": {
+  "built": "1992",
+  "blurb": "Stuyvesant moved here in 1992, into ten stories with escalators and, soon after, its own bridge over West Street. Set into the hallway walls are 400 glass blocks holding relics: water from the Nile, a Revolutionary War button, pieces of the old school on 15th Street. The World Trade Center stood half a mile away. After September 11 the building became a base for the recovery workers, and the students were sent to Brooklyn Tech.",
+  "links": [
+   {
+    "title": "Stuyvesant High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Stuyvesant_High_School"
+   }
+  ]
+ },
+ "old-stuyvesant": {
+  "built": "1905-07",
+  "blurb": "Built to teach Manhattan boys to use their hands, with workshops alongside the classrooms, it turned into the city's first high school to specialize in the sciences. James Cagney was class of 1918. In 1967 a Brooklyn girl who had been turned away sued the Board of Education, and two years later the first girls walked in. The school moved downtown in 1992.",
+  "links": [
+   {
+    "title": "(Former) Stuyvesant High School designation report",
+    "source": "NYC Landmarks Preservation Commission",
+    "url": "https://s-media.nyc.gov/agencies/lpc/lp/1958.pdf"
+   },
+   {
+    "title": "Stuyvesant High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Stuyvesant_High_School"
+   }
+  ]
+ },
+ "laguardia-hs": {
+  "built": "1984",
+  "blurb": "This is where the school from Fame ended up. The real one was on West 46th Street; the Board of Education objected to the script and kept the film out, so the crew shot the outside of a church almost directly opposite. Mayor LaGuardia had founded the other half, for music and art, in 1936, and called it the \"most hopeful accomplishment\" of his years in office. The two merged on paper in 1961 and got their shared building 23 years later.",
+  "links": [
+   {
+    "title": "Fiorello H. LaGuardia High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Fiorello_H._LaGuardia_High_School"
+   },
+   {
+    "title": "Fame (1980 film)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Fame_(1980_film)"
+   },
+   {
+    "title": "High School of Performing Arts",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/High_School_of_Performing_Arts"
+   }
+  ]
+ },
+ "hunter-hs": {
+  "built": "1895, 1970s",
+  "blurb": "The castle on Madison Avenue is what's left of a cavalry armory with stalls for about 100 horses. The city made it a landmark in a hurry, with the rest already coming down. The school behind it was built to match, narrow windows and all, and is known as the Brick Prison. It took only girls until 1974, when a lawsuit let boys in and the Daily News ran the headline \"Girlie High Gets 1st Freshboys.\"",
+  "links": [
+   {
+    "title": "Hunter College High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hunter_College_High_School"
+   },
+   {
+    "title": "Squadron A Armory",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Squadron_A_Armory"
+   }
+  ]
+ },
+ "morris-high": {
+  "built": "1901-04",
+  "blurb": "The first high school built in the Bronx, and the city's first for boys and girls together. A painting in the auditorium shows the man it was named for, Gouverneur Morris, at the Constitutional Convention with his wooden leg on display. The city's own landmark report passes on the story that he lost the real one leaving a lady's bedroom by the window. Colin Powell graduated in 1954.",
+  "links": [
+   {
+    "title": "Morris High School (Bronx)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Morris_High_School_(Bronx)"
+   },
+   {
+    "title": "Morris High School auditorium designation report",
+    "source": "NYC Landmarks Preservation Commission",
+    "url": "http://s-media.nyc.gov/agencies/lpc/lp/1271.pdf"
+   },
+   {
+    "title": "Morris High School",
+    "source": "InsideSchools",
+    "url": "https://insideschools.org/school/00Z009"
+   }
+  ]
+ },
+ "girls-high": {
+  "built": "1885-86",
+  "blurb": "This is the oldest building in the city that was put up as a high school. Betty Smith started at 18, going to class by day and working nights in Manhattan. After two years she left for a job at the post office, and later wrote A Tree Grows in Brooklyn. Shirley Chisholm, the first Black woman elected to Congress, came in 1939.",
+  "links": [
+   {
+    "title": "Girls' High School",
+    "source": "Clio",
+    "url": "https://theclio.com/entry/145165"
+   },
+   {
+    "title": "Betty Smith",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Betty_Smith"
+   },
+   {
+    "title": "Shirley Chisholm",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Shirley_Chisholm"
+   }
+  ]
+ },
+ "newtown-hs": {
+  "built": "1917-21",
+  "blurb": "There has been a school on this spot since 1866, when it was a small wooden house for the children of Newtown and the farms around it. This one has stepped gables and a 169-foot tower you can see from all over Elmhurst. The tower supplied the slogan: \"We Tower Above the Rest.\"",
+  "links": [
+   {
+    "title": "Newtown High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Newtown_High_School_(Queens)"
+   },
+   {
+    "title": "Newtown High School",
+    "source": "Historic Districts Council",
+    "url": "https://hdc.org/buildings/newtown-high-school/"
+   }
+  ]
+ },
+ "curtis-hs": {
+  "built": "1904",
+  "blurb": "Staten Island's first high school, and the first public building put up after the boroughs joined to make one city. It is named for George W. Curtis, a writer and orator who lived nearby. The running track is named for Abel Kiviat, who won a silver medal at the Olympics, and the ball field for Bobby Thomson.",
+  "links": [
+   {
+    "title": "Curtis High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Curtis_High_School"
+   }
+  ]
+ },
+ "dewitt-clinton": {
+  "built": "1929",
+  "blurb": "James Baldwin, Richard Avedon and Sol Stein all worked on the school magazine here, the Magpie. Baldwin and Avedon later made a book together, and it was Stein who suggested what became Notes of a Native Son. In the 1930s an artist painted the constellations across a ceiling. In 2018 they were painted over, by accident, during a roof repair.",
+  "links": [
+   {
+    "title": "James Baldwin's friends",
+    "source": "American Literature in the World, Yale",
+    "url": "https://amlitintheworld.yale.edu/2013/07/31/james-baldwins-friends/"
+   },
+   {
+    "title": "DeWitt Clinton High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/DeWitt_Clinton_High_School"
+   }
+  ]
+ },
+ "bronx-science": {
+  "built": "1959",
+  "blurb": "Nine graduates have won Nobel Prizes, seven of them in physics. The school started in an old Gothic building with gargoyles, and when it moved here in March 1959 the students moved the library: each took five books home on Friday and brought them to the new building on Monday. The school colors are green for chlorophyll and gold for the sun.",
+  "links": [
+   {
+    "title": "Bronx High School of Science",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bronx_High_School_of_Science"
+   }
+  ]
+ },
+ "forest-hills-hs": {
+  "built": "1941",
+  "blurb": "Joey, Johnny, Dee Dee and Tommy Ramone all went here, and the street outside is named for them. Paul Simon and Art Garfunkel did too, and wrote their first song, \"The Girl for Me,\" in 1956 while they were students. The vice president of the school board called the place \"the most beautiful educational structure in the city.\" It also came in under budget.",
+  "links": [
+   {
+    "title": "The Ramones Way: Street At Rockers' High School Is Renamed For Band",
+    "source": "NPR, on WUNC",
+    "url": "https://www.wunc.org/npr-blogs/2016-10-30/the-ramones-way-street-at-rockers-high-school-is-renamed-for-band"
+   },
+   {
+    "title": "Simon & Garfunkel",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Simon_%26_Garfunkel"
+   },
+   {
+    "title": "Forest Hills High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Forest_Hills_High_School_(New_York)"
+   }
+  ]
+ },
+ "lincoln-hs": {
+  "built": "1929",
+  "blurb": "Arthur Miller graduated from here in 1932 and Joseph Heller in 1941. Heller typed his earliest story on a neighborhood boy's typewriter, and the Daily News turned it down. To save money the city used one set of blueprints for this school and several others, Bayside, Tilden, John Adams and Grover Cleveland among them.",
+  "links": [
+   {
+    "title": "Abraham Lincoln High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Abraham_Lincoln_High_School_(Brooklyn)"
+   },
+   {
+    "title": "Joseph Heller, The Art of Fiction No. 51",
+    "source": "The Paris Review",
+    "url": "https://www.theparisreview.org/interviews/3894/the-art-of-fiction-no-51-joseph-heller"
+   },
+   {
+    "title": "Arthur Miller",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Arthur_Miller"
+   }
+  ]
+ },
+ "far-rockaway-hs": {
+  "built": "1929",
+  "blurb": "Three Nobel Prize winners came out of this one high school: Richard Feynman, Baruch Blumberg and Burton Richter. The last two won in the same year, 1976. Bernard Madoff went here too. The school began in 1897 with 19 students, and its first class to graduate had three. It closed in 2011.",
+  "links": [
+   {
+    "title": "Far Rockaway High School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Far_Rockaway_High_School"
+   },
+   {
+    "title": "Richard Feynman",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Richard_Feynman"
+   }
+  ]
+ },
+ "brooklyn-college": {
+  "built": "1935-37",
+  "blurb": "In 1932 an architect named Randolph Evans sketched a campus for a big piece of land his boss happened to own: Georgian halls around a lawn, and a library with a tower. He took the drawings to the college president, who said yes. Franklin Roosevelt laid the cornerstone of the gym in 1936, and classes moved in the next fall.",
+  "links": [
+   {
+    "title": "Brooklyn College",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Brooklyn_College"
+   }
+  ]
+ },
+ "juilliard": {
+  "built": "1969",
+  "blurb": "The school owns the manuscript the printer used for Beethoven's Ninth, with changes in the composer's own hand. The same pages were used at the first performance, in Vienna in 1824. They came to Juilliard in 2006.",
+  "links": [
+   {
+    "title": "Juilliard School",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Juilliard_School"
+   }
+  ]
+ },
+ "fordham": {
+  "built": "1936",
+  "blurb": "Father Hogan, who ran Fordham, insisted on the tower, which was supposed to add $25,000 to the bill. It cost $343,000. In the Second World War it earned some of that back as the official lookout post for the northeast Bronx. The basement is in The Exorcist.",
+  "links": [
+   {
+    "title": "Keating Hall",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Keating_Hall"
+   }
+  ]
+ },
+ "pratt": {
+  "built": "1887",
+  "blurb": "For 50 New Years, ending in the first minutes of 2015, the school's chief engineer let off old steam whistles from the campus boilers, one of them from the ocean liner Normandie. Charles Pratt, an oil man, opened the place in 1887 with 12 students. Donald Hall, who studied engineering here, designed the Spirit of St. Louis.",
+  "links": [
+   {
+    "title": "Last Midnight of the Steam Whistles",
+    "source": "Atlas Obscura",
+    "url": "https://www.atlasobscura.com/articles/last-midnight-of-the-steam-whistles"
+   },
+   {
+    "title": "Pratt Institute",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pratt_Institute"
+   }
+  ]
+ },
+ "little-red": {
+  "built": "1921",
+  "blurb": "It began in 1921 as Elisabeth Irwin's experiment inside the public schools. In 1932 the superintendent announced he was closing it to save money, and when parents raised the pay themselves he refused to take it. So the school left the system and moved to Bleecker Street, into a building the First Presbyterian Church lent it for nothing.",
+  "links": [
+   {
+    "title": "Little Red School House",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Little_Red_School_House"
+   }
+  ]
+ },
+ "ps-64": {
+  "built": "1905",
+  "blurb": "A public school until the 1970s, then El Bohio, an arts center run by CHARAS, a group that went to Buckminster Fuller for advice on housing the poor in domes. Spike Lee showed work here as a film student. When the city auctioned the building in 1998, activists let 10,000 crickets loose to stop it. It went for $3.15 million anyway, and CHARAS was evicted in 2001.",
+  "links": [
+   {
+    "title": "Charas/El Bohio",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Charas/El_Bohio"
+   },
+   {
+    "title": "Old P.S. 64 on the L.E.S.",
+    "source": "Village Preservation",
+    "url": "https://villagepreservation.org/2020/09/22/old-p-s-64-on-the-l-e-s-immigrant-school-innovator-and-latinx-culture-leader/"
+   }
+  ]
+ },
  "trinity-church": {
   "built": "1846",
   "blurb": "The third Trinity on this spot: snow undid the second. When Richard Upjohn’s spire went up it was the tallest thing in the city, looking down Wall Street over everything. Alexander and Elizabeth Hamilton are buried in the yard, with Robert Fulton close by.",
