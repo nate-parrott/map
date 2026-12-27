@@ -489,10 +489,10 @@
    },
    {
     "name": "12 Angry Men",
-    "place": "v-new-york-county-courthouse",
+    "place": "county-courthouse",
     "at": [
-     40.71455,
-     -74.00126
+     40.71428,
+     -74.00156
     ],
     "zoom": 16.2,
     "time": "day",
