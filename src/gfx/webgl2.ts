@@ -146,6 +146,8 @@ export class WebGL2Device implements Device {
   }
 
   private programs = new Map<string, WebGLProgram>();
+  /** Those on their way: the browser works on several at once as long as nobody asks how it went. */
+  private linking = new Map<string, () => void>();
   createPipeline(desc: PipelineDesc): Pipeline {
     const gl = this.gl, made = this.programs.get(desc.shader);
     if (made) return new GLPipeline(desc, made);
@@ -161,21 +163,25 @@ export class WebGL2Device implements Device {
     };
     const vs = compile(gl.VERTEX_SHADER, src.glsl.vs), fs = compile(gl.FRAGMENT_SHADER, src.glsl.fs);
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      throw new Error(`${desc.label}: ${gl.getProgramInfoLog(program)}\n${gl.getShaderInfoLog(vs)}\n${gl.getShaderInfoLog(fs)}`);
-    }
-    gl.useProgram(program);
-    for (const u of src.uniforms) {
-      const i = gl.getUniformBlockIndex(program, u.name);
-      if (i !== gl.INVALID_INDEX) gl.uniformBlockBinding(program, i, u.slot);
-    }
-    for (const t of src.textures) {
-      const loc = gl.getUniformLocation(program, t.name);
-      if (loc) gl.uniform1i(loc, t.slot);
-    }
     this.programs.set(desc.shader, program);
+    this.linking.set(desc.shader, () => {
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        throw new Error(`${desc.label}: ${gl.getProgramInfoLog(program)}\n${gl.getShaderInfoLog(vs)}\n${gl.getShaderInfoLog(fs)}`);
+      }
+      gl.useProgram(program);
+      for (const u of src.uniforms) {
+        const i = gl.getUniformBlockIndex(program, u.name);
+        if (i !== gl.INVALID_INDEX) gl.uniformBlockBinding(program, i, u.slot);
+      }
+      for (const t of src.textures) {
+        const loc = gl.getUniformLocation(program, t.name);
+        if (loc) gl.uniform1i(loc, t.slot);
+      }
+    });
     return new GLPipeline(desc, program);
   }
+  /** Before a pipeline draws for the first time. */
+  linked(shader: string) { const wait = this.linking.get(shader); if (wait) { this.linking.delete(shader); wait(); } }
 
   resize(width: number, height: number) {
     if (this.canvas.width !== width || this.canvas.height !== height) {
@@ -321,6 +327,7 @@ class GLRenderPass implements RenderPass {
     const gl = this.dev.gl, d = (p as GLPipeline).desc;
     this.pipeline = p as GLPipeline;
     this.dirty = true;
+    this.dev.linked(d.shader);
     gl.useProgram(this.pipeline.program);
     if (d.blend === 'none') gl.disable(gl.BLEND);
     else {

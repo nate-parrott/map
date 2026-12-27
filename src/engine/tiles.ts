@@ -94,6 +94,8 @@ export class TileSet {
   onLoad: () => void = () => {};
   /** Does a line of another layer run here (world units)? The tile's own rails give way to it. */
   covered: ((x: number, y: number) => boolean) | null = null;
+  /** Tiles asked for ahead of the rest of the map are unpacked once this is called. */
+  open!: () => void; private opened = new Promise<void>((f) => { this.open = () => { this.isOpen = true; f(); }; }); private isOpen = false;
 
   constructor(private device: Device, private base: string, private manifest: MapManifest) {
     for (const key of manifest.tiles) {
@@ -106,6 +108,8 @@ export class TileSet {
     }
   }
 
+  /** Fetches what a view needs, without a picture of it. */
+  ask(cam: Camera) { this.update(cam, cam.viewProj(this.device.clipZ === 'zero-to-one'), cam.zoom); }
   /** `linger`: zoom the objects are still drawn for. While that is closer in than the camera, finer tiles already loaded stay. */
   update(cam: Camera, vp: Mat4, linger: number) {
     this.frame++;
@@ -180,10 +184,10 @@ export class TileSet {
     while (this.loading < PARALLEL && this.wanted.length) {
       const t = this.wanted.shift()!;
       if (t.state !== 'idle') continue;
-      if (t.priority >= AHEAD_PRIORITY && this.loading >= PARALLEL_AHEAD) break;
+      if (t.priority && (!this.isOpen || (t.priority >= AHEAD_PRIORITY && this.loading >= PARALLEL_AHEAD))) break; // (nothing extra before the first view is there)
       t.state = 'loading'; t.got = 0;
       this.loading++;
-      fetchGzip(`${this.base}/${t.key}.clay?v=${this.manifest.version}`, (p) => { t.got = p; }, this.stop.signal).then((buf) => { if (!this.gone) this.upload(t, buf); }).catch((e) => { t.state = 'failed'; if (!this.gone) { console.warn(e); this.later(t); } }).finally(() => { this.loading--; this.onLoad(); });
+      fetchGzip(`${this.base}/${t.key}.clay?v=${this.manifest.version}`, (p) => { t.got = p; }, this.stop.signal).then(async (buf) => { await this.opened; if (!this.gone) this.upload(t, buf); }).catch((e) => { t.state = 'failed'; if (!this.gone) { console.warn(e); this.later(t); } }).finally(() => { this.loading--; this.onLoad(); });
     }
   }
   /** Until then it counts as lost, which is what stops a trip to another year. */

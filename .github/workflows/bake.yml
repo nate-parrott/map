@@ -1,7 +1,8 @@
 # Bakes New York, today's and the past years', on GitHub's machines and, if asked to, publishes the result. AGENT_README.md says how to use it.
 #   gh workflow run bake.yml -f sets=all
+# or a push to main that adds or changes .github/bake-request.json (for whoever can merge, but not start a workflow). Other pushes never bake.
 name: Bake
-run-name: Bake ${{ inputs.sets || 'all' }}${{ inputs.branches && format(' with {0}', inputs.branches) || '' }}${{ inputs.publish == 'yes' && ', then publish' || '' }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Bake {0}{1}{2}', inputs.sets || 'all', inputs.branches && format(' with {0}', inputs.branches) || '', inputs.publish == 'yes' && ', then publish' || '') || github.event_name == 'push' && 'Bake as asked in bake-request.json' || 'Check bake-request.json (bakes nothing)' }}
 on:
   workflow_dispatch:
     inputs:
@@ -9,32 +10,64 @@ on:
       branches: { description: 'Branches to merge in first, to try them out together (never published)', default: '' }
       publish: { description: Publish once everything has been baked and checked, type: choice, options: ['no', 'yes'], default: 'no' }
       sources: { description: 'kept: the same OpenStreetMap, lots and timetables as last time. fresh: download them again', type: choice, options: [kept, fresh], default: kept }
+  push:
+    branches: [main]
+    paths: &request [.github/bake-request.json]
+  # only says whether the request can be read
+  pull_request:
+    paths: *request
 permissions:
   contents: write
   pages: read
 env: { GH_TOKEN: '${{ github.token }}' }
 jobs:
-  sources:
+  # What is wanted, from the form or from the file. Everything after this asks here, whichever it was.
+  request:
     runs-on: ubuntu-latest
-    outputs: { sets: '${{ steps.sets.outputs.sets }}', merge: '${{ steps.sets.outputs.merge }}' }
+    outputs: { go: '${{ steps.ask.outputs.go }}', sets: '${{ steps.ask.outputs.sets }}', merge: '${{ steps.ask.outputs.merge }}', publish: '${{ steps.ask.outputs.publish }}', sources: '${{ steps.ask.outputs.sources }}' }
     steps:
       - uses: actions/checkout@v7
-      - id: sets
-        env: { WANT: "${{ inputs.sets || 'all' }}", BRANCHES: '${{ inputs.branches }}', PUBLISH: '${{ inputs.publish }}' }
+      - id: ask
+        env: { EVENT: '${{ github.event_name }}', BEFORE: '${{ github.event.before }}', WANT: "${{ inputs.sets || 'all' }}", BRANCHES: '${{ inputs.branches }}', PUBLISH: "${{ inputs.publish || 'no' }}", SOURCES: "${{ inputs.sources || 'kept' }}" }
         run: |
-          test "$PUBLISH" != yes || test "$GITHUB_REF$BRANCHES" = refs/heads/main || { echo "::error::Only main is published: the next change to the page would undo anything else"; exit 1; }
+          file=.github/bake-request.json go=yes
+          stop() { echo "::error::$1"; exit 1; }
+          nothing() { echo "$1: nothing to bake" | tee -a "$GITHUB_STEP_SUMMARY"; echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; }
+          if test "$EVENT" != workflow_dispatch; then
+            test -f $file || nothing "There is no $file"
+            if test "$EVENT" = push; then
+              # GitHub starts every workflow for a push that is too big for it to look through
+              git fetch -q --depth=1 origin "$BEFORE" || stop "can't tell whether $file has changed: no commit $BEFORE"
+              if git diff --quiet "$BEFORE" HEAD -- $file; then nothing "$file is as it was"; fi
+            else go=no; fi
+            jq -e 'type == "object"' $file > /dev/null || stop "$file isn't a JSON object"
+            odd=$(jq -r 'to_entries[] | select((.key | IN("why", "sets", "sources", "publish") | not) or (.value | type != "string")) | .key' $file)
+            test -z "$odd" || stop "$file: only why, sets, sources and publish, each a string, not: $(echo $odd)"
+            WANT=$(jq -r '.sets // ""' $file) SOURCES=$(jq -r '.sources // "kept"' $file) PUBLISH=$(jq -r '.publish // ""' $file) BRANCHES=""
+            jq -r '"Asked for: \(.why // "no reason given")"' $file | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          case "$PUBLISH" in yes | no) ;; *) stop "publish is yes or no, not '$PUBLISH'" ;; esac
+          case "$SOURCES" in kept | fresh) ;; *) stop "sources is kept or fresh, not '$SOURCES'" ;; esac
+          test "$PUBLISH" != yes || test "$EVENT" = pull_request || test "$GITHUB_REF$BRANCHES" = refs/heads/main || stop "Only main is published: the next change to the page would undo anything else"
           # as they are now, so that every job gets the same
           merge=""
-          for b in $(echo "$BRANCHES" | tr ',' ' '); do sha=$(git ls-remote --exit-code origin "refs/heads/$b" | cut -f1); test -n "$sha" || { echo "::error::no branch called $b"; exit 1; }; echo "$b is at $sha"; merge="$merge $sha"; done
-          echo "merge=$merge" >> "$GITHUB_OUTPUT"
+          for b in $(echo "$BRANCHES" | tr ',' ' '); do sha=$(git ls-remote --exit-code origin "refs/heads/$b" | cut -f1); test -n "$sha" || stop "no branch called $b"; echo "$b is at $sha"; merge="$merge $sha"; done
           past="1609 1660 1776 1865 1911 1955" all="nyc 1609 1660 1776 1865 1911 1955"
           want=$(echo "$WANT" | tr ',' ' '); test "$want" != all || want=$all; test "$want" != past || want=$past
-          for s in $want; do echo " $all " | grep -q " $s " || { echo "::error::no set called $s"; exit 1; }; done
-          test -n "$(echo $want)" || { echo "::error::no sets"; exit 1; }
-          echo "sets=$(printf '%s\n' $want | sort -u | jq -Rnc '[inputs]')" | tee -a "$GITHUB_OUTPUT"
+          for s in $want; do case " $all " in *" $s "*) ;; *) stop "no set called $s" ;; esac; done
+          test -n "$(echo $want)" || stop "no sets"
+          sets=$(printf '%s\n' $want | sort -u | jq -Rnc '[inputs]')
+          printf '%s\n' "go=$go" "sets=$sets" "merge=$merge" "publish=$PUBLISH" "sources=$SOURCES" | tee -a "$GITHUB_OUTPUT"
+          test $go = yes || echo "The request is fine. Merged into main, it bakes $sets from $SOURCES sources (publish: $PUBLISH)" | tee -a "$GITHUB_STEP_SUMMARY"
+  sources:
+    needs: request
+    if: needs.request.outputs.go == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
       - name: Merge the branches to try out
-        if: steps.sets.outputs.merge != ''
-        env: { MERGE: '${{ steps.sets.outputs.merge }}' }
+        if: needs.request.outputs.merge != ''
+        env: { MERGE: '${{ needs.request.outputs.merge }}' }
         run: |
           git config user.name bake && git config user.email bake@localhost
           git fetch -q --unshallow origin "$GITHUB_SHA" $MERGE
@@ -50,7 +83,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Bring back what was kept
-        env: { SOURCES: "${{ inputs.sources || 'kept' }}" }
+        env: { SOURCES: '${{ needs.request.outputs.sources }}' }
         run: |
           mkdir -p data
           for f in seeds $(test "$SOURCES" = fresh || echo sources); do
@@ -67,17 +100,17 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: data, path: data.tar.gz, compression-level: 0, retention-days: 5 }
   bake:
-    needs: sources
+    needs: [request, sources]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: { set: '${{ fromJSON(needs.sources.outputs.sets) }}' }
+      matrix: { set: '${{ fromJSON(needs.request.outputs.sets) }}' }
     steps:
       - uses: actions/checkout@v7
       - name: Merge the branches to try out
-        if: needs.sources.outputs.merge != ''
-        env: { MERGE: '${{ needs.sources.outputs.merge }}' }
+        if: needs.request.outputs.merge != ''
+        env: { MERGE: '${{ needs.request.outputs.merge }}' }
         run: |
           git config user.name bake && git config user.email bake@localhost
           git fetch -q --unshallow origin "$GITHUB_SHA" $MERGE
@@ -106,8 +139,8 @@ jobs:
   # Without publish=yes this is a rehearsal: it does and checks everything but the push. A branch that isn't fit to publish yet only gets a
   # warning, so that a failed run always means that something broke.
   publish:
-    name: ${{ inputs.publish == 'yes' && 'publish' || 'compare (publishes nothing)' }}
-    needs: [sources, bake]
+    name: ${{ needs.request.outputs.publish == 'yes' && 'publish' || 'compare (publishes nothing)' }}
+    needs: [request, sources, bake]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     # the same group as page.yml, so that neither builds on a site the other is replacing
@@ -115,7 +148,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Keep whatever reached the page during the bake
-        if: github.ref == 'refs/heads/main' && needs.sources.outputs.merge == ''
+        if: github.ref == 'refs/heads/main' && needs.request.outputs.merge == ''
         run: |
           git fetch -q --unshallow origin main
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::main no longer contains $GITHUB_SHA"; exit 1; }
@@ -124,8 +157,8 @@ jobs:
           git checkout -q origin/main
           echo "Baked from ${GITHUB_SHA::7}, page from $(git rev-parse --short HEAD)"
       - name: Merge the branches to try out
-        if: needs.sources.outputs.merge != ''
-        env: { MERGE: '${{ needs.sources.outputs.merge }}' }
+        if: needs.request.outputs.merge != ''
+        env: { MERGE: '${{ needs.request.outputs.merge }}' }
         run: |
           git config user.name bake && git config user.email bake@localhost
           git fetch -q --unshallow origin "$GITHUB_SHA" $MERGE
@@ -146,7 +179,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with: { pattern: tiles-*, path: new, merge-multiple: true }
       - name: Compare with what is published
-        env: { SETS: '${{ needs.sources.outputs.sets }}', TRYING: "${{ github.ref != 'refs/heads/main' || needs.sources.outputs.merge != '' }}" }
+        env: { SETS: '${{ needs.request.outputs.sets }}', TRYING: "${{ github.ref != 'refs/heads/main' || needs.request.outputs.merge != '' }}" }
         run: |
           set -o pipefail
           sets=$(jq -r '.[] | if . == "nyc" then . else "nyc-\(.)" end' <<< "$SETS")
@@ -158,14 +191,14 @@ jobs:
             echo "::warning::Not fit to publish yet: $(sed -n 's/^- //p' check.log | paste -sd';' -)"
           }
       - name: Put the new sets and the new page around the rest
-        env: { TRYING: "${{ github.ref != 'refs/heads/main' || needs.sources.outputs.merge != '' }}" }
+        env: { TRYING: "${{ github.ref != 'refs/heads/main' || needs.request.outputs.merge != '' }}" }
         run: |
           for s in new/*; do rm -rf "site/tiles/$(basename "$s")"; mv "$s" site/tiles/; done
           find site -mindepth 1 -maxdepth 1 ! -name .git ! -name tiles -exec rm -rf {} +
           rm -rf dist/tiles
           cp -R dist/. site/
           for s in nyc sf nyc-1609 nyc-1660 nyc-1776 nyc-1865 nyc-1911 nyc-1955; do
-            for f in map.json models.bin pois.json; do test -s "site/tiles/$s/$f" || { echo "::error::missing tiles/$s/$f"; exit 1; }; done
+            for f in map.json models.bin first.json rest.json models-lo.bin models-hi.bin pois.json; do test -s "site/tiles/$s/$f" || { echo "::error::missing tiles/$s/$f"; exit 1; }; done
           done
           for f in CNAME 404.html nyc/index.html sf/index.html terrain; do test -e "site/$f" || { echo "::error::missing $f"; exit 1; }; done
           bytes=$(du -sb --exclude=.git site | cut -f1)
@@ -176,8 +209,8 @@ jobs:
           git diff --cached --shortstat
           test -z "$(git diff --cached --name-only -- tiles/sf)" || { echo "::error::San Francisco would change"; exit 1; }
       - name: Publish
-        if: inputs.publish == 'yes'
-        env: { SETS: '${{ needs.sources.outputs.sets }}' }
+        if: needs.request.outputs.publish == 'yes'
+        env: { SETS: '${{ needs.request.outputs.sets }}' }
         run: |
           domain=$(cat public/CNAME) from=$(git rev-parse --short HEAD)
           cd site
@@ -200,10 +233,10 @@ jobs:
           echo "::error::Published, but $domain doesn't show it yet. Look at the pages build under Actions, and at Settings, Pages, Custom domain."
           exit 1
       - uses: actions/download-artifact@v8
-        if: inputs.publish == 'yes' && inputs.sources == 'fresh'
+        if: needs.request.outputs.publish == 'yes' && needs.request.outputs.sources == 'fresh'
         with: { name: data }
       - name: Keep the sources this was baked from
-        if: inputs.publish == 'yes' && inputs.sources == 'fresh'
+        if: needs.request.outputs.publish == 'yes' && needs.request.outputs.sources == 'fresh'
         run: |
           mkdir kept && tar xzf data.tar.gz -C kept
           tar czf sources.tar.gz -C kept/data --exclude=./nyc/business.json --exclude=./og.json --exclude=./geocode.json --exclude=./ferry . # (NYC Ferry's terms don't clearly let us pass its timetable on)

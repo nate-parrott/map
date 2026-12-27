@@ -15,16 +15,6 @@ export const railUnit = (ppm: number, floor: number) => Math.max(ppm * 2.5, floo
 const RAIL_SIDE = 1.12;
 const KIND = { street: 0, kerb: 0, water: 1, rail: 2 };
 
-/** Puts a year's traffic models behind the map's own, whose numbers stay as they are. */
-export function joined(m: MapManifest, bin: ArrayBuffer, extra: Bygones, more: ArrayBuffer): ArrayBuffer {
-  const V = m.vertexBytes, indices = (bin.byteLength - V) / 2, out = new Uint8Array(bin.byteLength + more.byteLength), a = new Uint8Array(bin), b = new Uint8Array(more);
-  out.set(a.subarray(0, V)); out.set(b.subarray(0, extra.vertexBytes), V); out.set(a.subarray(V), V + extra.vertexBytes); out.set(b.subarray(extra.vertexBytes), bin.byteLength + extra.vertexBytes);
-  const moved = (r: MapManifest['models'][number]['hi']) => ({ ...r, vertexOffset: r.vertexOffset + V, indexOffset: r.indexOffset + indices });
-  for (const q of extra.models) m.models.push({ ...q, hi: moved(q.hi), lo: moved(q.lo) });
-  m.vertexBytes = V + extra.vertexBytes;
-  return out.buffer;
-}
-
 export class Bygone {
   private runs: Run[];
   /** used over and over: one for each that can be pointed at, and what `put` is told */

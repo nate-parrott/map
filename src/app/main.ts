@@ -9,6 +9,9 @@ import { WebGL2Device } from '../gfx/webgl2.ts';
 import { latToY, lonToX, xToLon, yToLat } from '../shared/geo.ts';
 import { cityAt } from '../shared/cities.ts';
 import { type Era, eraOf } from '../shared/eras.ts';
+import type { TileSet } from '../engine/tiles.ts';
+import type { MapManifest } from '../shared/format.ts';
+import { get } from './early.ts';
 import { Haunt } from './ghosts.ts';
 import { loadElevation } from './elevation.ts';
 import { Input } from './input.ts';
@@ -37,7 +40,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || params.ha
 
 // a guess at the light the first frame will have, for the page around the map
 document.documentElement.dataset.theme = !start && (params.has('time') ? params.get('time') === 'night' : sunAltitude(city.center) < -0.04) ? 'night' : 'day';
-await document.fonts.load('600 16px "Fredoka Variable"');
+void document.fonts.load('600 16px "Fredoka Variable"'); // (settings.apply waits for it)
 const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply(), easier);
 let dpr = perf.ratio, resolution = new Resolution(dpr, perf.s.auto);
@@ -45,30 +48,38 @@ await graphics();
 const device = new WebGL2Device(canvas, perf.s.msaa);
 device.onLost = () => startOver(() => { address(); return { time: skies.time, weather: skies.weather }; });
 const hills = city.hills && !params.has('flat') ? loadElevation().catch((e) => { console.warn('no terrain', e); return undefined; }) : undefined;
-const build = (era: Era | null, progress: (part: number) => void, signal?: AbortSignal) => Renderer.create(device, tilesOf(era), rasterizeText, Math.min(3, native), perf.s, city, progress, era, signal);
-let renderer = await build(start, (p) => loading.at(0.1 + 0.6 * p));
-
+const build = (era: Era | null, progress: (part: number) => void, signal?: AbortSignal, first?: (tiles: TileSet, m: MapManifest) => void) => Renderer.create(device, tilesOf(era), rasterizeText, Math.min(3, native), perf.s, city, progress, era, signal, first, get);
 const cam = new Camera();
-cam.elevation = await hills;
+cam.width = innerWidth; cam.height = innerHeight;
+/** Where the map opens. Known from the list of tiles, so the view's own are on their way before the rest of the map is there. */
+async function look(tiles: TileSet, m: MapManifest) {
+  if (hills) cam.elevation = await hills;
+  const n0 = 2 ** m.minLevel, inset = 1.7, xs = tiles.roots.map((t) => t.x), ys = tiles.roots.map((t) => t.y);
+  cam.bounds = { x0: (Math.min(...xs) + inset) / n0, x1: (Math.max(...xs) + 1 - inset) / n0, y0: (Math.min(...ys) + inset) / n0, y1: (Math.max(...ys) + 1 - inset) / n0 };
+  readHash(start);
+  tiles.ask(cam);
+}
+let looking: Promise<void> | undefined;
+let renderer = await build(start, (p) => loading.at(0.1 + 0.6 * p), undefined, (tiles, m) => { looking = look(tiles, m); });
+await looking;
 if (cam.elevation) renderer.setElevation(cam.elevation);
-const roots = renderer.tiles.roots;
-const n0 = 2 ** renderer.manifest.minLevel, inset = 1.7;
-cam.bounds = {
-  x0: (Math.min(...roots.map((t) => t.x)) + inset) / n0, x1: (Math.max(...roots.map((t) => t.x)) + 1 - inset) / n0,
-  y0: (Math.min(...roots.map((t) => t.y)) + inset) / n0, y1: (Math.max(...roots.map((t) => t.y)) + 1 - inset) / n0,
-};
-function readHash() {
+function readHash(era = renderer.era) {
   const h = location.hash.slice(1).split('/').map(Number);
   if (h.length >= 3 && h.every(Number.isFinite)) { cam.zoom = h[0]; cam.y = latToY(h[1]); cam.x = lonToX(h[2]); cam.bearing = h[3] ?? 0; cam.tilt = h[4] ?? 0; }
-  else { const o = renderer.era?.opens ?? { ...city.opens, zoom: city.opens.zoom[mobile ? 1 : 0] }; cam.x = lonToX(o.lon); cam.y = latToY(o.lat); cam.zoom = o.zoom; }
+  else { const o = era?.opens ?? { ...city.opens, zoom: city.opens.zoom[mobile ? 1 : 0] }; cam.x = lonToX(o.lon); cam.y = latToY(o.lat); cam.zoom = o.zoom; }
   cam.clampCenter();
 }
-readHash();
 
 let scheduled = false, last = 0, hashTimer = 0, urgent = true, ambient = 0;
 /** Draw as soon as possible; used for anything the viewer is doing. */
 function invalidate() { urgent = true; schedule(); }
 function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(frame); } }
+/** Fetches the fine models of a year. Without them it keeps the coarse ones, so a failure can wait. */
+function sharpen(r: Renderer, tries = 4): Promise<void> {
+  const go = r.finer;
+  r.finer = null;
+  return go ? go().then(invalidate, (e) => { if (r !== renderer && r !== coming) return; console.warn(e); if (tries > 1) setTimeout(() => { r.finer = go; void sharpen(r, tries - 1); }, 8000); }) : Promise.resolve();
+}
 const input = new Input(canvas, cam, invalidate);
 stripe(input);
 const live = new LiveFeeds(city, tilesOf(null), invalidate);
@@ -97,7 +108,7 @@ function enter(before?: Env) {
   else Object.assign(renderer.env, skies.target());
   live.stop();
   if (era) renderer.life.show.cars = era.year > 1920;
-  else { renderer.life.live = live.data; if (city.live && !params.has('nolive')) live.start(); }
+  else { renderer.life.live = live.data; if (city.live && !params.has('nolive')) live.start(loading.gone); }
 }
 let trip = 0, fetching: AbortController | null = null;
 /** the year being fetched; the one giving way to another, and how; where to after that */
@@ -105,6 +116,8 @@ let coming: Renderer | null = null, passing: { was: Renderer; passage: Passage }
 const years = new Years(calm);
 /** seconds without a byte after which a year is given up on */
 const PATIENCE = 20;
+/** closer in than this a year is not shown before its fine models are there */
+const NEAR = 14.3;
 /** To another year, or back to today: the map on screen stays until the other can take its place. */
 async function travel(to: Era | null, open?: string) {
   if (passing) { onward = to; passing.passage.hurry(); ui.way(0); ui.year(to); return; }
@@ -123,11 +136,12 @@ async function travel(to: Era | null, open?: string) {
   // (counted, not timed: a phone in a pocket is no slow connection)
   const watch = window.setInterval(() => { if (++quiet > PATIENCE) stop.abort(new Error('nothing more arrives')); }, 1000);
   try {
-    const making = build(to, (p) => at(p <= 0.35 ? p * 0.15 : 0.05 + (p - 0.35)), signal);
+    const making = build(to, (p) => at(p <= 0.35 ? p * 0.15 : 0.05 + (p - 0.35)), signal, (tiles) => tiles.ask(cam));
     making.then((r) => { if (signal.aborted) r.dispose(); }, () => {});
     next = await Promise.race([making, new Promise<never>((_, no) => signal.addEventListener('abort', () => no(signal.reason)))]);
     next.setQuality(perf.s);
     coming = next; cold = true;
+    if (cam.zoom > NEAR) await Promise.race([sharpen(next), new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason)))]);
     invalidate();
     for (let i = 0, warming = 0; mine === trip && (next.prepare(cam) || !i || (cold && warming++ < 60 && !calm && !document.hidden)); i++) {
       if (next.tiles.lost) throw new Error(`${next.tiles.lost} tiles didn’t come`);
@@ -147,6 +161,7 @@ async function travel(to: Era | null, open?: string) {
   if (mine !== trip) return;
   coming = fetching = null;
   const was = renderer;
+  void sharpen(next);
   next.miniature = was.miniature; next.scene.ghosts = settings.view.ghosts;
   if (calm) dissolve();
   renderer = next;
@@ -241,6 +256,7 @@ function frame(t: number) {
   busy = renderer.render(cam, dpr, dt, was) || busy;
   const cpu = performance.now() - t0;
   loading.tiles(renderer.tiles.missing);
+  if (renderer.finer && !renderer.tiles.missing) void sharpen(renderer); // (what is seen first goes first)
   show('theme', nightness(env) > 0.5 ? 'night' : 'day', (v) => { document.documentElement.dataset.theme = v; });
   show('compass', Math.abs(cam.bearing) > 0.5 || Math.abs(cam.tilt) > 0.5 ? 'grid' : 'none', (v) => { compass.style.display = v; });
   show('bearing', `${-cam.bearing}deg`, (v) => compass.style.setProperty('--b', v));

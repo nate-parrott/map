@@ -2,7 +2,8 @@
 export class Loading {
   private el = document.querySelector<HTMLElement>('#loading');
   private bar = this.el?.querySelector<HTMLElement>('[role=progressbar]');
-  private part = 0; private most = 0;
+  private part = 0; private most = 0; private done!: () => void;
+  /** once the first view is all there */ readonly gone = new Promise<void>((f) => { this.done = f; });
   constructor() {
     this.at(0.1);
     // whatever goes wrong before the first view is there leaves no map at all
@@ -19,7 +20,7 @@ export class Loading {
     if (!this.el) return;
     this.most = Math.max(this.most, missing);
     if (missing) { this.at(0.7 + 0.3 * (1 - missing / this.most)); return; }
-    this.el.remove(); this.el = null;
+    this.el.remove(); this.el = null; this.done();
     delete document.documentElement.dataset.loading;
     removeEventListener('error', this.fail); removeEventListener('unhandledrejection', this.fail);
   }
