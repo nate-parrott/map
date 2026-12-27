@@ -3030,12 +3030,17 @@
  },
  "custom-house": {
   "built": "1902-1907",
-  "blurb": "The twelve statues along the cornice stand for seafaring nations, and one has been edited. In the First World War people objected to Germany, officials decided the statue couldn't be moved, and in 1918 the architect Cass Gilbert was told to swap its insignia for Belgium's. The Smithsonian's American Indian museum is inside now, free every day.",
+  "blurb": "The twelve statues along the cornice stand for seafaring nations, and one has been edited. In the First World War people objected to Germany, officials decided the statue couldn't be moved, and in 1918 the architect Cass Gilbert was told to swap its insignia for Belgium's. The Smithsonian's American Indian museum is inside now. It's free, and open every day but Christmas.",
   "links": [
    {
     "title": "Alexander Hamilton U.S. Custom House",
     "source": "Wikipedia",
     "url": "https://en.wikipedia.org/wiki/Alexander_Hamilton_U.S._Custom_House"
+   },
+   {
+    "title": "National Museum of the American Indian: visit",
+    "source": "Smithsonian",
+    "url": "https://americanindian.si.edu/visit/ny"
    }
   ]
  },
@@ -3166,7 +3171,7 @@
  },
  "criminal-courts": {
   "built": "1938-1941",
-  "blurb": "The jail here was always called the Tombs, after an 1838 Egyptian-style prison built on a filled-in pond. A 1912 newspaper photo shows Harry Thaw, who shot the architect Stanford White, in the Tombs eating a meal sent over from Delmonico's. He also slept in a brass bed. The latest jail tower came down in 2024, and its replacement is due in 2032.",
+  "blurb": "The jail here was always called the Tombs, after an 1838 Egyptian-style prison built on a filled-in pond. A photo shows Harry Thaw, who shot the architect Stanford White, in the Tombs eating a meal sent over from Delmonico's. He also slept in a brass bed. The latest jail tower came down in 2024, and its replacement is due in 2032.",
   "links": [
    {
     "title": "New York City Criminal Court",
@@ -3247,7 +3252,7 @@
  },
  "bellevue": {
   "built": "1930-1933",
-  "blurb": "The country's oldest public hospital, descended from a 1736 almshouse where City Hall Park is now. This block was its psychiatric building, which the doctor behind it called a \"Temple of Mental Health\". It ran $1.3 million over budget, and an official said the contractor had collected all the money he could get and left for Europe. Norman Mailer and Sylvia Plath were patients, and in 1984 it began turning into a homeless shelter.",
+  "blurb": "The country's oldest public hospital, descended from a 1736 almshouse where City Hall Park is now. This block was its psychiatric building, which the doctor behind it called a \"Temple of Mental Health\". It ran $1.3 million over budget, and an official said the contractor had collected all the money he could get and left for Europe. Norman Mailer and William Burroughs were patients, and in 1984 it began turning into a homeless shelter.",
   "links": [
    {
     "title": "Bellevue Hospital",
@@ -3295,7 +3300,7 @@
  },
  "asser-levy-baths": {
   "built": "1905-1908",
-  "blurb": "The words \"free public baths\" are still over the doors, one arch for men and one for women. Other bathhouses were kept plain, on the theory that lavishness would \"only keep the poor people away\". The architect Robert Stern compared these arches to the gates of a great amphitheatre. It's a city recreation center now.",
+  "blurb": "The words \"free public baths\" are still over the men's door. The women's says \"City of New York\". Other bathhouses were kept plain, on the theory that lavishness would \"only keep the poor people away\". The architect Robert Stern compared these arches to the gates of a great amphitheatre. It's a city recreation center now.",
   "links": [
    {
     "title": "Asser Levy Recreation Center",
@@ -3333,7 +3338,7 @@
  },
  "city-college": {
   "built": "1907",
-  "blurb": "The city's free college, started so that the children of the rich and the poor could \"take their seats together.\" Its Gothic main hall is built of rock dug out of its own foundations and the subway tunnels. The arguing went on in the basement cafeteria. Irving Howe would leave a political debate in alcove 1 to go to class, and come back to find the same debate going with an entirely different cast of students.",
+  "blurb": "It opened in 1847 as the country's first free public college, so that the children of the rich and the poor could \"take their seats together.\" Its Gothic main hall is built of rock dug out of its own foundations and the subway tunnels. The arguing went on in the basement cafeteria. Irving Howe would leave a political debate in alcove 1 to go to class, and come back to find the same debate going with an entirely different cast of students.",
   "links": [
    {
     "title": "City College of New York",
@@ -3573,7 +3578,7 @@
  },
  "lincoln-hs": {
   "built": "1929",
-  "blurb": "Arthur Miller graduated from here in 1932 and Joseph Heller in 1941. As a teenager Heller sent the Daily News a story about the Soviet invasion of Finland, and they turned it down. To save money the city used one set of blueprints for this school and four more: Bayside, Tilden, John Adams and Grover Cleveland.",
+  "blurb": "Arthur Miller graduated from here in 1932 and Joseph Heller in 1941. Heller typed his earliest story on a neighborhood boy's typewriter, and the Daily News turned it down. To save money the city used one set of blueprints for this school and several others, Bayside, Tilden, John Adams and Grover Cleveland among them.",
   "links": [
    {
     "title": "Abraham Lincoln High School",
@@ -3581,9 +3586,9 @@
     "url": "https://en.wikipedia.org/wiki/Abraham_Lincoln_High_School_(Brooklyn)"
    },
    {
-    "title": "Joseph Heller",
-    "source": "Wikipedia",
-    "url": "https://en.wikipedia.org/wiki/Joseph_Heller"
+    "title": "Joseph Heller, The Art of Fiction No. 51",
+    "source": "The Paris Review",
+    "url": "https://www.theparisreview.org/interviews/3894/the-art-of-fiction-no-51-joseph-heller"
    },
    {
     "title": "Arthur Miller",
@@ -3594,7 +3599,7 @@
  },
  "far-rockaway-hs": {
   "built": "1929",
-  "blurb": "Three Nobel Prize winners came out of this one high school by the beach: Richard Feynman, Baruch Blumberg and Burton Richter, the last two in the same year. So did Bernard Madoff. The school began in 1897 with 19 students, and its first class to graduate had three. It closed in 2011.",
+  "blurb": "Three Nobel Prize winners came out of this one high school: Richard Feynman, Baruch Blumberg and Burton Richter. The last two won in the same year, 1976. Bernard Madoff went here too. The school began in 1897 with 19 students, and its first class to graduate had three. It closed in 2011.",
   "links": [
    {
     "title": "Far Rockaway High School",
