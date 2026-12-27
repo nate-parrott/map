@@ -61,6 +61,8 @@ export class Clearing {
   private gone = new WeakMap<object, Map<number, Going>>();
   /** tiles that have been drawn before */
   private seen = new WeakSet<object>();
+  /** what each has to draw in to */
+  private sizes = new Map<SceneNode, number>();
   private moving = new Set<Tile>(); private key = ''; private crowd = '';
   /** `meshes`: the coarse ones, one per model */
   constructor(private manifest: MapManifest, meshes: Meshes, private mpw: number) { this.learn(meshes); }
@@ -75,8 +77,8 @@ export class Clearing {
   }
   /** A landmark has another model for close in. */
   know(n: SceneNode, model: number, b: Cover) { n.close = model; this.plans.set(model, b); this.key = ''; }
-  /** Does it stand on ground of its own here? */
-  stands(n: SceneNode, scene: Scene, zoom: number) { const d = n.data; return !!n.home || (d.kind === 'landmark' && !d.span) || (d.kind === 'venue' && d.base !== undefined && !scene.hosted(d, zoom)); }
+  /** Does it stand on ground of its own here? (A place on its way into the building it is in still does.) */
+  stands(n: SceneNode, scene: Scene, zoom: number) { const d = n.data; return !!n.home || (d.kind === 'landmark' && !d.span) || (d.kind === 'venue' && d.base !== undefined && scene.hosted(d, zoom) < 1); }
   /** The ground it covers, drawn `k` times its size. */
   plan(n: SceneNode, scene: Scene, zoom: number, k = 1): Plan | null {
     const d = n.data, ws = 512 * 2 ** zoom;
@@ -191,7 +193,7 @@ export class Clearing {
     if (key !== this.key) {
       this.key = key;
       const { size, gone } = on ? this.settle(close, scene.nodes.filter((n) => scene.due(n.data, zoom) > 0 && this.stands(n, scene, zoom) && near(n)), scene, z) : { size: new Map<SceneNode, number>(), gone: new Map<Tile, Set<number>>() };
-      for (const n of scene.nodes) n.room = size.get(n) ?? 1;
+      this.sizes = size;
       for (const t of new Set([...this.moving, ...close, ...tiles])) {
         const want = gone.get(t), had = this.gone.get(t.inst ?? t);
         if (!want && !had) continue;
@@ -203,6 +205,8 @@ export class Clearing {
       }
     }
     for (const t of tiles) if (t.inst) this.seen.add(t.inst);
+    // (on its way into a building it gets its size back bit by bit: at once, its own little one would grow just before it goes)
+    for (const n of scene.nodes) { const k = this.sizes.get(n) ?? 1; n.room = k < 1 && n.data.kind === 'venue' ? k + (1 - k) * scene.hosted(n.data, zoom) : k; }
     let busy = false;
     for (const n of scene.nodes) if (n.fits !== n.room) { if (n.show <= 0.01) n.fits = n.room; else { n.fits += Math.sign(n.room - n.fits) * Math.min(Math.abs(n.room - n.fits), dt / EASE); busy = true; } }
     for (const n of scene.nodes) if (n.close !== undefined && n.closer !== +on) { n.closer = n.show <= 0.01 ? +on : on ? Math.min(1, n.closer + dt / EASE) : Math.max(0, n.closer - dt / EASE); busy ||= n.closer !== +on; }
