@@ -44,7 +44,7 @@ add({ id: 'tweed', name: 'Tweed Courthouse', lon: -74.00557, lat: 40.71336, rank
   // skylight
   c.color(PALE).prism(ngon(8, 1.25, Math.PI / 8), 3.85, 0.5, { bevel: 0.04, seg: 1 }); c.glow(true).color('#a9d3dc').cone(1.15, 4.32, 0.85, 8, 0.12); c.glow(false); c.color(PALE).cyl(0.16, 5.05, 0.3, { seg: 8 });
 });
-add({ id: 'surrogates', name: 'Surrogate’s Courthouse', lon: -74.00424, lat: 40.71358, rank: 4, due: 13.9, front: 211, scale: 0.8, unitMeters: 6.6 }, (c) => {
+add({ id: 'surrogates', name: 'Surrogate’s Courthouse', lon: -74.00424, lat: 40.71358, rank: 4, beside: ['municipal-building', 15.8], front: 211, scale: 0.8, unitMeters: 6.6 }, (c) => {
   // a Paris opera front, statues along the cornice, and the steepest roof downtown
   c.color('#d9d1c2').box(8.7, 7.2, 0, 1.9, { bevel: 0.05, win: [0.85, 0.95] }); c.color(GRANITE).box(8.5, 7.0, 1.85, 2.7, { bevel: 0.04, win: [0.72, 0.88] }); c.color(MARBLE).box(9.0, 7.5, 1.8, 0.2, { bevel: 0.06, seg: 1 }).box(9.1, 7.6, 4.45, 0.36, { bevel: 0.1, seg: 1 }); c.color(GRANITE).box(8.4, 6.9, 4.78, 0.75, { bevel: 0.04, win: [0.72, 0.75] }); c.color(MARBLE).box(8.8, 7.3, 5.48, 0.2, { bevel: 0.06, seg: 1 });
   c.color(SLATE).box(8.3, 6.8, 5.65, 1.55, { bevel: 0.05, taper: 0.8 }); c.color(COPPER).box(6.75, 5.55, 7.15, 0.12, { bevel: 0.04, seg: 1 }); c.color('#a9adae').box(6.4, 5.2, 7.2, 0.14, { bevel: 0.03, seg: 1 }); for (const x of [-3.1, 3.1]) c.color(MARBLE).at(x, 0, 5.8, () => c.box(0.5, 1.2, 0, 1.9, { bevel: 0.05, seg: 1 }));
