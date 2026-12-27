@@ -20,7 +20,7 @@ const pretty = (s: string) => { const t = s.replace(/_/g, ' ').replace(/;\s*/g, 
 
 export class Search {
   private index: { hit: Hit; name: string; what: string; boost: number }[] = [];
-  private gone: typeof this.index = [];
+  private gone: typeof this.index = []; private tours: typeof this.index = [];
   private ready: Promise<void> | null = null;
   /** neighbourhood names, for saying which of several a result is */
   private areas: { name: string; x: number; y: number }[];
@@ -61,9 +61,11 @@ export class Search {
     if (q.length < 2) return [];
     // what is gone comes a little after the rest of the map, and can be switched off
     if (!this.gone.length) this.gone = this.scene.nodes.filter((n) => n.data.kind === 'ghost').map((n) => ({ hit: { key: n.data.id, name: n.data.name, sub: 'Gone', x: n.data.x, y: n.data.y, score: 0, node: n }, name: fold(n.data.name), what: '', boost: -0.5 }));
+    // tours come once the map is up
+    if (!this.tours.length) this.tours = this.scene.nodes.filter((n) => n.tour).map((n) => ({ hit: { key: n.data.id, name: n.data.name, sub: n.tour!.sub, x: n.data.x, y: n.data.y, score: 0, node: n }, name: fold(n.data.name), what: fold(n.tour!.words), boost: 1.8 }));
     const words = q.split(' '), out: Hit[] = this.on(q, words);
     const sense = words.map((w) => MEANS[w] ?? MEANS[w.replace(/s$/, '')] ?? [w]);
-    for (const e of this.scene.ghosts ? [...this.index, ...this.gone] : this.index) {
+    for (const e of this.scene.ghosts ? [...this.index, ...this.tours, ...this.gone] : [...this.index, ...this.tours]) {
       let s = e.boost;
       const isA = sense.every((ms) => ms.some((m) => ` ${e.what} `.includes(` ${m}`)));
       // asked for a kind of place: a near one beats a far one that has the word in its name

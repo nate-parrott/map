@@ -25,6 +25,8 @@ export class SceneNode {
   temporary = false;
   /** a small business that came with a tile and leaves with it */
   local = false;
+  /** a tour that starts here: what its search result says, and what else finds it */
+  tour?: { sub: string; words: string };
   constructor(readonly data: NodeData) {}
 }
 const approach = (v: number, to: number, k: number) => { const n = v + (to - v) * k; return Math.abs(n - to) < 0.004 ? to : n; };
@@ -35,6 +37,8 @@ export class Scene {
   readonly labels: LabelData[];
   /** non-null while search results are up: venues outside the set step aside */
   searching = false;
+  /** on a tour: the pins of the others are out of the way */
+  touring = false;
   /** the model of a dropped pin */
   readonly dropped: number;
   /** what is gone is shown too */
@@ -136,7 +140,7 @@ export class Scene {
       if (show && d.host && !this.forced(n) && front.some((f) => f.host!.id === d.host!.id && Math.abs(f.along! - d.along!) < 8)) show = 0;
       if ((n.aside || (this.searching && (d.kind === 'venue' || d.kind === 'event' || d.kind === 'tour'))) && !this.forced(n)) show = 0;
       if (d.kind === 'ghost' && (!this.ghosts || ((this.searching || n.hidden) && !this.forced(n)))) show = 0;
-      if (n.home && n.hidden && !this.forced(n)) show = 0;
+      if (((n.home && n.hidden) || (this.touring && d.kind === 'tour')) && !this.forced(n)) show = 0;
       // a dropped pin is already a marker, so it just stands there
       const plain = d.model === this.dropped, pop = plain ? 0 : n.selected ? 1 : n.matched ? 0.5 : n.hovered ? 0.35 : 0, lift = plain ? 0 : (n.selected ? 10 : 0) + (n.marked ? 11 : 0) + (n.matched ? 4 : 0);
       // growth that only follows the zoom tracks it exactly; state changes ease

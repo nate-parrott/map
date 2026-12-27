@@ -25,6 +25,7 @@ import { Settings } from './settings.ts';
 import { Skies, sunAltitude, type TimeMode, type WeatherMode } from './sky.ts';
 import { configureText, rasterizeText } from './text.ts';
 import { stripe } from './stripe.ts';
+import type { Tours } from './tours.ts';
 import { Ui } from './ui.ts';
 import { Years } from './years.ts';
 
@@ -76,11 +77,13 @@ let scheduled = false, last = 0, hashTimer = 0, urgent = true, ambient = 0;
 /** Draw as soon as possible; used for anything the viewer is doing. */
 function invalidate() { urgent = true; schedule(); }
 function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(frame); } }
+const honing = new WeakMap<Renderer, Promise<void>>();
 /** Fetches the fine models of a year. Without them it keeps the coarse ones, so a failure can wait. */
 function sharpen(r: Renderer, tries = 4): Promise<void> {
   const go = r.finer;
   r.finer = null;
-  return go ? go().then(() => { if (r === renderer) ui.told(); invalidate(); }, (e) => { if (r !== renderer && r !== coming) return; console.warn(e); if (tries > 1) setTimeout(() => { r.finer = go; void sharpen(r, tries - 1); }, 8000); }) : Promise.resolve();
+  if (go) honing.set(r, go().then(() => { if (r === renderer) ui.told(); invalidate(); }, (e) => { if (r === early?.r) { r.finer = go; return; } if (r !== renderer && r !== coming) return; console.warn(e); if (tries > 1) setTimeout(() => { r.finer = go; void sharpen(r, tries - 1); }, 8000); }));
+  return honing.get(r) ?? Promise.resolve();
 }
 const input = new Input(canvas, cam, invalidate);
 stripe(input);
@@ -123,6 +126,28 @@ let trip = 0, fetching: AbortController | null = null;
 /** the year being fetched; the one giving way to another, and how; where to after that */
 let coming: Renderer | null = null, passing: { was: Renderer; passage: Passage } | null = null, onward: Era | null | undefined, opening: string | undefined, cold = true;
 const years = new Years(calm);
+/** a year fetched before it is asked for: with the one on screen, that makes two at most */
+type Early = { era: Era | null; stop: AbortController; making: Promise<Renderer>; at: (part: number) => void; r?: Renderer };
+let early: Early | null = null;
+function forget() { const e = early; early = null; e?.stop.abort(); e?.r?.dispose(); }
+/** The camera, if it were at another place. */
+const elsewhere = (view?: { x: number; y: number; zoom: number }) => Object.assign(new Camera(), { bounds: cam.bounds, elevation: cam.elevation, width: cam.width, height: cam.height }, view);
+/** Has a year ready for a visit to x, y; without one, lets go of the last. */
+function ahead(to?: Era | null, view?: { x: number; y: number; zoom: number }) {
+  if (early && early.era === to) return;
+  forget();
+  if (to === undefined || to === renderer.era || passing || fetching) return;
+  const stop = new AbortController(), there = elsewhere(view);
+  const it: Early = { era: to, stop, at: () => {}, making: build(to, (p) => it.at(p), stop.signal, (tiles) => tiles.ask(there)) };
+  early = it;
+  it.making.then(async (r) => {
+    if (stop.signal.aborted) return r.dispose();
+    r.setQuality(perf.s); it.r = r;
+    if (there.zoom > NEAR) void sharpen(r);
+    while (early === it && r.prepare(there) && !r.tiles.lost) await new Promise((go) => setTimeout(go, 50));
+    if (early === it && r.tiles.lost) forget();
+  }).catch(() => { if (early === it) early = null; });
+}
 /** seconds without a byte after which a year is given up on */
 const PATIENCE = 20;
 /** closer in than this a year is not shown before its fine models are there */
@@ -133,11 +158,13 @@ async function travel(to: Era | null, open?: string) {
   const mine = ++trip, going = fetching;
   coming?.dispose(); coming = fetching = null;
   going?.abort();
+  const held = early?.era === to ? early : null;
+  if (held) early = null; else forget();
   if (to === renderer.era) { ui.year(); years.stay(); if (going) ui.say(`Staying in ${to?.year ?? 'today’s city'}`); return; }
   ui.year(to);
   const forward = (to?.year ?? Infinity) > (renderer.era?.year ?? Infinity);
   years.set(renderer.era, to);
-  const stop = (fetching = new AbortController()), { signal } = stop;
+  const stop = (fetching = held?.stop ?? new AbortController()), { signal } = stop;
   let next: Renderer, way = 0, heard = 0, quiet = 0;
   // (panning meanwhile asks for more, but the bar doesn't go back)
   const at = (part: number) => { if (part !== heard) quiet = 0; heard = part; if (part > way && mine === trip) way = ui.way(part); };
@@ -145,7 +172,9 @@ async function travel(to: Era | null, open?: string) {
   // (counted, not timed: a phone in a pocket is no slow connection)
   const watch = window.setInterval(() => { if (++quiet > PATIENCE) stop.abort(new Error('nothing more arrives')); }, 1000);
   try {
-    const making = build(to, (p) => at(p <= 0.35 ? p * 0.15 : 0.05 + (p - 0.35)), signal, (tiles) => tiles.ask(cam));
+    const come = (p: number) => at(p <= 0.35 ? p * 0.15 : 0.05 + (p - 0.35));
+    if (held) held.at = come;
+    const making = held?.making ?? build(to, come, signal, (tiles) => tiles.ask(cam));
     making.then((r) => { if (signal.aborted) r.dispose(); }, () => {});
     next = await Promise.race([making, new Promise<never>((_, no) => signal.addEventListener('abort', () => no(signal.reason)))]);
     next.setQuality(perf.s);
@@ -221,7 +250,7 @@ function dissolve() {
 }
 
 function apply() {
-  for (const r of [renderer, passing?.was, coming]) r?.setQuality(perf.s);
+  for (const r of [renderer, passing?.was, coming, early?.r]) r?.setQuality(perf.s);
   dpr = perf.ratio; resolution = new Resolution(dpr, perf.s.auto);
   resize();
 }
@@ -242,6 +271,7 @@ function frame(t: number) {
   const env = renderer.env;
   if (!calm) env.time += dt / 1000;
   let busy = input.step(dt);
+  busy = tours?.step(dt) || busy;
   busy = skies.step(env, dt, calm) || busy;
   const df = ui.focus - env.focus;
   if (Math.abs(df) > 0.004) { env.focus += df * (1 - Math.exp(-dt / 90)); busy = true; } else env.focus = ui.focus;
@@ -268,7 +298,7 @@ function frame(t: number) {
   const cpu = performance.now() - t0;
   loading.tiles(renderer.tiles.missing);
   if (renderer.finer && !renderer.tiles.missing) void sharpen(renderer); // (what is seen first goes first)
-  if (!renderer.tiles.missing) void extra?.fetch();
+  if (!renderer.tiles.missing) { void extra?.fetch(); void guide(); }
   show('theme', nightness(env) > 0.5 ? 'night' : 'day', (v) => { document.documentElement.dataset.theme = v; });
   show('compass', Math.abs(cam.bearing) > 0.5 || Math.abs(cam.tilt) > 0.5 ? 'grid' : 'none', (v) => { compass.style.display = v; });
   show('bearing', `${-cam.bearing}deg`, (v) => compass.style.setProperty('--b', v));
@@ -285,6 +315,21 @@ function frame(t: number) {
     else schedule();
   }
 }
+let tours: Tours | null = null, guiding: Promise<void> | null = null;
+/** The tours come once the first view is up, or at once for a link to one. */
+function guide() {
+  if (city.id !== 'nyc') return;
+  return (guiding ??= import('./tours.ts').then((m) => {
+    void extra?.fetch();
+    tours = new m.Tours({
+      get renderer() { return renderer; }, get busy() { return !!(fetching || passing); }, cam, input, ui, skies, calm, params, ahead, peek: (at) => renderer.prepare(elsewhere(at)), dirty: invalidate, travel: (to) => void travel(to),
+      address() { history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`); address(); },
+    });
+    const id = params.get('tour');
+    if (id) tours.open(id, params.get('stop'));
+    invalidate();
+  }).catch((e) => { console.warn('no tours', e); setTimeout(() => { guiding = null; }, 30_000); }));
+}
 /** Puts the view into the address. */
 function address() { history.replaceState(null, '', `${location.search}#${cam.zoom.toFixed(2)}/${yToLat(cam.y).toFixed(5)}/${xToLon(cam.x).toFixed(5)}/${cam.bearing.toFixed(0)}/${cam.tilt.toFixed(0)}`); }
 function resize() {
@@ -298,6 +343,7 @@ addEventListener('keydown', (e) => { if (e.key === 'd' && !(e.target as HTMLElem
 addEventListener('resize', resize);
 addEventListener('hashchange', () => { readHash(); invalidate(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; invalidate(); } });
+if (params.has('tour')) await guide();
 apply();
 if (params.has('debug')) perf.toggle(true);
 Object.assign(window, { map: { get renderer() { return renderer; }, get passing() { return !!passing; }, travel: (id: string) => travel(eraOf(id)), cam, invalidate, ui, live, skies, input, perf } });

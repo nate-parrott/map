@@ -29,7 +29,7 @@ export type TileHeader = {
 export const INSTANCE_STRIDE = 48;
 export const MODEL_STRIDE = 24;
 
-export type LabelKind = 'ghost' | 'event' | 'track' | 'stop' | 'city' | 'hood' | 'park' | 'landmark' | 'sign' | 'bullets' | 'venue' | 'pin' | 'street' | 'train';
+export type LabelKind = 'ghost' | 'event' | 'track' | 'stop' | 'city' | 'hood' | 'park' | 'landmark' | 'sign' | 'bullets' | 'venue' | 'pin' | 'street' | 'train' | 'tour' | 'number' | 'here';
 export type LabelData = {
   text: string; x: number; y: number; kind: LabelKind; min: number; max: number; rank: number;
   /** index into nodes: the label hangs off that object */

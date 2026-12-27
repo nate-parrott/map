@@ -4,6 +4,7 @@ import { type Clay } from '../pipeline/clay.ts';
 import { LANDMARKS, PROTOS } from '../pipeline/models/index.ts';
 import { EXTRAS } from '../pipeline/models/extra.ts';
 import '../pipeline/models/events.ts';
+import '../pipeline/models/tours.ts';
 
 type V3 = [number, number, number];
 const NEAR = 0.035; // model units; below this the depth buffer can't separate them far out

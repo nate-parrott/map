@@ -24,7 +24,7 @@ export class Input {
   private tapZoom: { y: number; zoom: number; x0: number; y0: number; moved: boolean } | null = null;
 
   private pressed = { t: 0, x: 0, y: 0, moved: false, button: 0 };
-  private flight: { x: number; y: number; z: number; x0: number; y0: number; z0: number; t: number; ms: number } | null = null;
+  private flight: { x: number; y: number; z: number; x0: number; y0: number; z0: number; t: number; ms: number; arc?: (e: number) => [x: number, y: number, zoom: number]; b0?: number; tilt0?: number } | null = null;
   private gesture: { zoom: number; bearing: number; rotating: boolean } | null = null;
   /** Two fingers may twist the map, and a right-drag may orbit it. */
   turning = false;
@@ -36,6 +36,10 @@ export class Input {
   onEdge: (part: number | null) => void = () => {};
   onTap: (x: number, y: number) => void = () => {};
   onDoubleTap: () => void = () => {};
+  /** a tour's flight comes in slowly while the place it goes to is still loading */
+  patient = false; private pace = 1;
+  /** asked before the left (-1) and right (1) arrows move the map */
+  onArrow: ((way: number) => boolean) | null = null;
   onHover: (x: number, y: number, type: string) => void = () => {};
 
   constructor(private el: HTMLElement, private cam: Camera, private dirty: () => void) {
@@ -72,6 +76,22 @@ export class Input {
     this.stop();
     const c = this.cam, far = Math.hypot(x - c.x, y - c.y) * c.worldSize;
     this.flight = { x, y, z: clamp(z, c.minZoom, c.maxZoom), x0: c.x, y0: c.y, z0: c.zoom, t: 0, ms: 380 + Math.min(700, far * 0.35 + Math.abs(z - c.zoom) * 110) };
+    this.dirty();
+  }
+  /** The long way to a place, for a tour: up and back, so far that the ground passes at an even pace (van Wijk and Nuij, 2003). */
+  glide(x: number, y: number, z: number) {
+    this.stop();
+    const c = this.cam, size = Math.hypot(c.width, c.height) / Math.SQRT2 / (c.worldSize / 2 ** c.zoom), RHO = 1.3, r2 = RHO * RHO;
+    z = clamp(z, c.minZoom, c.maxZoom);
+    const x0 = c.x, y0 = c.y, w0 = size / 2 ** c.zoom, w1 = size / 2 ** z, far = Math.hypot(x - x0, y - y0);
+    let S: number, at: (s: number) => [gone: number, w: number];
+    if (far < w0 * 0.01) { S = Math.abs(Math.log(w1 / w0)) / RHO; at = (s) => [S ? s / S : 1, w0 * Math.exp(Math.sign(w1 - w0) * RHO * s)]; }
+    else {
+      const b = (w: number, sign: number) => (w1 * w1 - w0 * w0 + sign * r2 * r2 * far * far) / (2 * w * r2 * far), r = (v: number) => Math.log(-v + Math.sqrt(v * v + 1)), a0 = r(b(w0, 1)), a1 = r(b(w1, -1));
+      S = (a1 - a0) / RHO;
+      at = (s) => [(w0 * (Math.cosh(a0) * Math.tanh(RHO * s + a0) - Math.sinh(a0))) / r2 / far, (w0 * Math.cosh(a0)) / Math.cosh(RHO * s + a0)];
+    }
+    this.flight = { x, y, z, x0, y0, z0: c.zoom, t: 0, ms: clamp(700 + S * 430, 900, 4800), b0: c.bearing, tilt0: c.tilt, arc: (e) => { const [k, w] = at(e * S); return [x0 + (x - x0) * k, y0 + (y - y0) * k, Math.max(c.minZoom, Math.log2(size / w))]; } };
     this.dirty();
   }
   get flying() { return this.flight !== null; }
@@ -189,6 +209,7 @@ export class Input {
     const { cam } = this, cx = cam.width / 2, cy = cam.height / 2, pan = (x: number, y: number) => { cam.anchor(cam.toMercator(cx, cy), cx - x, cy - y); this.dirty(); };
     if (e.key === '+' || e.key === '=') this.zoomTo((this.targetZoom ?? cam.zoom) + 0.5, cx, cy);
     else if (e.key === '-') this.zoomTo((this.targetZoom ?? cam.zoom) - 0.5, cx, cy);
+    else if ((e.key === 'ArrowLeft' && this.onArrow?.(-1)) || (e.key === 'ArrowRight' && this.onArrow?.(1))) return;
     else if (e.key === 'ArrowLeft') pan(-90, 0); else if (e.key === 'ArrowRight') pan(90, 0);
     else if (e.key === 'ArrowUp') pan(0, -90); else if (e.key === 'ArrowDown') pan(0, 90);
     else if (e.key === 'n') { cam.bearing = 0; cam.tilt = 0; this.dirty(); }
@@ -199,9 +220,17 @@ export class Input {
     let busy = false;
     if (this.flight) {
       const f = this.flight;
-      f.t = Math.min(1, f.t + dt / f.ms);
-      const e = f.t < 0.5 ? 4 * f.t ** 3 : 1 - (-2 * f.t + 2) ** 3 / 2;
-      cam.zoom = f.z0 + (f.z - f.z0) * e; cam.x = f.x0 + (f.x - f.x0) * e; cam.y = f.y0 + (f.y - f.y0) * e;
+      this.pace += ((f.arc && this.patient && f.t > 0.4 ? 0.3 : 1) - this.pace) * Math.min(1, dt / 180);
+      f.t = Math.min(1, f.t + (dt / f.ms) * this.pace);
+      if (f.arc && f.t < 1) {
+        const e = f.t * f.t * (3 - 2 * f.t);
+        [cam.x, cam.y, cam.zoom] = f.arc(e);
+        cam.bearing = f.b0! * (1 - e); cam.tilt = f.tilt0! * (1 - e);
+      } else {
+        const e = f.t < 0.5 ? 4 * f.t ** 3 : 1 - (-2 * f.t + 2) ** 3 / 2;
+        cam.zoom = f.z0 + (f.z - f.z0) * e; cam.x = f.x0 + (f.x - f.x0) * e; cam.y = f.y0 + (f.y - f.y0) * e;
+        if (f.arc) cam.bearing = cam.tilt = 0;
+      }
       cam.clampCenter();
       if (f.t >= 1) this.flight = null; else busy = true;
     }

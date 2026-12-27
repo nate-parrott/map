@@ -11,6 +11,7 @@ import type { Clay } from './clay.ts';
 import { KINDS } from './models/events.ts';
 import './models/close.ts';
 import { EXTRAS } from './models/extra.ts';
+import './models/tours.ts';
 
 /** `start`, `end`, `days`: New York time. `days`: each time it is on, for what comes round more than once. `lead`: days before that its pin is out. */
 export type EventRow = { id: string; name: string; kind: string; model?: string; place: string; lon: number; lat: number; start: string; end: string; days?: [string, string][]; lead?: number; rank: 1 | 2 | 3; when: string; blurb: string; links: Card['links'] };

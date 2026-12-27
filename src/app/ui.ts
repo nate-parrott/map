@@ -87,6 +87,7 @@ export class Ui {
     this.openPanel(null);
     this.list.hidden = true;
     const label = this.r.pickLabel(x, y);
+    if (label?.kind === 'number' || label?.kind === 'here') return this.onNumber(Number(label.text) - 1);
     const named = (label && label.kind !== 'hood' && label.kind !== 'park' && label.kind !== 'city' ? this.r.nodeOf(label) : null), under = this.r.scene.pick(x, y), ride = this.mover(x, y);
     if (named) return this.select(named);
     // on a station, only a tap right on the train means the train
@@ -176,11 +177,24 @@ export class Ui {
     this.ticking = null;
     if (this.station !== null) { this.station = null; this.reach = null; this.r.focusStation(null); this.focus = 0; }
   }
+  /** a tour was picked, by its pin, in the search, or on its card: from which stop, if it is to start */
+  onTour: (id: string, stop?: number) => void = () => {};
+  /** a stop's number was tapped (from 0) */
+  onNumber: (n: number) => void = () => {};
+  /** A card about something other than a place. `n`: its pin, if it has one. */
+  card(kicker: string, title: string, body: string, n: SceneNode | null) {
+    this.deselect();
+    if (n) { this.selected = n; n.selected = true; }
+    this.show(kicker, title, body, null, n?.seen ? [n.sx, (n.sy + n.top) / 2] : null);
+    if (n) requestAnimationFrame(() => this.reveal(n.data.x, n.data.y));
+    this.dirty();
+  }
   close() { this.deselect(); this.sheet.hide(); this.tip.hidden = true; this.dirty(); }
   /** What the cards say has arrived: one that was opened before that, and had no story yet, gets it. */
   told() { const n = this.selected; if (n && this.untold === n && this.r.manifest.cards[n.data.id]) this.select(n); }
   private untold: SceneNode | null = null;
   select(n: SceneNode) {
+    if (n.tour) return this.onTour(n.data.id.slice(5));
     const before = this.reach, from = this.station;
     this.deselect();
     this.selected = n;
@@ -270,19 +284,22 @@ export class Ui {
     this.go(mx, my, this.cam.zoom);
   }
   /** Flies to a place so it ends up in the middle of what isn't covered by search or the card. Open the card first. */
-  private go(mx: number, my: number, zoom: number, n?: SceneNode) {
+  private go(mx: number, my: number, zoom: number, n?: SceneNode) { this.input.flyTo(...this.aim(mx, my, zoom, n)); }
+  /** Where the map has to be for a place to be in the middle of what is uncovered. */
+  aim(mx: number, my: number, zoom: number, n?: SceneNode): [x: number, y: number, zoom: number] {
     const f = this.uncovered(), z = Math.max(this.cam.minZoom, Math.min(this.cam.maxZoom, zoom)), w = f.x1 - f.x0, h = f.y1 - f.y0;
     // the middle of the thing, not of the ground it stands on
     const host = n?.data.host, onto = n ? this.r.scene.hosted(n.data, z) : 0;
     if (n && (host || n.data.base !== undefined)) { const back = ((onto ? SIGN_BACK : 3.1) * this.r.scene.unit(n, z, this.mpw)) / (TILE_PX * 2 ** z); mx -= Math.sin(n.data.rot) * back; my -= Math.cos(n.data.rot) * back; }
     const rise = host && onto ? Math.min(h * 0.3, (drawnFront(host, z, this.mpw).roof + 3 * this.r.scene.unit(n!, z, this.mpw)) * Math.sin(this.cam.pitch)) : n && !n.data.span ? Math.min(h * 0.22, (n.data.height * this.r.scene.unit(n, z, this.mpw) * Math.sin(this.cam.pitch)) / 2) : 0;
     const [x, y] = this.cam.centerFor([mx, my], z, f.x0 + w / 2, f.y0 + h / 2 + rise);
-    this.input.flyTo(x, y, z);
+    return [x, y, z];
   }
   /** The largest part of the window the search box, results and card leave free. */
   private uncovered() {
     const W = this.cam.width, H = this.cam.height, blocks = [$('#bar'), this.list].filter((e) => !e.hidden).map((e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; });
     if (this.sheet.open) blocks.push(this.sheet.box());
+    else { const t = $('#tour'); if (t && !t.hidden) blocks.push({ left: t.offsetLeft, top: t.offsetTop, right: t.offsetLeft + t.offsetWidth, bottom: t.offsetTop + t.offsetHeight }); }
     const xs = [0, W, ...blocks.flatMap((b) => [b.left, b.right])], ys = [0, H, ...blocks.flatMap((b) => [b.top, b.bottom])];
     let best = { x0: 0, y0: 0, x1: W, y1: H }, area = 0;
     for (const x0 of xs) for (const x1 of xs) for (const y0 of ys) for (const y1 of ys) {
@@ -431,6 +448,8 @@ export class Ui {
     if (t.closest('.x')) return this.close();
     const then = t.closest<HTMLElement>('[data-year]');
     if (then) { this.close(); return this.travel(ERAS.find((q) => q.id === then.dataset.year) ?? null, then.dataset.open); } // (its card opens again there)
+    const tour = t.closest<HTMLElement>('[data-tour]');
+    if (tour) return this.onTour(tour.dataset.tour!, Number(tour.dataset.stop));
     const hood = t.closest<HTMLElement>('[data-hood]');
     if (hood) { const h = this.r.manifest.hoods.find((q) => q.name === hood.dataset.hood); if (h) this.showHood(h); return; }
     const li = t.closest<HTMLElement>('[data-node]');
@@ -505,12 +524,16 @@ export class Ui {
   }
 
   // ---------------------------------------------------------------------- sky
+  private painting: (() => void)[] = [];
+  /** The time or the weather was set from elsewhere. */
+  sky() { for (const paint of this.painting) paint(); this.dirty(); }
   private skyPanel() {
     const panel = $('#sky'), group = <T extends string>(name: string, opts: [T, string][], get: () => T, set: (v: T) => void) => {
       const div = document.createElement('div');
       div.className = 'seg';
       div.innerHTML = `<small>${name}</small><div>${opts.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
       const paint = () => div.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === get())));
+      this.painting.push(paint);
       div.onclick = (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) { set(b.dataset.v as T); paint(); this.dirty(); } };
       paint();
       panel.append(div);

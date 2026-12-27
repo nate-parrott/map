@@ -15,6 +15,7 @@ import type { Extras } from './extras.ts';
 import { Room } from './room.ts';
 import { Growth } from './growth.ts';
 import { railUnit } from './bygone.ts';
+import { type Guide, Trail } from './trail.ts';
 import { vehicleUnit } from '../shared/style.ts';
 import { Tracks } from './tracks.ts';
 import { Life, type Put } from './life.ts';
@@ -125,6 +126,7 @@ function makePipes(device: Device) {
     blur: pipe('blur', 'blur', [], 'none', 'off', 'none'),
     route: pipe('route', 'route', ROUTE_LAYOUT, 'alpha', 'test', 'none', UNDER),
     bygone: pipe('bygone', 'bygone', ROUTE_LAYOUT, 'alpha', 'test', 'none', UNDER),
+    trail: pipe('trail', 'trail', ROUTE_LAYOUT, 'alpha', 'test', 'none', UNDER),
     berth: pipe('berth', 'berth', BERTH_LAYOUT, 'alpha', 'test', 'none', UNDER),
     weather: pipe('weather', 'weather', [], 'alpha', 'off', 'none'),
     label: pipe('label', 'label', LABEL_LAYOUT, 'alpha', 'off', 'none'),
@@ -320,6 +322,7 @@ export class Renderer {
   dispose() {
     this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.develop();
     for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface]) t?.destroy();
+    this.trail?.dispose();
     for (const b of [this.frameBuf, this.drawBuf, this.loV, this.loI, this.hiV, this.hiI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
   }
   /** Makes the extra models this map's as well: `scene.modelIndex` finds them by name. `clock`: seconds since 1970. */
@@ -398,6 +401,13 @@ export class Renderer {
     const h = this.net.highlight(index, this.manifest.center);
     if (h.indices.length) { this.routeV = this.device.createBuffer('vertex', h.vertices); this.routeI = this.device.createBuffer('index', h.indices); this.routeCount = h.indices.length; }
     return h;
+  }
+  private trail: Trail | null = null;
+  /** Lays a tour's way on the ground and numbers its stops (null: takes it up again). */
+  follow(g: Guide | null) {
+    if (this.trail?.guide === (g ?? undefined)) return;
+    this.trail?.dispose();
+    this.trail = g && new Trail(this.device, g, this.manifest.center);
   }
   /** The lettering changed (font, size): draw every label again. */
   relabel() { this.labels.clear(); }
@@ -641,6 +651,8 @@ export class Renderer {
     const routeGlow = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 1, 0]), routeCore = this.pushDraw([ox, oy, ws, 0, tw, 0, 0, 0, 0, 0, 0, 0]);
     const trackDraw = this.trackV ? this.pushDraw([ox, oy, ws, 0, tw, railUnit(pxPerMeter(cam.zoom, this.mpw), vehicleUnit(cam.zoom, 0, this.mpw)), 0, 0, 0, 0, 0, 0]) : 0;
 
+    const trailDraw = this.trail?.any ? this.pushDraw(this.trail.uniforms(ox, oy, ws, cam.zoom)) : 0;
+
     const blurred = this.blurred(cam.zoom), film = top && blurred > 0 ? this.film(cam, dpr) : null;
     if (!film) this.develop();
     const reach = (sy: number) => { const [x, y] = cam.plane(cam.width / 2, sy); return Math.abs(x * fwd2[0] + y * fwd2[1]); };
@@ -725,6 +737,7 @@ export class Renderer {
         p.setPipeline(this.pipes.route); p.setVertexBuffer(0, this.routeV); p.setIndexBuffer(this.routeI!, 'uint32');
         for (const d of [routeGlow, routeCore]) { this.bind(p, d); p.drawIndexed(this.routeCount); }
       }
+      if (this.trail?.any) { p.setPipeline(this.pipes.trail); this.bind(p, trailDraw); this.trail.draw(p); }
       if (this.berthCount) { p.setPipeline(this.pipes.berth); this.bind(p, 0); p.setVertexBuffer(0, this.berthV!); p.setIndexBuffer(this.berthI!, 'uint32'); p.drawIndexed(this.berthCount); }
     };
     if (paintSheet) {
@@ -853,7 +866,7 @@ export class Renderer {
         x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
         put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
       } else if (d.kind === 'event') this.events!.put(n, x, y, face, unit, env.time, put, mark, MARK_TINT);
-      else dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary || d.kind === 'tour' ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
+      else dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary || d.kind === 'tour' ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind === 'tour' ? 252 : d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
       if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, front: n.home ? 252 : raised ? 254 : 1 });
       for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
       if (n.close !== undefined && n.closer > 0) {
@@ -1017,7 +1030,19 @@ export class Renderer {
         (away ? leaving : out).push({ label: l, x: n.sx, y: n.sy + foot * Math.cos(cam.pitch) + (l.kind === 'sign' || l.kind === 'bullets' ? 10 : 11), rank: strong ? -2 : focus && d.station === undefined ? 9 : l.rank });
       }
     }
-    const clear = z < 13.5 ? this.scene.nodes.filter((n) => n.seen && (n.data.kind === 'landmark') && !n.data.span && n.show > 0.5).map((n) => [n.sx - n.half * 0.7, n.top, n.sx + n.half * 0.7, n.sy] as [number, number, number, number]) : [];
+    // a tour's numbers stand over their places (on a bridge, not up where its towers end), or on the ground where nothing shows
+    const told: [number, number][] = [], g = this.trail?.guide;
+    // (the one we are at and the next come first; the others keep clear of them)
+    if (g) for (const i of [...g.stops.keys()].sort((a, b) => (a === g.at ? -2 : a === g.at + 1 ? -1 : a) - (b === g.at ? -2 : b === g.at + 1 ? -1 : b))) {
+      if (g.lone && i !== g.at) continue;
+      const s = g.stops[i];
+      const n = s.place ? this.scene.byId.get(s.place) : undefined, over = n?.seen && n.show > 0.5 && Math.hypot(n.data.x - s.x, n.data.y - s.y) * this.mpw < 90, here = i === g.at;
+      const [wx, wy] = cam.toWorld(s.x, s.y), [x, y] = over ? [n!.sx, Math.max(n!.data.span ? n!.sy + (n!.top - n!.sy) * 0.45 : n!.top - 12, 20)] : project(vp, wx, wy, cam.heightAt(wx, wy), W, H);
+      if (x < -20 || y < -20 || x > W + 20 || y > H + 20 || (told.length > 1 && told.some(([a, b]) => Math.hypot(a - x, b - y) < 46))) continue;
+      told.push([x, y]);
+      out.push({ label: here ? s.here : s.label, x, y, rank: here ? -9 : -8 + i / g.stops.length });
+    }
+    const clear = z < 13.5 ? this.scene.nodes.filter((n) => n.seen && (n.data.kind === 'landmark' || n.data.kind === 'tour') && !n.data.span && n.show > 0.5).map((n) => [n.sx - n.half * 0.7, n.top, n.sx + n.half * 0.7, n.sy] as [number, number, number, number]) : [];
     const stood = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt}`;
     // close in, a name doesn't cover somebody else's sign
     const signs = z > REAL ? this.scene.nodes.filter((n) => n.seen && n.show > 0.5 && n.data.venue).map((n) => [n.sx - n.half * 0.55, n.top + (n.sy - n.top) * 0.3, n.sx + n.half * 0.55, n.sy] as [number, number, number, number]) : [];
