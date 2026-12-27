@@ -23,6 +23,8 @@ export type Tour = {
   path?: string; metres?: number;
   /** seen from one spot all the way, whatever its stops are about: what changes is the year */
   view?: [lat: number, lon: number, zoom: number];
+  /** where it is advertised, if not at its first stop */
+  pin?: [lat: number, lon: number];
   stops: Stop[];
 };
 /** Google's polyline encoding, to 1e-5 of a degree. */

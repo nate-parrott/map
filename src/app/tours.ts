@@ -74,7 +74,7 @@ export class Tours {
     if (this.pinned === r || r.era || !r.adopted) return;
     this.pinned = r;
     for (const t of TOURS) {
-      const { at } = t.stops[0], x = lonToX(at[1]), y = latToY(at[0]);
+      const at = t.pin ?? t.stops[0].at, x = lonToX(at[1]), y = latToY(at[0]);
       const n = r.scene.add(`tour-${t.id}`, t.title, 'tour-map', x, y, { kind: 'tour', birth: 12, rank: 1, scale: 1 });
       n.temporary = false; n.home = [x, y];
       n.tour = { sub: `Tour · ${t.stops.length} stops`, words: `tour walk ${t.line} ${t.words ?? ''}` };
@@ -88,7 +88,7 @@ export class Tours {
     this.guide(t).at = -1;
     ui.card(`Tour · ${t.stops.length} stops · ${t.length}`, t.title,
       `<p>${esc(t.line)}</p><p><button class="go" data-tour="${t.id}" data-stop="0">Start</button></p><ol class="stops">${t.stops.map((q, i) => `<li><button data-tour="${t.id}" data-stop="${i}"><b>${esc(q.name)}</b>${q.year ? `<i>${eraOf(q.year)!.year}</i>` : ''}</button></li>`).join('')}</ol>`, n);
-    if (cut) { const [lat, lon] = t.stops[0].at; this.move(lonToX(lon), latToY(lat), 14.6, true); }
+    if (cut) { const [lat, lon] = t.pin ?? t.stops[0].at; this.move(lonToX(lon), latToY(lat), 14.6, true); }
     this.s.dirty();
   }
   /** Its way and numbers, for the map to draw. */

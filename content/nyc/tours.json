@@ -185,6 +185,7 @@
   "line": "Eight crossings after dark, from the one that needed elephants to the one that had to allow for the curve of the Earth.",
   "length": "all over town",
   "words": "bridge bridges night lights east river hudson engineering",
+  "pin": [40.7112, -73.9793],
   "stops": [
    {
     "name": "Brooklyn Bridge",
