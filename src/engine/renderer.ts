@@ -262,11 +262,11 @@ export class Renderer {
   /** Fetches the fine meshes and what the cards say, if that is still to be done. Until they are there the coarse ones stand in. */
   finer: (() => Promise<void>) | null = null; private stop = new AbortController();
   /** where in the coarse buffers there is room for those that come late: bytes, indices */
-  private room = [0, 0];
+  private spare = [0, 0];
   /** Puts the coarse meshes that come late behind the others. */
   private fill(m: Meshes) {
     if (this.stop.signal.aborted) return;
-    const light = slim(m), [v, i] = this.room, own = m.indices.length, all = new Uint16Array(own + light.indices.length), on = (s: Slim) => ({ ...s, indexOffset: s.indexOffset + i });
+    const light = slim(m), [v, i] = this.spare, own = m.indices.length, all = new Uint16Array(own + light.indices.length), on = (s: Slim) => ({ ...s, indexOffset: s.indexOffset + i });
     all.set(m.indices); all.set(light.indices, own);
     this.device.writeBuffer(this.loV, v, m.vertices); this.device.writeBuffer(this.loI, i * 2, this.device.lead(all));
     m.ranges.forEach((r, k) => { if (r.indexCount) { this.lo[k] = { ...on(r), vertexOffset: r.vertexOffset + v } as MeshRange; this.slim.above[k] = on(light.above[k]); this.slim.cast[k] = on(light.cast[k]); } });
@@ -309,7 +309,7 @@ export class Renderer {
     const light = slim(lo), own = lo.indices.length + light.indices.length, all = new Uint16Array(own), more = [0, 0];
     all.set(lo.indices); all.set(light.indices, lo.indices.length);
     manifest.models.forEach(({ lo: { vertexOffset: at, indexCount: n } }, i, m) => { if (n && !lo.ranges[i].indexCount) { more[0] += (m[i + 1]?.hi.vertexOffset || manifest.vertexBytes) - at; more[1] += n * 3; } });
-    this.loV = device.createBuffer('vertex', lo.vertices.length + more[0]); this.loI = device.createBuffer('index', (own + more[1]) * 2); this.lo = lo.ranges; this.slim = light; this.room = [lo.vertices.length, own];
+    this.loV = device.createBuffer('vertex', lo.vertices.length + more[0]); this.loI = device.createBuffer('index', (own + more[1]) * 2); this.lo = lo.ranges; this.slim = light; this.spare = [lo.vertices.length, own];
     device.writeBuffer(this.loV, 0, lo.vertices); device.writeBuffer(this.loI, 0, device.lead(all));
     this.dynBuf = device.createBuffer('vertex', this.dynData.byteLength);
     FILLS.forEach((f, i) => { this.frame.set([f.pattern, 0, 0, 0], FILL_AT + i * 4 + 128); });
