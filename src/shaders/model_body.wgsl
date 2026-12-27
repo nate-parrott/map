@@ -48,20 +48,20 @@ struct VOut {
   o.mark = vec4<f32>(v.itint.rgb, 1.0 - v.itint.a);
   let spot = v.anchor.xy * v.idims.xy * 0.5 + vec2<f32>(v.offset.xy) / 256.0 * v.idims.w;
   o.spot = vec4<f32>(spot, abs(spot));
-  let flat_top = o.material == 0u && v.idims.z > 0.0 && v.anchor.z > 0.99 && v.color.a > 0.12 && v.iparams.x < 253u;
+  let flat_top = o.material == 0u && v.idims.z > 0.0 && v.anchor.z > 0.99 && v.color.a > 0.12 && v.iparams.x < 252u;
   // (walk-ups, prewars and slabs have a notched roof, known by its height above the walls)
   let deck = v.color.a > 0.8 || (v.color.a < 0.45 && (v.offset.z == 51 || v.offset.z == 77)) || v.offset.z == 102;
-  let storeys = select(0.0, f32(v.iparams.z), v.idims.z > 0.0 && v.iparams.x < 253u);
+  let storeys = select(0.0, f32(v.iparams.z), v.idims.z > 0.0 && v.iparams.x < 252u);
   o.kit = vec4<f32>(select(-storeys, select(0.5, 1.0, deck), flat_top), cos(v.ipos.z), sin(v.ipos.z), draw.size.x * v.idims.w);
   let half_plot = model_dims(v).xy;
   o.plot = vec4<f32>(origin + vec2<f32>(-sin(v.ipos.z), cos(v.ipos.z)) * half_plot.y, half_plot);
   o.uv = uv;
   o.seed = f32(v.iparams.w);
-  if (v.iparams.x >= 253u) {
-    // Pins (255), venue buildings (254) and trains (253) keep their place on screen but test depth as
+  if (v.iparams.x >= 252u) {
+    // What's on (252, over all but the tallest towers), pins (255), venue buildings (254) and trains (253) keep their place on screen but test depth as
     // if nearer, so buildings never hide them.
-    if (v.iparams.x == 255u) { o.seed = -1.0; } else { o.seed += 1000.0; }
-    let toward = frame.view_proj * vec4<f32>(raised + normalize(frame.eye.xyz - raised) * select(select(4.0, 46.0, v.iparams.x == 254u), 110.0, v.iparams.x == 255u), 1.0);
+    if (v.iparams.x == 255u || v.iparams.x == 252u) { o.seed = -1.0; } else { o.seed += 1000.0; }
+    let toward = frame.view_proj * vec4<f32>(raised + normalize(frame.eye.xyz - raised) * select(select(select(4.0, 46.0, v.iparams.x == 254u), 110.0, v.iparams.x == 255u), 420.0, v.iparams.x == 252u), 1.0);
     o.pos.z = toward.z / toward.w * o.pos.w;
   }
   return o;

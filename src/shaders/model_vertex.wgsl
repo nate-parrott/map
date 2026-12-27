@@ -7,7 +7,7 @@ struct VIn {
   @location(5) ipos: vec4<f32>,     // tile-space xy, rotation, birth zoom
   @location(6) idims: vec4<f32>,    // footprint w, d, height (m), detail scale
   @location(7) itint: vec4<f32>,    // a < 1: pulled toward the tint and lit up (marked, selected)
-  @location(8) iparams: vec4<u32>,  // window cols (x faces; 253 and up: see model.wgsl), cols (y faces), rows, seed
+  @location(8) iparams: vec4<u32>,  // window cols (x faces; 252 and up: see model.wgsl), cols (y faces), rows, seed
   @location(9) iextra: vec2<f32>,   // px lifted off the ground; animation kind + phase (5, 6: no animation, phase = see `snug`; 7: legs)
 };
 const BUILDING_BASE: f32 = 10.0;
