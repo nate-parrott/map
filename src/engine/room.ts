@@ -5,6 +5,8 @@ import type { Scene, SceneNode } from './scene.ts';
 
 /** px: as far as one steps aside; what still can't stand clear isn't shown */
 const FAR = 120;
+/** closer in than this it is shown all the same: it may stand on a landmark's roof, but not be missing from its own street */
+const CLOSE = 15.8;
 /** ways to step (screen: right, down), the better first: in front of a thing before beside it */
 const WAYS: [number, number][] = [[0, 1], [0.8, 0.6], [-0.8, 0.6], [1, 0], [-1, 0], [0.7, -0.7], [-0.7, -0.7]];
 /** zooms at which a way is tried out: it is chosen once, so nothing swaps sides as one zooms */
@@ -78,7 +80,7 @@ export class Room {
         for (const q of placed) { const [u, v] = at(q.n.home![0], q.n.home![1], h, ws), b = q.box; if (Math.abs(u) < FAR * 3 && Math.abs(v) < FAR * 3) others.push([b[0] + u, b[1] + v, b[2] + u, b[3] + v + (named ? drop(q.n, zoom) : 0)]); }
         return this.slide(named ? this.box(n, 0, 0, zoom, lie, rise, 2, true) : own, s!.way, others);
       };
-      const own = this.box(n, 0, 0, zoom, lie, rise, 2), wide = go(true), to = wide <= FAR ? wide : n.data.rank < 3 ? go(false) : Infinity, open = to <= FAR * (n.hidden ? 0.92 : 1), far = Math.min(to, FAR);
+      const own = this.box(n, 0, 0, zoom, lie, rise, 2), wide = go(true), to = wide <= FAR ? wide : n.data.rank < 3 || zoom > CLOSE ? go(false) : Infinity, open = zoom > CLOSE || to <= FAR * (n.hidden ? 0.92 : 1), far = Math.min(to, FAR);
       n.hidden = !open;
       if (s.far < 0) s.far = far; else { const next = s.far + (far - s.far) * (1 - Math.exp(-dt / 90)); s.far = Math.abs(far - next) < 0.3 ? far : next; busy ||= s.far !== far; }
       const [a, b] = [s.way[0] * s.far, (-s.way[1] * s.far) / lie];
