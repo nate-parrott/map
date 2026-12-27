@@ -6,7 +6,7 @@ import { decodePath, type Tour } from '../src/shared/tours.ts';
 const read = (f: string) => JSON.parse(readFileSync(`content/nyc/${f}`, 'utf8'));
 const slug = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); // (as in pipeline/content.ts)
 const tours: Tour[] = read('tours.json'), past = read('eras/landmarks.json');
-const now = new Set<string>([...Object.keys(read('landmarks.json')), ...read('ghosts.json').map((g: { id: string }) => `ghost-${g.id}`)]);
+const now = new Set<string>([...readdirSync('content/nyc').filter((n) => /^landmarks.*\.json$/.test(n)).flatMap((n) => Object.keys(read(n))), ...read('ghosts.json').map((g: { id: string }) => `ghost-${g.id}`)]);
 const where = new Map<string, [number, number]>();
 for (const f of readdirSync('content/nyc').filter((n) => n.startsWith('venues-'))) for (const v of read(f)) { const id = `v-${slug(v.name)}`; now.add(id); if (v.at && !where.has(id)) where.set(id, [v.at[1], v.at[0]]); }
 const WORN = /\b(iconic|vibrant|must-see|hidden gem|bustling|nestled|testament|tapestry|legendary)\b|—|'|"/i;
