@@ -40,7 +40,7 @@ export type LabelData = {
 export type StationKind = 'under' | 'elevated' | 'cut' | 'ferry';
 export const VENUE_KINDS = ['restaurant', 'pizza', 'coffee', 'bakery', 'bagel', 'deli', 'taco', 'noodles', 'dumpling', 'burger', 'seafood', 'grill', 'curry', 'icecream', 'bar', 'beer', 'books', 'museum', 'gallery', 'theater', 'music', 'cinema', 'market', 'garden', 'shop', 'art', 'film', 'photo', 'record', 'writing',
   'bodega', 'slice', 'boba', 'donut', 'liquor', 'florist', 'clothes', 'jewelry', 'optician', 'hardware', 'phones', 'bikes', 'pets', 'barber', 'salon', 'gym', 'laundry', 'bank', 'hotel', 'pharmacy', 'doctor', 'dentist', 'garage', 'gas', 'carwash',
-  'lore', 'oddhouse', 'memorial', 'wreck'] as const;
+  'lore', 'oddhouse', 'memorial', 'oldtree', 'grave', 'statue', 'whale'] as const;
 export type VenueKind = (typeof VENUE_KINDS)[number];
 /** The birth of a business that has no sign of its own on the map. */
 export const NEVER = 99;
