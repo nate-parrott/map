@@ -51,13 +51,13 @@ const burst = (c: Clay, x: number, y: number, z: number, r: number, cols: string
 });
 extra('event-fireworks', (c) => {
   c.glow(true); burst(c, 0.5, 0.3, 4.4, 2.1, ['#ffd45c', '#ff8a5c'], 13); burst(c, -1.9, 0.0, 2.5, 1.15, ['#7fe0d6', '#fff3c9'], 9); burst(c, 2.2, -0.6, 1.9, 0.9, ['#ff9ec0', '#fff3c9'], 9); c.glow(false);
-  c.with(() => { c.at(-0.4, -1.2, 0).rotY(-12); c.color(C.wood).at(0.28, 0.1, 0, () => c.box(0.14, 0.14, 0, 2.0, { bevel: 0 })); c.color(C.red).cyl(0.42, 0.7, 1.5, { seg: 12, bevel: 0.03 }); c.color(C.white).cyl(0.45, 1.2, 0.3, { seg: 12, bevel: 0.02 }); c.color(C.gold).cone(0.58, 2.15, 0.9, 12); });
+  c.with(() => { c.at(-0.4, -1.2, 0).rotY(-12); c.color(C.wood).at(0.28, 0.1, 0, () => c.box(0.14, 0.14, 0, 2.0, { bevel: 0 })); c.color(C.red).cyl(0.42, 0.7, 1.5, { seg: 12, bevel: 0.03 }); c.color(C.white).cyl(0.47, 1.2, 0.3, { seg: 12, bevel: 0.02 }); c.color(C.gold).cone(0.58, 2.15, 0.9, 12); });
 });
 extra('event-film', (c) => {
   // a clapperboard in front of a reel
   c.color('#c6ced2').at(0.9, 1.0, 2.95, () => c.with(() => { c.rotX(80); c.prism(ngon(26, 2.05), -0.25, 0.5, { bevel: 0.1, holes: [0, 1, 2, 3, 4].map((i) => ngon(9, 0.5).map(([x, y]) => [x + Math.cos(i * 1.2566 + 0.31) * 1.22, y + Math.sin(i * 1.2566 + 0.31) * 1.22] as V2)) }); c.color(C.dark).cyl(0.3, 0.2, 0.14, { seg: 10, bevel: 0.03 }).prism(ngon(26, 1.85), -0.1, 0.2, { bevel: 0 }); }));
   c.with(() => { c.at(-0.5, -0.7, 0.1).rotX(-10); c.color(C.dark).at(0, 0, 0, () => c.box(4.2, 0.35, 0, 2.6, { bevel: 0.08 })); c.color(C.white); for (const z of [0.55, 1.15]) c.at(0, -0.19, z, () => c.box(3.6, 0.05, 0, 0.09, { bevel: 0 })); for (const x of [-0.6, 0.7]) c.at(x, -0.19, 0.55, () => c.box(0.08, 0.05, 0, 0.65, { bevel: 0 }));
-    const bar = (z: number) => { c.color(C.ink).box(4.2, 0.4, z, 0.55, { bevel: 0.05 }); c.color(C.white); for (let i = 0; i < 4; i++) c.at(-1.5 + i * 1.05, -0.2, 0, () => c.slab([[-0.25, z + 0.04], [0.15, z + 0.04], [0.4, z + 0.5], [0, z + 0.5]], 0.08, { bevel: 0 })); };
+    const bar = (z: number) => { c.color(C.ink).box(4.3, 0.44, z, 0.55, { bevel: 0.05 }); c.color(C.white); for (let i = 0; i < 4; i++) c.at(-1.5 + i * 1.05, -0.23, 0, () => c.slab([[-0.25, z + 0.04], [0.15, z + 0.04], [0.4, z + 0.5], [0, z + 0.5]], 0.08, { bevel: 0 })); };
     c.at(0, 0, 1.95, () => bar(0)); c.at(-2.0, 0, 2.55, () => c.with(() => { c.rotY(-19); c.at(2.0, 0, 0); bar(0); })); });
 });
 extra('event-food', (c) => {
@@ -106,7 +106,7 @@ extra('event-talk', (c) => {
 extra('event-art', (c) => {
   // an easel
   c.color(C.wood).tube([[-1.7, -0.7, 0], [-0.2, 0.3, 5.4]], 0.16, 5).tube([[1.7, -0.7, 0], [0.2, 0.3, 5.4]], 0.16, 5).tube([[0, 2.0, 0], [0, 0.4, 5.2]], 0.16, 5);
-  c.with(() => { c.at(0, -0.65, 1.15).rotX(-11); c.color(C.wood).at(0, -0.1, 0, () => c.box(3.4, 0.6, -0.2, 0.2, { bevel: 0.04 })); c.color(C.white).box(4.2, 0.28, 0, 3.2, { bevel: 0.05 }); c.color('#7cc0d8').at(0, -0.15, 0.2, () => c.box(3.8, 0.06, 1.2, 1.6, { bevel: 0 })); c.color('#6fae4e').at(0, -0.15, 0, () => c.slab([[-1.9, 0.2], [1.9, 0.2], [1.9, 1.7], [0.8, 1.3], [-0.6, 2.0], [-1.9, 1.4]], 0.12, { bevel: 0 })); c.color('#f0bd4f').at(1.0, -0.2, 2.35, () => c.with(() => { c.rotX(90); c.cyl(0.36, 0, 0.08, { seg: 12, bevel: 0 }); })); });
+  c.with(() => { c.at(0, -0.65, 1.15).rotX(-11); c.color(C.wood).at(0, -0.1, 0, () => c.box(3.4, 0.6, -0.2, 0.2, { bevel: 0.04 })); c.color(C.white).box(4.2, 0.28, 0, 3.2, { bevel: 0.05 }); c.color('#7cc0d8').at(0, -0.15, 0.2, () => c.box(3.8, 0.06, 1.2, 1.6, { bevel: 0 })); c.color('#6fae4e').at(0, -0.15, 0, () => c.slab([[-1.9, 0.2], [1.9, 0.2], [1.9, 1.7], [0.8, 1.3], [-0.6, 2.0], [-1.9, 1.4]], 0.17, { bevel: 0 })); c.color('#f0bd4f').at(1.0, -0.2, 2.35, () => c.with(() => { c.rotX(90); c.cyl(0.36, 0, 0.08, { seg: 12, bevel: 0 }); })); });
   c.color('#c08a55').at(-1.9, -1.75, 0, () => { c.cyl(0.95, 0.05, 0.22, { seg: 16, bevel: 0.06 }); for (const [i, col] of [C.red, C.gold, C.blue, C.white].entries()) c.color(col).at(Math.cos(i * 1.3) * 0.55, Math.sin(i * 1.3) * 0.55, 0.28, () => c.ball(0.2, 0, 7, 4, 0.6)); });
 });
 extra('event-holiday', (c) => {
@@ -234,15 +234,15 @@ extra('event-r1-subway-car', (c) => {
   // a car of 1932, coming at an angle
   c.rotZ(-32); const L = 5.4, W = 2.2, dk = '#39463a', body = '#53624a';
   c.color('#2a2a30'); for (const x of [-1.8, 1.8]) c.at(x, 0, 0.1, () => c.box(1.6, 1.8, 0, 0.7, { bevel: 0.1 })); c.color(C.steel); for (const y of [-0.8, 0.8]) c.at(0, y, 0, () => c.box(6.2, 0.13, 0, 0.14, { bevel: 0 }));
-  c.color(body).box(L, W, 0.6, 2.75, { bevel: 0.12 }); c.color(dk).box(L + 0.12, W + 0.12, 0.6, 0.32, { bevel: 0.04 }).box(L + 0.1, W + 0.1, 3.2, 0.2, { bevel: 0.05 }); c.color('#767a6c').with(() => { c.scale(1, 1, 0.62); c.at(0, 0, 5.3); c.rotY(90); c.cyl(1.08, -L / 2, L, { seg: 16, bevel: 0.08 }); }); c.color('#5c6156').at(0, 0, 3.75, () => c.box(L * 0.8, 0.85, 0, 0.42, { bevel: 0.1 }));
-  c.glow(true).color('#ffe6a3'); for (const s of [-1, 1]) for (const x of [-2.05, -0.75, 0.55, 1.85]) c.at(x, s * (W / 2 + 0.02), 1.85, () => c.box(0.62, 0.06, 0, 0.95, { bevel: 0 })); c.glow(false); c.color(dk); for (const x of [-1.4, -0.1, 1.2]) c.at(x, -W / 2 - 0.01, 0.95, () => c.box(0.5, 0.07, 0, 2.05, { bevel: 0 })); c.color('#ffe6a3'); for (const x of [-1.4, -0.1, 1.2]) c.at(x, -W / 2 - 0.05, 1.95, () => c.box(0.32, 0.05, 0, 0.8, { bevel: 0 }));
+  c.color(body).box(L, W, 0.6, 2.75, { bevel: 0.12 }); c.color(dk).box(L + 0.12, W + 0.12, 0.6, 0.32, { bevel: 0.04 }).box(L + 0.1, W + 0.1, 3.2, 0.2, { bevel: 0.05 }); c.color('#767a6c').with(() => { c.scale(1, 1, 0.62); c.at(0, 0, 5.3); c.rotY(90); c.cyl(1.08, -L / 2 + 0.05, L - 0.1, { seg: 16, bevel: 0.08 }); }); c.color('#5c6156').at(0, 0, 3.75, () => c.box(L * 0.8, 0.85, 0, 0.42, { bevel: 0.1 }));
+  c.glow(true).color('#ffe6a3'); for (const s of [-1, 1]) for (const x of [-2.05, -0.75, 0.55, 1.85]) c.at(x, s * (W / 2 + 0.02), 1.85, () => c.box(0.62, 0.06, 0, 0.95, { bevel: 0 })); c.glow(false); c.color(dk); for (const x of [-1.4, -0.1, 1.2]) c.at(x, -W / 2 - 0.01, 0.95, () => c.box(0.5, 0.07, 0, 2.05, { bevel: 0 })); c.color('#ffe6a3'); for (const x of [-1.4, -0.1, 1.2]) c.at(x, -W / 2 - 0.07, 1.95, () => c.box(0.32, 0.06, 0, 0.8, { bevel: 0 }));
   c.at(L / 2, 0, 0, () => { c.color(dk).box(0.12, 0.72, 0.8, 2.3, { bevel: 0 }); c.glow(true).color('#ffe6a3'); for (const y of [-0.72, 0, 0.72]) c.at(0.05, y, 1.95, () => c.box(0.1, 0.42, 0, 0.85, { bevel: 0 })); for (const y of [-0.75, 0.75]) c.at(0.06, y, 1.2, () => c.ball(0.17, 0, 7, 5)); c.glow(false); c.color('#f4f0e0').at(0.05, -0.72, 2.92, () => c.box(0.1, 0.62, 0, 0.26, { bevel: 0 })); c.at(0.05, 0.72, 2.92, () => c.box(0.1, 0.62, 0, 0.26, { bevel: 0 })); });
 });
 extra('event-shredder', (c) => {
   // 2026, going
   c.color('#4b5563').box(3.6, 2.2, 2.6, 1.7, { bevel: 0.2 }); c.color('#2f3540').box(3.2, 0.5, 4.2, 0.18, { bevel: 0.03 }); c.color(C.steel); for (const x of [-1.55, 1.55]) for (const y of [-0.85, 0.85]) c.at(x, y, 0, () => c.box(0.24, 0.24, 0, 2.7, { bevel: 0.03 })); c.color(C.red).at(1.25, -1.12, 3.4, () => c.ball(0.24, 0, 8, 5)); c.color('#6fd08a').at(0.65, -1.12, 3.4, () => c.ball(0.16, 0, 7, 4));
   c.color('#fff6df').at(-0.1, 0, 4.25, () => c.with(() => { c.rotY(4); c.box(2.4, 0.12, 0, 1.75, { bevel: 0 }); const red = '#c9364f'; c.color(red); for (const [i, d] of ['2', '0', '2'].entries()) c.at(-1.0 + i * 0.52, -0.1, 0.62, () => c.tube(DIGIT[d].map(([x, z]): V3 => [x * 0.36, 0, z * 0.5]), 0.055, 4)); c.at(0.56, -0.1, 0.62, () => c.tube([[0.34, 0, 0.8], [0.02, 0, 0.35], [0.04, 0, 0.05], [0.32, 0, 0.05], [0.34, 0, 0.35], [0.04, 0, 0.38]], 0.055, 4)); }));
-  for (let i = 0; i < 13; i++) { const x = -1.3 + i * 0.217, w = Math.sin(i * 2.4) * 0.22; c.color(['#fff6df', '#fff6df', '#f3b6bf'][i % 3]).tube([[x, -0.1, 2.65], [x + w, -0.3, 1.7], [x - w, -0.2 - (i % 4) * 0.15, 0.7]], 0.075, 3); } for (let i = 0; i < 7; i++) c.color(i % 3 ? '#fff6df' : '#f3b6bf').blob(-1.35 + i * 0.45, -0.3 + (i % 2) * 0.35, 0.25, 0.42, { squash: 0.6, lump: 0.3, seg: 6, seed: i });
+  for (let i = 0; i < 13; i++) { const x = -1.3 + i * 0.217, w = Math.sin(i * 2.4) * 0.22; c.color(['#fff6df', '#fff6df', '#f3b6bf'][i % 3]).tube([[x, -0.1 - (i % 3) * 0.06, 2.65], [x + w, -0.3 - (i % 3) * 0.06, 1.7], [x - w, -0.2 - (i % 4) * 0.15, 0.7]], 0.075, 3); } for (let i = 0; i < 7; i++) c.color(i % 3 ? '#fff6df' : '#f3b6bf').blob(-1.35 + i * 0.45, -0.3 + (i % 2) * 0.35, 0.25, 0.42, { squash: 0.6, lump: 0.3, seg: 6, seed: i });
 });
 extra('event-harbor-seal', (c) => {
   // a seal on its rock, in the shape of a banana
@@ -311,7 +311,7 @@ extra('event-sousaphone', (c) => {
 });
 extra('event-heart-steps', (c) => {
   // the red steps, and a heart to stand under
-  c.glow(true); for (let i = 0; i < 5; i++) c.color(i % 2 ? '#ff5a4a' : '#e8362e').at(0, -1.5 + i * 0.75, 0, () => c.box(5.4 - i * 0.12, 0.76, 0, 0.42 * (i + 1), { bevel: 0.03 })); c.glow(false); c.color(C.steel); for (const x of [-2.75, 2.75]) c.at(x, 0, 0, () => c.slab([[0, 0], [0.12, 0], [0.12, 0.4], [0, 0.4]], 3.7, { bevel: 0 }));
+  c.glow(true); for (let i = 0; i < 5; i++) c.color(i % 2 ? '#ff5a4a' : '#e8362e').at(0, -1.5 + i * 0.75, 0, () => c.box(5.4 - i * 0.12, 0.76, 0, 0.42 * (i + 1), { bevel: 0.03 })); c.glow(false); c.color(C.steel); for (const x of [-2.75, 2.75]) c.at(x, 0, 0, () => c.slab([[0, 0], [0.12, 0], [0.12, 0.5], [0, 0.5]], 3.7, { bevel: 0 }));
   const heart: V2[] = Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * 6.283; return [-(16 * Math.sin(a) ** 3) * 0.118, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * 0.118] as V2; });
   c.color('#e0315a').at(0, 1.2, 4.1, () => c.slab(heart, 0.9, { bevel: 0.24 })); c.color('#ff8aa6').at(-0.85, 0.72, 4.9, () => c.ball(0.26, 0, 8, 5));
   for (const [x, col, hair] of [[-0.45, C.white, '#4a2c20'], [0.45, C.ink, '#8a5a34']] as const) c.at(x, -0.7, 0.85, () => { c.color(col).cone(0.36, 0, 0.95, 9); c.color(C.skin).at(0, 0, 1.05, () => c.ball(0.27, 0, 8, 6)); c.color(hair).at(0, 0.07, 1.13, () => c.ball(0.27, 0, 7, 5)); });
@@ -326,7 +326,7 @@ extra('event-orchid', (c) => {
 });
 extra('event-track-runner', (c) => {
   // three lanes of a banked turn, and one ahead
-  for (let i = 0; i < 3; i++) c.color('#c9482f').at(0, -1.35 + i * 1.3, 0, () => c.box(5.7, 1.28, 0, 0.28 + i * 0.22, { bevel: 0.02 })); c.color(C.white); for (let i = 0; i < 4; i++) c.at(0, -1.98 + i * 1.3, 0.2, () => c.box(5.7, 0.1, 0, 0.12 + Math.min(2, i) * 0.22, { bevel: 0 }));
+  for (let i = 0; i < 3; i++) c.color('#c9482f').at(0, -1.35 + i * 1.3, 0, () => c.box(5.7, 1.28, 0, 0.28 + i * 0.22, { bevel: 0.02 })); c.color(C.white); for (let i = 0; i < 4; i++) c.at(0, -1.98 + i * 1.3, 0.2, () => c.box(5.8, 0.1, 0, 0.12 + Math.min(2, i) * 0.22, { bevel: 0 }));
   c.at(0, -0.1, 0.5, () => { const sk = '#8a5a3c'; c.color(sk).tube([[0.15, -0.12, 2.3], [0.95, -0.12, 1.9], [0.75, -0.12, 0.85]], 0.23, 7).tube([[-0.05, 0.15, 2.3], [-0.75, 0.15, 1.6], [-1.7, 0.15, 1.75]], 0.23, 7); c.color('#f5e04a').at(0.88, -0.12, 0.62, () => c.box(0.65, 0.3, 0, 0.27, { bevel: 0.08 })).with(() => { c.at(-1.8, 0.15, 1.75).rotY(70); c.box(0.65, 0.3, -0.13, 0.27, { bevel: 0.08 }); });
     c.color('#2f5fb0').with(() => { c.at(0, 0, 2.15).rotY(12); c.scale(1, 0.72, 1); c.lathe([[0.42, 0], [0.5, 0.25], [0.44, 0.9], [0.6, 1.5], [0.35, 1.75], [0, 1.8]], 12); }); c.color(C.white).at(0.22, -0.46, 2.85, () => c.box(0.6, 0.08, 0, 0.5, { bevel: 0 })); c.color(sk).tube([[0.45, -0.42, 3.7], [0.0, -0.75, 3.0], [0.75, -0.85, 2.85]], 0.16, 6).tube([[0.35, 0.42, 3.7], [0.95, 0.7, 3.15], [1.45, 0.6, 3.75]], 0.16, 6); c.tube([[0.4, 0, 3.8], [0.48, 0, 4.15]], 0.17, 6); c.at(0.55, 0, 4.5, () => c.ball(0.46, 0, 11, 8)); c.color('#2b2024').at(0.45, 0.04, 4.62, () => c.ball(0.46, 0, 10, 7)); c.color(C.red).at(0.52, 0, 4.58, () => c.cyl(0.49, 0, 0.13, { seg: 12, bevel: 0 })); c.color(C.ink); c.at(0.78, -0.36, 4.47, () => c.ball(0.07, 0, 5, 3)); c.at(0.97, -0.13, 4.47, () => c.ball(0.07, 0, 5, 3)); });
 });

@@ -2,6 +2,8 @@
 // overlap and look the same way. Run with `npx tsx tools/coplanar.ts [sf]`.
 import { type Clay } from '../pipeline/clay.ts';
 import { LANDMARKS, PROTOS } from '../pipeline/models/index.ts';
+import { EXTRAS } from '../pipeline/models/extra.ts';
+import '../pipeline/models/events.ts';
 
 type V3 = [number, number, number];
 const NEAR = 0.035; // model units; below this the depth buffer can't separate them far out
@@ -43,4 +45,5 @@ for (const p of PROTOS) {
   else for (const k of [[1, 1, 1], [1.7, 1.4, 1.2], [0.75, 0.8, 0.8], [2.2, 1, 2]] as V3[]) check(p.name, p.clay, ref.map((x, i) => x * k[i]) as V3);
 }
 for (const l of LANDMARKS) if (!l.span) check(l.id, l.clay, null);
+for (const [name, { clay }] of EXTRAS) check(name, clay, null);
 console.log(bad ? `${bad} models with coplanar faces` : 'no coplanar faces');
