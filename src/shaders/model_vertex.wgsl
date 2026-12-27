@@ -57,11 +57,11 @@ fn model_dims(v: VIn) -> vec3<f32> {
 }
 fn model_whole(v: VIn) -> vec3<f32> {
   let up = standing(v);
-  if (!in_part(v.ipos.xy) || up.x <= 0.0) { return vec3<f32>(0.0); }
+  let g = grow_factor(v.ipos.w);
+  if (!in_part(v.ipos.xy) || up.x <= 0.0 || g <= 0.0) { return vec3<f32>(0.0); }
   let dims = model_dims(v);
   // (a building without room for its whole size is smaller all through, water tank and front steps too)
   let detail = vec3<f32>(v.offset.xyz) / 256.0 * draw.size.x * v.idims.w * snug_fit(v);
-  let g = grow_factor(v.ipos.w);
   // Buildings hang off the middle of their street front, so it never moves however they are scaled.
   var p = (v.anchor.xyz * dims + detail + vec3<f32>(0.0, dims.y, 0.0)) * vec3<f32>(vec2<f32>(mix(g, 0.76 + 0.24 * g, frame.rise.x)), g);
   // (trees and the like have no height to go down by: they shrink)

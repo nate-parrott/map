@@ -6,6 +6,8 @@ import type { CityId } from './cities.ts';
 export type Overrides = {
   /** id → the zoom it shows from. Earlier than baked, it starts small and reaches full size at its baked zoom. */
   birth: Record<string, number>;
+  /** id → where it stands instead, and which way it is turned (radians, counterclockwise). */
+  at: Record<string, [lon: number, lat: number, rot?: number]>;
   /** ids that never show */
   hide: string[];
   /**
@@ -19,11 +21,14 @@ export type Overrides = {
 export const OVERRIDES: Record<CityId, Overrides> = {
   nyc: {
     birth: {},
+    // she faces the Stock Exchange from Broad Street; the photo is taken down the middle of Washington Street
+    at: { 'fearless-girl': [-74.0107995, 40.7068167], 'dumbo-view': [-73.98958, 40.7032, 0.05] },
     hide: [],
     fill: { zooms: [11.5, 12, 12.5, 13, 13.5], ahead: 2, room: 95 },
   },
   sf: {
     birth: {},
+    at: {},
     hide: [],
     // as baked
     fill: { zooms: [], ahead: 0, room: 95 },
