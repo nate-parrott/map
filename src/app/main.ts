@@ -19,6 +19,7 @@ import { LiveFeeds } from './live.ts';
 import { Settings } from './settings.ts';
 import { Skies, sunAltitude, type TimeMode, type WeatherMode } from './sky.ts';
 import { configureText, rasterizeText } from './text.ts';
+import { stripe } from './stripe.ts';
 import { Ui } from './ui.ts';
 import { Years } from './years.ts';
 
@@ -69,6 +70,7 @@ let scheduled = false, last = 0, hashTimer = 0, urgent = true, ambient = 0;
 function invalidate() { urgent = true; schedule(); }
 function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(frame); } }
 const input = new Input(canvas, cam, invalidate);
+stripe(input);
 const live = new LiveFeeds(city, tilesOf(null), invalidate);
 const skies = new Skies(city.center, invalidate);
 if (params.has('time') || skyBefore.time) skies.time = skyBefore.time ?? params.get('time') as TimeMode;

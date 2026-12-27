@@ -11,7 +11,7 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #56b8c8; overscroll-behavior: none; font-family: var(--font); font-weight: calc(500 + var(--dw)); font-size: calc(14px * var(--fs)); line-height: 1.45; letter-spacing: var(--track); color: var(--ink); }
 /* the map and its controls appear once the first view is complete; a canvas nobody has drawn on is black */
-:root[data-loading] #map { visibility: hidden; } :root[data-loading] #bar, :root[data-loading] #attribution { display: none; }
+:root[data-loading] #map { visibility: hidden; } :root[data-loading] #bar, :root[data-loading] #stripe, :root[data-loading] #attribution { display: none; }
 #loading { position: fixed; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; width: 232px; padding: 15px 20px 18px; border-radius: 22px; background: var(--face); box-shadow: var(--shade); text-align: center; pointer-events: none; }
 #loading p { margin: 0 0 10px; font-size: calc(16px * var(--fs)); font-weight: calc(600 + var(--dw)); }
 #loading div { height: 12px; padding: 2px; border-radius: 6px; background: var(--line); box-shadow: var(--well); }
@@ -72,6 +72,16 @@ button { color: inherit; }
 @media (max-height: 900px) { #years:not([hidden]) ~ #when.wait { opacity: 0; } }
 @keyframes come { from { opacity: 0; scale: .86; } }
 /* the map as it was, fading off the new one */
+/* touch screens: a groove down the right edge, for zooming with a thumb. The finger covers it, so the bead sits on its near side */
+#stripe { --part: clamp(120px, 34dvh, 280px); position: fixed; right: max(5px, env(safe-area-inset-right)); top: calc(50% - var(--part) / 2); width: 10px; height: var(--part); border-radius: 5px; pointer-events: none; opacity: .72; transform-origin: 100% 50%;
+  color: rgba(75, 50, 38, .8); background: rgba(255, 249, 236, .78); box-shadow: inset 0 1.5px 2.5px rgba(120, 76, 36, .5), 0 0 0 .75px rgba(75, 50, 38, .5), 0 1px 3px rgba(70, 40, 20, .3); }
+:root[data-theme='night'] #stripe { color: rgba(241, 230, 212, .85); background: rgba(42, 49, 75, .85); box-shadow: inset 0 1.5px 2.5px rgba(0, 0, 0, .5), 0 0 0 .5px rgba(190, 205, 255, .4), 0 1px 3px rgba(0, 0, 0, .5); }
+#stripe::before { content: ''; position: absolute; inset: 0; background: linear-gradient(currentColor, currentColor) 50% 5px / 5px 1.2px, linear-gradient(currentColor, currentColor) 50% 3.1px / 1.2px 5px, linear-gradient(currentColor, currentColor) 50% calc(100% - 5px) / 5px 1.2px; background-repeat: no-repeat; }
+#stripe::after { content: ''; position: absolute; inset: 18px 3px; opacity: .55; background: repeating-linear-gradient(currentColor 0 1px, transparent 1px calc((100% - 1px) / 8)); }
+#stripe i { position: absolute; z-index: 1; left: -8px; top: calc(16px + (100% - 32px) * (1 - var(--at, .5))); width: 18px; height: 9px; margin-top: -4.5px; border-radius: 5px; background: var(--mark); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 3px rgba(0, 0, 0, .35); opacity: 0; }
+#stripe[data-held] { opacity: 1; transform: scaleX(1.45); } #stripe[data-held] i { opacity: 1; }
+body:has(.drop:not([hidden]), #perf:not([hidden])) #stripe { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { #stripe, #stripe i { transition: opacity .45s .25s, transform .45s .25s cubic-bezier(.3, 1.3, .5, 1); } #stripe[data-held], #stripe[data-held] i { transition: opacity .12s, transform .2s cubic-bezier(.3, 1.6, .5, 1); } }
 .was { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* search and the controls: one row, centred */
 #bar { position: fixed; z-index: 2; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); }
@@ -208,6 +218,7 @@ em.subway span, em.ferry span { display: block; letter-spacing: 0; }
   #sheet { left: 8px; right: 8px; width: auto; bottom: max(8px, env(safe-area-inset-bottom)); max-height: none; height: auto; }
   #sheet .body { max-height: var(--room, 34vh); }
   #sheet.shut:not(.dragging) .body { padding: 0; }
+  body:has(#sheet:not([hidden], .shut)) #stripe { opacity: 0; }
   #perf { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 56px); max-height: 62dvh; }
   #sheet:not([hidden]) ~ #attribution { display: none; }
 }
