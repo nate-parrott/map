@@ -208,9 +208,10 @@ export class Renderer {
 
   /**
    * `first`: hears of the tiles as soon as there is a list of them, to ask for those of the first view while the models are still coming.
+   * If it says `false`, that view is no closer in than WIDE, and the landmarks that only show closer in can come after it.
    * `get`: how to ask for the small files at the start.
    */
-  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void, era: Era | null = null, signal?: AbortSignal, first?: (tiles: TileSet, manifest: MapManifest) => void, get: (url: string, signal?: AbortSignal) => Promise<Response> = (url, signal) => fetch(url, { signal })) {
+  static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void, era: Era | null = null, signal?: AbortSignal, first?: (tiles: TileSet, manifest: MapManifest) => void | boolean | Promise<boolean>, get: (url: string, signal?: AbortSignal) => Promise<Response> = (url, signal) => fetch(url, { signal })) {
     pipesOf(device); // (compiled while the rest is on its way)
     // a past year's traffic goes out with the page, not the tiles; a year without any is drawn without
     const going = era && BYGONE_YEARS.has(era.id) ? bygones(base.replace(/tiles\/([^/]+)$/, 'life/$1'), get) : null;
@@ -218,19 +219,25 @@ export class Renderer {
     const manifest: MapManifest = packed ? { cards: {}, moorings: [], ...await small.json() } : await (await get(`${base}/map.json`, signal)).json();
     progress(0.35);
     const tiles = new TileSet(device, base, manifest);
-    first?.(tiles, manifest);
+    const near = first?.(tiles, manifest);
     try {
       const at = (p: number) => progress(0.35 + 0.65 * p), v = `?v=${manifest.version}`;
       let lo: Meshes, hi: Meshes | null = null;
+      const closer = async (signal?: AbortSignal) => unpack(await fetchGzip(`${base}/models-late.bin${v}`, undefined, signal));
+      const early = packed ? Promise.resolve(near).then((is) => (is === false ? null : closer(signal))).catch(() => null) : null; // (if it fails, it is asked for again later, if there is one at all)
       if (packed) lo = unpack(await fetchGzip(`${base}/models-lo.bin${v}`, at, signal));
       else ({ lo, hi } = apart(manifest.models, manifest.vertexBytes, await fetchGzip(`${base}/models.bin${v}`, at, signal)));
       if (lo.ranges.length !== manifest.models.length) throw new Error('these models go with another map');
+      const lacks = lo.ranges.some((m, i) => !m.indexCount && manifest.models[i].lo.indexCount); // (a set from before has them all)
       const past = await going, more = past && apart(past.data.models, past.data.vertexBytes, past.bin), own = manifest.models.length;
       if (past) manifest.models.push(...past.data.models);
       const r = new Renderer(device, tiles, manifest, more ? joined(lo, more.lo) : lo, raster, scale, q, city, era, past?.data);
       const fine = (m: Meshes) => { if (m.ranges.length !== own) throw new Error('these models go with another map'); r.refine(more ? joined(m, more.hi) : m); };
+      let late = lacks ? await early : null;
+      if (late) r.fill(late);
       if (hi) fine(hi);
       else r.finer = async () => {
+        if (lacks && !late) r.fill(late = await closer(r.stop.signal));
         const stop = r.stop.signal, rest = async () => {
           const q = await fetch(`${base}/rest.json${v}`, { signal: stop }), { cards, moorings }: Rest = q.ok ? await q.json() : Promise.reject(new Error(`rest.json: ${q.status}`));
           Object.assign(manifest.cards, cards); manifest.moorings = moorings; // (search holds on to the cards there are)
@@ -242,6 +249,16 @@ export class Renderer {
   }
   /** Fetches the fine meshes and what the cards say, if that is still to be done. Until they are there the coarse ones stand in. */
   finer: (() => Promise<void>) | null = null; private stop = new AbortController();
+  /** where in the coarse buffers there is room for those that come late: bytes, indices */
+  private room = [0, 0];
+  /** Puts the coarse meshes that come late behind the others. */
+  private fill(m: Meshes) {
+    if (this.stop.signal.aborted) return;
+    const light = slim(m), [v, i] = this.room, own = m.indices.length, all = new Uint16Array(own + light.indices.length), on = (s: Slim) => ({ ...s, indexOffset: s.indexOffset + i });
+    all.set(m.indices); all.set(light.indices, own);
+    this.device.writeBuffer(this.loV, v, m.vertices); this.device.writeBuffer(this.loI, i * 2, this.device.lead(all));
+    m.ranges.forEach((r, k) => { if (r.indexCount) { this.lo[k] = { ...on(r), vertexOffset: r.vertexOffset + v } as MeshRange; this.slim.above[k] = on(light.above[k]); this.slim.cast[k] = on(light.cast[k]); } });
+  }
   private refine(m: Meshes) {
     if (this.stop.signal.aborted) return;
     this.hiV = this.device.createBuffer('vertex', m.vertices); this.hiI = this.device.createBuffer('index', this.device.lead(m.indices)); this.hi = m.ranges;
@@ -275,9 +292,11 @@ export class Renderer {
     this.grainTex = device.createTexture(256, 256, 'rgba8', 'linear-repeat', { mipmaps: true });
     device.writeTexture(this.grainTex, 0, 0, 256, 256, makeGrain(256));
     device.generateMipmaps(this.grainTex);
-    const light = slim(lo), all = new Uint16Array(lo.indices.length + light.indices.length);
+    const light = slim(lo), own = lo.indices.length + light.indices.length, all = new Uint16Array(own), more = [0, 0];
     all.set(lo.indices); all.set(light.indices, lo.indices.length);
-    this.loV = device.createBuffer('vertex', lo.vertices); this.loI = device.createBuffer('index', device.lead(all)); this.lo = lo.ranges; this.slim = light;
+    manifest.models.forEach(({ lo: { vertexOffset: at, indexCount: n } }, i, m) => { if (n && !lo.ranges[i].indexCount) { more[0] += (m[i + 1]?.hi.vertexOffset || manifest.vertexBytes) - at; more[1] += n * 3; } });
+    this.loV = device.createBuffer('vertex', lo.vertices.length + more[0]); this.loI = device.createBuffer('index', (own + more[1]) * 2); this.lo = lo.ranges; this.slim = light; this.room = [lo.vertices.length, own];
+    device.writeBuffer(this.loV, 0, lo.vertices); device.writeBuffer(this.loI, 0, device.lead(all));
     this.dynBuf = device.createBuffer('vertex', this.dynData.byteLength);
     FILLS.forEach((f, i) => { this.frame.set([f.pattern, 0, 0, 0], FILL_AT + i * 4 + 128); });
     tiles.open();
