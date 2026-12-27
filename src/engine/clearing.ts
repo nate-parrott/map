@@ -59,6 +59,8 @@ export class Clearing {
   private named = new WeakMap<object, Set<number>>();
   /** things that have made way, by where they are in the tile's `things`: how much of each is left */
   private gone = new WeakMap<object, Map<number, Going>>();
+  /** tiles that have been drawn before */
+  private seen = new WeakSet<object>();
   private moving = new Set<Tile>(); private key = ''; private crowd = '';
   /** `meshes`: the coarse ones, one per model */
   constructor(private manifest: MapManifest, meshes: Meshes, private mpw: number) { this.learn(meshes); }
@@ -195,11 +197,12 @@ export class Clearing {
         if (!want && !had) continue;
         const now = had ?? new Map<number, Going>();
         // (in a tile that has only just come they were never there)
-        if (want) for (const o of want) { const g = now.get(o); if (g) g.to = 0; else now.set(o, { to: 0, now: had ? 1 : 0.001 }); }
+        if (want) for (const o of want) { const g = now.get(o); if (g) g.to = 0; else now.set(o, { to: 0, now: this.seen.has(t.inst!) ? 1 : 0.001 }); }
         for (const [o, g] of now) if (!want?.has(o)) g.to = 1;
         this.gone.set(t.inst ?? t, now); this.moving.add(t);
       }
     }
+    for (const t of tiles) if (t.inst) this.seen.add(t.inst);
     let busy = false;
     for (const n of scene.nodes) if (n.fits !== n.room) { if (n.show <= 0.01) n.fits = n.room; else { n.fits += Math.sign(n.room - n.fits) * Math.min(Math.abs(n.room - n.fits), dt / EASE); busy = true; } }
     for (const n of scene.nodes) if (n.close !== undefined && n.closer !== +on) { n.closer = n.show <= 0.01 ? +on : on ? Math.min(1, n.closer + dt / EASE) : Math.max(0, n.closer - dt / EASE); busy ||= n.closer !== +on; }
