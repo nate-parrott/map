@@ -83,8 +83,8 @@ add({ id: 'queens-boro-hall', name: 'Queens Borough Hall', lon: -73.8282, lat: 4
   for (const x of [-3.9, 3.9]) c.at(x, -0.1, 0, () => block(c, 1.7, 1.8, 0, 1.45, BRICK, S, w, 0.05));
   for (const x of [-1.9, 1.9]) c.at(x, 1.2, 0, () => block(c, 1.2, 1.6, 0, 1.2, BRICK, S, w, 0.05));
   c.at(0, -0.15, 0, () => {
-    c.color(S).box(1.9, 1.5, 0, 1.75, { bevel: 0.04, seg: 1 });
-    side(c, 0, 0.75, () => { strips(c, 5, 1.4, 0.45, 1.05, 0.16); c.color('#3f6b52'); square(c, 3, 0.8, 0, 0.2, 0.34, 0.06); });
+    c.color(S).box(1.9, 1.6, 0, 1.75, { bevel: 0.04, seg: 1 });
+    side(c, 0, 0.8, () => { strips(c, 5, 1.4, 0.45, 1.05, 0.16); c.color('#3f6b52'); square(c, 3, 0.8, 0, 0.2, 0.34, 0.06); });
     c.color('#d6cebf'); steps(c, 1.6, -0.85, 2, 0.05, 0.12);
   });
   flag(c, 0, 0, 1.75, 1.0);
@@ -127,16 +127,16 @@ add({ id: 'old-police-hq', name: 'Old Police Headquarters', lon: -73.9979, lat: 
   // a dome fit for a capital, on a sliver of a block
   const S = LIMESTONE, T = PALE, R = '#6b7a80';
   const plan = (k: number): V2[] => [[-4.7 - k, -1.1 - k], [4.7 + k, -1.1 - k], [4.7 + k, 1.6 + k], [-4.7 - k, 0.5 + k]];
-  c.color(GRANITE).prism(plan(0.05), 0, 0.6, { bevel: 0.04, seg: 1, win: [0.6, 0.5] });
+  c.color(GRANITE).prism(plan(0.06), 0, 0.6, { bevel: 0.04, seg: 1, win: [0.6, 0.5] });
   c.color(S).prism(plan(0), 0.55, 1.55, { bevel: 0.03, seg: 1, win: [0.55, 0.6] });
   c.color(T).prism(plan(0.13), 2.05, 0.2, { bevel: 0.05, seg: 1 });
   c.color(R).prism(plan(-0.1), 2.2, 0.6, { bevel: 0.2, seg: 1 });
-  side(c, 0, 1.0, () => { for (const x of [-2.8, -1.95, 1.95, 2.8]) dormer(c, x, 0.05, 2.2, 0.3, T, R); });
-  for (const [x, y, r] of [[-4.0, -0.35, 0.78], [4.0, 0.2, 1.33]] as const) c.at(x, y, 0, () => {
+  side(c, 0, 1.0, () => { for (const x of [-2.8, -1.95, 1.95, 2.8]) dormer(c, x, 0.0, 2.2, 0.3, T, R); });
+  for (const [x, y, r] of [[-4.0, -0.35, 0.78], [4.0, 0.2, 1.33]] as const) c.at(x * 1.012, y, 0, () => {
     c.color(S).box(1.5, r * 2, 0, 2.5, { bevel: 0.04, seg: 1 });
     c.color(T).box(1.65, r * 2 + 0.15, 2.4, 0.18, { bevel: 0.04, seg: 1 });
     c.color(R).dome(0.7, 2.55, 0.55, 12, 3);
-    side(c, 0, r, () => { c.color(DARK); arched(c, 1, 0, 0.7, 0.7, 1.4); });
+    side(c, 0, r, () => { c.color(DARK); arched(c, 1, 0, 0.7, 0.7, 1.3); });
   });
   side(c, 0, 1.1, () => {
     c.color(S).at(0, -0.15, 0, () => c.box(2.6, 0.6, 0, 0.7, { bevel: 0.03, seg: 1 }));
@@ -166,7 +166,7 @@ add({ id: 'bellevue', name: 'Old Bellevue Psychiatric Hospital', lon: -73.97473,
   });
   c.color(BRICK).box(5.6, 1.5, 0, 2.1, { bevel: 0.03, seg: 1, win: w });
   c.color(T).box(5.6, 1.62, 2.02, 0.16, { bevel: 0.03, seg: 1 });
-  c.color(GRANITE).box(2.7, 3.2, 0, 0.45, { bevel: 0.03, seg: 1 });
+  c.color(GRANITE).box(2.75, 3.25, 0, 0.45, { bevel: 0.03, seg: 1 });
   c.color(BRICK).box(2.6, 3.1, 0.4, 2.7, { bevel: 0.03, seg: 1, win: w });
   c.color(T).box(2.8, 3.3, 3.05, 0.2, { bevel: 0.05, seg: 1 });
   c.color(ROOF).hip(2.9, 3.4, 3.22, 0.7, 1.0);
@@ -208,8 +208,8 @@ add({ id: 'marine-hospital', name: 'Marine Hospital', lon: -74.07548, lat: 40.62
   });
   heap(0, 0, 9.0, 1.7, 3, 0.45, 0.3);
   for (const x of [-3.0, 0, 3.0]) heap(x, 0, 1.5, x ? 6.6 : 5.6, 3, 0.45, 0.28);
-  heap(0, 0, 3.0, 2.6, 6, 0.45, 0.36);
-  c.color(T).box(0.8, 0.5, 2.7, 0.35, { bevel: 0.03, seg: 1 });
+  heap(0, 0, 3.0, 2.6, 6, 0.47, 0.36);
+  c.color(T).box(0.8, 0.5, 2.85, 0.35, { bevel: 0.03, seg: 1 });
   side(c, 0, 2.8, () => {
     c.color(T); fwd(c, [[-0.5, 0], [0.5, 0], [0.34, 0.75], [0.16, 1.0], [-0.16, 1.0], [-0.34, 0.75]], 0.05, 0.12);
     c.color('#4a3b36'); fwd(c, [[-0.26, 0], [0.26, 0], [0.14, 0.65], [-0.14, 0.65]], 0.05, 0.18);

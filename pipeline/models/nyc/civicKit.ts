@@ -15,10 +15,12 @@ export const fwd = (c: Clay, shape: V2[], y0: number, len: number, bevel = 0) =>
 export const through = (c: Clay, shape: V2[], y0: number, y1: number, bevel = 0) => { const m = (y0 + y1) / 2, l = Math.abs(y1 - y0) / 2; fwd(c, shape, m, l, bevel); c.with(() => { c.at(0, m, 0); c.rotZ(180); fwd(c, shape.map(([x, z]) => [-x, z] as V2), 0, l, bevel); }); };
 export const lancet = (w: number, h: number): V2[] => [[-w / 2, 0], [w / 2, 0], [w / 2, h * 0.62], [w * 0.28, h * 0.86], [0, h], [-w * 0.28, h * 0.86], [-w / 2, h * 0.62]];
 const up = (s: V2[], x: number, z: number) => s.map(([a, b]) => [a + x, b + z] as V2);
+/** how long a thin piece must be so that it stands far enough off its wall, and off the next piece, not to flicker from far away */
+const proud = (out: number) => 0.04 + (out < 0.3 ? out * 1.3 : out);
 /** openings on the wall you are on: n of them, w from first to last */
-export const arched = (c: Clay, n: number, w: number, z: number, aw: number, ah: number, out = 0.07) => row(n, w, (x) => fwd(c, up(archShape(aw, ah, 6), x, z), 0.02, out));
-export const pointed = (c: Clay, n: number, w: number, z: number, aw: number, ah: number, out = 0.07) => row(n, w, (x) => fwd(c, up(lancet(aw, ah), x, z), 0.02, out));
-export const square = (c: Clay, n: number, w: number, z: number, aw: number, ah: number, out = 0.07) => row(n, w, (x) => fwd(c, up([[-aw / 2, 0], [aw / 2, 0], [aw / 2, ah], [-aw / 2, ah]], x, z), 0.02, out));
+export const arched = (c: Clay, n: number, w: number, z: number, aw: number, ah: number, out = 0.07) => row(n, w, (x) => fwd(c, up(archShape(aw, ah, 6), x, z), 0.02, proud(out)));
+export const pointed = (c: Clay, n: number, w: number, z: number, aw: number, ah: number, out = 0.07) => row(n, w, (x) => fwd(c, up(lancet(aw, ah), x, z), 0.02, proud(out)));
+export const square = (c: Clay, n: number, w: number, z: number, aw: number, ah: number, out = 0.07) => row(n, w, (x) => fwd(c, up([[-aw / 2, 0], [aw / 2, 0], [aw / 2, ah], [-aw / 2, ah]], x, z), 0.02, proud(out)));
 /** columns with a flared head */
 export const post = (c: Clay, x: number, y: number, z: number, h: number, r: number, seg = 8) => c.at(x, y, z, () => c.lathe(far() ? [[r, 0], [r, h]] : [[r, 0], [r * 0.86, h * 0.88], [r * 1.3, h]], seg));
 export const posts = (c: Clay, n: number, w: number, y: number, z: number, h: number, r: number, seg = 8) => row(n, w, (x) => post(c, x, y, z, h, r, seg));
