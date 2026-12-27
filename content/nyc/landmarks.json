@@ -3012,6 +3012,158 @@
    }
   ]
  },
+ "federal-hall": {
+  "built": "1834-1842",
+  "blurb": "George Washington was sworn in on this spot in 1789, but not in this building. That one was sold for $425 once City Hall opened in 1812, and torn down. This marble replacement began as a custom house and later stored federal gold, with three turrets on the roof where guards could fire at invaders. In 1924 Prohibition agents planned to keep seized liquor in the vaults, until patriotic societies objected.",
+  "links": [
+   {
+    "title": "Federal Hall",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Federal_Hall"
+   },
+   {
+    "title": "Federal Hall National Memorial",
+    "source": "National Park Service",
+    "url": "https://www.nps.gov/feha/index.htm"
+   }
+  ]
+ },
+ "custom-house": {
+  "built": "1902-1907",
+  "blurb": "The twelve statues along the cornice stand for seafaring nations, and one has been edited. In the First World War people objected to Germany, officials decided the statue couldn't be moved, and in 1918 the architect Cass Gilbert was told to swap its insignia for Belgium's. The Smithsonian's American Indian museum is inside now, free every day.",
+  "links": [
+   {
+    "title": "Alexander Hamilton U.S. Custom House",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Alexander_Hamilton_U.S._Custom_House"
+   }
+  ]
+ },
+ "armory-69": {
+  "built": "1904-1906",
+  "blurb": "In 1913 this drill hall held some 1,300 works of modern art, Picasso, Matisse and Duchamp included, and more than 100,000 people came to look. The Knicks played some of their home games here from 1946 to 1960, and the first roller derby matches ever shown on television came from the same floor. It was the city's first armory not modeled on a medieval fortress.",
+  "links": [
+   {
+    "title": "69th Regiment Armory",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/69th_Regiment_Armory"
+   }
+  ]
+ },
+ "park-ave-armory": {
+  "built": "1877-1880",
+  "blurb": "The city approved this armory in 1875 and declined to pay for it, so the Seventh Regiment, nicknamed the Silk Stocking Regiment, raised the money itself. The bill came to $589,438.91. The front door is wide enough for four soldiers side by side and the walls have slots for rifles, while the Veterans Room was decorated by Louis Comfort Tiffany and Stanford White. A men's homeless shelter opened upstairs in 1983.",
+  "links": [
+   {
+    "title": "Park Avenue Armory",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Park_Avenue_Armory"
+   }
+  ]
+ },
+ "kingsbridge-armory": {
+  "built": "1917",
+  "blurb": "It fills a hole the city had already dug for a reservoir, and it may be the largest armory in the world. The drill hall alone is 180,000 square feet without a column. After the Second World War the city offered it to the United Nations as a temporary home, and a plan for the world's biggest indoor ice center died in 2021. In October 2025 the City Council approved the next idea: an event hall, sports and community space, with housing next door.",
+  "links": [
+   {
+    "title": "Kingsbridge Armory",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kingsbridge_Armory"
+   },
+   {
+    "title": "City Council Approves Historic Vision for Kingsbridge Armory",
+    "source": "NYCEDC",
+    "url": "https://edc.nyc/press-release/city-council-approves-historic-vision-kingsbridge-armory-bronx"
+   }
+  ]
+ },
+ "bedford-armory": {
+  "built": "1891-1895",
+  "blurb": "Brooklyn's 23rd Regiment got its castle for $550,000, almost twice the budget, and lightning shattered the flagpole before it was finished. In 1923 William Randolph Hearst rented the place as a film studio after his own burned. The city turned it into a men's homeless shelter in 1982, and its nickname is Castle Grayskull.",
+  "links": [
+   {
+    "title": "23rd Regiment Armory",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/23rd_Regiment_Armory"
+   }
+  ]
+ },
+ "engine-31": {
+  "built": "1895",
+  "blurb": "A Loire château for a fire engine, built over the old Collect Pond, and by 1970 it was sinking into the mud. In 1978 Jon Alpert stopped here while walking a colleague's dog and saw an auction sign on the door. He and Keiko Tsuno moved their community TV center in for $500 a month, and the repairs meant digging down to solid rock. In 2022 they opened a cinema inside that shows only documentaries.",
+  "links": [
+   {
+    "title": "How a Radical TV Studio Kept a Firehouse From Sinking",
+    "source": "Bedford + Bowery",
+    "url": "https://bedfordandbowery.com/2015/12/lights-camera-activism-how-a-radical-tv-studio-kept-a-firehouse-from-sinking/"
+   },
+   {
+    "title": "Firehouse, Engine Company 31",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Firehouse,_Engine_Company_31"
+   },
+   {
+    "title": "Downtown Community Television Center",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Downtown_Community_Television_Center"
+   }
+  ]
+ },
+ "tweed": {
+  "built": "1861-1881",
+  "blurb": "Boss Tweed's ring treated this courthouse as a bank. The city was billed $350,000 for carpet, enough to cover City Hall Park three times, and some offices still had none. Three tables and forty chairs came to $179,729.60. It took 20 years to finish, cost more than twice what the country paid for Alaska, and now houses the Department of Education.",
+  "links": [
+   {
+    "title": "Tweed Courthouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tweed_Courthouse"
+   }
+  ]
+ },
+ "surrogates": {
+  "built": "1899-1907",
+  "blurb": "Wills are settled on the fifth floor, and the Municipal Archives are in the basement. In the 1950s officials microfilmed about 845,000 records here in case of a nuclear bombing. Soon after it opened, reporters found that some of the marble was plaster. The contract had asked for plaster.",
+  "links": [
+   {
+    "title": "Surrogate's Courthouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Surrogate%27s_Courthouse"
+   }
+  ]
+ },
+ "county-courthouse": {
+  "built": "1913-1927",
+  "blurb": "Twelve Angry Men was filmed here, and so was the trial of Santa Claus in Miracle on 34th Street. Guy Lowell won the job in 1913 with a round design that ended up a hexagon, and died two weeks before the dedication in 1927. The George Washington quote inscribed on the front is wrong. He wrote \"due administration of justice\", not \"true\", and the New York Post caught it in 2009.",
+  "links": [
+   {
+    "title": "12 Angry Men (1957 film)",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/12_Angry_Men_(1957_film)"
+   },
+   {
+    "title": "New York County Courthouse",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/New_York_County_Courthouse"
+   }
+  ],
+  "work": {
+   "kind": "film",
+   "title": "12 Angry Men",
+   "by": "Sidney Lumet",
+   "year": "1957"
+  }
+ },
+ "queensboro-bridge": {
+  "built": "1901-1909",
+  "blurb": "Simon & Garfunkel's \"59th Street Bridge Song\" is about feeling groovy here. This was going to be the Blackwell's Island Bridge until businessmen said the name brought to mind the island's hospitals and asylums, and Irish-American groups then complained that Queensboro sounded British. Trolleys used to stop halfway across, beside an elevator down to the island, until the last one ran on April 7, 1957.",
+  "links": [
+   {
+    "title": "Queensboro Bridge",
+    "source": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Queensboro_Bridge"
+   }
+  ]
+ },
  "trinity-church": {
   "built": "1846",
   "blurb": "The third Trinity on this spot: snow undid the second. When Richard Upjohn’s spire went up it was the tallest thing in the city, looking down Wall Street over everything. Alexander and Elizabeth Hamilton are buried in the yard, with Robert Fulton close by.",

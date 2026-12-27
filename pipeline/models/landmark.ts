@@ -7,6 +7,8 @@ export type Landmark = {
   id: string; name: string; lon: number; lat: number;
   /** 1 = city icon … 4 = neighbourhood favourite */
   rank: 1 | 2 | 3 | 4;
+  /** not before this zoom, whatever its rank and however empty the map around it: a school matters most to its own streets */
+  due?: number;
   /**
    * Compass bearing the model's front (-y) looks along. Unless `snap` is false the baker
    * squares it up with the real building's walls, so this only has to pick the right side.

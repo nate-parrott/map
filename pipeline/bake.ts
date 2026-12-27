@@ -232,7 +232,7 @@ for (const l of placed) l.birth = l.full = 99;
 for (let step = 100; step <= 175; step++) {
   const z = step / 10;
   for (const l of placed) if (l.birth > z) {
-    const due = z >= (LANDMARKS[l.landmarkIndex].beside?.[1] ?? DUE[l.rank]), alone = !due && z >= EARLY[l.rank] && placed.every((o) => o.birth > z || apart(l, o, z) > ROOM[l.rank]);
+    const d = LANDMARKS[l.landmarkIndex], due = z >= (d.beside?.[1] ?? d.due ?? DUE[l.rank]), alone = !due && !d.due && z >= EARLY[l.rank] && placed.every((o) => o.birth > z || apart(l, o, z) > ROOM[l.rank]);
     if (!due && !alone) continue;
     if (due && clears(l, z, 1)) { l.birth = l.full = z; continue; }
     if (!clears(l, z, SMALL)) continue;
