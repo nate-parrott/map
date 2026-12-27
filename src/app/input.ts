@@ -30,6 +30,10 @@ export class Input {
   turning = false;
   /** a drag that began on the right edge: where, and undecided until it has gone up or down rather than across */
   private edge: { y: number; zoom: number; zooming: boolean } | null = null;
+  /** Is this on the stripe that shows the edge can be dragged? A thumb gets more room there. */
+  strip: (x: number, y: number) => boolean = () => false;
+  /** A finger is on the edge, with the zoom this far between the least (0) and the most (1); null once it has let go or turned to panning. */
+  onEdge: (part: number | null) => void = () => {};
   onTap: (x: number, y: number) => void = () => {};
   onDoubleTap: () => void = () => {};
   onHover: (x: number, y: number, type: string) => void = () => {};
@@ -81,13 +85,16 @@ export class Input {
     if (this.pointers.size === 1) {
       if (this.turning && (e.button === 2 || e.ctrlKey || (e.button === 0 && e.altKey))) { this.orbit = { x: e.clientX, y: e.clientY, bearing: this.cam.bearing, tilt: this.cam.tilt }; return; }
       const now = performance.now();
-      this.edge = e.button === 0 && e.clientX >= this.cam.width - EDGE ? { y: e.clientY, zoom: this.cam.zoom, zooming: false } : null;
+      this.edge = e.button === 0 && (e.clientX >= this.cam.width - EDGE || (e.pointerType === 'touch' && this.strip(e.clientX, e.clientY))) ? { y: e.clientY, zoom: this.cam.zoom, zooming: false } : null;
+      if (this.edge) this.onEdge(this.zoomed);
       if (e.pointerType === 'touch' && now - this.lastTap.t < 300 && Math.hypot(e.clientX - this.lastTap.x, e.clientY - this.lastTap.y) < 40)
         this.tapZoom = { y: e.clientY, zoom: this.cam.zoom, x0: e.clientX, y0: e.clientY, moved: false };
       this.grab = this.cam.toMercator(e.clientX, e.clientY);
       this.trail = [{ t: now, x: e.clientX, y: e.clientY }];
-    } else if (this.pointers.size === 2) { this.tapZoom = this.edge = null; this.startPinch(); }
+    } else if (this.pointers.size === 2) { this.tapZoom = null; this.leaveEdge(); this.startPinch(); }
   };
+  private get zoomed() { return (this.cam.zoom - this.cam.minZoom) / (this.cam.maxZoom - this.cam.minZoom); }
+  private leaveEdge() { if (this.edge) { this.edge = null; this.onEdge(null); } }
   private two() { const [a, b] = [...this.pointers.values()]; return { cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, dist: Math.hypot(a.x - b.x, a.y - b.y), angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI }; }
   private startPinch() {
     const t = this.two();
@@ -115,12 +122,13 @@ export class Input {
       // (from where it got going, so nothing jumps)
       if (!z.zooming) { z.zooming = true; z.y = e.clientY; this.tapZoom = null; }
       cam.zoom = clamp(z.zoom + (z.y - e.clientY) / EDGE_ZOOM, cam.minZoom, cam.maxZoom);
+      this.onEdge(this.zoomed);
     } else if (this.tapZoom) {
       const z = this.tapZoom;
       if (Math.abs(e.clientY - z.y) > 6) z.moved = true;
       if (z.moved) cam.zoomAt(z.zoom + (e.clientY - z.y) / 110, z.x0, z.y0);
     } else if (this.grab && this.pressed.moved) {
-      this.edge = null;
+      this.leaveEdge();
       cam.anchor(this.grab, e.clientX, e.clientY);
       const now = performance.now();
       this.trail.push({ t: now, x: e.clientX, y: e.clientY });
@@ -139,13 +147,14 @@ export class Input {
       return;
     }
     if (this.tapZoom) {
+      this.leaveEdge();
       this.onDoubleTap();
       if (!this.tapZoom.moved) this.zoomTo(this.cam.zoom + 1, e.clientX, e.clientY);
       this.tapZoom = null; this.grab = null; this.lastTap.t = 0;
       return;
     }
-    if (this.edge?.zooming) { this.edge = null; this.grab = null; this.lastTap.t = 0; return; }
-    this.edge = null;
+    if (this.edge?.zooming) { this.leaveEdge(); this.grab = null; this.lastTap.t = 0; return; }
+    this.leaveEdge();
     const now = performance.now(), a = this.trail[0], b = this.trail[this.trail.length - 1];
     if (this.grab && a && b && now - b.t < 50 && b.t - a.t > 12) {
       this.vel.x = (b.x - a.x) / (b.t - a.t); this.vel.y = (b.y - a.y) / (b.t - a.t);
