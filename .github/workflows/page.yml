@@ -28,6 +28,14 @@ jobs:
           find site -mindepth 1 -maxdepth 1 ! -name .git ! -name tiles -exec rm -rf {} +
           cp -R dist/. site/
           for f in CNAME 404.html nyc/index.html sf/index.html tiles/nyc/map.json tiles/sf/map.json terrain; do test -e "site/$f" || { echo "missing $f"; exit 1; }; done
+      # (what a page reads first; if a set can't be packed, nothing is published)
+      - name: Pack the tile sets that aren't, or that have been baked again since
+        run: |
+          npx tsx tools/pack.ts --stale site/tiles/*/
+          for d in site/tiles/*/; do
+            for f in first.json rest.json models-lo.bin models-hi.bin; do test -s "$d$f" || { echo "missing $d$f"; exit 1; }; done
+            test "$(jq .version "${d}first.json")" = "$(jq .version "${d}map.json")" || { echo "$d: first.json is from another bake"; exit 1; }
+          done
           cd site
           git add -A
           git status --short
