@@ -81,6 +81,9 @@ export const pinUnit = (zoom: number) => stops(PIN_PX, zoom);
 /** Venues stand larger than the buildings around them in the neighbourhood views, and join them by street zoom. */
 const VENUE_PX: Stops = [[11, 2.8], [12, 3.4], [12.8, 6], [13, 6.4], [14, 7.4], [14.5, 7], [15.5, 5.5], [16, 5.2], [17, 5.9], [18, 7], [19, 9]];
 export const venueUnit = (zoom: number) => stops(VENUE_PX, zoom);
+/** What is on in town stands above the venues, wide out too. */
+const EVENT_PX: Stops = [[11, 4], [12, 5.4], [13, 7], [14, 8.4], [15, 9.2], [16, 9.8], [17, 10.8], [18, 13], [19, 16]];
+export const eventUnit = (zoom: number) => stops(EVENT_PX, zoom);
 const VEHICLE_PX: Stops = [[11, 0.95], [13, 1.35], [14.5, 1.9], [16, 2.5], [17, 3.2], [18, 4.6], [19, 8]];
 /** Trains are toys: chunky enough to read as subway cars from the whole-neighbourhood view. */
 const TRAIN_PX: Stops = [[11, 1.5], [12, 2.1], [13, 3.1], [14, 3.7], [15, 4.1], [16, 4.6], [17, 5.4], [18, 6.6], [19, 9]];

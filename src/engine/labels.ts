@@ -113,7 +113,7 @@ export class LabelLayer {
    * name fading out goes on moving with the map; they never take part in placement. `dt`: ms since
    * the last layout.
    */
-  layout(candidates: Placed[], width: number, height: number, landmarks: [number, number, number, number][] = [], moving = false, dt = 16, leaving: Placed[] = [], signs: [number, number, number, number][] = []) {
+  layout(candidates: Placed[], width: number, height: number, landmarks: [number, number, number, number][] = [], moving = false, dt = 16, leaving: Placed[] = [], signs: [number, number, number, number][] = [], pins: [number, number, number, number][] = []) {
     candidates.sort((a, b) => score(a) - score(b) - (this.shown.has(a.label) ? 0.3 : 0) + (this.shown.has(b.label) ? 0.3 : 0));
     const boxes: [number, number, number, number][] = [];
     const next = new Set<LabelData>(), at = new Map<LabelData, Placed>();
@@ -128,10 +128,11 @@ export class LabelLayer {
       if (!g) continue;
       const w = g.w / this.scale, h = g.h / this.scale;
       const rides = c.label.kind === 'train'; // moves with its train: never collides, never blocks
-      const snap = snapper(rides), x = snap(c.x - w / 2), y = snap(c.y - h / 2);
+      const snap = snapper(rides), x = snap(c.x - w / 2), y = snap(c.y - (c.label.kind === 'event' ? 9 : h / 2));
       if (x > width || y > height || x + w < 0 || y + h < 0) continue;
       const here = this.shown.has(c.label), pad = (c.label.kind === 'hood' ? 9 : c.label.kind === 'bullets' ? 2 : c.label.kind === 'ghost' ? 10 : 5) - (here ? 8 : 0), give = here ? 14 : 6;
       if (!rides && boxes.some((b) => x - pad < b[2] && x + w + pad > b[0] && y - pad * 0.5 < b[3] && y + h + pad * 0.5 > b[1])) continue;
+      if (c.rank > -2 && pins.some((b) => x + 8 < b[2] && x + w - 8 > b[0] && y + 6 < b[3] && y + h - 6 > b[1])) continue;
       // neighbourhood names make way for landmarks in the wide view
       if (c.label.kind === 'hood' && landmarks.some((b) => x + give < b[2] && x + w - give > b[0] && y + give < b[3] && y + h - give > b[1])) continue;
       if ((c.label.kind === 'venue' || c.label.kind === 'ghost') && c.rank > -2 && signs.some((b) => x + give / 2 < b[2] && x + w - give / 2 > b[0] && y + give / 2 < b[3] && y + h - give / 2 > b[1])) continue;
@@ -153,7 +154,7 @@ export class LabelLayer {
       const g = this.glyphs.get(label), c = at.get(label);
       // a train's sign goes with its train
       if (f.a <= 0 || !g || (label.kind === 'train' && !c)) { this.fades.delete(label); continue; }
-      if (c) { const snap = snapper(label.kind === 'train'); f.x = snap(c.x - g.w / this.scale / 2); f.y = snap(c.y - g.h / this.scale / 2); }
+      if (c) { const snap = snapper(label.kind === 'train'); f.x = snap(c.x - g.w / this.scale / 2); f.y = snap(c.y - (c.label.kind === 'event' ? 9 : g.h / this.scale / 2)); }
       this.fading = true;
       going.push({ label, g, x: f.x, y: f.y });
     }
@@ -182,4 +183,4 @@ export class LabelLayer {
   }
 }
 // Neighbourhood names win over almost everything: they are how you know where you are.
-const score = (p: Placed) => p.rank + { ghost: 0, city: 0, hood: -0.5, park: 0.6, landmark: -0.1, sign: 0.5, bullets: 0.7, venue: 0.9, pin: 0, street: 0, track: 0, stop: 0.4, train: -9 }[p.label.kind];
+const score = (p: Placed) => p.rank + { ghost: 0, event: 0, city: 0, hood: -0.5, park: 0.6, landmark: -0.1, sign: 0.5, bullets: 0.7, venue: 0.9, pin: 0, street: 0, track: 0, stop: 0.4, train: -9, tour: 0, number: 0, here: 0 }[p.label.kind];

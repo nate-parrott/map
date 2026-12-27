@@ -1,0 +1,564 @@
+[
+ {
+  "id": "dumbo",
+  "title": "Under two bridges",
+  "line": "From Walt Whitman’s ferry to a tomb on a hill: two miles along the Brooklyn waterfront, with a view for every ten minutes of walking.",
+  "length": "2 miles on foot",
+  "words": "brooklyn dumbo waterfront bridge vinegar hill navy yard fort greene",
+  "stops": [
+   {
+    "name": "Fulton Ferry Landing",
+    "place": "v-crossing-brooklyn-ferry",
+    "at": [
+     40.70334,
+     -73.99514
+    ],
+    "zoom": 16.6,
+    "text": "Before there was a bridge, this was how you got to Manhattan. Walt Whitman wrote a poem to the people who would cross here long after him, and its lines run along the railing. Read them, then look up at what came next."
+   },
+   {
+    "name": "Brooklyn Bridge",
+    "place": "bk-bridge",
+    "at": [
+     40.7042,
+     -73.9938
+    ],
+    "zoom": 15.6,
+    "text": "It cost John Roebling his life and his son Washington his health. For years Emily Roebling carried the orders to the site, and she was the first to ride across, with a rooster in her lap. The path goes right underneath."
+   },
+   {
+    "name": "St. Ann’s Warehouse",
+    "place": "v-st-ann-s-warehouse",
+    "at": [
+     40.70338,
+     -73.99283
+    ],
+    "zoom": 17,
+    "text": "A tobacco warehouse from about the time of the Civil War. It lost its roof and kept its arches, and since 2015 there has been a theater inside the old walls. The next stop did it the other way round: something old, in a brand-new box."
+   },
+   {
+    "name": "Jane’s Carousel",
+    "place": "janes-carousel",
+    "at": [
+     40.704549,
+     -73.99238
+    ],
+    "zoom": 17,
+    "text": "Forty-eight horses from an amusement park in Youngstown, Ohio, bought in 1984 and painted back to their colors of 1922. Jean Nouvel drew the clear box around them. Now walk inland, and turn around on Washington Street."
+   },
+   {
+    "name": "The Dumbo view",
+    "place": "dumbo-view",
+    "at": [
+     40.7032,
+     -73.98958
+    ],
+    "zoom": 16.8,
+    "text": "One tower of the Manhattan Bridge between two brick warehouses. Sergio Leone used it in Once Upon a Time in America, in 1984. Take your picture, then keep going east, to where the paving gets rough and the houses get small."
+   },
+   {
+    "name": "Vinegar Hill",
+    "at": [
+     40.702884,
+     -73.981495
+    ],
+    "zoom": 16.8,
+    "text": "John Jackson named it after a battle that Irish rebels lost in 1798. A few blocks of his village are left: old houses on Hudson Avenue, rough stone paving, and a power plant at the end of the street. Behind the wall to the east is the yard where the neighbors worked."
+   },
+   {
+    "name": "Brooklyn Navy Yard",
+    "place": "navy-yard",
+    "at": [
+     40.699298,
+     -73.979927
+    ],
+    "zoom": 15.3,
+    "text": "The Navy had this yard for 165 years and built the Arizona and the Missouri here. In World War II some 70,000 people came to work. The Navy left in 1966. Before there was a yard, British prison ships lay in this bay. The last stop is for the people who died on them."
+   },
+   {
+    "name": "Prison Ship Martyrs’ Monument",
+    "place": "prison-ship-martyrs",
+    "at": [
+     40.69179,
+     -73.97553
+    ],
+    "zoom": 16.4,
+    "text": "More than 11,500 prisoners died on the ships, most of them of hunger and disease, and some of their bones lie in a crypt under this hill. Stanford White designed the column, and President-elect Taft came to see it dedicated in 1908. You’ve walked two miles: sit down on the steps."
+   }
+  ],
+  "path": "g{lwFhdsbMRg@@SBEPe@?C@CCACACCQQCEECCECEACAC?E@k@[AKAeAEQAIAICECEAAA@@D@DBHBHANGLGJGRMb@[^Y@A@k@?_@@o@@u@A?A?gBAGAq@?SAq@??]?[?G?E?C^AD?D?DADCFEDGFEDEBGDIFIFMBI@K@E?EBwB?G@G@G?E?C@IHQ@K?KCMHmDpBBAA?KJ??????OG?A@B{B@?FI@O^SEQa@eBKFACCMCM?CVM@a@?E?C@?@G?I?CB{C?EAM?I@ELiJAE@K?MF?F?@?J_J@C?M?I?CFkF@{@pBHB@H?F?B??C?I?G?En@BtAaA`@[dBmA~BFnABB?H?H?@?\\BB{ADD\\@fABH?CtAB?D?D?B@zAFFAJEPGB?nBHJ?Z?~CUB?NC@?l@IJ?D?B?DAFAFAB?D@bCSx@IXm@BE\\m@Ci@JAJQLSbAKVi@p@mAJKNC^@BsAAID?JEFCBA?E@I?K?E@EBgA?g@X@P?H@@I@GDEDCD?F??U`@o@@A@Cd@u@@ABCJQ@CPW@ANW@CDEOSEIEKAKAM@Q@SBOFUFMLS^d@BD",
+  "metres": 3281
+ },
+ {
+  "id": "wall-street",
+  "title": "One street, seven times",
+  "line": "Stay where you are, on Wall Street, while four centuries go by: oyster shells, a wooden wall, a whale, the tallest building in the world.",
+  "length": "1609 to today",
+  "words": "time travel history years wall street dutch new amsterdam revolution barnum singer",
+  "view": [
+   40.7086,
+   -74.0102,
+   15.3
+  ],
+  "stops": [
+   {
+    "name": "A shore full of shells",
+    "place": "oyster-shore",
+    "at": [
+     40.7067,
+     -74.0092
+    ],
+    "zoom": 15.3,
+    "year": "1609",
+    "text": "No street yet, and no wall. The people who live here have been eating oysters for centuries, and the shells lie in heaps along the water. Remember this shore: from here on you don’t move, and everything else does."
+   },
+   {
+    "name": "The wall",
+    "place": "the-wall",
+    "at": [
+     40.7072,
+     -74.0108
+    ],
+    "zoom": 15.3,
+    "year": "1660",
+    "text": "There it is. The Dutch put it up in 1653 for fear of the English, and some of the people who built it were enslaved Africans. In 1664 the English came by ship, and the town gave up without a fight."
+   },
+   {
+    "name": "City Hall",
+    "place": "old-city-hall",
+    "at": [
+     40.70725,
+     -74.0103
+    ],
+    "zoom": 15.3,
+    "year": "1776",
+    "text": "The English took the wall down in 1699 and kept the street. City Hall stands on it now, and Trinity Church at the end is the tallest thing in town. In September of this year a fire takes the church."
+   },
+   {
+    "name": "Barnum’s museum",
+    "place": "barnum",
+    "at": [
+     40.71085,
+     -74.0087
+    ],
+    "zoom": 15.1,
+    "year": "1865",
+    "text": "Trinity is back, in its third building, and tallest again. Up Broadway P.T. Barnum fills five floors with wonders: live whales now, and years ago a mermaid that wasn’t one. On July 13 of this year it all burns down."
+   },
+   {
+    "name": "The Singer Building",
+    "place": "singer",
+    "at": [
+     40.709,
+     -74.0104
+    ],
+    "zoom": 15.1,
+    "year": "1911",
+    "text": "Sewing machines paid for this one: 612 feet, finished in 1908, and for a year the tallest building in the world. Trinity’s spire has to look up at it now. So does everyone else."
+   },
+   {
+    "name": "Radio Row",
+    "place": "radio-row",
+    "at": [
+     40.7104,
+     -74.0112
+    ],
+    "zoom": 15.1,
+    "year": "1955",
+    "text": "The Singer Building has company. A few blocks away, around Cortlandt Street, shop after shop sells radio tubes, sets and spare parts. They’re cleared in 1966 for the World Trade Center, and the year after that the wreckers come for Singer too."
+   },
+   {
+    "name": "Wall Street",
+    "place": "nyse",
+    "at": [
+     40.7072,
+     -74.0108
+    ],
+    "zoom": 15.3,
+    "text": "And back. Pearl Street is named after the shells and Wall Street after the wall, and the third Trinity still stands at the end of it. If you see something pale between the buildings, it’s a ghost of what was here. Tap it, and you can go back."
+   }
+  ]
+ },
+ {
+  "id": "bridges",
+  "title": "Bridges by night",
+  "line": "Eight crossings after dark, from the one that needed elephants to the one that had to allow for the curve of the Earth.",
+  "length": "all over town",
+  "words": "bridge bridges night lights east river hudson engineering",
+  "pin": [40.7112, -73.9793],
+  "stops": [
+   {
+    "name": "Brooklyn Bridge",
+    "place": "bk-bridge",
+    "at": [
+     40.7061,
+     -73.99684
+    ],
+    "zoom": 14.7,
+    "time": "night",
+    "text": "Fourteen years in the building, and when it was done in 1883 people still weren’t sure that it would hold. A year later P.T. Barnum marched 21 elephants across, with Jumbo at the rear. It held."
+   },
+   {
+    "name": "Manhattan Bridge",
+    "place": "manhattan-bridge",
+    "at": [
+     40.70712,
+     -73.99053
+    ],
+    "zoom": 14.7,
+    "time": "night",
+    "text": "Gustav Lindenthal had a plan for it, and was fired. Leon Moisseiff’s design opened in 1909 with slim steel towers, and the great suspension bridges after it took their cue from it. Keep Lindenthal in mind: he isn’t done with this river."
+   },
+   {
+    "name": "Williamsburg Bridge",
+    "place": "williamsburg-bridge",
+    "at": [
+     40.71354,
+     -73.97202
+    ],
+    "zoom": 14.5,
+    "time": "night",
+    "text": "It beat the Brooklyn Bridge by four and a half feet, and that made it the longest suspension bridge in the world for 21 years. Nobody called it the prettiest. Henry Hornbostel was brought in to help with that."
+   },
+   {
+    "name": "Queensboro Bridge",
+    "place": "queensboro-bridge",
+    "at": [
+     40.75625,
+     -73.95495
+    ],
+    "zoom": 14.5,
+    "time": "night",
+    "text": "Lindenthal again, with Hornbostel, opened nine months before the Manhattan Bridge in 1909, and without a single cable to hang from. In The Great Gatsby the city seen from this bridge is always the city seen for the first time. Simon and Garfunkel just felt groovy."
+   },
+   {
+    "name": "Hell Gate Bridge",
+    "place": "hell-gate",
+    "at": [
+     40.78249,
+     -73.922
+    ],
+    "zoom": 14.4,
+    "time": "night",
+    "text": "Lindenthal’s big one. When the two halves of the arch met over the strait in 1915, they were 5/16 of an inch apart. It was the longest steel arch in the world until 1931, and Sydney’s Harbour Bridge takes after it."
+   },
+   {
+    "name": "High Bridge",
+    "place": "high-bridge",
+    "at": [
+     40.84225,
+     -73.9293
+    ],
+    "zoom": 15,
+    "time": "night",
+    "text": "The oldest of them all, from 1848, and not built for people: it carried the city’s drinking water over the Harlem River, on arches like a Roman aqueduct’s. The walkway on top was shut for some 40 years and opened again in 2015."
+   },
+   {
+    "name": "George Washington Bridge",
+    "place": "gwb",
+    "at": [
+     40.8512,
+     -73.95
+    ],
+    "zoom": 14.5,
+    "time": "night",
+    "text": "These towers were meant to be dressed in granite. Then came the Depression, and Le Corbusier called the bare steel the most beautiful bridge in the world. It also put the little red lighthouse at its foot out of work."
+   },
+   {
+    "name": "Verrazzano-Narrows Bridge",
+    "place": "verrazzano",
+    "at": [
+     40.6065,
+     -74.0449
+    ],
+    "zoom": 13.7,
+    "time": "night",
+    "text": "Its towers stand 1 5/8 inches farther apart at the top than at the bottom, because the Earth is round. It was the longest in the world from 1964 to 1981. After this one there’s only the ocean."
+   }
+  ]
+ },
+ {
+  "id": "harlem",
+  "title": "Harlem on foot",
+  "line": "From a fire tower to the floor where the Lindy Hop grew up: two miles of Harlem, with lunch at Sylvia’s on the way.",
+  "length": "2 miles on foot",
+  "words": "uptown harlem jazz renaissance walk 125th street lenox malcolm x",
+  "stops": [
+   {
+    "name": "The fire watchtower",
+    "place": "fire-watchtower",
+    "at": [
+     40.80412,
+     -73.94359
+    ],
+    "zoom": 16.4,
+    "text": "Harlem asked for a lookout, and in 1856 it got this one: cast iron, on top of the hill, with a bell to ring when somebody saw smoke. It’s the last one left in the city. Go down the hill and four blocks north, to a stoop."
+   },
+   {
+    "name": "A Great Day in Harlem",
+    "place": "great-day-harlem",
+    "at": [
+     40.80691,
+     -73.94086
+    ],
+    "zoom": 17,
+    "text": "On August 12, 1958, 57 jazz musicians stood on and around the steps of 17 East 126th Street to have one picture taken for Esquire. Count Basie sat down on the curb, with the kids from the block. The next house is just around the corner."
+   },
+   {
+    "name": "Langston Hughes’s house",
+    "place": "v-langston-hughes-house",
+    "at": [
+     40.80725,
+     -73.9405
+    ],
+    "zoom": 17,
+    "text": "The poet worked on the top floor for nearly twenty years, until he died in 1967. Remember him: you’ll meet him once more on this walk. But first, lunch, over on Lenox Avenue."
+   },
+   {
+    "name": "Sylvia’s",
+    "place": "v-sylvia-s",
+    "at": [
+     40.80864,
+     -73.94454
+    ],
+    "zoom": 16.8,
+    "text": "Sylvia Woods waited tables at a luncheonette on this block, and in 1962 it became hers. Her mother had mortgaged the farm in South Carolina to help her buy it. Eat well: there’s more than a mile to go."
+   },
+   {
+    "name": "Studio Museum in Harlem",
+    "place": "v-the-studio-museum-in-harlem",
+    "at": [
+     40.80849,
+     -73.94756
+    ],
+    "zoom": 16.8,
+    "text": "It opened in 1968 in a rented loft on Fifth Avenue, and moved into an old bank building here in 1982. Since November 2025 it has had a home that was built for it, on the same spot. Go on along 125th Street and look for the red sign."
+   },
+   {
+    "name": "The Apollo",
+    "place": "apollo",
+    "at": [
+     40.81009,
+     -73.94986
+    ],
+    "zoom": 16.8,
+    "text": "In November 1934 a girl of 17 came to Amateur Night to dance. The dancers on the bill were so good that she sang instead, and Ella Fitzgerald won. By custom, whoever goes on rubs the stump of a tree first, for luck."
+   },
+   {
+    "name": "Schomburg Center",
+    "place": "v-schomburg-center-for-research-in-black-culture",
+    "at": [
+     40.81459,
+     -73.94085
+    ],
+    "zoom": 16.6,
+    "text": "Arturo Schomburg collected Black history, thousands of books, prints and manuscripts of it, and in 1926 the library bought the lot with $10,000 from Carnegie. And here is Langston Hughes again: his ashes are under the lobby floor, beneath lines from his poem about rivers."
+   },
+   {
+    "name": "The Savoy Ballroom",
+    "place": "ghost-savoy-ballroom",
+    "at": [
+     40.81699,
+     -73.93827
+    ],
+    "zoom": 16.6,
+    "text": "It’s pale because it’s gone: a ballroom as long as the block, open from 1926 to 1958 to Black and white dancers alike. It had two bandstands, so the music didn’t have to stop. In 1937 Chick Webb’s band took on Benny Goodman’s here, and the singer with Webb was the girl from Amateur Night."
+   }
+  ],
+  "path": "{p`xFlbibM?A@A@A@?[S@CAC@I?GAICGEC@EEAGAE?E@G@EGGEICGEIIGKKMEEEAG?E@CFEFABADCBGHCM@E@Q?KAKAKGMEKIGEDGBG@KGECIGUOSp@CAGAICCAiBgACCMIOMAAiBgAIIMIz@kCz@oCeBgAs@zBaA|CADEJENADyFnQt@f@n@`@GPK\\GPJHHDdBjAgBxFDDLHHFHFm@lBy@bCAHELM\\KVQKSOiB|F[`AZaAhB}FeBkAEAEEGECAcBiAKIMIGE{AcAUOeBiAIGKIeBgAWOECwA_A@EDQ@IBKBM@OBICAGEEEEAeBkAIGKGeBiAIEKIeBkAIEMIlEiNsAcAOMECMIMICCu@g@q@c@CCECGCCCgBgAIGKGeBkAIGKGeBkAKIIGBSD]FUkA{@",
+  "metres": 3381
+ },
+ {
+  "id": "hip-hop",
+  "title": "Where hip-hop grew up",
+  "line": "It starts with one party in one rec room in the Bronx. By the eighth stop it has all five boroughs.",
+  "length": "all five boroughs",
+  "words": "hip hop rap music bronx queens brooklyn staten island nas biggie notorious wu-tang beastie boys run-dmc kool herc graffiti",
+  "stops": [
+   {
+    "name": "1520 Sedgwick Avenue",
+    "place": "hip-hop-1520",
+    "at": [
+     40.84711,
+     -73.92445
+    ],
+    "zoom": 16,
+    "text": "On August 11, 1973, Cindy Campbell gave a party in the rec room to pay for new school clothes. Girls got in for a quarter, boys for fifty cents, and her brother played the records. He called himself DJ Kool Herc, and this is the party that everyone counts from."
+   },
+   {
+    "name": "The Writers’ Bench",
+    "place": "v-the-writers-bench",
+    "at": [
+     40.8181,
+     -73.9275
+    ],
+    "zoom": 16,
+    "text": "Trains from the Bronx and from Brooklyn come through this station, and with them came whatever had been painted on them. In the seventies graffiti writers sat on a bench on the platform, judged what rolled in and signed each other’s books. They called it benching."
+   },
+   {
+    "name": "Charlotte Street",
+    "place": "v-charlotte-street",
+    "at": [
+     40.83459,
+     -73.89256
+    ],
+    "zoom": 16,
+    "text": "In October 1977 President Carter had his motorcade stop here, and stood among burned-out buildings and empty lots. The music was coming from neighborhoods like this one. Today it’s a street of ranch houses with lawns, and the music has moved on to Queens."
+   },
+   {
+    "name": "Run-DMC JMJ Way",
+    "place": "v-run-dmc-jmj-way",
+    "at": [
+     40.70694,
+     -73.75298
+    ],
+    "zoom": 16,
+    "text": "Run-DMC came from these blocks, and in 1987 they put the neighborhood into a Christmas song, “Christmas in Hollis.” Since 2009 this corner has been named for them and for their DJ, Jam Master Jay."
+   },
+   {
+    "name": "Paul’s Boutique",
+    "place": "v-paul-s-boutique-corner",
+    "at": [
+     40.72001,
+     -73.98849
+    ],
+    "zoom": 16.6,
+    "text": "There was no Paul’s Boutique here. The Beastie Boys hung the sign over a clothes shop called Lee’s Sportswear, for the picture on the cover of their 1989 album. The corner has been Beastie Boys Square since 2023."
+   },
+   {
+    "name": "Queensbridge Houses",
+    "place": "illmatic",
+    "at": [
+     40.755,
+     -73.945
+    ],
+    "zoom": 15.6,
+    "text": "The largest public housing project in the country. MC Shan and Marley Marl came from here and made a song about it, “The Bridge,” and the Bronx answered with one of its own. In 1994 Nas, who was 20, put the place on record for good, with Illmatic."
+   },
+   {
+    "name": "Christopher Wallace Way",
+    "at": [
+     40.68265,
+     -73.9637
+    ],
+    "zoom": 16.6,
+    "text": "He grew up at 226 St. James Place and bagged groceries around the corner on Fulton Street. Then he became the Notorious B.I.G. The street sign has had his real name on it since 2019. One borough is still missing."
+   },
+   {
+    "name": "Wu-Tang Clan District",
+    "place": "v-wu-tang-clan-district",
+    "at": [
+     40.61519,
+     -74.08466
+    ],
+    "zoom": 15.6,
+    "text": "On the map it’s Park Hill, Staten Island. Wu-Tang Clan called the island Shaolin, after the kung fu films they grew up on, and since 2019 the corner has a sign with their name. That’s all five boroughs, from one rec room."
+   }
+  ]
+ },
+ {
+  "id": "movies",
+  "title": "New York, take two",
+  "line": "Eight scenes you’ve seen before, each in its own light: dawn on Fifth Avenue, noon in Bed-Stuy, one in the morning on Lexington.",
+  "length": "dawn to dawn",
+  "words": "movies films cinema scenes locations hollywood tiffany ghostbusters joker king kong marilyn spike lee",
+  "stops": [
+   {
+    "name": "Breakfast at Tiffany’s",
+    "place": "tiffanys",
+    "at": [
+     40.7626,
+     -73.9738
+    ],
+    "zoom": 16.2,
+    "time": "golden",
+    "weather": "clear",
+    "text": "An empty Fifth Avenue, early on a Sunday in October 1960. Audrey Hepburn gets out of a cab and has breakfast in front of the window. The story goes that she couldn’t stand the pastry, and that hundreds of people were watching from outside the picture."
+   },
+   {
+    "name": "Do the Right Thing",
+    "place": "do-the-right-thing",
+    "at": [
+     40.68941,
+     -73.93363
+    ],
+    "zoom": 16.4,
+    "time": "day",
+    "weather": "clear",
+    "text": "The hottest day of the year took Spike Lee eight weeks, in the summer of 1988, on this one block. They painted walls red and orange to make it look hotter still, and built Sal’s pizzeria on an empty lot. If you want it cooler, go on: it’s about to rain."
+   },
+   {
+    "name": "12 Angry Men",
+    "place": "county-courthouse",
+    "at": [
+     40.71428,
+     -74.00156
+    ],
+    "zoom": 16.2,
+    "time": "day",
+    "weather": "rain",
+    "text": "Nearly all of it happens in one jury room, and that was a set on West 54th Street. Outside the window a storm breaks. At the very end the door opens and the twelve come down these steps, each on his own way home."
+   },
+   {
+    "name": "Ghostbusters",
+    "place": "ghostbusters-firehouse",
+    "at": [
+     40.71955,
+     -74.00661
+    ],
+    "zoom": 16.8,
+    "time": "day",
+    "weather": "clear",
+    "text": "The outside is real: Hook & Ladder 8, a firehouse that still goes out to fires. The inside, with the pole, is another one, in Los Angeles. So if you call this number, you get the fire department."
+   },
+   {
+    "name": "Joker",
+    "place": "joker-stairs",
+    "at": [
+     40.8359,
+     -73.9239
+    ],
+    "zoom": 16.4,
+    "time": "day",
+    "weather": "cloudy",
+    "text": "Some 130 steps from Shakespeare Avenue up to Anderson, and for the neighbors just the way home. Joaquin Phoenix danced down them in a red suit, and since the film came out in 2019 people have come to do the same."
+   },
+   {
+    "name": "The Seven Year Itch",
+    "place": "v-marilyn-s-subway-grate",
+    "at": [
+     40.75755,
+     -73.97173
+    ],
+    "zoom": 16.6,
+    "time": "night",
+    "weather": "clear",
+    "text": "One in the morning, September 15, 1954. The wind comes up through the grate, Marilyn Monroe’s white dress goes up with it, and the crowd roars. The scene was shot again in a studio, because of the noise, the story goes."
+   },
+   {
+    "name": "King Kong",
+    "place": "empire",
+    "at": [
+     40.74844,
+     -73.98566
+    ],
+    "zoom": 15.6,
+    "time": "night",
+    "weather": "clear",
+    "text": "The building was two years old when a gorilla climbed it, in 1933. He was a model, and so was the part he climbed. For the fiftieth anniversary they put an 84-foot balloon of him up there. He stood for one day, and then he tore."
+   },
+   {
+    "name": "Manhattan",
+    "place": "manhattan-bench",
+    "at": [
+     40.75793,
+     -73.95936
+    ],
+    "zoom": 16,
+    "time": "golden",
+    "weather": "clear",
+    "text": "Five in the morning, and nearly light again. The bridge lights go off at sunrise, so the crew had asked the city to leave them on, and one string went out all the same. Don’t look for the bench from the poster: they had brought it with them."
+   }
+  ]
+ }
+]

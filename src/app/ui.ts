@@ -6,6 +6,7 @@ import type { SceneNode } from '../engine/scene.ts';
 import type { Reach } from '../engine/transit.ts';
 import { CITIES, type City } from '../shared/cities.ts';
 import { type Era, ERAS } from '../shared/eras.ts';
+import { dated, nextRun } from '../shared/events.ts';
 import type { HoodData, LabelData, NodeData } from '../shared/format.ts';
 import { metersPerWorld, TILE_PX, xToLon, yToLat } from '../shared/geo.ts';
 import type { Input } from './input.ts';
@@ -70,7 +71,7 @@ export class Ui {
     this.r = r;
     this.asked = '';
     const m = r.manifest;
-    this.search = new Search(r.scene, r.net, m.cards, m.hoods, this.mpw, tiles, m.version);
+    this.search = new Search(r.scene, r.net, m.cards, m.hoods, this.mpw, tiles, m.version, () => r.events);
     this.restoreMarks();
     // past years are always a clear day
     $('#skybtn').hidden = !!r.era;
@@ -86,6 +87,7 @@ export class Ui {
     this.openPanel(null);
     this.list.hidden = true;
     const label = this.r.pickLabel(x, y);
+    if (label?.kind === 'number' || label?.kind === 'here') return this.onNumber(Number(label.text) - 1);
     const named = (label && label.kind !== 'hood' && label.kind !== 'park' && label.kind !== 'city' ? this.r.nodeOf(label) : null), under = this.r.scene.pick(x, y), ride = this.mover(x, y);
     if (named) return this.select(named);
     // on a station, only a tap right on the train means the train
@@ -175,14 +177,31 @@ export class Ui {
     this.ticking = null;
     if (this.station !== null) { this.station = null; this.reach = null; this.r.focusStation(null); this.focus = 0; }
   }
+  /** a tour was picked, by its pin, in the search, or on its card: from which stop, if it is to start */
+  onTour: (id: string, stop?: number) => void = () => {};
+  /** a stop's number was tapped (from 0) */
+  onNumber: (n: number) => void = () => {};
+  /** A card about something other than a place. `n`: its pin, if it has one. */
+  card(kicker: string, title: string, body: string, n: SceneNode | null) {
+    this.deselect();
+    if (n) { this.selected = n; n.selected = true; }
+    this.show(kicker, title, body, null, n?.seen ? [n.sx, (n.sy + n.top) / 2] : null);
+    if (n) requestAnimationFrame(() => this.reveal(n.data.x, n.data.y));
+    this.dirty();
+  }
   close() { this.deselect(); this.sheet.hide(); this.tip.hidden = true; this.dirty(); }
+  /** What the cards say has arrived: one that was opened before that, and had no story yet, gets it. */
+  told() { const n = this.selected; if (n && this.untold === n && this.r.manifest.cards[n.data.id]) this.select(n); }
+  private untold: SceneNode | null = null;
   select(n: SceneNode) {
+    if (n.tour) return this.onTour(n.data.id.slice(5));
     const before = this.reach, from = this.station;
     this.deselect();
     this.selected = n;
     n.selected = true;
     const d = n.data, card = this.r.manifest.cards[d.id];
     let body = '', kicker = '';
+    this.untold = card ? null : n;
     if (d.station !== undefined) {
       this.station = d.station;
       this.reach = this.r.net.reach(d.station);
@@ -197,7 +216,8 @@ export class Ui {
       if (bart.length) body += `<p>BART ${esc(bart.join(', '))}</p>`;
       if (this.city.live) { this.ticking = () => this.arrivals(at); body += `<div class="live">${this.arrivals(at)}</div>`; }
       body += `<p class="note">${one} stations on a one-seat ride (bright lines), ${half} within 30 minutes. Fainter lines are one change away.${this.city.live ? '' : ' Times come from the timetable.'}<span class="hover"> Point at any stop for travel time.</span></p>`;
-    } else if (d.kind === 'ghost') kicker = `Gone · ${this.r.gone(d.id)!.years}`;
+    } else if (d.kind === 'event') { const e = this.r.events!.of(d.id)!, run = nextRun(e.runs, this.r.events!.now); kicker = `Event · ${run ? dated(run, this.r.events!.now) : 'over'}`; body += `<p class="status"><b>${esc(e.when)}</b><br>${esc(e.place)}</p>`; }
+    else if (d.kind === 'ghost') kicker = `Gone · ${this.r.gone(d.id)!.years}`;
     else if (card?.work) kicker = [card.hood, WORK_NAME[card.work.kind]].filter(Boolean).join(' · ');
     else kicker = d.kind === 'landmark' ? (card?.built ? `Landmark · ${card.built}` : 'Landmark') : d.id.startsWith('drop-') ? 'Dropped pin' : [card?.hood, d.venue ? tradeName(d.venue) : ''].filter(Boolean).join(' · ');
     if (card) {
@@ -209,8 +229,9 @@ export class Ui {
       if (card.address) body += `<p class="note">${esc(card.address)}</p>`;
       const was = d.kind === 'ghost' ? this.r.gone(d.id)! : null, then = was && ERAS.find((e) => e.id === was.era);
       if (then) body += `<p class="away"><button class="then" data-year="${then.id}" data-open="${esc(was.as!)}">See it in ${then.year}</button></p>`;
-      if (!was) body += this.placeLinks(d, card.address ?? '', card.website ?? '');
-      body += this.lodgers(d);
+      if (d.kind === 'event') body += this.placeLinks({ ...d, name: this.r.events!.of(d.id)!.place }, '', '');
+      else if (!was) body += this.placeLinks(d, card.address ?? '', card.website ?? '');
+      body += this.lodgers(d) + this.soon(d);
       if (card.links.length) body += `<ul class="links">${card.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${l.image && l !== still ? `<img src="${esc(l.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<b>${esc(l.title)}</b><span>${esc(l.source)}</span></a></li>`).join('')}</ul>`;
     } else if (d.station === undefined) {
       body += this.before(d);
@@ -218,7 +239,7 @@ export class Ui {
       else body += this.placeLinks(d, '', '');
       body += this.lodgers(d) + this.around(d.x, d.y, d.id);
     }
-    this.show(kicker, d.name, body, d.kind === 'ghost' ? null : n, n.seen ? [n.sx, (n.sy + n.top) / 2] : null);
+    this.show(kicker, d.name, body, d.kind === 'ghost' || n.home ? null : n, n.seen ? [n.sx, (n.sy + n.top) / 2] : null);
     requestAnimationFrame(() => this.reveal(d.x, d.y));
     this.dirty();
   }
@@ -228,6 +249,13 @@ export class Ui {
   /** What stood there once: the way to a ghost that a place of today's is on top of. */
   private before(d: NodeData) {
     return this.r.before(d).map(({ ghost: g, beside }) => `<p class="before">${beside ? 'Stood beside it once' : 'Stood here before'}: <button class="link" data-node="${esc(g.id)}">${esc(g.name)}</button>, ${esc(g.years)}</p>`).join('');
+  }
+  /** What is on at a place, or right by it, in the next weeks. */
+  private soon(d: NodeData) {
+    const { events } = this.r;
+    if (!events || d.kind === 'event') return '';
+    const near = events.coming().filter(({ n }) => Math.hypot(n.home![0] - d.x, n.home![1] - d.y) * this.mpw < 130).slice(0, 4);
+    return near.length ? `<h3>Coming up here</h3><ul class="near">${near.map(({ e, run }) => `<li data-node="${esc(e.id)}"><b>${esc(e.name)}</b><i>${esc(dated(run, events.now))}</i></li>`).join('')}</ul>` : '';
   }
   /** Who else is in the building. */
   private lodgers(d: NodeData) {
@@ -256,19 +284,22 @@ export class Ui {
     this.go(mx, my, this.cam.zoom);
   }
   /** Flies to a place so it ends up in the middle of what isn't covered by search or the card. Open the card first. */
-  private go(mx: number, my: number, zoom: number, n?: SceneNode) {
+  private go(mx: number, my: number, zoom: number, n?: SceneNode) { this.input.flyTo(...this.aim(mx, my, zoom, n)); }
+  /** Where the map has to be for a place to be in the middle of what is uncovered. */
+  aim(mx: number, my: number, zoom: number, n?: SceneNode): [x: number, y: number, zoom: number] {
     const f = this.uncovered(), z = Math.max(this.cam.minZoom, Math.min(this.cam.maxZoom, zoom)), w = f.x1 - f.x0, h = f.y1 - f.y0;
     // the middle of the thing, not of the ground it stands on
     const host = n?.data.host, onto = n ? this.r.scene.hosted(n.data, z) : 0;
     if (n && (host || n.data.base !== undefined)) { const back = ((onto ? SIGN_BACK : 3.1) * this.r.scene.unit(n, z, this.mpw)) / (TILE_PX * 2 ** z); mx -= Math.sin(n.data.rot) * back; my -= Math.cos(n.data.rot) * back; }
     const rise = host && onto ? Math.min(h * 0.3, (drawnFront(host, z, this.mpw).roof + 3 * this.r.scene.unit(n!, z, this.mpw)) * Math.sin(this.cam.pitch)) : n && !n.data.span ? Math.min(h * 0.22, (n.data.height * this.r.scene.unit(n, z, this.mpw) * Math.sin(this.cam.pitch)) / 2) : 0;
     const [x, y] = this.cam.centerFor([mx, my], z, f.x0 + w / 2, f.y0 + h / 2 + rise);
-    this.input.flyTo(x, y, z);
+    return [x, y, z];
   }
   /** The largest part of the window the search box, results and card leave free. */
   private uncovered() {
     const W = this.cam.width, H = this.cam.height, blocks = [$('#bar'), this.list].filter((e) => !e.hidden).map((e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; });
     if (this.sheet.open) blocks.push(this.sheet.box());
+    else { const t = $('#tour'); if (t && !t.hidden) blocks.push({ left: t.offsetLeft, top: t.offsetTop, right: t.offsetLeft + t.offsetWidth, bottom: t.offsetTop + t.offsetHeight }); }
     const xs = [0, W, ...blocks.flatMap((b) => [b.left, b.right])], ys = [0, H, ...blocks.flatMap((b) => [b.top, b.bottom])];
     let best = { x0: 0, y0: 0, x1: W, y1: H }, area = 0;
     for (const x0 of xs) for (const x1 of xs) for (const y0 of ys) for (const y1 of ys) {
@@ -289,7 +320,7 @@ export class Ui {
     const M = this.mpw, dist = (n: { x: number; y: number }) => Math.hypot(n.x - x, n.y - y) * M;
     const hood = [...this.r.manifest.hoods].sort((a, b) => dist(a) - dist(b))[0], park = this.r.scene.labels.filter((l) => l.kind === 'park').sort((a, b) => dist(a) - dist(b))[0];
     const st = this.r.net.stations.map((s) => ({ s, d: dist(s) })).sort((a, b) => a.d - b.d).slice(0, 3).filter((q) => q.d < 1800);
-    const near = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station' && n.data.kind !== 'ghost' && n.data.id !== self).map((n) => ({ n, d: dist(n.data) })).sort((a, b) => a.d - b.d).slice(0, 5).filter((q) => q.d < 900);
+    const near = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station' && n.data.kind !== 'ghost' && !n.home && n.data.id !== self).map((n) => ({ n, d: dist(n.data) })).sort((a, b) => a.d - b.d).slice(0, 5).filter((q) => q.d < 900);
     let h = '';
     if (hood && dist(hood) < 2500) h += `<p>In or near <button class="link" data-hood="${esc(hood.name)}">${esc(hood.name)}</button>${park && dist(park) < 300 ? `, by ${esc(park.text)}` : ''}.</p>`;
     if (st.length) h += `<ul class="near">${st.map((q) => `<li data-node="${this.r.manifest.nodes[q.s.node].id}"><b>${esc(q.s.name)}</b><span class="bullets">${q.s.routes.slice(0, 7).map((r) => this.bullet(r)).join('')}</span><i>${Math.max(1, Math.round(q.d / 80))} min walk</i></li>`).join('')}</ul>`;
@@ -302,7 +333,7 @@ export class Ui {
   }
   private showHood(h: HoodData) {
     this.deselect();
-    const M = this.mpw, inside = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station' && n.data.kind !== 'ghost').map((n) => ({ n, d: Math.hypot(n.data.x - h.x, n.data.y - h.y) * M, named: this.r.manifest.cards[n.data.id]?.hood === h.name }))
+    const M = this.mpw, inside = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station' && n.data.kind !== 'ghost' && !n.home).map((n) => ({ n, d: Math.hypot(n.data.x - h.x, n.data.y - h.y) * M, named: this.r.manifest.cards[n.data.id]?.hood === h.name }))
       .filter((q) => q.named || q.d < 900).sort((a, b) => Number(b.named) - Number(a.named) || a.n.data.rank - b.n.data.rank || a.d - b.d).slice(0, 7);
     let body = `<p>${esc(h.blurb)}</p>`;
     for (const f of h.facts) body += `<p class="fact">${esc(f)}</p>`;
@@ -417,6 +448,8 @@ export class Ui {
     if (t.closest('.x')) return this.close();
     const then = t.closest<HTMLElement>('[data-year]');
     if (then) { this.close(); return this.travel(ERAS.find((q) => q.id === then.dataset.year) ?? null, then.dataset.open); } // (its card opens again there)
+    const tour = t.closest<HTMLElement>('[data-tour]');
+    if (tour) return this.onTour(tour.dataset.tour!, Number(tour.dataset.stop));
     const hood = t.closest<HTMLElement>('[data-hood]');
     if (hood) { const h = this.r.manifest.hoods.find((q) => q.name === hood.dataset.hood); if (h) this.showHood(h); return; }
     const li = t.closest<HTMLElement>('[data-node]');
@@ -491,12 +524,16 @@ export class Ui {
   }
 
   // ---------------------------------------------------------------------- sky
+  private painting: (() => void)[] = [];
+  /** The time or the weather was set from elsewhere. */
+  sky() { for (const paint of this.painting) paint(); this.dirty(); }
   private skyPanel() {
     const panel = $('#sky'), group = <T extends string>(name: string, opts: [T, string][], get: () => T, set: (v: T) => void) => {
       const div = document.createElement('div');
       div.className = 'seg';
       div.innerHTML = `<small>${name}</small><div>${opts.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
       const paint = () => div.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === get())));
+      this.painting.push(paint);
       div.onclick = (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) { set(b.dataset.v as T); paint(); this.dirty(); } };
       paint();
       panel.append(div);

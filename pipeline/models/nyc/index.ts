@@ -3,3 +3,8 @@ import './landmarks.ts';
 import './more.ts';
 import './culture.ts';
 import './civic.ts';
+import './lore.ts';
+import './halls.ts';
+import './halls2.ts';
+import './schools.ts';
+import './schools2.ts';

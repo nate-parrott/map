@@ -1,5 +1,6 @@
 // On-disk formats shared by the baker and any renderer (WebGL today, Metal later).
 // All binary sections are little-endian, 4-byte aligned and uploaded to the GPU as-is.
+import type { Run } from './events.ts';
 export const TILE_MAGIC = 0x59414c43; // "CLAY"
 
 /** .clay file, gzipped. Inside: u32 magic, u32 version, u32 jsonLength, json, sections. */
@@ -29,7 +30,7 @@ export type TileHeader = {
 export const INSTANCE_STRIDE = 48;
 export const MODEL_STRIDE = 24;
 
-export type LabelKind = 'ghost' | 'track' | 'stop' | 'city' | 'hood' | 'park' | 'landmark' | 'sign' | 'bullets' | 'venue' | 'pin' | 'street' | 'train';
+export type LabelKind = 'ghost' | 'event' | 'track' | 'stop' | 'city' | 'hood' | 'park' | 'landmark' | 'sign' | 'bullets' | 'venue' | 'pin' | 'street' | 'train' | 'tour' | 'number' | 'here';
 export type LabelData = {
   text: string; x: number; y: number; kind: LabelKind; min: number; max: number; rank: number;
   /** index into nodes: the label hangs off that object */
@@ -39,7 +40,8 @@ export type LabelData = {
 };
 export type StationKind = 'under' | 'elevated' | 'cut' | 'ferry';
 export const VENUE_KINDS = ['restaurant', 'pizza', 'coffee', 'bakery', 'bagel', 'deli', 'taco', 'noodles', 'dumpling', 'burger', 'seafood', 'grill', 'curry', 'icecream', 'bar', 'beer', 'books', 'museum', 'gallery', 'theater', 'music', 'cinema', 'market', 'garden', 'shop', 'art', 'film', 'photo', 'record', 'writing',
-  'bodega', 'slice', 'boba', 'donut', 'liquor', 'florist', 'clothes', 'jewelry', 'optician', 'hardware', 'phones', 'bikes', 'pets', 'barber', 'salon', 'gym', 'laundry', 'bank', 'hotel', 'pharmacy', 'doctor', 'dentist', 'garage', 'gas', 'carwash'] as const;
+  'bodega', 'slice', 'boba', 'donut', 'liquor', 'florist', 'clothes', 'jewelry', 'optician', 'hardware', 'phones', 'bikes', 'pets', 'barber', 'salon', 'gym', 'laundry', 'bank', 'hotel', 'pharmacy', 'doctor', 'dentist', 'garage', 'gas', 'carwash',
+  'lore', 'oddhouse', 'memorial', 'oldtree', 'grave', 'statue', 'whale'] as const;
 export type VenueKind = (typeof VENUE_KINDS)[number];
 /** The birth of a business that has no sign of its own on the map. */
 export const NEVER = 99;
@@ -52,7 +54,7 @@ export type Host = { id: string; w: number; h: number; seed: number; fit: number
 export type Tenant = [id: string, name: string, kind: VenueKind, x: number, y: number, rot: number, website: string, address: string, along: number];
 /** Anything you can tap: landmarks, stations and venues share one list and one renderer. */
 export type NodeData = {
-  id: string; kind: 'landmark' | 'station' | 'venue' | 'ghost'; name: string; model: number;
+  id: string; kind: 'landmark' | 'station' | 'venue' | 'ghost' | 'event' | 'tour'; name: string; model: number;
   x: number; y: number; rot: number; birth: number; rank: number;
   height: number; radius: number;
   /** landmarks: size curve multiplier, true size of one unit, bridge length */
@@ -114,6 +116,13 @@ export type Ghost = {
 };
 /** ghosts/{city}.bin, gzipped: u32 length of this as JSON, the JSON, then from the next whole word the vertices and indices, like models.bin */
 export type GhostSet = { vertexBytes: number; models: MapManifest['models']; ghosts: Ghost[] };
+/** Something on in town. Today's map shows it from `lead` days before until it is over. */
+export type Happening = {
+  id: string; name: string; kind: string; /** the colour of its stand */ color: string; /** index into models: what stands on it */ model: number; x: number; y: number;
+  rank: number; lead: number; /** "Thursday, 6 pm to midnight" */ when: string; place: string; /** seconds since 1970, in order */ runs: Run[]; card: Card;
+};
+/** extras/{city}.bin, the length of this as JSON, it, and a pack of meshes (see pack.ts) that the ranges point into: models that aren't baked, for any year's map, and what is on in today's. */
+export type ExtraSet = { models: MapManifest['models']; events: Happening[] };
 /** The traffic of a past year (public/life, see pipeline/era/life): its own models, and the lines they run on. */
 export type Bygones = {
   models: MapManifest['models']; vertexBytes: number; /** the size of the .bin that goes with this, and a hash of it */ bytes: number; version: string;

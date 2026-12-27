@@ -78,13 +78,6 @@ add({ id: 'lower-east-side', name: 'Hester Street market', lon: -73.99060, lat: 
   c.color('#b9aa94').box(9, 3.4, 0, 0.1, { bevel: 0.03 }); const K = ['#d9574a', '#e6b04a', '#6fa06a', '#5f86ad', '#efe4cc'];
   for (let i = 0; i < 6; i++) c.at(-3.7 + i * 1.48, i % 2 ? 0.7 : -0.7, 0.1, () => { c.color('#8a6242').box(1.1, 0.7, 0.4, 0.22, { bevel: 0.03 }); for (const x of [-0.35, 0.35]) c.at(x, -0.38, 0.32, () => c.with(() => { c.rotX(90); c.cyl(0.3, -0.03, 0.08, { seg: 10, bevel: 0 }); })); c.color(K[(i + 2) % 5]); for (const x of [-0.3, 0, 0.3]) c.at(x, 0, 0.6, () => c.ball(0.17, 0.05, 6, 4)); c.color(K[i % 5]).box(1.3, 0.95, 1.5, 0.12, { bevel: 0.04 }); c.color('#8a6242'); for (const x of [-0.5, 0.5]) c.at(x, 0.3, 0, () => c.cyl(0.04, 0.6, 0.95, { seg: 4, bevel: 0 })); });
 });
-bridge({ id: 'queensboro-bridge', name: 'Queensboro Bridge', rank: 1, span: { road: 'Queensboro Bridge', main: 360, total: 1130, ends: [[-73.9606, 40.7588], [-73.9493, 40.7537]] } }, { tower: '', deck: '', cable: '', towerH: 8, width: 2.6, build: (c, H) => {
-  // a cantilever: chords that rise to four towers, no cables at all
-  const B = '#a98a6c', towers = [-0.62, -0.2, 0.06, 0.62], top = (u: number) => { let h = 2.3; for (const t of towers) h = Math.max(h, 5.6 - Math.abs(u - t) * 17); return h; };
-  c.color('#8f7760').box(H * 2, 2.3, 1.5, 0.35, { bevel: 0.05 });
-  for (const s of [-1.1, 1.1]) { const N = 60; c.color(B); c.tube(Array.from({ length: N + 1 }, (_, i) => { const u = -0.92 + (1.84 * i) / N; return [u * H, s, top(u) + 0.35] as [number, number, number]; }), 0.11, 4); for (let i = 0; i < N; i += 2) { const u = -0.92 + (1.84 * i) / N, v = -0.92 + (1.84 * (i + 1)) / N; c.tube([[u * H, s, 1.8], [v * H, s, top(v) + 0.35], [(2 * v - u) * H, s, 1.8]], 0.06, 4); } }
-  for (const t of towers) for (const s of [-1.1, 1.1]) c.at(t * H, s, 0, () => { c.color('#b9ad9c').box(0.9, 0.7, 0, 1.6, { bevel: 0.05 }); c.color(B).box(0.4, 0.4, 1.6, 4.6, { bevel: 0.04 }); c.cone(0.24, 6.1, 1.1, 6); });
-} });
 
 // -------------------------------------------------------------------- 1955
 add({ id: 'ebbets-field', name: 'Ebbets Field', lon: -73.95800, lat: 40.66510, rank: 1, front: 225, ...at, scale: 1.1, unitMeters: 16 }, (c) => {

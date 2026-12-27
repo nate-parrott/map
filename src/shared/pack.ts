@@ -1,10 +1,13 @@
-// The models on their way to the page, in two files: models-lo.bin, the coarse meshes, which are all a view from afar needs and stand in close by until
-// models-hi.bin is there. Sorted by byte of the vertex rather than by vertex, and each as the difference from the one before: a third of the size zipped.
+// The models on their way to the page, in three files: models-lo.bin, the coarse meshes, which are all a view from afar needs and stand in close by until
+// models-hi.bin is there, and models-late.bin, the coarse meshes of the landmarks that only show closer in than WIDE, which has empty ones for all the others
+// (and models-lo.bin has empty ones for these). Sorted by byte of the vertex rather than by vertex, and each as the difference from the one before: a third of the size zipped.
 // Nothing is rounded: what comes out is what was in models.bin, which older pages still read.
 import { MODEL_STRIDE, type MapManifest, type MeshRange } from './format.ts';
 
 /** One mesh per model, with where each is. */
 export type Meshes = { vertices: Uint8Array; indices: Uint16Array; ranges: MeshRange[] };
+/** Up to this zoom, where the map opens, models-lo.bin is enough. */
+export const WIDE = 13;
 const MAGIC = 0x594c4331, HEAD = 40;
 /** Bytes of a vertex that follow on from the one before: position, anchor and the like. The rest vary too much for that. */
 const NEXT = (k: number) => k < 12 || k === 20;
@@ -54,6 +57,24 @@ export function apart(models: MapManifest['models'], vertexBytes: number, bin: A
     return { vertices, indices, ranges };
   };
   return { hi: pick(0), lo: pick(1) };
+}
+/** The meshes of the models in `late`, and those of the others; both have all the models, the ones that aren't theirs empty. */
+export function split(m: Meshes, late: Set<number>): { now: Meshes; late: Meshes } {
+  const end = (i: number) => m.ranges[i + 1]?.vertexOffset ?? m.vertices.length;
+  const pick = (mine: (i: number) => boolean): Meshes => {
+    const size = m.ranges.reduce((s, r, i) => (mine(i) ? { v: s.v + end(i) - r.vertexOffset, i: s.i + r.indexCount } : s), { v: 0, i: 0 });
+    const vertices = new Uint8Array(size.v), indices = new Uint16Array(size.i);
+    let v = 0, n = 0;
+    const ranges = m.ranges.map((r, i) => {
+      if (!mine(i)) return { vertexOffset: v, indexOffset: n, indexCount: 0 };
+      const at = { vertexOffset: v, indexOffset: n, indexCount: r.indexCount };
+      vertices.set(m.vertices.subarray(r.vertexOffset, end(i)), v); indices.set(m.indices.subarray(r.indexOffset, r.indexOffset + r.indexCount), n);
+      v += end(i) - r.vertexOffset; n += r.indexCount;
+      return at;
+    });
+    return { vertices, indices, ranges };
+  };
+  return { now: pick((i) => !late.has(i)), late: pick((i) => late.has(i)) };
 }
 /** `b` behind `a`, whose models keep their numbers. */
 export function joined(a: Meshes, b: Meshes): Meshes {

@@ -33,7 +33,7 @@ jobs:
         run: |
           npx tsx tools/pack.ts --stale site/tiles/*/
           for d in site/tiles/*/; do
-            for f in first.json rest.json models-lo.bin models-hi.bin; do test -s "$d$f" || { echo "missing $d$f"; exit 1; }; done
+            for f in first.json rest.json models-lo.bin models-late.bin models-hi.bin; do test -s "$d$f" || { echo "missing $d$f"; exit 1; }; done
             test "$(jq .version "${d}first.json")" = "$(jq .version "${d}map.json")" || { echo "$d: first.json is from another bake"; exit 1; }
           done
           cd site

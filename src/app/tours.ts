@@ -1,0 +1,260 @@
+// Guided tours: a card on a pin, then a bar at the bottom that carries the map from stop to stop.
+// This file, its styles and the words come once the map is up.
+import './tours.css';
+import words from '../../content/nyc/tours.json';
+import type { Camera } from '../engine/camera.ts';
+import type { Renderer } from '../engine/renderer.ts';
+import type { SceneNode } from '../engine/scene.ts';
+import type { Guide } from '../engine/trail.ts';
+import { type Era, eraOf } from '../shared/eras.ts';
+import { latToY, lonToX } from '../shared/geo.ts';
+import { decodePath, type Stop, type Tour } from '../shared/tours.ts';
+import type { Input } from './input.ts';
+import type { Skies, TimeMode, WeatherMode } from './sky.ts';
+import type { Ui } from './ui.ts';
+
+/** The page, as far as a tour has a hand in it. */
+export type Stage = {
+  readonly renderer: Renderer; cam: Camera; input: Input; ui: Ui; skies: Skies; calm: boolean; params: URLSearchParams;
+  /** another year is being fetched, or taking over */
+  readonly busy: boolean;
+  travel(to: Era | null): void;
+  /** fetches a year for a visit to a place in it, so that it's there when it's wanted; without one, lets go of the last */
+  ahead(to?: Era | null, at?: { x: number; y: number; zoom: number }): void;
+  /** asks for the tiles of another view of this map; how many are still to come */
+  peek(at: { x: number; y: number; zoom: number }): number;
+  dirty(): void;
+  address(): void;
+};
+type Before = { x: number; y: number; zoom: number; bearing: number; tilt: number; era: Era | null; time: TimeMode; weather: WeatherMode };
+
+const TOURS = words as Tour[];
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+/** px of a swipe on the bar that goes on to the next stop */
+const SWIPE = 44;
+/** ms at a stop before the next one's year is fetched */
+const SETTLED = 700;
+
+export class Tours {
+  private el = document.createElement('section');
+  private guides = new Map<Tour, Guide>();
+  private on: { tour: Tour; at: number; before: Before } | null = null;
+  /** its card is open: the way is shown already */
+  private offered: Tour | null = null;
+  /** the year to be in once the flight is over */
+  private due: { era: Era | null; asked: boolean } | null = null;
+  private lit: SceneNode | null = null;
+  private pinned: Renderer | null = null;
+  private rested = 0;
+  /** a view that the map is about to have: its tiles are asked for now */
+  private soon: { x: number; y: number; zoom: number } | null = null;
+  /** where the visitor may be after that */
+  private later: { x: number; y: number; zoom: number }[] = [];
+
+  constructor(private s: Stage) {
+    this.el.id = 'tour'; this.el.hidden = true; this.el.setAttribute('aria-label', 'Tour');
+    document.querySelector('#sheet')!.after(this.el);
+    this.el.addEventListener('click', this.click);
+    this.swipes();
+    s.ui.onTour = (id, stop) => { const t = TOURS.find((q) => q.id === id); if (!t) return; if (stop === undefined) this.offer(t); else this.start(t, stop); };
+    s.ui.onNumber = (n) => { if (this.on) this.go(n); else if (this.offered) this.start(this.offered, n); };
+    // (before the page's own listener, which closes a card)
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.on && !s.ui.showing) this.end(false); }, { capture: true });
+  }
+  /** The tour in the address, if there is one. */
+  open(id: string, stop: string | null) {
+    const t = TOURS.find((q) => q.id === id), n = Number(stop);
+    if (!t) return;
+    if (stop && n >= 1 && n <= t.stops.length) this.start(t, n - 1, true); else { this.pins(); this.offer(t, true); }
+  }
+
+  // --------------------------------------------------------------------- pins
+  private pins() {
+    const r = this.s.renderer;
+    if (this.pinned === r || r.era || !r.adopted) return;
+    this.pinned = r;
+    for (const t of TOURS) {
+      const at = t.pin ?? t.stops[0].at, x = lonToX(at[1]), y = latToY(at[0]);
+      const n = r.scene.add(`tour-${t.id}`, t.title, 'tour-map', x, y, { kind: 'tour', birth: 12, rank: 1, scale: 1 });
+      n.temporary = false; n.home = [x, y];
+      n.tour = { sub: `Tour · ${t.stops.length} stops`, words: `tour walk ${t.line} ${t.words ?? ''}` };
+      n.labels = [{ text: t.title, x, y, kind: 'tour', min: 12.6, max: 24, rank: 1 }];
+    }
+  }
+  private offer(t: Tour, cut = false) {
+    const { ui, renderer } = this.s, n = renderer.scene.byId.get(`tour-${t.id}`) ?? null;
+    if (this.on) this.end(false);
+    this.offered = t;
+    this.guide(t).at = -1;
+    ui.card(`Tour · ${t.stops.length} stops · ${t.length}`, t.title,
+      `<p>${esc(t.line)}</p><p><button class="go" data-tour="${t.id}" data-stop="0">Start</button></p><ol class="stops">${t.stops.map((q, i) => `<li><button data-tour="${t.id}" data-stop="${i}"><b>${esc(q.name)}</b>${q.year ? `<i>${eraOf(q.year)!.year}</i>` : ''}</button></li>`).join('')}</ol>`, n);
+    if (cut) { const [lat, lon] = t.pin ?? t.stops[0].at; this.move(lonToX(lon), latToY(lat), 14.6, true); }
+    this.s.dirty();
+  }
+  /** Its way and numbers, for the map to draw. */
+  private guide(t: Tour): Guide {
+    let g = this.guides.get(t);
+    if (!g) {
+      const label = (i: number, kind: 'number' | 'here') => ({ text: `${i + 1}`, x: 0, y: 0, kind, min: 0, max: 24, rank: 0 });
+      g = { path: t.path ? decodePath(t.path).flatMap(([lat, lon]) => [lonToX(lon), latToY(lat)]) : [], at: -1, walked: 0, lone: t.stops.some((q) => q.year),
+        stops: t.stops.map((q, i) => ({ x: lonToX(q.at[1]), y: latToY(q.at[0]), place: q.place, label: label(i, 'number'), here: label(i, 'here') })) };
+      this.guides.set(t, g);
+    }
+    return g;
+  }
+  /** How far down its way each stop is. The way passes them in order, and may cross itself. */
+  private milestones = new Map<Guide, number[]>();
+  private along(g: Guide, i: number) {
+    let all = this.milestones.get(g);
+    if (!all) {
+      const p = g.path, n = p.length / 2, len = [0];
+      for (let k = 1; k < n; k++) len.push(len[k - 1] + Math.hypot(p[k * 2] - p[k * 2 - 2], p[k * 2 + 1] - p[k * 2 - 1]));
+      let from = 0;
+      all = g.stops.map((s, k) => {
+        if (k === g.stops.length - 1) return len[n - 1] ?? 0;
+        // (the first time it comes close, not the closest of all)
+        let best = from, bd = Infinity;
+        for (let q = from; q < n; q++) { const d = Math.hypot(p[q * 2] - s.x, p[q * 2 + 1] - s.y); if (d < bd * 0.8) { bd = d; best = q; } else if (bd < 6e-7 && d > bd * 4) break; }
+        from = best;
+        return len[best] ?? 0;
+      });
+      this.milestones.set(g, all);
+    }
+    return all[i];
+  }
+
+  // -------------------------------------------------------------------- on it
+  private start(t: Tour, at: number, cut = false) {
+    const { cam, skies, renderer, input } = this.s;
+    if (this.on && this.on.tour !== t) this.end(false);
+    this.offered = null;
+    this.on ??= { tour: t, at, before: { x: cam.x, y: cam.y, zoom: cam.zoom, bearing: cam.bearing, tilt: cam.tilt, era: renderer.era, time: skies.time, weather: skies.weather } };
+    this.guide(t).walked = 0;
+    document.documentElement.toggleAttribute('data-touring', true);
+    this.el.hidden = false;
+    input.onArrow = (way) => { this.turn(way); return true; };
+    this.go(at, cut);
+  }
+  /** One stop on (1) or back (-1). */
+  private turn(way: number) {
+    if (!this.on) return;
+    const to = this.on.at + way;
+    if (to >= this.on.tour.stops.length) this.end(true); else if (to >= 0) this.go(to);
+  }
+  private go(i: number, cut = false) {
+    const { ui, skies, params, renderer } = this.s, on = this.on!, stop = on.tour.stops[i], way = Math.sign(i - on.at);
+    on.at = i;
+    this.guide(on.tour).at = i;
+    ui.close();
+    this.write(way);
+    skies.time = stop.time ?? on.before.time; skies.weather = stop.weather ?? on.before.weather; ui.sky();
+    params.set('tour', on.tour.id); params.set('stop', `${i + 1}`);
+    const era = eraOf(stop.year), node = stop.place && era === renderer.era ? renderer.scene.byId.get(stop.place) : undefined;
+    const { x, y, zoom } = this.spot(on.tour, stop);
+    this.move(x, y, zoom, cut, node && !on.tour.view && Math.hypot(node.data.x - x, node.data.y - y) < 3e-6 ? node : undefined);
+    this.due = era !== renderer.era || this.s.busy ? { era, asked: false } : null;
+    this.rested = 0; this.later = [];
+    this.s.address();
+  }
+  /** Where to look from: the stop itself, or the one spot the whole tour is seen from. */
+  private spot(t: Tour, s: Stop) { const [lat, lon, zoom] = t.view ?? [...s.at, s.zoom]; return { x: lonToX(lon), y: latToY(lat), zoom }; }
+  private move(x: number, y: number, zoom: number, cut: boolean, n?: SceneNode) {
+    const { ui, input, cam, calm, dirty } = this.s, at = ui.aim(x, y, zoom, n);
+    this.soon = { x: at[0], y: at[1], zoom: at[2] };
+    // (the bar is a line taller at some stops: no reason to stir)
+    if (this.on?.tour.view && Math.hypot(at[0] - cam.x, at[1] - cam.y) * cam.worldSize < 60 && Math.abs(at[2] - cam.zoom) < 0.01 && !input.flying) return dirty();
+    if (!cut && !calm) return input.glide(...at);
+    [cam.x, cam.y, cam.zoom] = at; cam.bearing = cam.tilt = 0; cam.clampCenter();
+    dirty();
+  }
+  /** Over: back to where the visitor was (`home`), or staying here. Either way with the time, weather and year of before. */
+  private end(home: boolean) {
+    const { ui, skies, params, input, cam, calm, renderer, dirty } = this.s, { before } = this.on!;
+    this.on = null;
+    this.el.hidden = true;
+    document.documentElement.toggleAttribute('data-touring', false);
+    input.onArrow = null;
+    skies.time = before.time; skies.weather = before.weather; ui.sky();
+    params.delete('tour'); params.delete('stop');
+    if (home) { ui.close(); if (calm) Object.assign(cam, { x: before.x, y: before.y, zoom: before.zoom, bearing: before.bearing, tilt: before.tilt }); else input.glide(before.x, before.y, before.zoom); }
+    this.due = before.era !== renderer.era || this.s.busy ? { era: before.era, asked: false } : null;
+    if (!this.due) this.s.ahead();
+    this.s.address();
+    dirty();
+  }
+
+  /** Once a frame, before it is drawn. True while something is still moving. */
+  step(dt: number): boolean {
+    const { renderer: r, input, ui, busy, calm } = this.s;
+    this.pins();
+    if (this.offered && !ui.showing) this.offered = null;
+    const tour = this.on?.tour ?? this.offered, g = tour ? this.guide(tour) : null;
+    r.follow(g); r.scene.touring = !!this.on;
+    // lit up like a search result, whatever else happens to it
+    const stop = this.on && this.on.tour.stops[this.on.at], n = stop?.place ? r.scene.byId.get(stop.place) ?? null : null;
+    if (this.lit && this.lit !== n) this.lit.matched = false;
+    if (n) n.matched = true;
+    this.lit = n;
+    let more = false;
+    if (g && this.on && g.path.length) {
+      const to = this.along(g, this.on.at), d = to - g.walked;
+      if (Math.abs(d) < 1e-9 || calm) g.walked = to; else { g.walked += d * (1 - Math.exp(-dt / 420)); more = true; }
+    }
+    if (!busy) { this.soon ??= this.later.shift() ?? null; if (this.soon && !this.s.peek(this.soon)) this.soon = null; }
+    input.patient = !!this.soon;
+    if (input.flying) return true;
+    if (this.due) {
+      if (!this.due.asked) { this.due.asked = true; this.s.travel(this.due.era); }
+      else if (!busy) this.due = null;
+      return true;
+    }
+    const next = this.on?.tour.stops[this.on.at + 1];
+    if (next && !busy && this.rested <= SETTLED) {
+      this.rested += dt;
+      if (this.rested > SETTLED) {
+          // (on foot, the one after that as well)
+        const { tour: t, at } = this.on!, view = (s: Stop) => { const p = this.spot(t, s), [x, y, zoom] = ui.aim(p.x, p.y, p.zoom); return { x, y, zoom }; }, era = eraOf(next.year);
+        if (era === r.era) this.later = t.stops.slice(at + 1, at + (t.path ? 3 : 2)).map(view); else this.s.ahead(era, view(next));
+      }
+      more = true;
+    }
+    return more;
+  }
+
+  // ------------------------------------------------------------------ the bar
+  private write(way: number) {
+    const { tour, at } = this.on!, stop = tour.stops[at], last = at === tour.stops.length - 1, year = tour.stops.some((q) => q.year) ? `<em>${eraOf(stop.year)?.year ?? 'Today'}</em> · ` : '';
+    this.el.innerHTML = `<header><b>${at + 1}</b><div><small>${year}${esc(tour.title)}</small><h2>${stop.place ? `<button data-do="place">${esc(stop.name)}</button>` : esc(stop.name)}</h2></div><button class="x" data-do="end" aria-label="End the tour">×</button></header>
+<p aria-live="polite">${esc(stop.text)}</p>
+<footer><button data-do="back" aria-label="Back"${at ? '' : ' disabled'}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button><i role="img" aria-label="Stop ${at + 1} of ${tour.stops.length}">${tour.stops.map((_, i) => `<u${i < at ? ' class="been"' : i === at ? ' class="here"' : ''}></u>`).join('')}</i><button class="go" data-do="next">${last ? 'Finish' : 'Next'}</button></footer>`;
+    if (way && !this.s.calm) for (const q of this.el.querySelectorAll('header div, p')) q.animate([{ opacity: 0, translate: `${way * 22}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  }
+  /** when the last swipe ended: the click that comes with it means nothing */
+  private swiped = -1e9;
+  private click = (e: MouseEvent) => {
+    if (e.timeStamp - this.swiped < 60) return;
+    const { ui } = this.s, what = (e.target as HTMLElement).closest<HTMLElement>('[data-do]')?.dataset.do;
+    if (what === 'next') this.turn(1); else if (what === 'back') this.turn(-1); else if (what === 'end') this.end(false); else if (what === 'place') ui.openId(this.on!.tour.stops[this.on!.at].place!);
+  };
+  private swipes() {
+    let from: { id: number; x: number; y: number; t: number; going: boolean } | null = null;
+    const body = () => this.el.querySelectorAll<HTMLElement>('header div, p');
+    this.el.addEventListener('pointerdown', (e) => { if (e.button === 0) from = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, going: false }; });
+    this.el.addEventListener('pointermove', (e) => {
+      if (!from || e.pointerId !== from.id) return;
+      const dx = e.clientX - from.x;
+      if (!from.going) { if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(e.clientY - from.y) * 1.3) return; from.going = true; this.el.setPointerCapture(e.pointerId); }
+      for (const q of body()) q.style.translate = `${dx * 0.55}px 0`;
+    });
+    const up = (e: PointerEvent) => {
+      if (!from || e.pointerId !== from.id) return;
+      const { going, x, t } = from, dx = e.clientX - x, quick = Math.abs(dx) / Math.max(1, e.timeStamp - t) > 0.45;
+      from = null;
+      if (!going) return;
+      for (const q of body()) q.style.translate = '';
+      this.swiped = e.timeStamp;
+      if (e.type === 'pointerup' && (Math.abs(dx) > SWIPE || (quick && Math.abs(dx) > 18))) this.turn(dx < 0 ? 1 : -1);
+    };
+    this.el.addEventListener('pointerup', up); this.el.addEventListener('pointercancel', up);
+  }
+}

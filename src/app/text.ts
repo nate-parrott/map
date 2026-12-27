@@ -4,7 +4,7 @@ import type { LabelData, LabelKind, RouteData } from '../shared/format.ts';
 type Ink = { color: string; halo: string };
 type Style = { size: number; weight: number; day: Ink; night: Ink; haloWidth: number; upper?: boolean; spacing?: number };
 const CREAM = 'rgba(255,248,232,.95)', DUSK = 'rgba(16,20,36,.9)';
-const STYLES: Record<Exclude<LabelKind, 'sign' | 'bullets' | 'train'>, Style> = {
+const STYLES: Record<Exclude<LabelKind, 'sign' | 'bullets' | 'train' | 'event' | 'number' | 'here'>, Style> = {
   hood: { size: 12.5, weight: 600, day: { color: '#7a4c38', halo: 'rgba(255,247,229,.92)' }, night: { color: '#dcbfa8', halo: DUSK }, haloWidth: 4, upper: true, spacing: 1.6 },
   street: { size: 13, weight: 600, day: { color: '#fbf7ee', halo: 'rgba(84,78,80,.5)' }, night: { color: '#d8d3cc', halo: 'rgba(20,20,28,.5)' }, haloWidth: 2.5 },
  // a past year's railways, along the line, and their stations
@@ -15,6 +15,7 @@ const STYLES: Record<Exclude<LabelKind, 'sign' | 'bullets' | 'train'>, Style> = 
   landmark: { size: 13.5, weight: 600, day: { color: '#8a2f26', halo: 'rgba(255,250,238,.97)' }, night: { color: '#ffc59a', halo: DUSK }, haloWidth: 4.5 },
   ghost: { size: 12, weight: 550, day: { color: '#46557a', halo: 'rgba(250,251,253,.97)' }, night: { color: '#b9c8e6', halo: DUSK }, haloWidth: 4 },
   venue: { size: 12, weight: 500, day: { color: '#4d3a52', halo: 'rgba(255,251,240,.96)' }, night: { color: '#e9d8f2', halo: DUSK }, haloWidth: 4 },
+  tour: { size: 13, weight: 600, day: { color: '#1f6470', halo: 'rgba(250,253,248,.97)' }, night: { color: '#8fdce0', halo: DUSK }, haloWidth: 4.5 },
   pin: { size: 13.5, weight: 600, day: { color: '#b02a22', halo: 'rgba(255,251,240,.97)' }, night: { color: '#ff9c8c', halo: DUSK }, haloWidth: 4.5 },
 };
 
@@ -47,6 +48,8 @@ export const rasterizeText: TextRasterizer = (label, density, theme) => {
   const scale = density * size;
   if (label.kind === 'sign' || label.kind === 'bullets') return station(label, scale, theme);
   if (label.kind === 'train') return trainSign(label, scale);
+  if (label.kind === 'number' || label.kind === 'here') return stopNumber(label, scale);
+  if (label.kind === 'event') return happening(label, scale, theme);
   const s = STYLES[label.kind], ink = s[theme];
   const lines = label.kind === 'ghost' ? label.text.split('\n') : label.kind === 'street' || label.kind === 'track' ? [label.text] : wrap(s.upper ? label.text.toUpperCase() : label.text, 16);
   return plain(lines, `${weight(s.weight)} ${s.size * scale}px ${face}`, s.size * scale, (s.spacing ?? 0) * scale, ink, s.haloWidth * scale);
@@ -59,6 +62,30 @@ function plain(lines: string[], font: string, size: number, spacing: number, ink
   prep(font, spacing);
   lines.forEach((l, i) => { ctx.strokeStyle = ink.halo; ctx.lineWidth = halo; ctx.strokeText(l, w / 2, pad + lh * (i + 0.52)); });
   lines.forEach((l, i) => { ctx.fillStyle = ink.color; ctx.fillText(l, w / 2, pad + lh * (i + 0.52)); });
+  return finish(w, h);
+}
+
+/** What is on: its name, and under it the day on a little tab. (A tour has no tab.) */
+function happening(label: LabelData, scale: number, theme: Theme) {
+  const [name, day] = label.text.split('\n'), lines = wrap(name, 17), night = theme === 'night', now = /^(Now|Today)/.test(day ?? '');
+  const font = `${weight(650)} ${13 * scale}px ${face}`, small = `${weight(650)} ${10.5 * scale}px ${face}`, halo = 4.5 * scale, pad = Math.ceil(halo), lh = 14.4 * scale, tab = day ? 15 * scale : 0, side = 6.5 * scale;
+  prep(small, 0);
+  const dw = day ? ctx.measureText(day).width + side * 2 : 0;
+  prep(font, 0);
+  const w = Math.ceil(Math.max(dw, ...lines.map((l) => ctx.measureText(l).width))) + pad * 2, h = Math.ceil(lh * lines.length + (tab ? tab + 1.5 * scale : 0)) + pad * 2;
+  canvas.width = w; canvas.height = h;
+  prep(font, 0);
+  ctx.strokeStyle = night ? DUSK : 'rgba(255,250,238,.97)'; ctx.lineWidth = halo;
+  lines.forEach((l, i) => ctx.strokeText(l, w / 2, pad + lh * (i + 0.52)));
+  ctx.fillStyle = night ? '#ffb3cb' : '#a3224f';
+  lines.forEach((l, i) => ctx.fillText(l, w / 2, pad + lh * (i + 0.52)));
+  if (day) {
+    const top = pad + lh * lines.length + 1.5 * scale, x = (w - dw) / 2, edge = 1.4 * scale;
+    ctx.fillStyle = night ? 'rgba(16,20,36,.9)' : 'rgba(255,250,238,.97)'; ctx.beginPath(); ctx.roundRect(x - edge, top - edge, dw + edge * 2, tab + edge * 2, tab / 2 + edge); ctx.fill();
+    ctx.fillStyle = now ? '#f2b632' : '#c22f63'; ctx.beginPath(); ctx.roundRect(x, top, dw, tab, tab / 2); ctx.fill();
+    prep(small, 0);
+    ctx.fillStyle = now ? '#3a2410' : '#fff'; ctx.fillText(day, w / 2, top + tab * 0.54);
+  }
   return finish(w, h);
 }
 
@@ -116,6 +143,20 @@ function trainSign(label: LabelData, scale: number) {
   ctx.beginPath(); ctx.roundRect(m - 1.3 * scale, m - 1.3 * scale, w + 2.6 * scale, r * 2 + 2.6 * scale, r + 1.3 * scale); ctx.fill();
   ctx.shadowBlur = 0;
   bullet(label.routes![0], m, m + r, r, true);
+  return finish(canvas.width, canvas.height);
+}
+/** A tour's stop: its number on a clay button, bigger and red where one is. */
+function stopNumber(label: LabelData, scale: number) {
+  const here = label.kind === 'here', r = (here ? 13 : 9.5) * scale, m = 3.5 * scale, c = r + m;
+  canvas.width = canvas.height = Math.ceil(c * 2);
+  ctx.shadowColor = 'rgba(40,20,10,.5)'; ctx.shadowBlur = 3 * scale; ctx.shadowOffsetY = scale;
+  ctx.fillStyle = here ? '#fff6e2' : '#6b4636'; ctx.beginPath(); ctx.arc(c, c, r, 0, 7); ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.fillStyle = here ? '#d04a36' : '#fff6e2'; ctx.beginPath(); ctx.arc(c, c, r - (here ? 2.2 : 1.4) * scale, 0, 7); ctx.fill();
+  ctx.fillStyle = here ? '#fff' : '#5b3a2a'; ctx.font = `${weight(700)} ${r * 1.25}px ${face}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  const ink = inkCentre(label.text);
+  ctx.fillText(label.text, c - ink.x, c - ink.y);
   return finish(canvas.width, canvas.height);
 }
 function station(label: LabelData, scale: number, theme: Theme) {
