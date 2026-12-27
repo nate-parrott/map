@@ -55,8 +55,9 @@ export class Events {
   /** One of them, standing at x, y (world px). */
   put(n: SceneNode, x: number, y: number, face: number, unit: number, time: number, put: Put, mark: number, glow: [number, number, number]) {
     const i = this.nodes.indexOf(n), here = this.today.has(n), t = time + i * 1.7, hop = here ? Math.abs(Math.sin(t * 2.1)) * 0.35 * unit : 0;
-    put(this.stand, x, y, face, unit, { tint: this.tint[i], lift: n.lift, front: 252 });
-    put(n.data.model, x, y, face + (here ? Math.sin(t * 1.05) * 0.09 : 0), unit, { tint: glow, lift: n.lift + STAND * unit + hop, front: 252, mark });
+    // (airborne: a pin shades no ground and has no mirror image, which spares a phone two of the four times it would be drawn)
+    put(this.stand, x, y, face, unit, { tint: this.tint[i], lift: n.lift, front: 252, airborne: true });
+    put(n.data.model, x, y, face + (here ? Math.sin(t * 1.05) * 0.09 : 0), unit, { tint: glow, lift: n.lift + STAND * unit + hop, front: 252, airborne: true, mark });
     if (!here || n.show < 0.9) return;
     for (let k = 0; k < 18; k++) {
       const r = (q: number) => { const v = Math.sin((k + 1) * 12.9898 + q * 78.233 + i) * 43758.5453; return v - Math.floor(v); };
