@@ -19,13 +19,16 @@ const say = (o: Intl.DateTimeFormatOptions) => { const f = new Intl.DateTimeForm
 const weekday = say({ weekday: 'short' }), date = say({ month: 'short', day: 'numeric' }), full = say({ weekday: 'short', month: 'short', day: 'numeric' }), hour = say({ hour: 'numeric', minute: '2-digit' });
 /** "6 pm", "11:30 am" */
 export const clock = (t: number) => hour(t).replace(':00', '').replace(/\s/g, ' ').toLowerCase();
-export type Run = [start: number, end: number];
+/** `loose`: 1 if nobody has said when it ends (`end` is only when its pin goes, and isn't told), 2 if only its days are known, not its hours. */
+export type Run = [start: number, end: number, loose?: 1 | 2];
 /** The time it is on now, or next; undefined once it is over. */
 export const nextRun = (runs: Run[], now: number) => runs.find(([, end]) => end > now);
-/** Few words for a pin: "Now", "Today, 6 pm", "Tomorrow", "Thu", "Jan 7". */
-export function soon([start]: Run, now: number): string {
-  const d = nyDay(start) - nyDay(now);
-  return now >= start ? 'Now' : d === 0 ? `Today, ${clock(start)}` : d === 1 ? 'Tomorrow' : d < 7 ? weekday(start) : date(start);
+/** It has begun. "Now" only if that is known: not for what runs for weeks and is shut at night, nor where the end would be a guess. */
+const begun = ([start, end, loose]: Run) => (end - start > 86400 ? `Until ${date(end)}` : loose === 2 ? 'Today' : loose ? `From ${clock(start)}` : 'Now');
+/** Few words for a pin: "Now", "Until Jan 3", "From 7 pm", "Today, 6 pm", "Tomorrow", "Thu", "Jan 7". */
+export function soon(run: Run, now: number): string {
+  const [start] = run, d = nyDay(start) - nyDay(now);
+  return now >= start ? begun(run) : d === 0 ? `Today, ${clock(start)}` : d === 1 ? 'Tomorrow' : d < 7 ? weekday(start) : date(start);
 }
-/** For a card or a list: "Now", "Today", "Thu, Dec 31". */
-export const dated = ([start]: Run, now: number) => (now >= start ? 'Now' : nyDay(start) === nyDay(now) ? 'Today' : full(start));
+/** For a card or a list: "Now", "Until Jan 3", "From 7 pm", "Today", "Thu, Dec 31". */
+export const dated = (run: Run, now: number) => (now >= run[0] ? begun(run) : nyDay(run[0]) === nyDay(now) ? 'Today' : full(run[0]));

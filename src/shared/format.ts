@@ -1,5 +1,6 @@
 // On-disk formats shared by the baker and any renderer (WebGL today, Metal later).
 // All binary sections are little-endian, 4-byte aligned and uploaded to the GPU as-is.
+import type { Run } from './events.ts';
 export const TILE_MAGIC = 0x59414c43; // "CLAY"
 
 /** .clay file, gzipped. Inside: u32 magic, u32 version, u32 jsonLength, json, sections. */
@@ -118,7 +119,7 @@ export type GhostSet = { vertexBytes: number; models: MapManifest['models']; gho
 /** Something on in town. Today's map shows it from `lead` days before until it is over. */
 export type Happening = {
   id: string; name: string; kind: string; /** the colour of its stand */ color: string; /** index into models: what stands on it */ model: number; x: number; y: number;
-  rank: number; lead: number; /** "Thursday, 6 pm to midnight" */ when: string; place: string; /** seconds since 1970, in order */ runs: [start: number, end: number][]; card: Card;
+  rank: number; lead: number; /** "Thursday, 6 pm to midnight" */ when: string; place: string; /** seconds since 1970, in order */ runs: Run[]; card: Card;
 };
 /** extras/{city}.bin, the length of this as JSON, it, and a pack of meshes (see pack.ts) that the ranges point into: models that aren't baked, for any year's map, and what is on in today's. */
 export type ExtraSet = { models: MapManifest['models']; events: Happening[] };
