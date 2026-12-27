@@ -41,6 +41,7 @@ for (const set of sets) {
   const b = look(`${fresh}/${set}`), due = table.get(set);
   if (b.missing) wrong.push(`${set}: ${b.missing} tiles are listed but not there`);
   for (const f of PACKED) if (!existsSync(`${fresh}/${set}/${f}`)) wrong.push(`${set}/${f} is missing`);
+  if (set === 'nyc' && existsSync(`${fresh}/nyc/models-late.bin`) && statSync(`${fresh}/nyc/models-late.bin`).size < 1e4) wrong.push('nyc/models-late.bin is empty: landmarks for closer in weigh on the first view');
   if (!due) wrong.push(`${set} isn't in the table in AGENT_README.md`);
   else if (Math.abs(b.n.tiles / due - 1) > 0.05) wrong.push(`${set}: ${b.n.tiles} tiles, where AGENT_README.md says ${due}`);
   if (!existsSync(`${old}/${set}/map.json`)) { console.log(`\n## ${set}: not published before, ${b.n.tiles} tiles, ${b.n.MB} MB`); continue; }
