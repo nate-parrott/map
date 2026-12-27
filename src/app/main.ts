@@ -12,6 +12,7 @@ import { type Era, eraOf } from '../shared/eras.ts';
 import type { TileSet } from '../engine/tiles.ts';
 import type { MapManifest } from '../shared/format.ts';
 import { get } from './early.ts';
+import { Extra } from './extras.ts';
 import { Haunt } from './ghosts.ts';
 import { loadElevation } from './elevation.ts';
 import { Input } from './input.ts';
@@ -88,6 +89,8 @@ if (params.has('time') || skyBefore.time) skies.time = skyBefore.time ?? params.
 if (params.has('weather') || skyBefore.weather) skies.weather = skyBefore.weather ?? params.get('weather') as WeatherMode;
 /** what is gone, on today's map */
 const haunt = city.id === 'nyc' ? new Haunt(device, `${import.meta.env.BASE_URL}ghosts/${city.id}.bin`, invalidate) : null;
+/** what is on in town, and models that aren't baked */
+const extra = city.id === 'nyc' ? new Extra(device, `${import.meta.env.BASE_URL}extras/${city.id}.bin`, params.get('date'), invalidate) : null;
 const settings = new Settings(() => { renderer.relabel(); invalidate(); }, (v) => {
   if (input.turning && !v.turning) { cam.bearing = 0; cam.tilt = 0; }
   input.turning = v.turning; renderer.miniature = params.has('miniature') ? 'always' : v.miniature;
@@ -95,7 +98,12 @@ const settings = new Settings(() => { renderer.relabel(); invalidate(); }, (v) =
   invalidate();
 });
 await settings.apply();
-const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to, open) => void travel(to, open), async () => { if (!haunt || !settings.view.ghosts || renderer.era) return; await haunt.fetch(); if (!renderer.era) haunt.look(renderer, cam.zoom); });
+const ui = new Ui(city, tilesOf(start), renderer, cam, input, live, skies, invalidate, (to, open) => void travel(to, open), async () => {
+  if (renderer.era) return;
+  await Promise.all([extra?.fetch(), settings.view.ghosts && haunt?.fetch()]);
+  extra?.lend(renderer);
+  if (haunt && settings.view.ghosts && !renderer.era) haunt.look(renderer, cam.zoom);
+});
 enter();
 /** What the renderer and the rest of the page need of each other, whichever year is showing. */
 function enter(before?: Env) {
@@ -243,6 +251,8 @@ function frame(t: number) {
   moved = moves;
   if (ratio !== dpr) { dpr = ratio; resize(); }
   if (haunt && settings.view.ghosts && !renderer.era) haunt.look(renderer, cam.zoom);
+  extra?.lend(renderer);
+  if (coming) extra?.lend(coming);
   const t0 = performance.now(), was = passing && pass(dt) ? passing!.was : null;
   if (coming && !calm) {
     // under the frame that is about to be drawn, in the same light
@@ -257,6 +267,7 @@ function frame(t: number) {
   const cpu = performance.now() - t0;
   loading.tiles(renderer.tiles.missing);
   if (renderer.finer && !renderer.tiles.missing) void sharpen(renderer); // (what is seen first goes first)
+  if (!renderer.tiles.missing) void extra?.fetch();
   show('theme', nightness(env) > 0.5 ? 'night' : 'day', (v) => { document.documentElement.dataset.theme = v; });
   show('compass', Math.abs(cam.bearing) > 0.5 || Math.abs(cam.tilt) > 0.5 ? 'grid' : 'none', (v) => { compass.style.display = v; });
   show('bearing', `${-cam.bearing}deg`, (v) => compass.style.setProperty('--b', v));

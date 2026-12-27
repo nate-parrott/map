@@ -1,7 +1,7 @@
 // Everything tappable: what is showing, how big, and in what state.
 import { type Host, type LabelData, type MapManifest, NEVER, type NodeData, type Tenant, type TileHeader } from '../shared/format.ts';
 import type { Overrides } from '../shared/overrides.ts';
-import { GROW_ZOOMS, landmarkUnit, pinUnit, POI_SCALE, pxPerMeter, REAL, venueUnit } from '../shared/style.ts';
+import { eventUnit, GROW_ZOOMS, landmarkUnit, pinUnit, POI_SCALE, pxPerMeter, REAL, venueUnit } from '../shared/style.ts';
 import { settle } from './density.ts';
 
 export class SceneNode {
@@ -11,8 +11,12 @@ export class SceneNode {
   show = 0; pop = 0; lift = 0;
   /** last drawn screen box, for picking */
   sx = 0; sy = 0; top = 0; half = 0; seen = false;
-  /** something that is gone: a live place is where it would be drawn */
+  /** something that is gone, and a live place is where it would be drawn; or something that is on, and there is no room for it */
   hidden = false;
+  /** a place that stands where something that is on needs the room */
+  aside = false;
+  /** something that is on, or a tour: where it belongs. It is drawn beside that where a landmark is in the way (see room.ts). */
+  home: [x: number, y: number] | null = null;
   /** dropped pins and search results that have no place on the map of their own */
   temporary = false;
   /** a small business that came with a tile and leaves with it */
@@ -99,7 +103,9 @@ export class Scene {
 
   /** px per model unit of what stands there: a landmark, or a place's sign and own little building */
   unit(n: SceneNode, zoom: number, mpw: number) {
-    const d = n.data, lot = d.base !== undefined && this.manifest.bases[d.base].lot;
+    const d = n.data;
+    if (d.kind === 'event' || d.kind === 'tour') return eventUnit(zoom) * d.scale * (1 + n.pop * 0.3);
+    const lot = d.base !== undefined && this.manifest.bases[d.base].lot;
     // a sign on a real building keeps its size on screen; a little building is never smaller than life
     const own = d.kind === 'landmark' || d.kind === 'ghost' ? landmarkUnit(zoom, d.unitMeters, d.scale, mpw) : d.base === undefined || lot || this.hosted(d, zoom) ? pinUnit(zoom) * d.scale : Math.max(venueUnit(zoom) * d.scale, pxPerMeter(zoom, mpw) * 1.45);
     return this.ease(d, zoom) * own * (1 + n.pop * 0.42);
@@ -109,7 +115,7 @@ export class Scene {
   /** Things that came early are small until their own zoom. */
   private ease(d: NodeData, zoom: number) { return d.full === undefined || zoom >= d.full ? 1 : 0.66 + 0.34 * Math.max(0, (zoom - d.birth) / (d.full - d.birth)) ** 2; }
   /** 0..1: how far grown in at this zoom. */
-  private due(d: NodeData, zoom: number) {
+  due(d: NodeData, zoom: number) {
     if (this.rise) return zoom > d.birth && (!d.away || zoom < d.away[0] || zoom > d.away[1]) ? 1 : 0;
     const grown = (from: number) => Math.max(0, Math.min(1, (zoom - from) / GROW_ZOOMS));
     return d.away ? Math.max(grown(d.birth) * (1 - grown(d.away[0] - GROW_ZOOMS)), grown(d.away[1])) : grown(d.birth);
@@ -124,8 +130,9 @@ export class Scene {
       let show = this.forced(n) ? 1 : this.due(d, zoom);
       // whoever is open or marked gets the wall to themselves
       if (show && d.host && !this.forced(n) && front.some((f) => f.host!.id === d.host!.id && Math.abs(f.along! - d.along!) < 8)) show = 0;
-      if (this.searching && d.kind === 'venue' && !this.forced(n)) show = 0;
+      if ((n.aside || (this.searching && (d.kind === 'venue' || d.kind === 'event' || d.kind === 'tour'))) && !this.forced(n)) show = 0;
       if (d.kind === 'ghost' && (!this.ghosts || ((this.searching || n.hidden) && !this.forced(n)))) show = 0;
+      if (n.home && n.hidden && !this.forced(n)) show = 0;
       // a dropped pin is already a marker, so it just stands there
       const plain = d.model === this.dropped, pop = plain ? 0 : n.selected ? 1 : n.matched ? 0.5 : n.hovered ? 0.35 : 0, lift = plain ? 0 : (n.selected ? 10 : 0) + (n.marked ? 11 : 0) + (n.matched ? 4 : 0);
       // growth that only follows the zoom tracks it exactly; state changes ease

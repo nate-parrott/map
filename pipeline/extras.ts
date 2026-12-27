@@ -1,0 +1,44 @@
+// What today's map gets besides its bake: events and tours, and the models for them. `npm run extras` → public/extras/{city}.bin, small
+// and kept in git like the ghosts, so a change is published with the page. The list is content/{city}/events.json; `npx tsx tools/check-events.ts` checks it.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { nyTime } from '../src/shared/events.ts';
+import { latToY, lonToX } from '../src/shared/geo.ts';
+import type { Card, ExtraSet, Happening, MeshRange } from '../src/shared/format.ts';
+import { CITY } from './city.ts';
+import type { Clay } from './clay.ts';
+import { KINDS } from './models/events.ts';
+import { EXTRAS } from './models/extra.ts';
+
+/** `start`, `end`, `days`: New York time. `days`: each time it is on, for what comes round more than once. `lead`: days before that its pin is out. */
+export type EventRow = { id: string; name: string; kind: string; model?: string; place: string; lon: number; lat: number; start: string; end: string; days?: [string, string][]; lead?: number; rank: 1 | 2 | 3; when: string; blurb: string; links: Card['links'] };
+const vb: Uint8Array[] = [], ib: Uint16Array[] = [];
+let vOff = 0, iOff = 0;
+const mesh = (clay: Clay): MeshRange => {
+  const k = clay.pack(), r = { vertexOffset: vOff, indexOffset: iOff, indexCount: k.indices.length };
+  vb.push(k.vertices); ib.push(k.indices); vOff += k.vertices.byteLength; iOff += k.indices.length;
+  return r;
+};
+/** (an event's pin is about as big on a screen at any zoom, so it needs no lighter copy) */
+const once = (name: string, clay: Clay, lo: Clay) => { const hi = mesh(clay); return { hi, lo: name.startsWith('event-') ? hi : mesh(lo) }; };
+const rows: EventRow[] = JSON.parse(readFileSync(`content/${CITY.id}/events.json`, 'utf8'));
+// (a generic one nobody needs just now stays home)
+const wanted = new Set(rows.map((e) => `event-${e.model ?? e.kind}`)), names = [...EXTRAS.keys()].filter((n) => !n.startsWith('event-') || n === 'event-stand' || n === 'event-confetti' || wanted.has(n));
+const models = names.map((name) => { const { clay, lo } = EXTRAS.get(name)!, b = clay.bounds(); return { name, ...once(name, clay, lo), height: b.hi[2], radius: Math.max(-b.lo[0], b.hi[0], -b.lo[1], b.hi[1]) }; });
+const events = rows.map((e): Happening => {
+  const model = names.indexOf(`event-${e.model ?? e.kind}`), runs = (e.days ?? [[e.start, e.end]]).map(([a, b]): [number, number] => [nyTime(a), nyTime(b)]);
+  if (model < 0) throw new Error(`no model for ${e.id}: ${e.model ?? e.kind}`);
+  if (!KINDS[e.kind]) throw new Error(`${e.id}: no such kind as ${e.kind}`);
+  if (runs.flat().some(Number.isNaN)) throw new Error(`${e.id}: not a time`);
+  return { id: `event-${e.id}`, name: e.name, kind: e.kind, color: KINDS[e.kind], model, x: lonToX(e.lon), y: latToY(e.lat), rank: e.rank, lead: e.lead ?? 5, when: e.when, place: e.place, runs, card: { blurb: e.blurb, links: e.links } };
+});
+const bin = new Uint8Array(vOff + iOff * 2);
+let o = 0;
+for (const v of vb) { bin.set(v, o); o += v.byteLength; }
+for (const i of ib) { bin.set(new Uint8Array(i.buffer, i.byteOffset, i.byteLength), o); o += i.byteLength; }
+const text = new TextEncoder().encode(JSON.stringify({ vertexBytes: vOff, models, events } satisfies ExtraSet)), from = Math.ceil((4 + text.length) / 4) * 4, all = new Uint8Array(from + bin.length);
+new DataView(all.buffer).setUint32(0, text.length, true); all.set(text, 4); all.set(bin, from);
+const packed = gzipSync(all, { level: 9 });
+mkdirSync('public/extras', { recursive: true });
+writeFileSync(`public/extras/${CITY.id}.bin`, packed);
+console.log(`${events.length} events, ${models.length} models, ${Math.round(packed.length / 1e3)} KB; triangles (near / far): ${models.map((m) => `${m.name} ${Math.round(m.hi.indexCount / 3)} / ${Math.round(m.lo.indexCount / 3)}`).join(', ')}`);

@@ -62,7 +62,7 @@ export class Ghosts {
       if (sx < -reach || sy < -reach || sx > W + reach || sy > H + reach) continue;
       n.sx = sx; n.sy = sy; n.top = project(vp, x, y, land + d.height * unit, W, H)[1]; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.7);
       // it makes way for a station or a place of note standing where it would (and doesn't dither about it)
-      live ??= scene.nodes.filter((q) => q.seen && q.show > 0.5 && !q.local && (q.data.kind === 'station' || q.data.kind === 'venue'));
+      live ??= scene.nodes.filter((q) => q.seen && q.show > 0.5 && !q.local && (q.data.kind === 'station' || q.data.kind === 'venue' || q.data.kind === 'event' || q.data.kind === 'tour'));
       const slack = n.hidden ? 0 : 7, w = n.half * 0.85 - slack, up = n.top + slack, low = sy + n.half * 0.35 - slack;
       n.hidden = !d.span && live.some((q) => Math.abs(q.sx - sx) < w && (q.sy + q.top) / 2 > up && (q.sy + q.top) / 2 < low);
       if (n.show <= 0.01) continue;
