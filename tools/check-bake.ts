@@ -4,6 +4,7 @@
 // than the table in AGENT_README.md says, or if a good part of the shops, websites or link pictures has gone.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { PACKED } from '../pipeline/models/packed.ts';
 import type { MapManifest, PoiIndex, TileHeader } from '../src/shared/format.ts';
 
 const [fresh, old, ...named] = process.argv.slice(2);
@@ -16,7 +17,7 @@ const count = <T>(a: T[], of: (q: T) => string) => { const n: Record<string, num
 function look(dir: string) {
   const map: MapManifest = JSON.parse(readFileSync(`${dir}/map.json`, 'utf8')), pois: PoiIndex = JSON.parse(readFileSync(`${dir}/pois.json`, 'utf8'));
   const n: Record<string, number> = { tiles: map.tiles.length }, uses: Record<string, number> = {}, signs = new Set<string>();
-  let missing = 0, bytes = statSync(`${dir}/models.bin`).size;
+  let missing = 0, bytes = ['models.bin', ...PACKED.filter((f) => existsSync(`${dir}/${f}`))].reduce((q, f) => q + statSync(`${dir}/${f}`).size, 0);
   for (const key of map.tiles) {
     const file = `${dir}/${key}.clay`, z = key.split('/')[0];
     if (!existsSync(file)) { missing++; continue; }
@@ -39,6 +40,7 @@ for (const set of sets) {
   if (!existsSync(`${fresh}/${set}/map.json`)) { wrong.push(`${set} is missing`); continue; }
   const b = look(`${fresh}/${set}`), due = table.get(set);
   if (b.missing) wrong.push(`${set}: ${b.missing} tiles are listed but not there`);
+  for (const f of PACKED) if (!existsSync(`${fresh}/${set}/${f}`)) wrong.push(`${set}/${f} is missing`);
   if (!due) wrong.push(`${set} isn't in the table in AGENT_README.md`);
   else if (Math.abs(b.n.tiles / due - 1) > 0.05) wrong.push(`${set}: ${b.n.tiles} tiles, where AGENT_README.md says ${due}`);
   if (!existsSync(`${old}/${set}/map.json`)) { console.log(`\n## ${set}: not published before, ${b.n.tiles} tiles, ${b.n.MB} MB`); continue; }

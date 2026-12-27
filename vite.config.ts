@@ -10,7 +10,7 @@ const SITE = /og:url" content="([^"]+)/.exec(readFileSync(new URL('./index.html'
  * stylesheet that names the font.
  */
 const early = (c: City, base: string, font: string) => {
-  const past = c.id === 'nyc' ? ERAS.map((e) => e.id) : [], code = `{const y=new URLSearchParams(location.search).get('year'),p=${JSON.stringify(past)}.includes(y),s='${c.id}'+(p?'-'+y:''),g=(u)=>[u,fetch(u).catch(()=>null)];window.early=Object.fromEntries([g('${base}tiles/'+s+'/map.json'),...(p&&y!=='1609'?[g('${base}life/'+s+'.json')]:[])])}`;
+  const past = c.id === 'nyc' ? ERAS.map((e) => e.id) : [], code = `{const y=new URLSearchParams(location.search).get('year'),p=${JSON.stringify(past)}.includes(y),s='${c.id}'+(p?'-'+y:''),g=(u)=>[u,fetch(u).catch(()=>null)];window.early=Object.fromEntries([g('${base}tiles/'+s+'/first.json'),...(p&&y!=='1609'?[g('${base}life/'+s+'.json')]:[])])}`;
   return `<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}assets/${font}">\n<script>${code}</script>\n</head>`;
 };
 /** One page serves every city (see cityAt). A static host needs a copy at each address: /nyc, /sf and whatever `path` says. */

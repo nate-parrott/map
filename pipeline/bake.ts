@@ -10,6 +10,7 @@ import type { Clay } from './clay.ts';
 import { buildFills, buildLines, Bytes, quadrant, type Ribbon } from './geometry.ts';
 import { share } from './models/prototypes.ts';
 import { packModels } from './models/pack.ts';
+import { writePacked } from './models/packed.ts';
 import { BASES, LANDMARKS, PROTOS, protoIndex, VENUE_STYLE } from './models/index.ts';
 import { CITY, ERA, TUNE, worldBox } from './city.ts';
 import { fillGaps, oldBuildings, wound } from './era/index.ts';
@@ -651,6 +652,7 @@ const manifest: MapManifest = {
   tenants, moorings, tall, runways: strips, cards: content.cards, hoods: content.hoods.map(({ name, x, y, blurb, facts, borough, town, links }) => ({ name, x, y, blurb, facts, borough, town, links })), entrances,
 };
 writeFileSync(`${OUT}/map.json`, JSON.stringify(manifest));
+writePacked(OUT, manifest, bin);
 // `hold` leaves the new set where it is, to look over or swap in by hand
 if (!process.argv.includes('hold')) {
   if (existsSync(LIVE)) renameSync(LIVE, `${OUT}.old`);

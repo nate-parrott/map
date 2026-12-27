@@ -74,6 +74,12 @@ let scheduled = false, last = 0, hashTimer = 0, urgent = true, ambient = 0;
 /** Draw as soon as possible; used for anything the viewer is doing. */
 function invalidate() { urgent = true; schedule(); }
 function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(frame); } }
+/** Fetches the fine models of a year. Without them it keeps the coarse ones, so a failure can wait. */
+function sharpen(r: Renderer, tries = 4): Promise<void> {
+  const go = r.finer;
+  r.finer = null;
+  return go ? go().then(invalidate, (e) => { if (r !== renderer && r !== coming) return; console.warn(e); if (tries > 1) setTimeout(() => { r.finer = go; void sharpen(r, tries - 1); }, 8000); }) : Promise.resolve();
+}
 const input = new Input(canvas, cam, invalidate);
 stripe(input);
 const live = new LiveFeeds(city, tilesOf(null), invalidate);
@@ -110,6 +116,8 @@ let coming: Renderer | null = null, passing: { was: Renderer; passage: Passage }
 const years = new Years(calm);
 /** seconds without a byte after which a year is given up on */
 const PATIENCE = 20;
+/** closer in than this a year is not shown before its fine models are there */
+const NEAR = 14.3;
 /** To another year, or back to today: the map on screen stays until the other can take its place. */
 async function travel(to: Era | null, open?: string) {
   if (passing) { onward = to; passing.passage.hurry(); ui.way(0); ui.year(to); return; }
@@ -133,6 +141,7 @@ async function travel(to: Era | null, open?: string) {
     next = await Promise.race([making, new Promise<never>((_, no) => signal.addEventListener('abort', () => no(signal.reason)))]);
     next.setQuality(perf.s);
     coming = next; cold = true;
+    if (cam.zoom > NEAR) await Promise.race([sharpen(next), new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason)))]);
     invalidate();
     for (let i = 0, warming = 0; mine === trip && (next.prepare(cam) || !i || (cold && warming++ < 60 && !calm && !document.hidden)); i++) {
       if (next.tiles.lost) throw new Error(`${next.tiles.lost} tiles didn’t come`);
@@ -152,6 +161,7 @@ async function travel(to: Era | null, open?: string) {
   if (mine !== trip) return;
   coming = fetching = null;
   const was = renderer;
+  void sharpen(next);
   next.miniature = was.miniature; next.scene.ghosts = settings.view.ghosts;
   if (calm) dissolve();
   renderer = next;
@@ -246,6 +256,7 @@ function frame(t: number) {
   busy = renderer.render(cam, dpr, dt, was) || busy;
   const cpu = performance.now() - t0;
   loading.tiles(renderer.tiles.missing);
+  if (renderer.finer && !renderer.tiles.missing) void sharpen(renderer); // (what is seen first goes first)
   show('theme', nightness(env) > 0.5 ? 'night' : 'day', (v) => { document.documentElement.dataset.theme = v; });
   show('compass', Math.abs(cam.bearing) > 0.5 || Math.abs(cam.tilt) > 0.5 ? 'grid' : 'none', (v) => { compass.style.display = v; });
   show('bearing', `${-cam.bearing}deg`, (v) => compass.style.setProperty('--b', v));

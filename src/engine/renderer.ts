@@ -1,5 +1,5 @@
 import type { BlendMode, Buffer, Device, Pipeline, RenderPass, Texture, VertexLayout } from '../gfx/device.ts';
-import { type Bygones, INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest, type NodeData } from '../shared/format.ts';
+import { type Bygones, INSTANCE_STRIDE, type LabelData, MODEL_STRIDE, type MapManifest, type MeshRange, type NodeData, type Rest } from '../shared/format.ts';
 import { metersPerWorld, xToLon, yToLat } from '../shared/geo.ts';
 import { buildingSize, BUILDING_BASE, cutPx, drawnFront, effectiveMeters, FILLS, frontUnit, GROW_ZOOMS, hexToRgb, leafZoom, LINE_CLASSES, lineWidth, lotUnit, pxPerMeter, REAL, shiftAlong, SIDEWALK, SIGN_BACK, snug, stops, streetness, TRANSIT_FIRST_CLASS, TRANSIT_WIDTH } from '../shared/style.ts';
 import type { City } from '../shared/cities.ts';
@@ -11,13 +11,14 @@ import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import type { Ghosts } from './ghosts.ts';
 import { Growth } from './growth.ts';
-import { joined, railUnit } from './bygone.ts';
+import { railUnit } from './bygone.ts';
 import { vehicleUnit } from '../shared/style.ts';
 import { Tracks } from './tracks.ts';
 import { Life, type Put } from './life.ts';
 import { present, up, type Wave } from './passage.ts';
 import { Scene, type SceneNode } from './scene.ts';
 import { slim, type Slim } from './slim.ts';
+import { apart, joined, type Meshes, unpack } from '../shared/pack.ts';
 import { TransitNet } from './transit.ts';
 import { clamp, lerp, mat4, type Mat4, mul, normalize, smoothstep, type Vec3 } from './math.ts';
 import { fetchGzip, type Tile, TileSet, within } from './tiles.ts';
@@ -160,7 +161,7 @@ export class Renderer {
   private occlTex: Texture; private occlTmp: Texture; private occlDepth: Texture;
   private grainTex: Texture;
   private mirror: { color: Texture; depth: Texture } | null = null; private mirrorKey = ''; private mirrorAge = 0;
-  private modelV: Buffer; private modelI: Buffer; /** lighter index ranges for the shading passes */ private slim: { above: Slim[]; cast: Slim[] };
+  /** the coarse meshes, and the fine ones once they are there */ private lo: MeshRange[]; private loV: Buffer; private loI: Buffer; private hi: MeshRange[] | null = null; private hiV?: Buffer; private hiI?: Buffer; /** lighter index ranges for the shading passes */ private slim: { above: Slim[]; cast: Slim[] };
   private dynBuf: Buffer;
   private dynData = new ArrayBuffer(MAX_DYN * INSTANCE_STRIDE);
   private dyn: Dyn[] = [];
@@ -213,17 +214,40 @@ export class Renderer {
     pipesOf(device); // (compiled while the rest is on its way)
     // a past year's traffic goes out with the page, not the tiles; a year without any is drawn without
     const going = era && BYGONE_YEARS.has(era.id) ? bygones(base.replace(/tiles\/([^/]+)$/, 'life/$1'), get) : null;
-    const manifest: MapManifest = await (await get(`${base}/map.json`, signal)).json();
+    const small = await get(`${base}/first.json`, signal), packed = small.ok && /json/.test(small.headers.get('content-type') ?? ''); // (a set from before has only map.json and models.bin)
+    const manifest: MapManifest = packed ? { cards: {}, moorings: [], ...await small.json() } : await (await get(`${base}/map.json`, signal)).json();
     progress(0.35);
     const tiles = new TileSet(device, base, manifest);
     first?.(tiles, manifest);
     try {
-      const models = await fetchGzip(`${base}/models.bin?v=${manifest.version}`, (p) => progress(0.35 + 0.65 * p), signal), past = await going;
-      return new Renderer(device, tiles, manifest, past ? joined(manifest, models, past.data, past.bin) : models, raster, scale, q, city, era, past?.data);
+      const at = (p: number) => progress(0.35 + 0.65 * p), v = `?v=${manifest.version}`;
+      let lo: Meshes, hi: Meshes | null = null;
+      if (packed) lo = unpack(await fetchGzip(`${base}/models-lo.bin${v}`, at, signal));
+      else ({ lo, hi } = apart(manifest.models, manifest.vertexBytes, await fetchGzip(`${base}/models.bin${v}`, at, signal)));
+      if (lo.ranges.length !== manifest.models.length) throw new Error('these models go with another map');
+      const past = await going, more = past && apart(past.data.models, past.data.vertexBytes, past.bin), own = manifest.models.length;
+      if (past) manifest.models.push(...past.data.models);
+      const r = new Renderer(device, tiles, manifest, more ? joined(lo, more.lo) : lo, raster, scale, q, city, era, past?.data);
+      const fine = (m: Meshes) => { if (m.ranges.length !== own) throw new Error('these models go with another map'); r.refine(more ? joined(m, more.hi) : m); };
+      if (hi) fine(hi);
+      else r.finer = async () => {
+        const stop = r.stop.signal, rest = async () => {
+          const q = await fetch(`${base}/rest.json${v}`, { signal: stop }), { cards, moorings }: Rest = q.ok ? await q.json() : Promise.reject(new Error(`rest.json: ${q.status}`));
+          Object.assign(manifest.cards, cards); manifest.moorings = moorings; // (search holds on to the cards there are)
+        };
+        fine(unpack((await Promise.all([fetchGzip(`${base}/models-hi.bin${v}`, undefined, stop), rest()]))[0]));
+      };
+      return r;
     } catch (e) { tiles.dispose(); throw e; }
   }
+  /** Fetches the fine meshes and what the cards say, if that is still to be done. Until they are there the coarse ones stand in. */
+  finer: (() => Promise<void>) | null = null; private stop = new AbortController();
+  private refine(m: Meshes) {
+    if (this.stop.signal.aborted) return;
+    this.hiV = this.device.createBuffer('vertex', m.vertices); this.hiI = this.device.createBuffer('index', this.device.lead(m.indices)); this.hi = m.ranges;
+  }
 
-  constructor(readonly device: Device, readonly tiles: TileSet, readonly manifest: MapManifest, models: ArrayBuffer, raster: TextRasterizer, scale: number, private q: Quality, private city: City, readonly era: Era | null = null, past: Bygones | null = null) {
+  constructor(readonly device: Device, readonly tiles: TileSet, readonly manifest: MapManifest, lo: Meshes, raster: TextRasterizer, scale: number, private q: Quality, private city: City, readonly era: Era | null = null, past: Bygones | null = null) {
     this.env.look = era?.look;
     this.mpw = metersPerWorld(manifest.center[1]);
     manifest.models.forEach((m, i) => { if (/^(tree|conifer|bush|graves|umbrella|headstone|obelisk)/.test(m.name)) this.foliage.add(i); if (this.foliage.has(i) || /^(mausoleum|sailboat)$/.test(m.name)) this.props.add(i); if (m.name.startsWith('train')) this.trains.add(i); });
@@ -251,19 +275,18 @@ export class Renderer {
     this.grainTex = device.createTexture(256, 256, 'rgba8', 'linear-repeat', { mipmaps: true });
     device.writeTexture(this.grainTex, 0, 0, 256, 256, makeGrain(256));
     device.generateMipmaps(this.grainTex);
-    this.modelV = device.createBuffer('vertex', new Uint8Array(models, 0, manifest.vertexBytes));
-    const index = new Uint16Array(models, manifest.vertexBytes), light = slim(manifest, models, index.length), all = new Uint16Array(index.length + light.indices.length);
-    all.set(index); all.set(light.indices, index.length);
-    this.modelI = device.createBuffer('index', device.lead(all)); this.slim = light;
+    const light = slim(lo), all = new Uint16Array(lo.indices.length + light.indices.length);
+    all.set(lo.indices); all.set(light.indices, lo.indices.length);
+    this.loV = device.createBuffer('vertex', lo.vertices); this.loI = device.createBuffer('index', device.lead(all)); this.lo = lo.ranges; this.slim = light;
     this.dynBuf = device.createBuffer('vertex', this.dynData.byteLength);
     FILLS.forEach((f, i) => { this.frame.set([f.pattern, 0, 0, 0], FILL_AT + i * 4 + 128); });
     tiles.open();
   }
   /** Frees everything this map holds on the GPU, bar what all maps share. */
   dispose() {
-    this.tiles.dispose(); this.labels.dispose(); this.develop();
+    this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.develop();
     for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface]) t?.destroy();
-    for (const b of [this.frameBuf, this.drawBuf, this.modelV, this.modelI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
+    for (const b of [this.frameBuf, this.drawBuf, this.loV, this.loI, this.hiV, this.hiI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
   }
   /** Puts what is gone among what is there. */
   haunt(g: Ghosts) {
@@ -696,13 +719,12 @@ export class Renderer {
     p.setUniforms(1, this.drawBuf, draw * DRAW_STRIDE, 48);
   }
   private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false, mirrored = false, light: Slim[] | null = null) {
-    p.setIndexBuffer(this.modelI, 'uint16');
     for (const b of this.batches) {
       if ((b.airborne && !airborne) || (casting && !b.shadow) || (mirrored && !b.wet)) continue;
-      const model = this.manifest.models[b.model], m = coarse || b.coarse ? model.lo : model.hi, { indexCount, indexOffset } = light?.[b.model] ?? m;
+      const fine = !coarse && !b.coarse && this.hi, m = (fine || this.lo)[b.model], { indexCount, indexOffset } = light?.[b.model] ?? m;
       if (!indexCount) continue;
       this.bind(p, b.draw);
-      p.setVertexBuffer(0, this.modelV, m.vertexOffset);
+      p.setIndexBuffer(fine ? this.hiI! : this.loI, 'uint16'); p.setVertexBuffer(0, fine ? this.hiV! : this.loV, m.vertexOffset);
       p.setVertexBuffer(1, b.buffer, b.offset);
       p.drawIndexed(indexCount, indexOffset, b.count);
     }

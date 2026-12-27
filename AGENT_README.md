@@ -51,6 +51,8 @@ the table at the end. `enrich` and San Francisco were not run again.
   bake is meant to have more tiles, change the table along with it. A branch that fails these checks only gets a warning on the run's page, and
   its run stays green; main has to pass them.
 - When only the looks of models changed, tiles needn't be baked again: `tools/repack.ts` puts the new models into a published set's `map.json` and `models.bin`.
+- The page doesn't read those two but the four files that `pipeline/models/packed.ts` makes of them (`first.json`, `rest.json`, `models-lo.bin`, `models-hi.bin`), at a
+  third of the size. The bake and `tools/repack.ts` write them; `tools/pack.ts` adds them to a set from before. A set without them still works, but opens slower.
 - Publishing replaces `gh-pages` with a single commit, and shares a queue with `page.yml`. If main moved on during the bake, the newest page is published.
   If the push or the wait for the site fails, `gh run rerun RUN --failed` repeats only that part.
 - The way back: before it publishes, the job points the branch `gh-pages-before` at the page and tiles that were live. To return to them:
