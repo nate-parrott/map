@@ -45,6 +45,8 @@ export class Camera {
 
   /** The nearest and farthest that is drawn. */
   get depths(): [near: number, far: number] { return [this.distance * 0.25, this.distance * 3]; }
+  /** Is a point of the ground, in world px, far past all that can be seen? Such points are drawn near the horizon, which close in, leaning over, is within a big landmark's reach of the screen. */
+  beyond(x: number, y: number, reach: number) { return Math.hypot(x, y) > this.depths[1] * 1.5 + reach; }
 
   basis() {
     const b = this.bearing * RAD, p = this.pitch;
