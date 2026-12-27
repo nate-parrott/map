@@ -119,8 +119,8 @@ export type Happening = {
   id: string; name: string; kind: string; /** the colour of its stand */ color: string; /** index into models: what stands on it */ model: number; x: number; y: number;
   rank: number; lead: number; /** "Thursday, 6 pm to midnight" */ when: string; place: string; /** seconds since 1970, in order */ runs: [start: number, end: number][]; card: Card;
 };
-/** extras/{city}.bin, laid out like a GhostSet: models that aren't baked, for any year's map, and what is on in today's. */
-export type ExtraSet = { vertexBytes: number; models: MapManifest['models']; events: Happening[] };
+/** extras/{city}.bin, the length of this as JSON, it, and a pack of meshes (see pack.ts) that the ranges point into: models that aren't baked, for any year's map, and what is on in today's. */
+export type ExtraSet = { models: MapManifest['models']; events: Happening[] };
 /** The traffic of a past year (public/life, see pipeline/era/life): its own models, and the lines they run on. */
 export type Bygones = {
   models: MapManifest['models']; vertexBytes: number; /** the size of the .bin that goes with this, and a hash of it */ bytes: number; version: string;

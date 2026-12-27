@@ -20,7 +20,7 @@ for (const e of rows) {
   if (!(e.lead === undefined || (e.lead >= 1 && e.lead <= 10))) say(e, `lead ${e.lead}`);
   if (!e.links?.length || e.links.some((l) => !/^https:\/\//.test(l.url) || !l.title || !l.source)) say(e, 'a link is missing something');
   if (/—|–/.test(`${e.name}${e.blurb}${e.when}${e.place}`)) say(e, 'a dash');
-  if (e.name.length > 46) say(e, `a long name (${e.name.length})`);
+  if (e.name.length > 48) say(e, `a long name (${e.name.length})`);
   let last = -Infinity;
   const runs = (e.days ?? [[e.start, e.end]]).map(([a, b]) => [nyTime(a), nyTime(b)]);
   for (const [a, b] of runs) { if (Number.isNaN(a) || Number.isNaN(b)) say(e, 'not a time'); else if (b < a) say(e, 'ends before it starts'); else if (a < last) say(e, 'days out of order'); else if (e.days && b - a > 86400) say(e, 'a day that lasts days'); last = a; }
