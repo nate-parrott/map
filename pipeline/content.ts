@@ -50,7 +50,7 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
   }
   // A venue that *is* a landmark lends its reporting to the landmark's card.
   const words = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ').filter((w) => w.length > 2 && !/^(the|and|new|york|brooklyn)$/.test(w)));
-  const SEPARATE = new Set(['v-grand-central-oyster-bar', 'v-coney-island-usa', 'v-jefferson-market-garden']); // tenants and neighbours, not twins
+  const SEPARATE = new Set(['v-grand-central-oyster-bar', 'v-coney-island-usa', 'v-jefferson-market-garden', 'v-the-whispering-gallery', 'v-city-hall-s-closed-station', 'v-houdini-s-grave', 'v-a-piece-of-the-berlin-wall']); // tenants and neighbours, not twins
   const twin = new Map<string, string>();
   for (const v of venues) for (const l of landmarks) {
     const dx = Math.hypot(lonToX(l.lon) - v.x, latToY(l.lat) - v.y);
@@ -63,7 +63,7 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
   console.log(`  venues: ${matched} matched to OSM, ${coded} placed by address or by hand`);
   type Told = Record<string, { built?: string; work?: Work; blurb: string; links: Link[] }>;
   // a past year tells its own story of a place, then what all past years share, then today's
-  const lm: Told = Object.assign({}, ...(ERA ? [`content/${CITY.id}`, `content/${CITY.id}/eras`, CONTENT] : [CONTENT]).map((d) => json<Told>(`${d}/landmarks.json`, {})));
+  const lm: Told = Object.assign({}, ...(ERA ? [`content/${CITY.id}`, `content/${CITY.id}/eras`, CONTENT] : [CONTENT]).flatMap((d) => ['landmarks', 'landmarks-lore'].map((f) => json<Told>(`${d}/${f}.json`, {}))));
   for (const l of landmarks) { const c = lm[l.id]; if (c) cards[l.id] = { blurb: c.blurb, built: c.built, work: c.work, links: [...(c.links ?? [])] }; }
   for (const [v, l] of twin) { const c = cards[l]; if (c) c.links = [...c.links, ...cards[v].links.filter((k) => !c.links.some((q) => q.url === k.url))].slice(0, 4); delete cards[v]; }
   // websites, from the OSM business of the same name close by
