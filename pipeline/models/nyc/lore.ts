@@ -5,7 +5,6 @@ import { add, columns, flag, P, pediment, ring, steps, tree } from '../landmark.
 
 const lawn = (c: Clay, r: number, col = '#9ccb74') => c.color(col).cyl(r, 0, 0.25, { seg: 30, bevel: 0.1 });
 const pave = (c: Clay, w: number, d: number, col = '#d5cbb8') => c.color(col).box(w, d, 0, 0.18, { bevel: 0.06, r: 0.3 });
-const water = (c: Clay, rx: number, ry: number) => { c.color('#69aebf').prism(ellipse(rx, ry, 30), 0, 0.12, { bevel: 0.05 }); };
 /** roof with its ridge along x */
 const ridge = (c: Clay, w: number, d: number, z: number, h: number, over = 0.3) => c.with(() => { c.rotZ(90); c.gable(d, w, z, h, over); });
 const LETTERS: Record<string, string> = { A: '757555', C: '711117', D: '355553', G: '711557', H: '555755', I: '722227', O: '755557', P: '755711', R: '355355', T: '722222', U: '555557', V: '555522', Y: '555222' };
@@ -91,7 +90,7 @@ add({ id: 'seaman-drake-arch', name: 'Seaman-Drake Arch', lon: -73.915411, lat: 
   for (const [x, z, k, q] of [[-3.95, 0.7, '#e0574a', 1], [4.05, 0.6, '#7d5ab0', -1], [3.6, 1.05, '#4aa39a', 1]] as const) c.color(k).at(x, -2.46, z, () => c.tube([[-0.6, 0, 0], [-0.35, 0, 0.45 * q], [-0.05, 0, 0.05], [0.25, 0, 0.45], [0.55, 0, 0.05]], 0.09, 4));
   c.at(0.1, -2.7, 0.16, () => { c.color('#cf4f3f').box(1.9, 0.95, 0.18, 0.42, { bevel: 0.12, r: 0.2 }); c.color('#a9d0da').at(0.05, 0, 0, () => c.box(1.1, 0.82, 0.56, 0.38, { bevel: 0.12 })); c.color('#2f2e38'); for (const x of [-0.6, 0.6]) for (const y of [-0.45, 0.45]) c.at(x, y, 0.22, () => c.with(() => { c.rotX(90); c.cyl(0.22, -0.06, 0.12, { seg: 9, bevel: 0 }); })); });
 });
-add({ id: 'hamilton-grange', name: 'Hamilton Grange', lon: -73.947301, lat: 40.821359, rank: 4, front: 37, snap: false, scale: 0.55, unitMeters: 2.6 }, (c) => {
+add({ id: 'hamilton-grange', name: 'Hamilton Grange', lon: -73.947301, lat: 40.821359, rank: 4, front: 37, snap: false, scale: 0.55, unitMeters: 2.6, beside: ['city-college', 16.2] }, (c) => {
   // a square yellow country house, a porch on either side, balustrades on everything
   const y = '#efd589', w = '#fbf6ea'; lawn(c, 6.4);
   const rail = (l: number, z: number) => { c.box(l, 0.12, z + 0.42, 0.1, { bevel: 0 }); const n = Math.round(l / 0.42); for (let i = 0; i <= n; i++) c.at(-l / 2 + (l * i) / n, 0, z, () => c.box(0.1, 0.1, 0, 0.44, { bevel: 0 })); };
@@ -143,7 +142,7 @@ add({ id: 'gingerbread-house', name: 'The Gingerbread House', lon: -74.038423, l
 });
 add({ id: 'yellow-submarine', name: 'The Yellow Submarine', lon: -73.994521, lat: 40.581617, rank: 4, front: 130, snap: false, water: true, scale: 0.55, unitMeters: 2 }, (c) => {
   // a homemade submarine that never got to its wreck, tipped over in the mud with its tower above water
-  const y = '#dcab33', rust = '#93573a'; water(c, 6.4, 3.9); c.color('#8f7f62').prism(ellipse(2.0, 1.0, 16).map(([x, q]) => [x + 3.0, q + 1.5] as V2), 0.05, 0.2, { bevel: 0.1 });
+  const y = '#dcab33', rust = '#93573a'; c.color('#8f7f62').prism(ellipse(2.0, 1.0, 16).map(([x, q]) => [x + 3.0, q + 1.5] as V2), 0.05, 0.2, { bevel: 0.1 });
   c.with(() => { c.at(0, 0.2, 0.0).rotX(13).rotY(5); c.with(() => { c.rotY(90); c.color('#a4643f').lathe([[0, -4.9], [0.55, -4.75], [1.05, -4.1], [1.35, -2.9], [1.4, 0], [1.35, 2.7], [1.0, 4.0], [0.45, 4.75], [0, 4.85]], 18); c.color('#74432e'); for (const x of [-2.9, 0.2, 2.9]) c.lathe([[1.36, x - 0.12], [1.47, x - 0.1], [1.47, x + 0.1], [1.36, x + 0.12]], 18); });
     c.color(y).at(0.5, 0, 1.1, () => { c.prism(ellipse(1.15, 0.75, 16), 0, 2.2, { bevel: 0.15, taper: 0.88 }); c.color(rust).prism(ellipse(1.2, 0.8, 16), 1.0, 0.18, { bevel: 0.04 }); c.cyl(0.5, 2.15, 0.35, { seg: 12, bevel: 0.08 }); c.color('#6e4a35').at(-0.6, 0, 2.1, () => c.tube([[0, 0, 0], [0, 0, 1.0], [0.4, 0, 1.0]], 0.08, 5)); });
     c.color('#2f4a55'); for (const [x, q, z] of [[0.5, -0.72, 2.45]]) c.at(x, q, z, () => c.with(() => { c.rotX(90); c.cyl(0.3, -0.05, 0.25, { seg: 10, bevel: 0.05 }); })); });
@@ -210,7 +209,7 @@ add({ id: 'grand-central-stones', name: 'The Grand Central Stones', lon: -73.891
 });
 add({ id: 'stepping-stones-light', name: 'Stepping Stones Light', lon: -73.774785, lat: 40.824316, rank: 4, front: 304, snap: false, water: true, scale: 0.6, unitMeters: 3 }, (c) => {
   // a red brick house with a slate roof, standing in the Sound on a heap of rocks
-  water(c, 6.2, 5.2); c.color('#8f8a80'); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283; c.blob(Math.cos(a) * 4.2, Math.sin(a) * 3.7, 0.3, 0.8, { seed: i, seg: 6, lump: 0.2, squash: 0.65 }); }
+  c.color('#8f8a80'); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283; c.blob(Math.cos(a) * 4.2, Math.sin(a) * 3.7, 0.3, 0.8, { seed: i, seg: 6, lump: 0.2, squash: 0.65 }); }
   c.color('#b5ada0').cyl(3.7, 0, 2.2, { seg: 26, bevel: 0.1, top: 3.4 }); c.color('#d5ccbb').cyl(3.65, 2.15, 0.3, { seg: 26, bevel: 0.08 }); c.color(P.white); if (Clay.quality >= 1) ring(16, 3.45, (x, y) => c.at(x, y, 2.4, () => c.box(0.07, 0.07, 0, 0.65, { bevel: 0 }))); c.tube(ngon(24, 3.45).map(([x, y]) => [x, y, 3.05] as V3), 0.05, 4, true);
   c.at(0, 0.5, 2.4, () => { const br = '#b14a38'; c.color(br).box(3.9, 3.3, 0, 3.2, { bevel: 0.07, win: [1.2, 1.55] }); c.color(P.white).box(4.2, 3.6, 3.1, 0.25, { bevel: 0.07 }); c.color('#56636c').box(4.0, 3.4, 3.3, 1.35, { bevel: 0.08, taper: 0.76 }); for (const s of [-1, 1]) c.at(s * 1.0, 0, 0, () => c.color(P.white).at(0, -1.55, 3.45, () => c.box(0.62, 0.5, 0, 0.8, { bevel: 0.05 })));
     c.at(0, -1.75, 0, () => { c.color(br).box(1.9, 1.5, 0, 5.2, { bevel: 0.07 }); c.color('#e8dcc4'); for (const x of [-0.93, 0.93]) for (let k = 0; k < 6; k++) c.at(x, -0.72, 0.15 + k * 0.85, () => c.box(0.22, 0.22, 0, 0.4, { bevel: 0 })); c.color('#3f5560'); for (const z of [2.1, 3.7]) c.at(0, -0.77, z, () => c.box(0.6, 0.1, 0, 0.95, { bevel: 0 })); c.color('#5b3a2c').at(0, -0.77, 0, () => c.box(0.8, 0.1, 0, 1.5, { bevel: 0 })); c.color(P.white).box(2.2, 1.8, 5.15, 0.2, { bevel: 0.05 }); c.at(0, 0, 5.3, () => { c.glow(true).color('#8fe0a5').cyl(0.5, 0, 0.95, { seg: 10, bevel: 0 }).glow(false); c.color(P.white); ring(6, 0.56, (x, y) => c.at(x, y, 0, () => c.box(0.07, 0.07, 0, 0.95, { bevel: 0 }))); c.lathe([[0.75, 0.9], [0.7, 1.05], [0.15, 1.5], [0.1, 1.75], [0, 1.8]], 10); }); }); });
@@ -256,7 +255,7 @@ add({ id: 'kreischer-house', name: 'The Kreischer House', lon: -74.238216, lat: 
 });
 add({ id: 'ship-graveyard', name: 'The Ship Graveyard', lon: -74.216098, lat: 40.557154, rank: 4, front: 315, snap: false, water: true, scale: 0.7, unitMeters: 8 }, (c) => {
   // tugs and ferries towed here for scrap and left to settle in the mud of the Arthur Kill
-  c.color('#6fa5a6').prism(ellipse(6.5, 4.6, 30), 0, 0.12, { bevel: 0.05 }); c.color('#9a8a67').prism(ellipse(4.6, 1.5, 18).map(([x, y]) => [x - 0.4, y + 2.4] as V2), 0.08, 0.2, { bevel: 0.1 });
+  c.color('#9a8a67').prism(ellipse(4.6, 1.5, 18).map(([x, y]) => [x - 0.4, y + 2.4] as V2), 0.08, 0.2, { bevel: 0.1 });
   const hull = (l: number, w: number, h: number, col: string) => { c.color(col).prism([[-l / 2, -w * 0.28], [-l * 0.36, -w / 2], [l * 0.24, -w / 2], [l / 2, 0], [l * 0.24, w / 2], [-l * 0.36, w / 2], [-l / 2, w * 0.28]], -0.5, h + 0.5, { bevel: 0.08, taper: 1.06 }); };
   c.with(() => { c.at(-1.4, -1.5, 0.15).rotZ(12).rotX(-9).rotY(-4); hull(6.0, 2.0, 1.1, '#8c4b34'); c.color('#a4693f').box(5.0, 1.55, 1.05, 0.12, { bevel: 0 }); c.at(0.5, 0, 1.15, () => { c.color('#c9b892').box(2.6, 1.25, 0, 0.95, { bevel: 0.05, win: [0.6, 0.8] }); c.color('#7d6b55').box(2.8, 1.4, 0.92, 0.15, { bevel: 0.03 }); c.color('#c9b892').at(0.7, 0, 1.05, () => c.box(0.95, 1.0, 0, 0.8, { bevel: 0.05, win: [0.45, 0.6] })); }); c.color('#54433a').at(-0.6, 0, 2.2, () => c.cyl(0.36, 0, 1.5, { seg: 10, bevel: 0.04 })); c.color('#b9603a').at(-0.6, 0, 3.1, () => c.cyl(0.42, 0, 0.2, { seg: 10, bevel: 0 })); });
   c.with(() => { c.at(2.7, 0.7, 0.05).rotZ(-28).rotX(14).rotY(9); hull(5.0, 1.7, 0.9, '#6d5342'); c.color('#a4693f').box(4.0, 1.3, 0.85, 0.1, { bevel: 0 }); c.color('#8f8674').at(-0.7, 0, 0.9, () => c.box(1.3, 1.0, 0, 0.9, { bevel: 0.05 })); c.color('#5a4638').tube([[0.7, 0, 0.9], [0.9, 0, 3.3]], 0.09, 5).tube([[0.9, 0, 3.1], [2.1, 0, 1.0]], 0.035, 3); });
