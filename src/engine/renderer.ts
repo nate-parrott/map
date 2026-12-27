@@ -730,6 +730,7 @@ export class Renderer {
     }
   }
   private near(vp: Mat4, cam: Camera, x: number, y: number, r: number) {
+    if (cam.beyond(x, y, r)) return false;
     const [sx, sy] = project(vp, x, y, cam.heightAt(x, y), cam.width, cam.height), m = r + 60;
     return sx > -m && sx < cam.width + m && sy > -m && sy < cam.height + m;
   }

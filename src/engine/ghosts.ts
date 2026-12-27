@@ -58,6 +58,7 @@ export class Ghosts {
       n.seen = false;
       if (cam.zoom < d.birth - 0.5 || there <= 0.01 || (!scene.ghosts && n.show <= 0.01)) continue;
       const unit = scene.unit(n, sized, mpw), [x, y] = cam.toWorld(d.x, d.y), reach = Math.max(d.span * ppm * 0.6, d.radius * unit) + d.height * unit + 60, land = cam.heightAt(x, y);
+      if (cam.beyond(x, y, reach)) continue;
       const [sx, sy] = project(vp, x, y, land, W, H);
       if (sx < -reach || sy < -reach || sx > W + reach || sy > H + reach) continue;
       n.sx = sx; n.sy = sy; n.top = project(vp, x, y, land + d.height * unit, W, H)[1]; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.7);
