@@ -78,7 +78,7 @@ function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(
 function sharpen(r: Renderer, tries = 4): Promise<void> {
   const go = r.finer;
   r.finer = null;
-  return go ? go().then(invalidate, (e) => { if (r !== renderer && r !== coming) return; console.warn(e); if (tries > 1) setTimeout(() => { r.finer = go; void sharpen(r, tries - 1); }, 8000); }) : Promise.resolve();
+  return go ? go().then(() => { if (r === renderer) ui.told(); invalidate(); }, (e) => { if (r !== renderer && r !== coming) return; console.warn(e); if (tries > 1) setTimeout(() => { r.finer = go; void sharpen(r, tries - 1); }, 8000); }) : Promise.resolve();
 }
 const input = new Input(canvas, cam, invalidate);
 stripe(input);

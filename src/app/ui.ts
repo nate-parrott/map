@@ -176,6 +176,9 @@ export class Ui {
     if (this.station !== null) { this.station = null; this.reach = null; this.r.focusStation(null); this.focus = 0; }
   }
   close() { this.deselect(); this.sheet.hide(); this.tip.hidden = true; this.dirty(); }
+  /** What the cards say has arrived: one that was opened before that, and had no story yet, gets it. */
+  told() { const n = this.selected; if (n && this.untold === n && this.r.manifest.cards[n.data.id]) this.select(n); }
+  private untold: SceneNode | null = null;
   select(n: SceneNode) {
     const before = this.reach, from = this.station;
     this.deselect();
@@ -183,6 +186,7 @@ export class Ui {
     n.selected = true;
     const d = n.data, card = this.r.manifest.cards[d.id];
     let body = '', kicker = '';
+    this.untold = card ? null : n;
     if (d.station !== undefined) {
       this.station = d.station;
       this.reach = this.r.net.reach(d.station);
