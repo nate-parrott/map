@@ -9,6 +9,10 @@ export class SceneNode {
   marked = false; selected = false; matched = false; hovered = false;
   /** eased 0..1 */
   show = 0; pop = 0; lift = 0;
+  /** how much of its size it has room for (see Clearing), and is drawn at */
+  room = 1; fits = 1;
+  /** its model for close in, if it has one, and how far that has taken over */
+  close: number | undefined; closer = 0;
   /** last drawn screen box, for picking */
   sx = 0; sy = 0; top = 0; half = 0; seen = false;
   /** something that is gone, and a live place is where it would be drawn; or something that is on, and there is no room for it */
@@ -102,13 +106,13 @@ export class Scene {
   remove(n: SceneNode) { const i = this.nodes.indexOf(n); if (i >= 0) this.nodes.splice(i, 1); this.byId.delete(n.data.id); }
 
   /** px per model unit of what stands there: a landmark, or a place's sign and own little building */
-  unit(n: SceneNode, zoom: number, mpw: number) {
-    const d = n.data;
-    if (d.kind === 'event' || d.kind === 'tour') return eventUnit(zoom) * d.scale * (1 + n.pop * 0.3);
+  unit(n: SceneNode, zoom: number, mpw: number) { return this.size(n.data, zoom, mpw) * n.fits * (1 + n.pop * (n.home ? 0.3 : 0.42)); }
+  size(d: NodeData, zoom: number, mpw: number) {
+    if (d.kind === 'event' || d.kind === 'tour') return eventUnit(zoom) * d.scale;
     const lot = d.base !== undefined && this.manifest.bases[d.base].lot;
     // a sign on a real building keeps its size on screen; a little building is never smaller than life
     const own = d.kind === 'landmark' || d.kind === 'ghost' ? landmarkUnit(zoom, d.unitMeters, d.scale, mpw) : d.base === undefined || lot || this.hosted(d, zoom) ? pinUnit(zoom) * d.scale : Math.max(venueUnit(zoom) * d.scale, pxPerMeter(zoom, mpw) * 1.45);
-    return this.ease(d, zoom) * own * (1 + n.pop * 0.42);
+    return this.ease(d, zoom) * own;
   }
   /** 0..1: how far a place has moved from its own little building onto the real one it is in. */
   hosted(d: NodeData, zoom: number) { return !d.host ? 0 : d.base === undefined ? 1 : Math.max(0, Math.min(1, (zoom - d.host.born) / 0.15)); }

@@ -2,7 +2,7 @@
 // The bake spaces places evenly, so where there are few (Williamsburg, most of Queens) the wide views
 // are bare. Here a place may come early into a stretch where nothing else stands yet. Runs once, on load.
 import type { LabelData, NodeData } from '../shared/format.ts';
-import { TILE_PX } from '../shared/geo.ts';
+import { latToY, lonToX, TILE_PX } from '../shared/geo.ts';
 import type { Overrides } from '../shared/overrides.ts';
 import { landmarkUnit, pinUnit, venueUnit } from '../shared/style.ts';
 
@@ -18,6 +18,12 @@ export function settle(nodes: NodeData[], labels: LabelData[], o: Overrides, mpw
   const was = nodes.map((d) => d.birth), fixed = new Set<number>();
   const key = (d: NodeData) => [d.id, `${d.kind}:${d.id}`];
   const hide = new Set(o.hide);
+  nodes.forEach((d, i) => {
+    const at = key(d).map((k) => o.at[k]).find((v) => v);
+    if (!at) return;
+    d.x = lonToX(at[0]); d.y = latToY(at[1]); d.rot = at[2] ?? d.rot;
+    for (const l of labels) if (l.node === i) { l.x = d.x; l.y = d.y; }
+  });
   nodes.forEach((d, i) => {
     if (key(d).some((k) => hide.has(k))) { d.birth = 99; fixed.add(i); return; }
     const b = key(d).map((k) => o.birth[k]).find((v) => v !== undefined);

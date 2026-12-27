@@ -19,6 +19,7 @@ import { vehicleUnit } from '../shared/style.ts';
 import { Tracks } from './tracks.ts';
 import { Life, type Put } from './life.ts';
 import { present, up, type Wave } from './passage.ts';
+import { Clearing } from './clearing.ts';
 import { Scene, type SceneNode } from './scene.ts';
 import { slim, type Slim } from './slim.ts';
 import { apart, joined, type Meshes, unpack } from '../shared/pack.ts';
@@ -191,6 +192,7 @@ export class Renderer {
   /** Blurred but for a strip across the middle, as on a photo of a model: close in, or at every zoom. */
   miniature: boolean | 'always' = false;
   private photo: { sharp: Texture; depth: Texture; small: Texture; blurred: Texture } | null = null;
+  private clearing: Clearing;
   private halo: number; private entrance: number;
   private mpw: number;
   private batches: ModelBatch[] = [];
@@ -263,6 +265,7 @@ export class Renderer {
     manifest.models.forEach((m, i) => { if (/^(tree|conifer|bush|graves|umbrella|headstone|obelisk)/.test(m.name)) this.foliage.add(i); if (this.foliage.has(i) || /^(mausoleum|sailboat)$/.test(m.name)) this.props.add(i); if (m.name.startsWith('train')) this.trains.add(i); });
     this.scene = new Scene(manifest, city.rise, OVERRIDES[city.id], this.mpw);
     this.room = new Room(this.scene, this.mpw);
+    this.clearing = new Clearing(manifest, lo, this.mpw);
     this.net = new TransitNet(manifest);
     this.life = new Life(manifest, this.net, this.mpw, era && era.year < 1945 ? null : city.runway, past);
     this.bygone = manifest.models.length - (past?.models.length ?? 0);
@@ -305,6 +308,7 @@ export class Renderer {
     this.extras = x; this.extraFrom = this.manifest.models.length;
     this.manifest.models.push(...x.set.models);
     this.slim.above.push(...x.slim.above); this.slim.cast.push(...x.slim.cast);
+    for (const c of x.close) { const n = this.scene.byId.get(c.id); if (n) this.clearing.know(n, this.extraFrom + c.model, c.plan); }
     if (!this.era) this.events = new Events(this.scene, x, this.extraFrom, clock);
   }
   get adopted() { return !!this.extras; }
@@ -422,7 +426,7 @@ export class Renderer {
           const u = clamp(((x - gx) * lx + (y - gy) * ly) / l2, 0, 1), reach = box ? Math.max(BUILDING_BASE, w, d) * s.unit * 1.5 : m.radius * f[o + 7] * s.prop * 1.5;
           if (Math.hypot(x - gx - lx * u, y - gy - ly * u) > reach || !within(part, f[o], f[o + 1])) continue;
           const kind = Math.floor(f[o + 11]), fit = kind === 5 || kind === 6 ? snug(f[o + 11] - kind, cam.zoom, kind === 6) : 1;
-          const grow = this.city.rise ? this.growth.factor(f[o + 3]) : Math.min(1, (held - f[o + 3]) / GROW_ZOOMS), foot = this.city.rise ? 0.76 + 0.24 * grow : grow;
+          const grow = this.city.rise ? this.growth.factor(f[o + 3]) * this.clearing.left(t, o) : Math.min(1, (held - f[o + 3]) / GROW_ZOOMS), foot = this.city.rise ? 0.76 + 0.24 * grow : grow;
           if (grow < 0.1) continue;
           const side = (v: number) => effectiveMeters(v, s.pow) * s.unit * fit * foot, half = box ? side(w) / 2 : m.radius * f[o + 7] * s.prop * foot;
           // (buildings stand behind their front, the rest around their middle)
@@ -502,7 +506,7 @@ export class Renderer {
     this.scene.shops(this.tiles.visible, cam.zoom);
     const reached = this.grown - this.q.hold, rising = this.city.rise && this.growth.advance(reached, dt);
     this.events?.look();
-    const stirs = this.scene.step(dt, this.grown), busy = this.room.step(cam, this.sized, dt) || stirs || this.grown !== cam.zoom || rising;
+    const stirs = this.scene.step(dt, this.grown), aside = this.room.step(cam, this.sized, dt), clears = this.clearing.update(this.tiles.visible, this.scene, this.sized, dt, dev), busy = stirs || aside || clears || this.grown !== cam.zoom || rising;
     this.frame.set(this.growth.samples, HISTORY); this.frame[RISE] = this.city.rise ? 1 : 0;
 
     // ---- per-draw constants
@@ -831,6 +835,13 @@ export class Renderer {
       else dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary || d.kind === 'tour' ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
       if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, front: n.home ? 252 : raised ? 254 : 1 });
       for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
+      if (n.close !== undefined && n.closer > 0) {
+        // (the one goes into the ground as the other comes out of it. airborne: models of the extras stay out of the ground shading and
+        // the water's mirror, where they lose the page in Safari)
+        const far = dyn[start], t = smoothstep(0, 1, n.closer);
+        dyn.push({ ...far, model: n.close, airborne: true, show: rise * t });
+        if (t < 1) far.show = rise * (1 - t); else dyn.splice(start, 1);
+      }
       const land = cam.heightAt(x, y) + raised * rise, [sx, sy] = project(vp, x, y, land, cam.width, cam.height), [, top] = project(vp, x, y, land + tallness * unit * rise + n.lift, cam.width, cam.height);
       n.seen = true; n.sx = sx; n.sy = sy; n.top = top; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.85);
       if (!d.span && n.show > 0.5) busy.push(x, y);

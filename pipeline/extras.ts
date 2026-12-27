@@ -1,4 +1,4 @@
-// What today's map gets besides its bake: events and tours, and the models for them. `npm run extras` → public/extras/{city}.bin, small
+// What today's map gets besides its bake: events and tours, the models for them, and what landmarks are close in. `npm run extras` → public/extras/{city}.bin, small
 // and kept in git like the ghosts, so a change is published with the page. The list is content/{city}/events.json; `npx tsx tools/check-events.ts` checks it.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -9,6 +9,7 @@ import { pack } from '../src/shared/pack.ts';
 import { CITY } from './city.ts';
 import type { Clay } from './clay.ts';
 import { KINDS } from './models/events.ts';
+import './models/close.ts';
 import { EXTRAS } from './models/extra.ts';
 
 /** `start`, `end`, `days`: New York time. `days`: each time it is on, for what comes round more than once. `lead`: days before that its pin is out. */
