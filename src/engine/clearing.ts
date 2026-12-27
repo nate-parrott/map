@@ -61,12 +61,15 @@ export class Clearing {
   private gone = new WeakMap<object, Map<number, Going>>();
   private moving = new Set<Tile>(); private key = ''; private crowd = '';
   /** `meshes`: the coarse ones, one per model */
-  constructor(private manifest: MapManifest, { vertices, indices, ranges }: Meshes, private mpw: number) {
-    const want = new Set([...manifest.nodes.filter((n) => n.kind === 'landmark' && !n.span).map((n) => n.model), ...manifest.bases.map((b) => b.model)]);
-    for (const m of want) {
-      const b = cover(vertices, indices, ranges[m]);
+  constructor(private manifest: MapManifest, meshes: Meshes, private mpw: number) { this.learn(meshes); }
+  /** What these meshes cover. Some landmarks' come later than the rest (models-late.bin); the empty ones say nothing. */
+  learn({ vertices, indices, ranges }: Meshes) {
+    const { nodes, bases } = this.manifest;
+    for (const m of new Set([...nodes.filter((n) => n.kind === 'landmark' && !n.span).map((n) => n.model), ...bases.map((b) => b.model)])) {
+      const b = ranges[m]?.indexCount ? cover(vertices, indices, ranges[m]) : null;
       if (b) this.plans.set(m, b);
     }
+    this.key = '';
   }
   /** A landmark has another model for close in. */
   know(n: SceneNode, model: number, b: Cover) { n.close = model; this.plans.set(model, b); this.key = ''; }

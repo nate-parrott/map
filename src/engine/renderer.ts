@@ -266,6 +266,7 @@ export class Renderer {
   /** Puts the coarse meshes that come late behind the others. */
   private fill(m: Meshes) {
     if (this.stop.signal.aborted) return;
+    this.clearing.learn(m);
     const light = slim(m), [v, i] = this.spare, own = m.indices.length, all = new Uint16Array(own + light.indices.length), on = (s: Slim) => ({ ...s, indexOffset: s.indexOffset + i });
     all.set(m.indices); all.set(light.indices, own);
     this.device.writeBuffer(this.loV, v, m.vertices); this.device.writeBuffer(this.loI, i * 2, this.device.lead(all));
