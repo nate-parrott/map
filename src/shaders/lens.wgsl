@@ -17,8 +17,12 @@ struct VOut { @builtin(position) pos: vec4<f32>, @location(0) uv: vec2<f32>, @lo
 // How blurred something is: -1 (as near as it gets) .. 0 (in focus) .. 1 (as far). It goes by the
 // ground it stands on, so a tower is as sharp at its top as at its foot.
 fn defocus(ray: vec3<f32>, depth: f32) -> f32 {
+  let near = draw.size.x;
+  var from_eye = near * draw.size.y / (draw.size.y - depth * (draw.size.y - near));
+  // (what's on is squeezed in here, see model_body.wgsl)
+  if (from_eye < near * 1.0505) { from_eye = near * (1.0 + (from_eye / near - 1.01) * 275.0); }
   // (flat ground leaves no depth: it is where the ray comes down)
-  let away = select(draw.size.x * draw.size.y / (draw.size.y - depth * (draw.size.y - draw.size.x)), -frame.eye.z / min(ray.z, -0.05), depth >= 1.0);
+  let away = select(from_eye, -frame.eye.z / min(ray.z, -0.05), depth >= 1.0);
   let along = dot(frame.eye.xy + ray.xy * away, draw.size.zw);
   let t = abs(along) * select(draw.misc.x, draw.misc.y, along > 0.0);
   return sign(along) * smoothstep(draw.misc.z, 1.0, t) * draw.origin.w;

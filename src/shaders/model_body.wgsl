@@ -58,10 +58,13 @@ struct VOut {
   o.uv = uv;
   o.seed = f32(v.iparams.w);
   if (v.iparams.x >= 252u) {
-    // What's on (252, over all but the tallest towers), pins (255), venue buildings (254) and trains (253) keep their place on screen but test depth as
-    // if nearer, so buildings never hide them.
+    // What's on (252), pins (255), venue buildings (254) and trains (253) keep their place on screen but test depth as if nearer, so buildings
+    // never hide them. What's on gets a sliver of depth to itself, right in front of the lens: the blur tells from it how far away it really stands (see lens.wgsl).
     if (v.iparams.x == 255u || v.iparams.x == 252u) { o.seed = -1.0; } else { o.seed += 1000.0; }
-    let toward = frame.view_proj * vec4<f32>(raised + normalize(frame.eye.xyz - raised) * select(select(select(4.0, 46.0, v.iparams.x == 254u), 110.0, v.iparams.x == 255u), 420.0, v.iparams.x == 252u), 1.0);
+    let to_eye = frame.eye.xyz - raised;
+    let nearest = length(frame.eye.xyz) * 0.25;
+    let share = select(select(select(4.0, 46.0, v.iparams.x == 254u), 110.0, v.iparams.x == 255u) / length(to_eye), 1.0 - nearest * (1.01 + 0.04 * (o.pos.w / nearest - 1.0) / 11.0) / o.pos.w, v.iparams.x == 252u);
+    let toward = frame.view_proj * vec4<f32>(raised + to_eye * share, 1.0);
     o.pos.z = toward.z / toward.w * o.pos.w;
   }
   return o;

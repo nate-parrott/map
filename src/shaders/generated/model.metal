@@ -1369,14 +1369,20 @@ vertex vs_mainOutput vs_main(
             float _e353 = o.seed;
             o.seed = _e353 + 1000.0;
         }
-        metal::float4x4 _e358 = frame.view_proj;
-        metal::float4 _e361 = frame.eye;
-        metal::float4 toward = _e358 * metal::float4(raised + (metal::normalize(_e361.xyz - raised) * ((v.iparams.x == 252u) ? 420.0 : ((v.iparams.x == 255u) ? 110.0 : ((v.iparams.x == 254u) ? 46.0 : 4.0)))), 1.0);
-        float _e396 = o.pos.w;
-        o.pos.z = (toward.z / toward.w) * _e396;
+        metal::float4 _e358 = frame.eye;
+        metal::float3 to_eye = _e358.xyz - raised;
+        metal::float4 _e363 = frame.eye;
+        float nearest = metal::length(_e363.xyz) * 0.25;
+        float _e385 = o.pos.w;
+        float _e398 = o.pos.w;
+        float share = (v.iparams.x == 252u) ? (1.0 - ((nearest * (1.01 + ((0.04 * ((_e385 / nearest) - 1.0)) / 11.0))) / _e398)) : (((v.iparams.x == 255u) ? 110.0 : ((v.iparams.x == 254u) ? 46.0 : 4.0)) / metal::length(to_eye));
+        metal::float4x4 _e409 = frame.view_proj;
+        metal::float4 toward = _e409 * metal::float4(raised + (to_eye * share), 1.0);
+        float _e422 = o.pos.w;
+        o.pos.z = (toward.z / toward.w) * _e422;
     }
-    VOut _e398 = o;
-    const auto _tmp = _e398;
+    VOut _e424 = o;
+    const auto _tmp = _e424;
     return vs_mainOutput { _tmp.pos, _tmp.world, _tmp.normal, _tmp.color, _tmp.uv, _tmp.material, _tmp.seed, _tmp.mark, _tmp.opacity, _tmp.cut, _tmp.spot, _tmp.kit, _tmp.plot };
 }
 

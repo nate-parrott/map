@@ -149,22 +149,29 @@ float defocus(
     constant Frame& frame,
     constant Draw& draw
 ) {
-    float _e5 = draw.size.x;
+    float from_eye = {};
+    float near = draw.size.x;
     float _e9 = draw.size.y;
     float _e14 = draw.size.y;
     float _e18 = draw.size.y;
-    float _e22 = draw.size.x;
-    float _e30 = frame.eye.z;
-    float away = (depth >= 1.0) ? (-(_e30) / metal::min(ray.z, -0.05)) : ((_e5 * _e9) / (_e14 - (depth * (_e18 - _e22))));
-    metal::float4 _e41 = frame.eye;
-    metal::float4 _e48 = draw.size;
-    float along = metal::dot(_e41.xy + (ray.xy * away), _e48.zw);
-    float _e55 = draw.misc.x;
-    float _e59 = draw.misc.y;
-    float t = metal::abs(along) * ((along > 0.0) ? _e59 : _e55);
-    float _e68 = draw.misc.z;
-    float _e75 = draw.origin.w;
-    return (metal::sign(along) * metal::smoothstep(_e68, 1.0, t)) * _e75;
+    from_eye = (near * _e9) / (_e14 - (depth * (_e18 - near)));
+    float _e24 = from_eye;
+    if (_e24 < (near * 1.0505)) {
+        float _e28 = from_eye;
+        from_eye = near * (1.0 + (((_e28 / near) - 1.01) * 275.0));
+    }
+    float _e37 = from_eye;
+    float _e41 = frame.eye.z;
+    float away = (depth >= 1.0) ? (-(_e41) / metal::min(ray.z, -0.05)) : _e37;
+    metal::float4 _e52 = frame.eye;
+    metal::float4 _e59 = draw.size;
+    float along = metal::dot(_e52.xy + (ray.xy * away), _e59.zw);
+    float _e66 = draw.misc.x;
+    float _e70 = draw.misc.y;
+    float t = metal::abs(along) * ((along > 0.0) ? _e70 : _e66);
+    float _e79 = draw.misc.z;
+    float _e86 = draw.origin.w;
+    return (metal::sign(along) * metal::smoothstep(_e79, 1.0, t)) * _e86;
 }
 
 float bright(
