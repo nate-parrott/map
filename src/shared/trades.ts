@@ -32,7 +32,7 @@ export function pinFor(kind: string, detail: string, name = ''): VenueKind {
 }
 /** What a card calls a trade, where its key wouldn't do. */
 export const TRADE_NAME: Partial<Record<VenueKind, string>> = {
-  art: 'Art', film: 'Film location', photo: 'Famous photo', record: 'Music history', writing: 'Literary landmark',
+  art: 'Art', film: 'Film location', photo: 'Famous photo', record: 'Music history', writing: 'Literary landmark', lore: 'City lore', oddhouse: 'Odd house', memorial: 'Memorial', wreck: 'Wreck',
   grill: 'Grill & barbecue', curry: 'Curry & spice', icecream: 'Ice cream', deli: 'Deli & sandwiches', taco: 'Tacos & Mexican', slice: 'Pizza by the slice', boba: 'Bubble tea', donut: 'Donuts', liquor: 'Wine & liquor',
   clothes: 'Clothing & shoes', optician: 'Eyeglasses', phones: 'Phones & electronics', bikes: 'Bike shop', pets: 'Pets & vets', salon: 'Hair & beauty', laundry: 'Laundry & dry cleaning', doctor: 'Doctor', garage: 'Auto repair', gas: 'Gas station', carwash: 'Car wash',
 };
