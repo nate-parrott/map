@@ -9,9 +9,9 @@ import { smoothstep } from './math.ts';
 import { type Scene, SceneNode } from './scene.ts';
 import type { Camera } from './camera.ts';
 
-/** the zoom one is out at, by rank */
 type V3 = [number, number, number];
 const MARK: V3 = [1, 1, 1], CREAM: V3 = [0.99, 0.95, 0.87];
+/** the zoom one is out at, by rank */
 const BIRTH = [0, 11.2, 12.1, 13];
 /** units: the top of the stand */
 export const STAND = 1.5;
