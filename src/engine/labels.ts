@@ -66,6 +66,8 @@ export class LabelLayer {
   clear() { this.glyphs.clear(); this.shelf = { x: 0, y: 0, h: 0 }; }
   /** on screen, or still fading out */
   has(l: LabelData) { return this.fades.has(l); }
+  /** how tall a name stands on screen, in points */
+  tall(label: LabelData) { return (this.glyph(label)?.h ?? 0) / this.scale; }
   pick(x: number, y: number): LabelData | null { const b = this.boxes.find((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1); return b?.label ?? null; }
   /** Lettering painted on the ground. `place` turns the word's size (css px) into four screen corners, or declines. */
   layoutGround(words: { label: LabelData; place: (w: number, h: number) => number[] | null }[]) { this.ground = this.above = 0; this.budget = 6; this.starved = false; this.letter(words); }
@@ -135,7 +137,7 @@ export class LabelLayer {
       if (c.rank > -2 && pins.some((b) => x + 8 < b[2] && x + w - 8 > b[0] && y + 6 < b[3] && y + h - 6 > b[1])) continue;
       // neighbourhood names make way for landmarks in the wide view
       if (c.label.kind === 'hood' && landmarks.some((b) => x + give < b[2] && x + w - give > b[0] && y + give < b[3] && y + h - give > b[1])) continue;
-      if ((c.label.kind === 'venue' || c.label.kind === 'ghost') && c.rank > -2 && signs.some((b) => x + give / 2 < b[2] && x + w - give / 2 > b[0] && y + give / 2 < b[3] && y + h - give / 2 > b[1])) continue;
+      if ((c.label.kind === 'venue' || c.label.kind === 'ghost' || c.label.kind === 'park') && c.rank > -2 && signs.some((b) => x + give / 2 < b[2] && x + w - give / 2 > b[0] && y + give / 2 < b[3] && y + h - give / 2 > b[1])) continue;
       if (!rides) boxes.push([x, y, x + w, y + h]);
       next.add(c.label);
       if (!rides) this.boxes.push({ label: c.label, x0: x, y0: y, x1: x + w, y1: y + h });

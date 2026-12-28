@@ -99,11 +99,13 @@ export type MapManifest = {
   tenants: Record<string, Tenant[]>;
   /** subway entrances, shown at street zoom: x, y, rotation */
   entrances: [number, number, number][];
+  /** models that things in tiles have only from closer in than WIDE (see pack.ts); a set from before doesn't say */
+  closer?: number[];
   /** how built-up with towers each square of the city is: one digit, 0–9, per cell, row by row */
   tall: { x: number; y: number; cell: number; cols: number; rows: number; digits: string };
 };
 /** map.json has all of MapManifest. The page reads first.json, which goes without what no first view needs, and gets that from rest.json a little later. */
-export type Rest = Pick<MapManifest, 'cards' | 'moorings'>;
+export type Rest = Pick<MapManifest, 'cards' | 'moorings'> & Partial<Pick<MapManifest, 'entrances'>>;
 /** pois.json: searchable businesses. kinds[k] is an OSM kind; d = cuisine or detail. */
 export type PoiIndex = { kinds: string[]; details: string[]; items: [name: string, kind: number, detail: number, x: number, y: number][]; /** parallel to items; the same ids tiles use */ ids: string[]; /** item index → website / street address */ sites: Record<string, string>; addresses: Record<string, string> };
 /** ferry.json: what each scheduled NYC Ferry trip calls at: [stop id, seconds after midnight][] */

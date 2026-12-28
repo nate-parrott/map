@@ -2,6 +2,7 @@
 //   npm run enrich   business websites and addresses (OpenStreetMap via Overpass), preview images for links
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { CITY, CONTENT, DATA, ERA } from './city.ts';
+import { HEAVY } from './pictures.ts';
 
 const UA = 'clay-map-bake/1.0 (one-off map build)';
 export const BUSINESSES = `${DATA}/business.json`, IMAGES = 'data/og.json';
@@ -30,6 +31,9 @@ async function businesses() {
   console.log(`${out.length} businesses, ${out.filter((b) => b.website).length} with a website, ${out.filter((b) => b.address).length} with an address`);
 }
 
+/** Bytes of a picture, as its site tells them; 0 if it doesn't. */
+const weight = async (u: string) => Number((await fetch(u, { method: 'HEAD', headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) }).catch(() => null))?.headers.get('content-length') ?? 0);
+
 /** The preview picture a page offers for itself. Only the address is kept. */
 async function images() {
   const have: Record<string, string> = existsSync(IMAGES) ? JSON.parse(readFileSync(IMAGES, 'utf8')) : {};
@@ -57,7 +61,7 @@ async function images() {
         if (!c) continue;
         const img = new URL(c.replace(/&amp;|&#0?38;/g, '&').replace(/&#x2F;/gi, '/'), r.url);
         if (img.protocol === 'http:') img.protocol = 'https:';
-        if (img.protocol === 'https:' && img.href.length < 900 && !/placeholder/i.test(img.pathname)) return img.href;
+        if (img.protocol === 'https:' && img.href.length < 900 && !/placeholder/i.test(img.pathname)) return (await weight(img.href)) > HEAVY ? '' : img.href;
       }
     } catch { /* unreachable or too slow: no picture */ }
     return '';

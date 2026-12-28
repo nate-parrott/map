@@ -6,6 +6,7 @@ import { MAX_LEVEL, MAX_SOURCE_LEVEL, MIN_LEVEL, type TileId, tileKey } from '..
 import { drawnFront, fillKind, frontUnit, isStreet, landmarkUnit, lineClass, lotUnit, pinGap, pinUnit, POI_SCALE, poiGap, REAL, shiftAlong, SIGN_BACK, venueUnit } from '../src/shared/style.ts';
 import type { Host, LabelData, MapManifest, MeshRange, Mooring, NodeData, Runway, StationData, Tenant, TileHeader } from '../src/shared/format.ts';
 import { NEVER, TILE_MAGIC } from '../src/shared/format.ts';
+import { WIDE } from '../src/shared/pack.ts';
 import type { Clay } from './clay.ts';
 import { buildFills, buildLines, Bytes, quadrant, type Ribbon } from './geometry.ts';
 import { share } from './models/prototypes.ts';
@@ -523,6 +524,7 @@ const shopsOf = (closeUp: boolean, t: TileId): Pick<TileHeader, 'hosts' | 'pois'
 /** How far buildings may be from the size of their model so that neighbours can share one, by level (see `share`). */
 const EASE: Record<number, number> = { 12: 2, 13: 1.8, 14: 1.3, 15: 1.1, 16: 0.65 };
 let totalBytes = 0;
+const firstSeen = new Map<number, number>(); // the zoom at which the first of each prototype in the tiles comes out
 for (const [z, tiles] of levels) {
   let levelBytes = 0, levelInst = 0;
   const named = new Map<string, Pt[]>();
@@ -565,7 +567,7 @@ for (const [z, tiles] of levels) {
         ib.f32(i.x * n - t.x).f32(i.y * n - t.y).f32(i.rot).f32(i.birth).f32(i.w).f32(i.d).f32(i.h).f32(i.scale);
         ib.u8(i.tint[0]).u8(i.tint[1]).u8(i.tint[2]).u8(255).u8(i.cols).u8(i.colsD).u8(i.rows).u8(i.seed).f32(0).f32(i.anim);
       }
-      runs.push({ proto: p, cell, start, count: g.length });
+      runs.push({ proto: p, cell, start, count: g.length }); firstSeen.set(p, Math.min(firstSeen.get(p) ?? 99, g[0].birth));
       start += g.length;
      }
     }
@@ -650,6 +652,7 @@ const manifest: MapManifest = {
   transit: { routes: transit.network.routes, stations: stationData, segments: transit.network.segments, before: transit.network.before },
   bases: BASES.map((q) => ({ model: protoIndex[q.name], top: q.top, ...(q.name.startsWith('lot-') ? { lot: true } : {}) })), trades: Object.fromEntries(Object.entries(VENUE_STYLE).map(([k, v]) => [k, { color: v.color, front: protoIndex[v.front] }])),
   tenants, moorings, tall, runways: strips, cards: content.cards, hoods: content.hoods.map(({ name, x, y, blurb, facts, borough, town, links }) => ({ name, x, y, blurb, facts, borough, town, links })), entrances,
+  closer: [...firstSeen].filter(([, birth]) => birth > WIDE).map(([p]) => p).sort((a, b) => a - b),
 };
 writeFileSync(`${OUT}/map.json`, JSON.stringify(manifest));
 writePacked(OUT, manifest, bin);

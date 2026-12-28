@@ -222,7 +222,7 @@ export class Renderer {
 
   /**
    * `first`: hears of the tiles as soon as there is a list of them, to ask for those of the first view while the models are still coming.
-   * If it says `false`, that view is no closer in than WIDE, and the landmarks that only show closer in can come after it.
+   * If it says `false`, that view is no closer in than WIDE, and what only shows closer in can come after it.
    * `get`: how to ask for the small files at the start.
    */
   static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void, era: Era | null = null, signal?: AbortSignal, first?: (tiles: TileSet, manifest: MapManifest) => void | boolean | Promise<boolean>, get: (url: string, signal?: AbortSignal) => Promise<Response> = (url, signal) => fetch(url, { signal })) {
@@ -253,8 +253,8 @@ export class Renderer {
       else r.finer = async () => {
         if (lacks && !late) r.fill(late = await closer(r.stop.signal));
         const stop = r.stop.signal, rest = async () => {
-          const q = await fetch(`${base}/rest.json${v}`, { signal: stop }), { cards, moorings }: Rest = q.ok ? await q.json() : Promise.reject(new Error(`rest.json: ${q.status}`));
-          Object.assign(manifest.cards, cards); manifest.moorings = moorings; // (search holds on to the cards there are)
+          const q = await fetch(`${base}/rest.json${v}`, { signal: stop }), { cards, moorings, entrances }: Rest = q.ok ? await q.json() : Promise.reject(new Error(`rest.json: ${q.status}`));
+          Object.assign(manifest.cards, cards); manifest.moorings = moorings; if (entrances) manifest.entrances = entrances; // (search holds on to the cards there are)
         };
         fine(unpack((await Promise.all([fetchGzip(`${base}/models-hi.bin${v}`, undefined, stop), rest()]))[0]));
       };
@@ -997,6 +997,28 @@ export class Renderer {
     });
     this.labels.layoutAbove(words);
   }
+  /** Where the lower edge of a place's model is on screen: its name goes under it. */
+  private footY(n: SceneNode, unit: number, cam: Camera) {
+    const d = n.data;
+    return n.sy + (d.span ? 3 * unit : d.host || n.home || (d.base !== undefined && this.manifest.bases[d.base].lot) ? 3.3 * unit : Math.min(d.radius, 7) * 0.72 * unit) * Math.cos(cam.pitch);
+  }
+  /**
+   * A park's name sits at its middle, and so does whatever stands there: the name moves down, under that
+   * place's own name. It slides as the two come together, so nothing jumps while zooming.
+   */
+  private clearOfPins(l: LabelData, x: number, y: number, cam: Camera, stands: SceneNode[]): number | null {
+    const wide = l.text.length * 3.2, ramp = (v: number) => Math.max(0, Math.min(1, v));
+    let down = 0;
+    for (const n of stands) {
+      const side = ramp((n.half * 0.7 + wide - Math.abs(n.sx - x)) / 14);
+      if (!side || y < n.top - 8) continue;
+      const name = n.labels.find((q) => q.kind !== 'bullets');
+      const under = this.footY(n, this.scene.unit(n, this.sized, this.mpw), cam) + 16 + (name ? this.labels.tall(name) / 2 : 0) + this.labels.tall(l) / 2;
+      if (side === 1 && name && cam.zoom >= name.min && cam.zoom <= name.max && name.text.replaceAll('\n', ' ') === l.text) return null; // the park's own pin says it
+      if (y < under) down = Math.max(down, (under - y) * side * ramp((y - n.top + 8) / 14) * ramp(n.show));
+    }
+    return y + down * ramp((cam.zoom - 14.8) / 0.4);
+  }
   private layoutLabels(cam: Camera, vp: Mat4, theme: 'day' | 'night', dt: number) {
     const z = cam.zoom, W = cam.width, H = cam.height, out: Placed[] = [];
     this.labels.setTheme(theme);
@@ -1009,6 +1031,7 @@ export class Renderer {
     }
     // names that just left their zoom range still say where they are while they fade
     const leaving: Placed[] = [], gone = (l: LabelData) => (z < l.min || z > l.max) && this.labels.has(l);
+    const stands = z > 14.8 ? this.scene.nodes.filter((n) => n.seen && n.show > 0 && !n.data.span) : [];
     for (const l of this.scene.labels) {
       const away = gone(l);
       if (!away && (z < l.min || z > l.max)) continue;
@@ -1016,7 +1039,8 @@ export class Renderer {
       if (Math.abs(wx) > W * 1.6 || Math.abs(wy) > H * 2.2) continue;
       const [sx, sy] = project(vp, wx, wy, cam.heightAt(wx, wy), W, H);
       if (sx < -120 || sy < -30 || sx > W + 120 || sy > H + 30) continue;
-      (away ? leaving : out).push({ label: l, x: sx, y: sy, rank: l.rank });
+      const ly = l.kind === 'park' && z > 14.8 ? this.clearOfPins(l, sx, sy, cam, stands) : sy;
+      if (ly !== null) (away ? leaving : out).push({ label: l, x: sx, y: ly, rank: l.rank });
     }
     const focus = this.env.focus > 0.5;
     for (const n of this.scene.nodes) {
@@ -1027,8 +1051,7 @@ export class Renderer {
       for (const l of pick ? [pick] : n.labels) {
         const away = !pick && (z < l.min || z > l.max || (l.kind === 'bullets' && z < STATION_ROUTES));
         if (away && !this.labels.has(l)) continue;
-        const foot = d.span ? 3 * unit : d.host || n.home || (d.base !== undefined && this.manifest.bases[d.base].lot) ? 3.3 * unit : Math.min(d.radius, 7) * 0.72 * unit;
-        (away ? leaving : out).push({ label: l, x: n.sx, y: n.sy + foot * Math.cos(cam.pitch) + (l.kind === 'sign' || l.kind === 'bullets' ? 10 : 11), rank: strong ? -2 : focus && d.station === undefined ? 9 : l.rank });
+        (away ? leaving : out).push({ label: l, x: n.sx, y: this.footY(n, unit, cam) + (l.kind === 'sign' || l.kind === 'bullets' ? 10 : 11), rank: strong ? -2 : focus && d.station === undefined ? 9 : l.rank });
       }
     }
     // a tour's numbers stand over their places (on a bridge, not up where its towers end), or on the ground where nothing shows
