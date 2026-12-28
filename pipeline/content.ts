@@ -7,6 +7,7 @@ import { latToY, lonToX } from '../src/shared/geo.ts';
 import { type Card, type Link, type PoiIndex, VENUE_KINDS, type VenueKind, type Work } from '../src/shared/format.ts';
 import { type Business, SKIP } from './commerce.ts';
 import { IMAGES } from './enrich.ts';
+import { picture } from './pictures.ts';
 import { CITY, CONTENT, ERA } from './city.ts';
 import type { Landmark } from './models/landmark.ts';
 
@@ -73,7 +74,7 @@ export async function loadContent(pois: Poi[], landmarks: Landmark[], businesses
   for (const v of venues) { const w = site(v.name, v.x, v.y, 6e-6); if (w && cards[v.id]) cards[v.id].website = w; }
   for (const l of landmarks) { const w = site(l.name, lonToX(l.lon), latToY(l.lat), 1.4e-5) ?? venues.map((v) => (twin.get(v.id) === l.id ? site(v.name, v.x, v.y, 1.4e-5) : undefined)).find(Boolean); if (w && cards[l.id]) cards[l.id].website = w; }
   const pics = json<Record<string, string>>(IMAGES, {});
-  for (const c of Object.values(cards)) c.links = c.links.map((k) => (pics[k.url] ? { ...k, image: pics[k.url] } : k));
+  for (const c of Object.values(cards)) c.links = c.links.map((k) => { const image = pics[k.url] && picture(pics[k.url]); return image ? { ...k, image } : k; });
   console.log(`  websites for ${Object.values(cards).filter((c) => c.website).length} of ${Object.keys(cards).length} cards; pictures for ${Object.values(cards).flatMap((c) => c.links).filter((k) => k.image).length} of ${Object.values(cards).flatMap((c) => c.links).length} links`);
   const hoods = json<RawHood[]>(`${CONTENT}/neighborhoods.json`, []).map((h) => ({ ...h, x: lonToX(h.lon), y: latToY(h.lat) }));
   return { cards, venues: venues.filter((v) => !twin.has(v.id)), hoods };
