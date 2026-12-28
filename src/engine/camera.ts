@@ -38,8 +38,12 @@ export class Camera {
       const wide = lerp(34, 46, smoothstep(11, 15.5, this.zoom)), dense = smoothstep(0.08, 0.72, this.towers(this.x, this.y));
       return clamp(lerp(wide, 13, dense * smoothstep(14, 17.35, this.zoom)) + this.tilt, 0, 58) * RAD;
     }
-    const near = smoothstep(14.6, 16.4, this.zoom);
-    return clamp(lerp(24, 40, smoothstep(11, 15.5, this.zoom)) - (near && 19 * near * this.towers(this.x, this.y)) + this.tilt, 0, 58) * RAD;
+    return this.leaning(this.zoom, this.x, this.y);
+  }
+  /** What the pitch is, without hills, with the middle of the view at x, y. */
+  leaning(zoom: number, x: number, y: number) {
+    const near = smoothstep(14.6, 16.4, zoom);
+    return clamp(lerp(24, 40, smoothstep(11, 15.5, zoom)) - (near && 19 * near * this.towers(x, y)) + this.tilt, 0, 58) * RAD;
   }
   get distance() { return this.height / 2 / Math.tan(FOV / 2); }
 

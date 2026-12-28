@@ -30,7 +30,7 @@ export type TileHeader = {
 export const INSTANCE_STRIDE = 48;
 export const MODEL_STRIDE = 24;
 
-export type LabelKind = 'ghost' | 'event' | 'track' | 'stop' | 'city' | 'hood' | 'park' | 'landmark' | 'sign' | 'bullets' | 'venue' | 'pin' | 'street' | 'train' | 'tour' | 'number' | 'here';
+export type LabelKind = 'ghost' | 'event' | 'track' | 'stop' | 'city' | 'hood' | 'park' | 'landmark' | 'sign' | 'bullets' | 'venue' | 'pin' | 'street' | 'train' | 'tour' | 'number' | 'here' | 'balloon';
 export type LabelData = {
   text: string; x: number; y: number; kind: LabelKind; min: number; max: number; rank: number;
   /** index into nodes: the label hangs off that object */
@@ -120,7 +120,7 @@ export type Ghost = {
 export type GhostSet = { vertexBytes: number; models: MapManifest['models']; ghosts: Ghost[] };
 /** Something on in town. Today's map shows it from `lead` days before until it is over. */
 export type Happening = {
-  id: string; name: string; kind: string; /** the colour of its stand */ color: string; /** index into models: what stands on it */ model: number; x: number; y: number;
+  id: string; name: string; /** what its balloon says (packs from before balloons lack it) */ short?: string; kind: string; /** the colour of its stand */ color: string; /** index into models: what stands on it */ model: number; x: number; y: number;
   rank: number; lead: number; /** "Thursday, 6 pm to midnight" */ when: string; place: string; /** seconds since 1970, in order */ runs: Run[]; card: Card;
 };
 /** extras/{city}.bin, the length of this as JSON, it, and a pack of meshes (see pack.ts) that the ranges point into: models that aren't baked, for any year's map, and what is on in today's. */

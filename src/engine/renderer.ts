@@ -10,9 +10,10 @@ import type { Era } from '../shared/eras.ts';
 import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import type { Ghosts } from './ghosts.ts';
+import { BALLOON_LAYOUT, Balloons, STRING_LAYOUT } from './balloons.ts';
 import { Events } from './events.ts';
 import type { Extras } from './extras.ts';
-import { Room } from './room.ts';
+import { GIRTH, STRING, Room } from './room.ts';
 import { Growth } from './growth.ts';
 import { railUnit } from './bygone.ts';
 import { type Guide, Trail } from './trail.ts';
@@ -130,6 +131,9 @@ function makePipes(device: Device) {
     berth: pipe('berth', 'berth', BERTH_LAYOUT, 'alpha', 'test', 'none', UNDER),
     weather: pipe('weather', 'weather', [], 'alpha', 'off', 'none'),
     label: pipe('label', 'label', LABEL_LAYOUT, 'alpha', 'off', 'none'),
+    // (over the city, so a building never hides them, and after the lens, so they stay sharp)
+    string: pipe('balloon string', 'balloon_string', STRING_LAYOUT, 'alpha', 'off', 'none'),
+    balloon: pipe('balloon', 'balloon', BALLOON_LAYOUT, 'alpha', 'off', 'back'),
     lensIn: pipe('lens in', 'lens_in', [], 'none', 'off', 'none'),
     lensBlur: pipe('lens blur', 'lens_blur', [], 'none', 'off', 'none'),
     lensOut: pipe('lens out', 'lens_out', [], 'none', 'off', 'none'),
@@ -184,7 +188,7 @@ export class Renderer {
   /** models that aren't the city's own (see `adopt`), from this one on; shared as well */
   private extras: Extras | null = null; private extraFrom = Infinity;
   /** what is on in town, on today's map */
-  events: Events | null = null;
+  events: Events | null = null; private balloons: Balloons;
   private room: Room;
   /** Whoever else puts things on the map each frame: x, y are world px (see Camera.toWorld), `near` says whether they would show. */
   readonly guests: ((cam: Camera, put: Put, near: (x: number, y: number, r: number) => boolean) => void)[] = [];
@@ -290,7 +294,7 @@ export class Renderer {
     this.life = new Life(manifest, this.net, this.mpw, era && era.year < 1945 ? null : city.runway, past);
     this.bygone = manifest.models.length - (past?.models.length ?? 0);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
-    this.labels = new LabelLayer(device, raster, scale);
+    this.labels = new LabelLayer(device, raster, scale); this.balloons = new Balloons(device, raster);
     if (past?.tracks) {
       this.tracks = new Tracks(past.tracks, past.stations ?? []);
       this.tiles.covered = this.tracks.near(26 / this.mpw);
@@ -320,7 +324,7 @@ export class Renderer {
   }
   /** Frees everything this map holds on the GPU, bar what all maps share. */
   dispose() {
-    this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.develop();
+    this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.balloons.dispose(); this.develop();
     for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface]) t?.destroy();
     this.trail?.dispose();
     for (const b of [this.frameBuf, this.drawBuf, this.loV, this.loI, this.hiV, this.hiI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
@@ -332,7 +336,7 @@ export class Renderer {
     this.manifest.models.push(...x.set.models);
     this.slim.above.push(...x.slim.above); this.slim.cast.push(...x.slim.cast);
     for (const c of x.close) { const n = this.scene.byId.get(c.id); if (n) this.clearing.know(n, this.extraFrom + c.model, c.plan); }
-    if (!this.era) this.events = new Events(this.scene, x, this.extraFrom, clock);
+    if (!this.era) this.events = new Events(this.scene, x, this.extraFrom, clock, this.balloons);
   }
   get adopted() { return !!this.extras; }
   /** Puts what is gone among what is there. */
@@ -410,7 +414,7 @@ export class Renderer {
     this.trail = g && new Trail(this.device, g, this.manifest.center);
   }
   /** The lettering changed (font, size): draw every label again. */
-  relabel() { this.labels.clear(); }
+  relabel() { this.labels.clear(); this.balloons.relabel(); }
   pickLabel(x: number, y: number) { return this.labels.pick(x, y); }
   nodeOf(label: LabelData): SceneNode | null { return this.scene.nodes.find((n) => n.labels.includes(label)) ?? null; }
 
@@ -711,7 +715,10 @@ export class Renderer {
     } else if (this.mirror) { this.mirror.color.destroy(); this.mirror.depth.destroy(); this.mirror = null; }
 
     const sea = grade(env.look?.fills.water ?? FILLS[0].color, env, 'water');
-    const names = (p: RenderPass) => { p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.draw(p); };
+    const names = (p: RenderPass) => {
+      if (this.balloons.any) { p.setPipeline(this.pipes.string); this.bind(p, 0); this.balloons.drawStrings(p); p.setPipeline(this.pipes.balloon); this.bind(p, 0); this.balloons.draw(p); }
+      p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.draw(p);
+    };
     const land = (p: RenderPass) => {
       p.setPipeline(wave && !wave.leaving ? this.pipes.fillOver : this.pipes.fill);
       for (const { t, d } of tileDraws) if (t.fillV) { this.bind(p, d); p.setVertexBuffer(0, t.fillV); p.setIndexBuffer(t.fillI!, 'uint32'); p.drawIndexed(t.head!.fillCount); }
@@ -820,9 +827,10 @@ export class Renderer {
   /** Landmarks, pins, vehicles, wildlife: gathered fresh each frame into one instance buffer. */
   private collect(cam: Camera, vp: Mat4, ppm: number, env: Env, dt: number) {
     const dyn = this.dyn, z = cam.zoom, face = (-cam.bearing * Math.PI) / 180;
-    dyn.length = 0;
+    dyn.length = 0; this.balloons.list.length = 0;
     const near = (x: number, y: number, r: number) => this.near(vp, cam, x, y, r);
-    const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true }); };
+    // (right after a publish a browser may still have an older extras pack, without the newest models: model -1)
+    const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0 && model >= 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true }); };
     // where places stand this frame, world px, so the few trains shown wide out keep clear of them
     const busy: number[] = [];
     for (const n of this.scene.nodes) {
@@ -835,12 +843,12 @@ export class Renderer {
       // it rises to its full size out of the ground, or grows into it
       const rise = this.city.rise ? smoothstep(0, 1, n.show) : 1, grow = this.city.rise ? 1 : n.show;
       const unit = this.scene.unit(n, this.sized, this.mpw) * grow;
-      const reach = Math.max(d.span * ppm * 0.6, d.radius * unit) + d.height * unit;
+      const reach = Math.max(d.span * ppm * 0.6, d.radius * unit) + d.height * unit + (n.float ? Math.hypot(...n.float) + (STRING + 2.6 * GIRTH) * unit : 0);
       if (!near(x, y, reach)) continue;
       // a dropped pin is its own marker: no glow, no ring
       const plain = d.model === this.scene.dropped, mark = plain ? 0 : n.marked ? 0.42 : n.selected ? 0.22 : n.matched ? 0.14 : n.hovered ? 0.1 : 0, forced = this.scene.forced(n);
       const onto = this.scene.hosted(d, this.sized);
-      let raised = 0, tallness = d.height;
+      let raised = 0, tallness = d.height, aloft: Vec3 | null = null;
       if (d.venue && d.host && onto > 0) {
         // on the front of the real building it is in, with its sign at the edge of the roof; a venue gets there from its own little building
         const trade = this.manifest.trades[d.venue], c = Math.cos(d.rot), s = Math.sin(d.rot), wall = drawnFront(d.host, z, this.mpw, this.sized), front = frontUnit(this.sized, d.scale, wall.wide, this.mpw), u = (shiftAlong(d.along!, d.host.w, wall.wide, front) - d.along! * ppm) * onto, bias = forced ? 255 : 254;
@@ -866,7 +874,7 @@ export class Renderer {
         x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
         put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
         // (a tour's pin is airborne, as an event's is: Safari loses the page to pins in the ground shading or the mirror)
-      } else if (d.kind === 'event') this.events!.put(n, x, y, face, unit, env.time, put, mark, MARK_TINT);
+      } else if (n.float) aloft = this.events!.fly(n, x, y, this.scene.unit(n, this.sized, this.mpw), cam.heightAt(x, y), cam, env.time, env.wind, n.marked ? 1 : mark, (l) => this.labels.has(l), (q) => { const [u, v] = project(vp, q[0], q[1], q[2], cam.width, cam.height); return [u, v]; });
       else dyn.push({ model: d.model, airborne: d.kind === 'tour',  x, y, rot: n.temporary || d.kind === 'tour' ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind === 'tour' ? 252 : d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
       if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, airborne: !!n.home, front: n.home ? 252 : raised ? 254 : 1 });
       for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
@@ -879,6 +887,7 @@ export class Renderer {
       }
       const land = cam.heightAt(x, y) + raised * rise, [sx, sy] = project(vp, x, y, land, cam.width, cam.height), [, top] = project(vp, x, y, land + tallness * unit * rise + n.lift, cam.width, cam.height);
       n.seen = true; n.sx = sx; n.sy = sy; n.top = top; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.85);
+      if (aloft) { const [u, v] = project(vp, aloft[0], aloft[1], aloft[2], cam.width, cam.height); n.mid = [u, v, GIRTH * unit]; n.top = v - GIRTH * unit; }
       if (!d.span && n.show > 0.5) busy.push(x, y);
     }
     if (z > 16.2) for (const [mx, my, rot] of this.manifest.entrances) {
@@ -891,6 +900,7 @@ export class Renderer {
 
     this.layBerths();
     if (this.wave) this.tide(this.wave);
+    this.balloons.upload();
     dyn.sort((a, b) => Number(a.airborne) - Number(b.airborne) || a.model - b.model || Number(a.shadow) - Number(b.shadow));
     const draw = this.pushDraw([0, 0, 1, 0, 1, ppm, 1, 1, z, z, 0, 0]), dv = new DataView(this.dynData);
     for (let i = 0; i < dyn.length; i++) {
@@ -910,8 +920,10 @@ export class Renderer {
   /** What the passing of a year does to things placed afresh: landmarks go down and come up, small ones pop. (The rest see to it themselves, see model_vertex.wgsl.) */
   private tide(w: Wave) {
     let n = 0;
+    const aloft = w.leaving ? 1 - smoothstep(0.1, 0.5, w.part) : smoothstep(0.5, 0.9, w.part);
+    for (const b of this.balloons.list) b.alpha *= aloft;
     for (const q of this.dyn) {
-      const h = q.airborne ? (w.leaving ? 1 - smoothstep(0.1, 0.5, w.part) : smoothstep(0.5, 0.9, w.part)) : up(w, q.x, q.y, q.tall ? 0.2 : frac(q.x * 0.013 + q.y * 0.017));
+      const h = q.airborne ? aloft : up(w, q.x, q.y, q.tall ? 0.2 : frac(q.x * 0.013 + q.y * 0.017));
       if (h <= 0.01) continue;
       if (q.tall) q.lift -= (1 - Math.min(1, h)) * (q.tall + 4); else { q.unit *= h; q.span *= h; q.lift *= h; }
       this.dyn[n++] = q;
@@ -1000,6 +1012,7 @@ export class Renderer {
   /** Where the lower edge of a place's model is on screen: its name goes under it. */
   private footY(n: SceneNode, unit: number, cam: Camera) {
     const d = n.data;
+    if (n.float) return n.sy + 1;
     return n.sy + (d.span ? 3 * unit : d.host || n.home || (d.base !== undefined && this.manifest.bases[d.base].lot) ? 3.3 * unit : Math.min(d.radius, 7) * 0.72 * unit) * Math.cos(cam.pitch);
   }
   /**
@@ -1071,7 +1084,7 @@ export class Renderer {
     // close in, a name doesn't cover somebody else's sign
     const signs = z > REAL ? this.scene.nodes.filter((n) => n.seen && n.show > 0.5 && n.data.venue).map((n) => [n.sx - n.half * 0.55, n.top + (n.sy - n.top) * 0.3, n.sx + n.half * 0.55, n.sy] as [number, number, number, number]) : [];
     // no name is written over what's on
-    const pins = this.scene.nodes.filter((n) => n.home && n.seen && n.show > 0.5).map((n) => [n.sx - n.half * 0.7, n.top + (n.sy - n.top) * 0.15, n.sx + n.half * 0.7, n.sy + n.half * 0.3] as [number, number, number, number]);
+    const pins = this.scene.nodes.filter((n) => n.home && n.seen && n.show > 0.5).map((n) => n.float ? [n.mid[0] - n.mid[2] * 0.85, n.mid[1] - n.mid[2] * 0.85, n.mid[0] + n.mid[2] * 0.85, n.mid[1] + n.mid[2] * 0.85] as [number, number, number, number] : [n.sx - n.half * 0.7, n.top + (n.sy - n.top) * 0.15, n.sx + n.half * 0.7, n.sy + n.half * 0.3] as [number, number, number, number]);
     this.labels.layout(out, W, H, clear, stood !== this.stood, dt, leaving, signs, pins);
     this.layoutTracks(cam, vp);
     this.stood = stood;

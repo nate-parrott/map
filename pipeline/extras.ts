@@ -13,8 +13,8 @@ import './models/close.ts';
 import { EXTRAS } from './models/extra.ts';
 import './models/tours.ts';
 
-/** `start`, `end`, `days`: New York time. `days`: each time it is on, for what comes round more than once. Days without hours are whole days. `open`: nobody says when it ends, so `end` is a guess that only takes its pin away. `lead`: days before that its pin is out. */
-export type EventRow = { id: string; name: string; kind: string; model?: string; place: string; lon: number; lat: number; start: string; end: string; days?: [string, string][]; open?: true; lead?: number; rank: 1 | 2 | 3; when: string; blurb: string; links: Card['links'] };
+/** `short`: what its balloon says, in one to three words. `start`, `end`, `days`: New York time. `days`: each time it is on, for what comes round more than once. Days without hours are whole days. `open`: nobody says when it ends, so `end` is a guess that only takes its pin away. `lead`: days before that its pin is out. */
+export type EventRow = { id: string; name: string; short: string; kind: string; model?: string; place: string; lon: number; lat: number; start: string; end: string; days?: [string, string][]; open?: true; lead?: number; rank: 1 | 2 | 3; when: string; blurb: string; links: Card['links'] };
 const vb: Uint8Array[] = [], ib: Uint16Array[] = [], ranges: MeshRange[] = [];
 let vOff = 0, iOff = 0;
 const mesh = (clay: Clay): MeshRange => {
@@ -33,7 +33,7 @@ const events = rows.map((e): Happening => {
   if (model < 0) throw new Error(`no model for ${e.id}: ${e.model ?? e.kind}`);
   if (!KINDS[e.kind]) throw new Error(`${e.id}: no such kind as ${e.kind}`);
   if (runs.some(([a, b]) => Number.isNaN(a) || Number.isNaN(b))) throw new Error(`${e.id}: not a time`);
-  return { id: `event-${e.id}`, name: e.name, kind: e.kind, color: KINDS[e.kind], model, x: lonToX(e.lon), y: latToY(e.lat), rank: e.rank, lead: e.lead ?? 5, when: e.when, place: e.place, runs, card: { blurb: e.blurb, links: e.links } };
+  return { id: `event-${e.id}`, name: e.name, short: e.short, kind: e.kind, color: KINDS[e.kind], model, x: lonToX(e.lon), y: latToY(e.lat), rank: e.rank, lead: e.lead ?? 5, when: e.when, place: e.place, runs, card: { blurb: e.blurb, links: e.links } };
 });
 const vertices = new Uint8Array(vOff), indices = new Uint16Array(iOff);
 ranges.forEach((r, k) => { vertices.set(vb[k], r.vertexOffset); indices.set(ib[k], r.indexOffset); });
