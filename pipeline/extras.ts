@@ -26,7 +26,7 @@ const mesh = (clay: Clay): MeshRange => {
 const once = (name: string, clay: Clay, lo: Clay) => { const hi = mesh(clay); return { hi, lo: name.startsWith('event-') ? hi : mesh(lo) }; };
 const rows: EventRow[] = JSON.parse(readFileSync(`content/${CITY.id}/events.json`, 'utf8'));
 // (a generic one nobody needs just now stays home)
-const wanted = new Set(rows.map((e) => `event-${e.model ?? e.kind}`)), names = [...EXTRAS.keys()].filter((n) => !n.startsWith('event-') || n === 'event-stand' || n === 'event-confetti' || wanted.has(n));
+const wanted = new Set(rows.map((e) => `event-${e.model ?? e.kind}`)), names = [...EXTRAS.keys()].filter((n) => !n.startsWith('event-') || n === 'event-stand' || n === 'event-lights' || wanted.has(n));
 const models = names.map((name) => { const { clay, lo } = EXTRAS.get(name)!, b = clay.bounds(); return { name, ...once(name, clay, lo), height: b.hi[2], radius: Math.max(-b.lo[0], b.hi[0], -b.lo[1], b.hi[1]) }; });
 const events = rows.map((e): Happening => {
   const model = names.indexOf(`event-${e.model ?? e.kind}`), runs = (e.days ?? [[e.start, e.end]]).map(([a, b]): Run => { const whole = !a.includes('T'), t: [number, number] = [nyTime(whole ? `${a}T00:00` : a), nyTime(b.includes('T') ? b : `${b}T23:59`)]; return whole ? [...t, 2] : e.open ? [...t, 1] : t; });

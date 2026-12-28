@@ -1,4 +1,4 @@
-// What is on in town: from a few days before until it is over, by the clock, and lively on the day.
+// What is on in town: from a few days before until it is over, by the clock, and lit up on the day.
 import { type Happening, NEVER } from '../shared/format.ts';
 import { nextRun, nyDay, type Run, soon } from '../shared/events.ts';
 import { hexToRgb } from '../shared/style.ts';
@@ -10,17 +10,16 @@ import { type Scene, SceneNode } from './scene.ts';
 const BIRTH = [0, 11.2, 12.1, 13];
 /** units: the top of the stand */
 export const STAND = 1.5;
-const CONFETTI = ['#d5473c', '#f0bd4f', '#3f9d95', '#f08aa0', '#fbf5e8', '#3f78b5'].map(hexToRgb);
 
 export class Events {
   readonly nodes: SceneNode[];
   /** on this very day, New York's */
   private today = new Set<SceneNode>();
   private tint: [number, number, number][];
-  private told = -1; private stand: number; private bit: number;
+  private told = -1; private stand: number; private lights: number;
   /** `from`: where the extras' models begin among the map's */
   constructor(private scene: Scene, private extras: Extras, from: number, private clock: () => number) {
-    this.stand = scene.modelIndex('event-stand'); this.bit = scene.modelIndex('event-confetti');
+    this.stand = scene.modelIndex('event-stand'); this.lights = scene.modelIndex('event-lights');
     this.tint = extras.set.events.map((e) => hexToRgb(e.color));
     this.nodes = extras.set.events.map((e) => {
       const m = extras.set.models[e.model], n = new SceneNode({ id: e.id, kind: 'event', name: e.name, model: from + e.model, x: e.x, y: e.y, rot: 0, birth: NEVER, rank: e.rank, height: m.height + STAND, radius: 3.4, scale: 1, unitMeters: 0, span: 0 });
@@ -53,17 +52,13 @@ export class Events {
     });
   }
   /** One of them, standing at x, y (world px). */
-  put(n: SceneNode, x: number, y: number, face: number, unit: number, time: number, put: Put, mark: number, glow: [number, number, number]) {
-    const i = this.nodes.indexOf(n), here = this.today.has(n), t = time + i * 1.7, hop = here ? Math.abs(Math.sin(t * 2.1)) * 0.35 * unit : 0;
+  put(n: SceneNode, x: number, y: number, face: number, unit: number, put: Put, mark: number, glow: [number, number, number]) {
+    const i = this.nodes.indexOf(n), here = this.today.has(n);
     // airborne: keep it. It leaves the pins out of the ground shading and the water's mirror. Drawn there, they took Safari's graphics process down
     // on every trip to 1911 (seen in a virtual machine, whose driver gives up on an assertion; other Macs and phones weren't tried).
     put(this.stand, x, y, face, unit, { tint: this.tint[i], lift: n.lift, front: 252, airborne: true });
-    put(n.data.model, x, y, face + (here ? Math.sin(t * 1.05) * 0.09 : 0), unit, { tint: glow, lift: n.lift + STAND * unit + hop, front: 252, airborne: true, mark });
-    if (!here || n.show < 0.9) return;
-    for (let k = 0; k < 18; k++) {
-      const r = (q: number) => { const v = Math.sin((k + 1) * 12.9898 + q * 78.233 + i) * 43758.5453; return v - Math.floor(v); };
-      const fall = (t * (0.16 + r(1) * 0.1) + r(2)) % 1, a = r(3) * 6.283 + Math.sin(t * 1.3 + k) * 0.25, out = (1.6 + r(4) * 3.2) * unit, size = Math.min(1, fall * 8, (1 - fall) * 8);
-      put(this.bit, x + Math.cos(a) * out, y + Math.sin(a) * out * 0.7, t * (1 + r(5) * 2) + k, unit * size * (0.8 + r(6) * 0.5), { tint: CONFETTI[k % CONFETTI.length], lift: n.lift + (1 - fall) * (n.data.height + 2.5) * unit, front: 252, airborne: true, shadow: false });
-    }
+    put(n.data.model, x, y, face, unit, { tint: glow, lift: n.lift + STAND * unit, front: 252, airborne: true, mark });
+    // on the day its stand is lit all round. Nothing of it moves: a pin that hops or drifts looks loose.
+    if (here) put(this.lights, x, y, face, unit, { lift: n.lift, front: 252, airborne: true, shadow: false });
   }
 }
