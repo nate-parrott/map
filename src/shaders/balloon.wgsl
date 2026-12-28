@@ -91,6 +91,8 @@ const TITLE_AT: f32 = 0.10;
   c = max(mix(vec3<f32>(dot(c, vec3<f32>(0.30, 0.59, 0.11))), c, frame.near.w), vec3<f32>(0.0));
   let grey = dot(c, vec3<f32>(0.30, 0.59, 0.11));
   c = mix(c, vec3<f32>(grey) * mix(vec3<f32>(0.92, 0.93, 0.98), vec3<f32>(0.75, 0.8, 0.95), night), frame.sky.w * 0.55);
-  let solid = max(max(mix(mix(0.88, 0.92, night), 0.99, min(thick * 1.3, 1.0)), neck), title * 0.98) * i.state.x;
+  // (the lettering is thick paint: it keeps its cream in the shade, and nothing shows through it)
+  c = mix(c, vec3<f32>(1.0, 0.945, 0.835) * mix(1.0, 0.93, night), title * 0.72);
+  let solid = max(max(mix(mix(0.88, 0.92, night), 0.99, min(thick * 1.3, 1.0)), neck), title) * i.state.x;
   return vec4<f32>(min(c, vec3<f32>(1.0)), 1.0) * solid;
 }

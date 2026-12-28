@@ -10,7 +10,7 @@ export const CROWN = 1.04, LIP = 1.60, KNOT = 1.49;
 /** `mid`: world px of the widest place. `line`: its string, screen px from the ground up. `ink`: 0..1, how much of the title shows. */
 export type Balloon = { id: string; text: string; mid: Vec3; radius: number; up: Vec3; front: Vec3; alpha: number; mark: number; ink: number; far: number; line: [number, number][]; foot: { x: number; y: number; r: number; lie: number } };
 
-const ROUND = 40, MAX = 48, POINTS = 34;
+const ROUND = 40, MAX = 48, POINTS = 72;
 const STRIDE = 24, INSTANCE = 64, LINE = 24;
 export const BALLOON_LAYOUT: VertexLayout[] = [
   { stride: STRIDE, step: 'vertex', attributes: [{ location: 0, format: 'float32x4', offset: 0 }, { location: 1, format: 'snorm8x4', offset: 16 }] },

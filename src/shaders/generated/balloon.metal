@@ -303,7 +303,9 @@ fragment fs_mainOutput fs_main(
     metal::float3 _e457 = c;
     float _e472 = frame.sky.w;
     c = metal::mix(_e457, metal::float3(grey) * metal::mix(metal::float3(0.92, 0.93, 0.98), metal::float3(0.75, 0.8, 0.95), night), _e472 * 0.55);
-    float solid = metal::max(metal::max(metal::mix(metal::mix(0.88, 0.92, night), 0.99, metal::min(thick * 1.3, 1.0)), neck), title * 0.98) * i.state.x;
-    metal::float3 _e492 = c;
-    return fs_mainOutput { metal::float4(metal::min(_e492, metal::float3(1.0)), 1.0) * solid };
+    metal::float3 _e476 = c;
+    c = metal::mix(_e476, metal::float3(1.0, 0.945, 0.835) * metal::mix(1.0, 0.93, night), title * 0.72);
+    float solid = metal::max(metal::max(metal::mix(metal::mix(0.88, 0.92, night), 0.99, metal::min(thick * 1.3, 1.0)), neck), title) * i.state.x;
+    metal::float3 _e502 = c;
+    return fs_mainOutput { metal::float4(metal::min(_e502, metal::float3(1.0)), 1.0) * solid };
 }
