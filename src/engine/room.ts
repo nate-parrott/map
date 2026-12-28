@@ -88,7 +88,7 @@ export class Room {
           if (Math.abs(u) > FAR * 3 || Math.abs(v) > FAR * 3 || z < q.data.birth || s.shut[k]) continue;
           const a = u + s.way[0] * s.far[k], b = v + s.way[1] * s.far[k]; const bare = this.box(q, a, b, z, lie, rise, 2), wide = this.box(q, a, b, z, lie, rise, 2, true), more = q.float ? 0 : (bare[2] - bare[0]) * 0.17;
           // (from pin to pin all of a stand counts)
-          for (const e of [bare, wide]) { e[1] -= more; e[3] += more; }
+          for (const e of [bare, wide]) { e[1] -= more * 2.4; e[3] += more * 1.4; }
           mine.push(bare); named.push(wide);
           // (what stands on the ground keeps off a balloon's string too, and off its name)
           if (q.float && !n.float) { const w = 2.2 * this.scene.size(q.data, z, this.mpw), foot: Box = [u - w, v - 2 * w, u + w, v + w * 0.6], name = drop(q, z), wide = Math.max(w, 44); mine.push(foot); named.push(foot); if (name) { const told: Box = [u - wide, v, u + wide, v + w * 0.6 + name]; mine.push(told); named.push(told); } }
