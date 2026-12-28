@@ -1,5 +1,5 @@
 // The models on their way to the page, in three files: models-lo.bin, the coarse meshes, which are all a view from afar needs and stand in close by until
-// models-hi.bin is there, and models-late.bin, the coarse meshes of the landmarks that only show closer in than WIDE, which has empty ones for all the others
+// models-hi.bin is there, and models-late.bin, the coarse meshes of what only shows closer in than WIDE, which has empty ones for all the others
 // (and models-lo.bin has empty ones for these). Sorted by byte of the vertex rather than by vertex, and each as the difference from the one before: a third of the size zipped.
 // Nothing is rounded: what comes out is what was in models.bin, which older pages still read.
 import { MODEL_STRIDE, type MapManifest, type MeshRange } from './format.ts';

@@ -10,13 +10,20 @@ import { OVERRIDES } from '../../src/shared/overrides.ts';
 import { apart, pack, split, unpack, WIDE } from '../../src/shared/pack.ts';
 
 export const PACKED = ['first.json', 'rest.json', 'models-lo.bin', 'models-late.bin', 'models-hi.bin'];
-/** The models of landmarks that show from closer in than WIDE only, with the gaps filled as the page does it. (Tiles have no landmarks in them.) */
+/** What the page draws by name, from closer in than WIDE only: see life.ts (cars; from 13.4 trains aren't `train-far`) and drawModels in renderer.ts (entrances). */
+const CLOSER = ['car', 'train-cab', 'train-car', 'entrance'];
+/**
+ * The models that show from closer in than WIDE only: landmarks, with the gaps filled as the page does it, what tiles have only there, street fronts of venues,
+ * and pins that no place on the map has, for shops at street zoom and what a search finds.
+ */
 function lateOnes(map: MapManifest): Set<number> {
   // (which city: by where it is, as a set being baked is in a folder of another name)
   const off = (c: CityId) => Math.abs(lonToX(CITIES[c].center.lon) - map.center[0]), id = (Object.keys(CITIES) as CityId[]).reduce((a, b) => (off(b) < off(a) ? b : a)), nodes = structuredClone(map.nodes), soon = new Set<number>();
   settle(nodes, [], OVERRIDES[id], metersPerWorld(map.center[1]));
   for (const n of nodes) if (n.kind !== 'landmark' || n.birth <= WIDE) soon.add(n.model);
-  return new Set(nodes.map((n) => n.model).filter((m) => !soon.has(m)));
+  for (const b of map.bases) soon.add(b.model);
+  const named = map.models.flatMap((m, i) => (CLOSER.includes(m.name) || (m.name.startsWith('pin-') && m.name !== 'pin-drop') ? [i] : []));
+  return new Set([...nodes.map((n) => n.model), ...(map.closer ?? []), ...Object.values(map.trades).map((t) => t.front), ...named].filter((m) => !soon.has(m)));
 }
 /** Writes them. Returns the sizes of the packs. */
 export function writePacked(dir: string, map: MapManifest, bin: Uint8Array): { lo: number; late: number; hi: number } {
@@ -26,7 +33,8 @@ export function writePacked(dir: string, map: MapManifest, bin: Uint8Array): { l
     if (Buffer.compare(back.vertices, all[k].vertices) || Buffer.compare(new Uint8Array(back.indices.buffer), new Uint8Array(all[k].indices.buffer))) throw new Error(`${dir}: models-${k}.bin doesn't come out as it went in`);
     writeFileSync(`${dir}/models-${k}.bin`, zip); size[k] = zip.length;
   }
-  const { cards, moorings, ...first } = map, rest: Rest = { cards, moorings };
+  // (`closer` is for this file only; a page from before counts on a list of entrances)
+  const { cards, moorings, entrances, closer: _, ...some } = map, first = { ...some, entrances: [] }, rest: Rest = { cards, moorings, entrances };
   writeFileSync(`${dir}/first.json`, JSON.stringify(first)); writeFileSync(`${dir}/rest.json`, JSON.stringify(rest));
   return size;
 }

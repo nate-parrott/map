@@ -222,7 +222,7 @@ export class Renderer {
 
   /**
    * `first`: hears of the tiles as soon as there is a list of them, to ask for those of the first view while the models are still coming.
-   * If it says `false`, that view is no closer in than WIDE, and the landmarks that only show closer in can come after it.
+   * If it says `false`, that view is no closer in than WIDE, and what only shows closer in can come after it.
    * `get`: how to ask for the small files at the start.
    */
   static async create(device: Device, base: string, raster: TextRasterizer, scale: number, q: Quality, city: City, progress: (part: number) => void, era: Era | null = null, signal?: AbortSignal, first?: (tiles: TileSet, manifest: MapManifest) => void | boolean | Promise<boolean>, get: (url: string, signal?: AbortSignal) => Promise<Response> = (url, signal) => fetch(url, { signal })) {
@@ -253,8 +253,8 @@ export class Renderer {
       else r.finer = async () => {
         if (lacks && !late) r.fill(late = await closer(r.stop.signal));
         const stop = r.stop.signal, rest = async () => {
-          const q = await fetch(`${base}/rest.json${v}`, { signal: stop }), { cards, moorings }: Rest = q.ok ? await q.json() : Promise.reject(new Error(`rest.json: ${q.status}`));
-          Object.assign(manifest.cards, cards); manifest.moorings = moorings; // (search holds on to the cards there are)
+          const q = await fetch(`${base}/rest.json${v}`, { signal: stop }), { cards, moorings, entrances }: Rest = q.ok ? await q.json() : Promise.reject(new Error(`rest.json: ${q.status}`));
+          Object.assign(manifest.cards, cards); manifest.moorings = moorings; if (entrances) manifest.entrances = entrances; // (search holds on to the cards there are)
         };
         fine(unpack((await Promise.all([fetchGzip(`${base}/models-hi.bin${v}`, undefined, stop), rest()]))[0]));
       };

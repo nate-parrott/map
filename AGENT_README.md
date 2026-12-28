@@ -61,7 +61,7 @@ Who can merge but not start a workflow (a GitHub connector, say) asks with a fil
   its run stays green; main has to pass them.
 - When only the looks of models changed, tiles needn't be baked again: `tools/repack.ts` puts the new models into a published set's `map.json` and `models.bin`.
 - The page doesn't read those two but the five files that `pipeline/models/packed.ts` makes of them (`first.json`, `rest.json`, `models-lo.bin`, `models-late.bin`, `models-hi.bin`), at a
-  third of the size. `models-late.bin` has the coarse meshes of landmarks that don't show yet where the map opens; a view that starts closer in waits for it too. The bake and `tools/repack.ts` write them; `tools/pack.ts` adds them to a set from before. A set without them still works, but opens slower.
+  third of the size. `models-late.bin` has the coarse meshes of whatever doesn't show yet where the map opens (`WIDE` in `src/shared/pack.ts`): landmarks, building types that tiles only have closer in (the bake lists them as `closer` in `map.json`), shop pins and fronts, cars, train cars. Draw one of those farther out, and it has to leave that list. A view that starts closer in waits for the file too. The bake and `tools/repack.ts` write them; `tools/pack.ts` adds them to a set from before. A set without them still works, but opens slower.
 - Publishing replaces `gh-pages` with a single commit, and shares a queue with `page.yml`. If main moved on during the bake, the newest page is published.
   If the push or the wait for the site fails, `gh run rerun RUN --failed` repeats only that part.
 - The way back: before it publishes, the job points the branch `gh-pages-before` at the page and tiles that were live. To return to them:
