@@ -4,6 +4,7 @@ import { balloonLines, balloonSize, nextRun, nyDay, type Run, soon } from '../sh
 import { eventUnit } from '../shared/style.ts';
 import type { Extras } from './extras.ts';
 import { type Balloons, KNOT, pose, STRING_POINTS } from './balloons.ts';
+import { type Pull, Swaying } from './sway.ts';
 import { GIRTH, STRING } from './room.ts';
 import { clamp, cross, normalize, smoothstep } from './math.ts';
 import { type Scene, SceneNode } from './scene.ts';
@@ -15,13 +16,14 @@ const BIRTH = [0, 11.2, 12.1, 13];
 /** how big one is that isn't on today */
 const LATER = 0.86;
 /** px: half as wide as this, a balloon has its title on it, in letters one can read; smaller, it is named at its foot. */
-const ink = (text: string) => 7.7 / balloonSize(balloonLines(text));
+const ink = (text: string) => 8.6 / balloonSize(balloonLines(text));
 /** the zoom from which a balloon is at least that big */
 const inked = (text: string, scale: number) => { const least = ink(text); let z = 11; while (z < 19 && eventUnit(z) * scale * GIRTH < least) z += 0.05; return z; };
 
 export class Events {
   readonly nodes: SceneNode[];
   private told = -1; private said: string[] = []; private least: number[] = [];
+  private swaying = new Swaying();
   /** how much of each title shows, 0..1; and since when (s) one has had no name at its foot either */
   private inks: number[] = []; private bare: number[] = []; private seen: number[] = [];
   /** `from`: where the extras' models begin among the map's */
@@ -58,23 +60,35 @@ export class Events {
       n.labels = [label(`${e.name}\n${when}`, d.birth, told), label(`\n${when}`, told, 24)].filter((l) => l.max > l.min || l.max === 24);
     });
   }
-  /** One that is out: a balloon on a string over x, y (world px), swaying on the wind. Its height on the screen, not over the ground, is what stays the same. `land`: px the ground is up there; `at`: where a point is on the screen. Returns its middle. */
-  fly(n: SceneNode, x: number, y: number, full: number, land: number, cam: Camera, time: number, wind: number, mark: number, named: (l: LabelData) => boolean, at: (p: V3) => [number, number]): V3 {
+  /** Where one hangs once all is still, from the foot to the knot, in its own size: its height on the screen, not over the ground, is what stays the same, so it leans away from the viewer, more the more one looks down. */
+  private rest(n: SceneNode, unit: number, grown: number, cam: Camera): V3 {
+    const { right, fwd2 } = cam.basis(), lie = Math.cos(cam.pitch), rise = Math.sin(cam.pitch), u = n.float![0] * grown, v = STRING * unit - n.float![1] * grown + n.lift, high = v * 0.8, away = (v - high * rise) / lie;
+    return [(right[0] * u + fwd2[0] * away) / unit, (right[1] * u + fwd2[1] * away) / unit, high / unit];
+  }
+  /** Moves all that are out. Once a frame, before they `fly`. `unit`: how big one is; `at`: where a point is on the screen. True while one is on its way. */
+  sway(cam: Camera, time: number, dt: number, wind: number, unit: (n: SceneNode) => number, at: (p: V3) => [number, number]): boolean {
+    const { right, up } = cam.basis(), pulls: Pull[] = [];
+    for (const n of this.nodes) {
+      if (n.show <= 0.01) continue;
+      const grown = smoothstep(0, 1, n.show), size = unit(n) * grown, [x, y] = cam.toWorld(n.data.x, n.data.y);
+      if (size <= 0 || Math.abs(x) > cam.width * 1.5 || Math.abs(y) > cam.height * 2.5) continue;
+      const rest = this.rest(n, size, grown, cam), land = cam.heightAt(x, y);
+      pulls.push({ id: n.data.id, rest, unit: size, at: at([x, y, land].map((c, k) => c + rest[k] * size + up[k] * KNOT * GIRTH * size) as V3), x: n.data.x * 1e6, y: n.data.y * 1e6 });
+    }
+    return this.swaying.step(pulls, time, dt, wind, right, up, (cam.bearing * Math.PI) / 180, [cam.x, cam.y, cam.worldSize]);
+  }
+  /** One that is out: a balloon on a string over x, y (world px). `land`: px the ground is up there; `at`: where a point is on the screen. Returns its middle. */
+  fly(n: SceneNode, x: number, y: number, full: number, land: number, cam: Camera, time: number, mark: number, named: (l: LabelData) => boolean, at: (p: V3) => [number, number]): V3 | null {
     // (it comes by filling up as it rises)
-    const grown = smoothstep(0, 1, n.show), unit = full * grown, i = this.nodes.indexOf(n), { right, up, fwd2 } = cam.basis(), lie = Math.cos(cam.pitch), rise = Math.sin(cam.pitch), t = time + i * 2.3, radius = GIRTH * unit;
-    // the knot, px right and up on the screen, then in the world: it leans a little away from the viewer, more the more one looks down
-    const u = n.float![0] * grown, v = STRING * unit - n.float![1] * grown + n.lift, long = Math.hypot(u, v), gust = 0.5 + wind;
-    const swing = 0.05 * gust * Math.sin(t * 0.62) + 0.03 * gust * Math.sin(t * 1.07 + 1), sway = Math.min(long, 6 * unit) * swing, bob = 0.012 * long * Math.sin(t * 0.8 + 2), high = (v + bob) * 0.8, away = (v + bob - high * rise) / lie;
-    // the string hangs a little slack, and still has the curl of its spool in it near the knot
-    const slack = (i % 2 ? 1 : -1) * 0.055 * long, curl = Math.min(0.17 * radius, 0.05 * long), line: [number, number][] = [];
-    const along = (k: number): V3 => {
-      const bump = smoothstep(0.1, 0.65, k) * (1 - smoothstep(0.62, 1, k)), turn = k * 13 + i, s = u * k + sway * k * k + slack * Math.sin(Math.PI * k) * (1.2 - 0.6 * k) + curl * bump * Math.sin(turn), a = away * k, c = curl * 0.35 * bump * Math.cos(turn);
-      return [x + right[0] * s + fwd2[0] * a + up[0] * c, y + right[1] * s + fwd2[1] * a + up[1] * c, land + high * k + up[2] * c];
-    };
+    const b = this.swaying.get(n.data.id); if (!b) return null;
+    const grown = smoothstep(0, 1, n.show), unit = full * grown, i = this.nodes.indexOf(n), { right, up, fwd2 } = cam.basis(), lie = Math.cos(cam.pitch), radius = GIRTH * unit, turn = (cam.bearing * Math.PI) / 180 - b.yaw;
+    // taut, the string is all but straight; what it has to spare hangs in a bow, on the side the balloon comes from
+    const chord = Math.hypot(...b.p), spare = Math.max(0, b.long - chord), across = b.v[0] * right[0] + b.v[1] * right[1], side = Math.abs(across) > 0.5 ? -Math.sign(across) : i % 2 ? 1 : -1, bow = Math.min(Math.sqrt(0.375 * spare * chord), 0.30 * chord) * side * Math.min(1, Math.abs(across) * 0.3 + 0.35) - clamp(across * 0.02, -0.05, 0.05) * chord + (i % 2 ? 0.012 : -0.012) * chord, line: [number, number][] = [];
+    const along = (k: number): V3 => { const s = bow * unit * Math.sin(Math.PI * k ** 0.85), q = k * unit; return [x + b.p[0] * q + right[0] * s, y + b.p[1] * q + right[1] * s, land + b.p[2] * q]; };
     for (let k = 0; k < STRING_POINTS; k++) line.push(at(along(k / (STRING_POINTS - 1))));
     // it faces the eye, not just the way the map looks: at the side of the screen one would see past its title
-    const knot = along(1), eye = cam.eye(), to = normalize([eye[0] - knot[0], eye[1] - knot[1], eye[2] - knot[2]]), side = normalize(cross(up, to));
-    const lean = pose(side, cross(to, side), to, swing * 1.5 + clamp(u / Math.max(long, 1), -1, 1) * 0.16, 0.07 * gust * Math.sin(t * 0.41 + 3), 0.32), mid = knot.map((q, k) => q + lean.up[k] * KNOT * radius) as V3, foot = at([x, y, land]);
+    const knot = along(1), eye = cam.eye(), to = normalize([eye[0] - knot[0], eye[1] - knot[1], eye[2] - knot[2]]), sidle = normalize(cross(up, to));
+    const lean = pose(sidle, cross(to, sidle), to, b.roll, turn, 0.32), mid = knot.map((q, k) => q + lean.up[k] * KNOT * radius) as V3, foot = at([x, y, land]);
     const text = this.extras.set.events[i].short ?? '', least = this.least[i] ??= ink(text);
     // too small to read, it is blank and named at its foot; but if there was no room for the name either, small letters are better than none
     const small = radius < least - 0.5 && n.labels[0]?.text[0] !== '\n', lost = small && !named(n.labels[0]);

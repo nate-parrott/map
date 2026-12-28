@@ -31,8 +31,12 @@ struct VOut {
 }
 // The cells of the texture: two across, four down, and a title in each channel. A cell is spread over this much of the balloon, radians each way from the middle.
 const CELL: vec2<f32> = vec2<f32>(0.5, 0.25);
-const SPREAD: vec2<f32> = vec2<f32>(1.12, 0.56);
-const TITLE_AT: f32 = 0.10;
+const SPREAD: vec2<f32> = vec2<f32>(1.10, 0.55);
+// The balloon is tipped this far toward the viewer (its cosine and sine, see `pose` calls), and how high its title sits, seen so.
+const TIP: vec2<f32> = vec2<f32>(0.949, 0.315);
+const TITLE_AT: f32 = -0.02;
+// How flat the title lies: 0 is on the round skin, 1 on a disc that faces the viewer.
+const FLAT: f32 = 0.62;
 @fragment fn fs_main(i: VOut) -> @location(0) vec4<f32> {
   let n = normalize(i.normal);
   let v = normalize(frame.eye.xyz - i.world);
@@ -43,10 +47,10 @@ const TITLE_AT: f32 = 0.10;
   let vy = cross(v, vx);
   let nv = clamp(dot(n, v), 0.0, 1.0);
 
-  // printed on the skin: along its girth and up its side, so it swells in the middle and runs away round the edge
-  // (and printed before it was blown up, which stretches the middle most)
-  var at = vec2<f32>(atan2(i.p.x, max(i.p.z, 1e-4)), asin(clamp(i.p.y, -1.0, 1.0)) - TITLE_AT) / SPREAD;
-  at *= 0.84 + 0.30 * dot(at, at);
+  // printed on the skin, along its girth and up its side; but mostly as if the front of the balloon were flat, or the letters would bend too much to read well
+  let round = vec2<f32>(atan2(i.p.x, max(i.p.z, 1e-4)), asin(clamp(i.p.y, -1.0, 1.0)) - asin(TITLE_AT) - asin(TIP.y));
+  let level = vec2<f32>(i.p.x, i.p.y * TIP.x - i.p.z * TIP.y - TITLE_AT);
+  let at = mix(round, level, FLAT) / SPREAD;
   let cell = i.title.xy + (vec2<f32>(at.x, -at.y) * 0.5 + 0.5) * CELL;
   let sheet = textureSampleBias(title_tex, title_smp, clamp(cell, i.title.xy + 0.002, i.title.xy + CELL - 0.002), -0.6);
   let channel = floor(i.title.z + 0.5);
@@ -60,7 +64,7 @@ const TITLE_AT: f32 = 0.10;
   var base = red * mix(vec3<f32>(1.0), vec3<f32>(0.50, 0.26, 0.34), max(min(thick * 1.25, 1.0), neck * 0.75));
   base = mix(base, vec3<f32>(1.0, 0.92, 0.76), title);
   let nl = dot(n, l);
-  let key = pow(clamp((nl + 0.35) / 1.35, 0.0, 1.0), 1.7) * 1.12;
+  let key = pow(clamp((nl + 0.6) / 1.6, 0.0, 1.0), 1.9) * 1.04;
   // the sun comes through from the far side and lights the skin up from within
   let through = pow(clamp(dot(-n, l) * 0.5 + 0.62, 0.0, 1.0), 2.0) * (1.0 - 0.6 * neck);
   let sky = mix(frame.bounce_color.rgb, frame.sky_color.rgb, n.z * 0.5 + 0.5);
@@ -81,10 +85,16 @@ const TITLE_AT: f32 = 0.10;
   let e = abs(vec2<f32>(w.x + w.y * w.y * 0.9, w.y)) - vec2<f32>(0.035, 0.15);
   let far = length(max(e, vec2<f32>(0.0))) + min(max(e.x, e.y), 0.0);
   let bright = max(dot(frame.sun_color.rgb, vec3<f32>(0.3, 0.6, 0.1)), 0.0) * 0.5 + 0.10;
-  c += vec3<f32>(1.0, 0.93, 0.86) * bright * (1.0 - neck) * (1.0 - 0.6 * title) * (0.95 * smoothstep(0.06, -0.01, far) + 0.16 * exp(-dot(q, q) * 9.0));
+  c += vec3<f32>(1.0, 0.90, 0.84) * bright * (1.0 - neck) * (1.0 - 0.8 * title) * (0.34 * smoothstep(0.13, -0.05, far) + 0.17 * exp(-dot(q, q) * 6.0));
   let r = s + lean * 1.45;
-  c += vec3<f32>(1.0, 0.80, 0.70) * bright * (1.0 - neck) * 0.30 * exp(-dot(r, r) * 60.0);
-  c += frame.sky_color.rgb * pow(1.0 - nv, 4.0) * 0.20;
+  c += vec3<f32>(1.0, 0.80, 0.70) * bright * (1.0 - neck) * 0.10 * exp(-dot(r, r) * 22.0);
+  // a breath of colour in the skin, as in a soap bubble's, and only where it is seen aslant
+  let film = 0.5 + 0.5 * cos(6.2832 * (vec3<f32>(0.0, 0.30, 0.62) + 1.7 * nv + 0.35 * s.y - 0.20 * s.x));
+  // (in patches: an even ring of it looks like an outline)
+  let turn = atan2(s.y, s.x);
+  let patchy = 0.12 + 0.88 * smoothstep(-0.5, 0.9, 0.7 * sin(turn * 2.0 + 0.9) + 0.45 * sin(turn * 3.0 - 1.7));
+  c += film * patchy * vec3<f32>(0.50, 0.80, 0.95) * smoothstep(0.90, 0.35, nv) * smoothstep(0.0, 0.30, nv) * (1.0 - neck) * (1.0 - title) * mix(0.10, 0.045, night);
+  c += frame.sky_color.rgb * pow(1.0 - nv, 4.0) * 0.12;
 
   c = c * (1.0 + c * 0.10) / (1.0 + c * 0.42);
   c = pow(max(c, vec3<f32>(0.0)), vec3<f32>(1.0 / 2.2)) * 1.06;
