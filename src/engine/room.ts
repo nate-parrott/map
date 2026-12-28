@@ -9,14 +9,18 @@ const FAR = 120;
 const CLOSE = 15.8;
 /** ways to step (screen: right, down), the better first: in front of a thing before beside it */
 const WAYS: [number, number][] = [[0, 1], [0.45, 0.9], [-0.45, 0.9], [0.8, 0.6], [-0.8, 0.6], [1, 0], [-1, 0], [0.7, -0.7], [-0.7, -0.7], [0, -1]];
+/** ways for a balloon to float */
+const UP: [number, number][] = [[0, -1], [0.3, -0.95], [-0.3, -0.95], [0.62, -0.78], [-0.62, -0.78]];
 /** Which way is chosen once, so nothing swaps sides as one zooms. How far is worked out ahead, at each of these zooms, and changes by at most SLOPE px from one zoom level to the next: a pin that steps out and back as landmarks come and go looks adrift. */
 const LOW = 11.2, EACH = 0.2, STEPS = 33, SLOPE = 26;
 /** px more that a pin goes to be clear of a name as well */
 const NAMED = 26;
 const NONE: [number, number, number] = [0, 0, 0];
+/** units: how far over its spot a balloon's lower edge is at least, and half its size */
+export const STRING = 3.8, HALF = 4.1;
 type Box = [x0: number, y0: number, x1: number, y1: number];
 /** `far`: px at each zoom; `shut`: no room at that one; `off`: px (right, down) still to go since the plan changed */
-type Spot = { way: [number, number]; far: Float32Array; shut: Uint8Array; off: [number, number] };
+type Spot = { float: boolean; way: [number, number]; far: Float32Array; shut: Uint8Array; off: [number, number] };
 
 /** px its name takes up under it */
 function drop(n: SceneNode, zoom: number) {
@@ -32,7 +36,9 @@ export class Room {
   constructor(private scene: Scene, private mpw: number) {}
   /** The screen box of something standing at (u, v), px right and down. */
   private box(n: SceneNode, u: number, v: number, zoom: number, lie: number, rise: number, slack: number, named = false): Box {
-    const d = n.data, k = this.scene.unit(n, zoom, this.mpw) / (1 + n.pop * 0.3), r = Math.max(8, Math.min(d.radius, 9) * k * 0.82) - slack;
+    const d = n.data, k = this.scene.unit(n, zoom, this.mpw) / (1 + n.pop * 0.3);
+    if (n.float) return [u - HALF * k + slack, v - (STRING + 2 * HALF) * k + slack, u + HALF * k - slack, v - STRING * k - slack];
+    const r = Math.max(8, Math.min(d.radius, 9) * k * 0.82) - slack;
     return [u - r, v - d.height * k * rise * 0.94 + slack, u + r, v + r * 0.62 * lie + (named ? drop(n, zoom) : 0)];
   }
   /** px half across, tall, and what its name takes up */
@@ -80,18 +86,27 @@ export class Room {
         for (const q of done) {
           const [u, v] = at(q.home!, z), s = this.spots.get(q)!;
           if (Math.abs(u) > FAR * 3 || Math.abs(v) > FAR * 3 || z < q.data.birth || s.shut[k]) continue;
-          const a = u + s.way[0] * s.far[k], b = v + s.way[1] * s.far[k]; mine.push(this.box(q, a, b, z, lie, rise, 2)); named.push(this.box(q, a, b, z, lie, rise, 2, true));
+          const a = u + s.way[0] * s.far[k], b = v + s.way[1] * s.far[k]; const bare = this.box(q, a, b, z, lie, rise, 2), wide = this.box(q, a, b, z, lie, rise, 2, true), more = q.float ? 0 : (bare[2] - bare[0]) * 0.17;
+          // (from pin to pin all of a stand counts)
+          for (const e of [bare, wide]) { e[1] -= more; e[3] += more; }
+          mine.push(bare); named.push(wide);
+          // (what stands on the ground keeps off a balloon's string too, and off its name)
+          if (q.float && !n.float) { const w = 2.2 * this.scene.size(q.data, z, this.mpw), foot: Box = [u - w, v - 2 * w, u + w, v + w * 0.6], name = drop(q, z), wide = Math.max(w, 44); mine.push(foot); named.push(foot); if (name) { const told: Box = [u - wide, v, u + wide, v + w * 0.6 + name]; mine.push(told); named.push(told); } }
         }
-        return { bare: [...boxes(z, k, false), ...mine], wide: [...boxes(z, k, true), ...named], own: own(z, false), all: own(z, true) };
+        return { kin: mine, bare: [...boxes(z, k, false), ...mine], wide: [...boxes(z, k, true), ...named], own: own(z, false), all: own(z, true) };
       });
-      let best = Infinity, way = WAYS[0], far = new Float32Array(STEPS), shut = new Uint8Array(STEPS);
-      WAYS.forEach((w, i) => {
+      let best = Infinity, way = WAYS[0] as [number, number], far = new Float32Array(STEPS), shut = new Uint8Array(STEPS);
+      const ways = n.float ? UP : WAYS;
+      ways.forEach((w, i) => {
         const f = new Float32Array(STEPS), no = new Uint8Array(STEPS);
         out.forEach((o, k) => {
           if (!o) return;
           // clear of their names too if that isn't much further
-          const bare = this.slide(o.own, w, o.bare), wide = bare <= FAR ? this.slide(o.all, w, o.wide) : bare, to = wide <= FAR && wide <= bare + NAMED ? wide : bare;
-          if (to <= FAR) f[k] = to; else if (zs[k] <= CLOSE) no[k] = 1;
+          const bare = this.slide(o.own, w, o.bare), wide = bare <= FAR && !n.float ? this.slide(o.all, w, o.wide) : bare, to = wide <= FAR && wide <= bare + NAMED ? wide : bare;
+          if (to <= FAR) f[k] = to;
+          // (a balloon is always out: where there is no way round the landmarks it floats before them, clear of the others)
+          else if (n.float) f[k] = Math.min(FAR, this.slide(o.own, w, o.kin));
+          else if (zs[k] <= CLOSE) no[k] = 1;
         });
         for (let k = 1; k < STEPS; k++) f[k] = Math.max(f[k], f[k - 1] - SLOPE * EACH);
         for (let k = STEPS - 2; k >= 0; k--) f[k] = Math.max(f[k], f[k + 1] - SLOPE * EACH);
@@ -101,8 +116,8 @@ export class Room {
         const cost = i * 3 + top + sum / STEPS + lost * 12;
         if (cost < best) { best = cost; way = w; far = f; shut = no; }
       });
-      const s: Spot = { way, far, shut, off: [0, 0] }, before = was.get(n);
-      if (before) { const f = (q: Spot) => this.reach(q, cam.zoom); s.off = [before.off[0] + before.way[0] * f(before) - way[0] * f(s), before.off[1] + before.way[1] * f(before) - way[1] * f(s)]; }
+      const s: Spot = { float: !!n.float, way, far, shut, off: [0, 0] }, before = was.get(n);
+      if (before && before.float === s.float) { const f = (q: Spot) => this.reach(q, cam.zoom); s.off = [before.off[0] + before.way[0] * f(before) - way[0] * f(s), before.off[1] + before.way[1] * f(before) - way[1] * f(s)]; }
       this.spots.set(n, s); done.push(n);
     }
   }
@@ -113,8 +128,8 @@ export class Room {
     let busy = false;
     if (!all.length) { for (const n of scene.nodes) n.aside = false; return false; }
     const solid = scene.nodes.filter((n) => !n.home && !n.local && !n.data.span && (n.data.kind === 'landmark' || n.data.kind === 'station')), placed: { n: SceneNode; box: Box }[] = [];
-    const key = `${solid.length},${Math.round(cam.bearing / 30)},${Math.round(cam.tilt / 8)},${all.map((n) => n.data.id)}`;
-    if (key !== this.planned) { this.planned = key; all.sort((a, b) => a.data.rank - b.data.rank || (a.data.id < b.data.id ? -1 : 1)); this.plan(all, solid, cam); }
+    const key = `${solid.length},${Math.round(cam.bearing / 30)},${Math.round(cam.tilt / 8)},${all.map((n) => (n.float ? '^' : '') + n.data.id)}`;
+    if (key !== this.planned) { this.planned = key; all.sort((a, b) => Number(!!b.float) - Number(!!a.float) || a.data.rank - b.data.rank || (a.data.id < b.data.id ? -1 : 1)); this.plan(all, solid, cam); }
     /** px on a screen of `size` world px, from the middle of `h` */
     const at = (x: number, y: number, h: [number, number], size: number): [number, number] => { const a = (x - h[0]) * size, b = -(y - h[1]) * size; return [a * right[0] + b * right[1], -(a * fwd2[0] + b * fwd2[1]) * lie]; };
     for (const [n, s] of this.spots) {
@@ -123,7 +138,8 @@ export class Room {
       const ease = Math.exp(-dt / 110);
       s.off = Math.hypot(...s.off) < 0.3 ? [0, 0] : [s.off[0] * ease, s.off[1] * ease];
       const u = s.way[0] * far + s.off[0], v = s.way[1] * far + s.off[1], b = -v / lie;
-      n.data.x = h[0] + (u * right[0] + b * fwd2[0]) / ws; n.data.y = h[1] - (u * right[1] + b * fwd2[1]) / ws;
+      if (n.float) { n.float = [u, v]; n.data.x = h[0]; n.data.y = h[1]; }
+      else { n.data.x = h[0] + (u * right[0] + b * fwd2[0]) / ws; n.data.y = h[1] - (u * right[1] + b * fwd2[1]) / ws; }
       if (Math.abs(wx) > cam.width * 1.4 || Math.abs(wy) > cam.height * 2 || (n.show <= 0.01 && scene.due(n.data, zoom) <= 0)) continue;
       busy ||= s.off[0] !== 0 || s.off[1] !== 0;
       if (!n.hidden || scene.forced(n)) placed.push({ n, box: this.box(n, u, v, zoom, lie, rise, 2) });

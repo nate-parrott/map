@@ -12,7 +12,7 @@ import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import type { Ghosts } from './ghosts.ts';
 import { Events } from './events.ts';
 import type { Extras } from './extras.ts';
-import { Room } from './room.ts';
+import { HALF, Room } from './room.ts';
 import { Growth } from './growth.ts';
 import { railUnit } from './bygone.ts';
 import { type Guide, Trail } from './trail.ts';
@@ -835,12 +835,12 @@ export class Renderer {
       // it rises to its full size out of the ground, or grows into it
       const rise = this.city.rise ? smoothstep(0, 1, n.show) : 1, grow = this.city.rise ? 1 : n.show;
       const unit = this.scene.unit(n, this.sized, this.mpw) * grow;
-      const reach = Math.max(d.span * ppm * 0.6, d.radius * unit) + d.height * unit;
+      const reach = Math.max(d.span * ppm * 0.6, d.radius * unit) + d.height * unit + (n.float ? Math.hypot(...n.float) + 9 * unit : 0);
       if (!near(x, y, reach)) continue;
       // a dropped pin is its own marker: no glow, no ring
       const plain = d.model === this.scene.dropped, mark = plain ? 0 : n.marked ? 0.42 : n.selected ? 0.22 : n.matched ? 0.14 : n.hovered ? 0.1 : 0, forced = this.scene.forced(n);
       const onto = this.scene.hosted(d, this.sized);
-      let raised = 0, tallness = d.height;
+      let raised = 0, tallness = d.height, aloft: Vec3 | null = null;
       if (d.venue && d.host && onto > 0) {
         // on the front of the real building it is in, with its sign at the edge of the roof; a venue gets there from its own little building
         const trade = this.manifest.trades[d.venue], c = Math.cos(d.rot), s = Math.sin(d.rot), wall = drawnFront(d.host, z, this.mpw, this.sized), front = frontUnit(this.sized, d.scale, wall.wide, this.mpw), u = (shiftAlong(d.along!, d.host.w, wall.wide, front) - d.along! * ppm) * onto, bias = forced ? 255 : 254;
@@ -866,10 +866,11 @@ export class Renderer {
         x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
         put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
         // (a tour's pin is airborne, as an event's is: Safari loses the page to pins in the ground shading or the mirror)
-      } else if (d.kind === 'event') this.events!.put(n, x, y, face, unit, put, mark, MARK_TINT);
+      } else if (n.float) aloft = this.events!.fly(n, x, y, face, unit, cam, env.time, env.wind, put, mark);
+      else if (d.kind === 'event') this.events!.put(n, x, y, face, unit, put, mark, MARK_TINT);
       else dyn.push({ model: d.model, airborne: d.kind === 'tour',  x, y, rot: n.temporary || d.kind === 'tour' ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind === 'tour' ? 252 : d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
       if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, airborne: !!n.home, front: n.home ? 252 : raised ? 254 : 1 });
-      for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
+      if (!aloft) for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
       if (n.close !== undefined && n.closer > 0) {
         // (the one goes into the ground as the other comes out of it. airborne: models of the extras stay out of the ground shading and
         // the water's mirror, where they lose the page in Safari)
@@ -879,6 +880,7 @@ export class Renderer {
       }
       const land = cam.heightAt(x, y) + raised * rise, [sx, sy] = project(vp, x, y, land, cam.width, cam.height), [, top] = project(vp, x, y, land + tallness * unit * rise + n.lift, cam.width, cam.height);
       n.seen = true; n.sx = sx; n.sy = sy; n.top = top; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.85);
+      if (aloft) { const [u, v] = project(vp, aloft[0], aloft[1], aloft[2] + land, cam.width, cam.height); n.mid = [u, v, HALF * unit]; n.top = v - HALF * unit; }
       if (!d.span && n.show > 0.5) busy.push(x, y);
     }
     if (z > 16.2) for (const [mx, my, rot] of this.manifest.entrances) {
@@ -1071,7 +1073,7 @@ export class Renderer {
     // close in, a name doesn't cover somebody else's sign
     const signs = z > REAL ? this.scene.nodes.filter((n) => n.seen && n.show > 0.5 && n.data.venue).map((n) => [n.sx - n.half * 0.55, n.top + (n.sy - n.top) * 0.3, n.sx + n.half * 0.55, n.sy] as [number, number, number, number]) : [];
     // no name is written over what's on
-    const pins = this.scene.nodes.filter((n) => n.home && n.seen && n.show > 0.5).map((n) => [n.sx - n.half * 0.7, n.top + (n.sy - n.top) * 0.15, n.sx + n.half * 0.7, n.sy + n.half * 0.3] as [number, number, number, number]);
+    const pins = this.scene.nodes.filter((n) => n.home && n.seen && n.show > 0.5).map((n) => n.float ? [n.mid[0] - n.mid[2] * 0.85, n.mid[1] - n.mid[2] * 0.85, n.mid[0] + n.mid[2] * 0.85, n.mid[1] + n.mid[2] * 0.85] as [number, number, number, number] : [n.sx - n.half * 0.7, n.top + (n.sy - n.top) * 0.15, n.sx + n.half * 0.7, n.sy + n.half * 0.3] as [number, number, number, number]);
     this.labels.layout(out, W, H, clear, stood !== this.stood, dt, leaving, signs, pins);
     this.layoutTracks(cam, vp);
     this.stood = stood;

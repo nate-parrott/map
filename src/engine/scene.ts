@@ -21,6 +21,10 @@ export class SceneNode {
   aside = false;
   /** something that is on, or a tour: where it belongs. It is drawn beside that where a landmark is in the way (see room.ts). */
   home: [x: number, y: number] | null = null;
+  /** on today: a balloon on a string over its spot. px right and down on the screen that it floats clear of what is in its way (see room.ts). */
+  float: [u: number, v: number] | null = null;
+  /** its middle and half height on the screen, as last drawn */
+  mid: [x: number, y: number, half: number] = [0, 0, 0];
   /** dropped pins and search results that have no place on the map of their own */
   temporary = false;
   /** a small business that came with a tile and leaves with it */
@@ -157,6 +161,7 @@ export class Scene {
     for (const n of this.nodes) {
       if (!n.seen || n.show < 0.3) continue;
       const pad = 5;
+      if (n.float) { const d = Math.hypot(x - n.mid[0], y - n.mid[1]); if (d < n.mid[2] + pad && d / (n.mid[2] + 10) < bd) { bd = d / (n.mid[2] + 10); best = n; } continue; }
       if (x < n.sx - n.half - pad || x > n.sx + n.half + pad || y < n.top - pad || y > n.sy + n.half * 0.6 + pad) continue;
       const d = Math.hypot(x - n.sx, y - (n.sy + n.top) / 2) / (n.half + 10) + (n.data.span ? 1.5 : 0) + (n.data.kind === 'ghost' ? 2 : 0); // (what is there goes before what was)
       if (d < bd) { bd = d; best = n; }

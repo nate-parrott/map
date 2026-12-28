@@ -16,8 +16,11 @@ extra('event-stand', (c) => {
   // bunting round the drum
   for (let i = 0; i < 15; i++) c.with(() => { c.color(i % 3 === 0 ? C.gold : i % 3 === 1 ? C.white : '#8fd0c8').rotZ(i * 24 + 6); c.at(0, -3.27, 0, () => c.slab([[-0.42, 1.18], [0, 0.52], [0.42, 1.18]], 0.1, { bevel: 0 })); });
 });
-// bulbs along the rim, for the day itself
-extra('event-lights', (c) => { c.glow(true); for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832; c.color(i % 2 ? '#ffe9a8' : '#ffc94f').at(Math.cos(a) * 3.42, Math.sin(a) * 3.42, 1.72, () => c.ball(0.34, 0, 8, 6)); } c.glow(false); });
+// for the day itself: a balloon, whose middle is at 0, and a bit of its string
+extra('event-balloon', (c) => {
+  c.color('#ffffff', 1).ball(4.0, 0, 30, 20);
+});
+extra('event-string', (c) => { c.color('#ffffff', 1).ball(0.17, 0, 6, 4); });
 
 // ---------------------------------------------------------------- one for each kind
 extra('event-concert', (c) => {
