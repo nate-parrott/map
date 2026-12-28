@@ -189,6 +189,8 @@ export class Renderer {
   private extras: Extras | null = null; private extraFrom = Infinity;
   /** what is on in town, on today's map */
   events: Events | null = null; private balloons: Balloons;
+  /** a balloon is on its way: draw on, but nothing on the ground has changed */
+  private adrift = false;
   private room: Room;
   /** Whoever else puts things on the map each frame: x, y are world px (see Camera.toWorld), `near` says whether they would show. */
   readonly guests: ((cam: Camera, put: Put, near: (x: number, y: number, r: number) => boolean) => void)[] = [];
@@ -757,7 +759,7 @@ export class Renderer {
     return {
       film, lens, sea, fading: fading && !hills,
       // (what was moved along is drawn once more where the map comes to rest)
-      busy: busy || this.labels.starved || this.labels.fading || from(this.shade) > 0 || (!!hills && from(this.sheet) > 0),
+      busy: busy || this.adrift || this.labels.starved || this.labels.fading || from(this.shade) > 0 || (!!hills && from(this.sheet) > 0),
       land: (p: RenderPass) => { lights(p); land(p); },
       solid: (p: RenderPass) => {
         p.setTexture(3, this.elevationTex);
@@ -832,7 +834,8 @@ export class Renderer {
     // (right after a publish a browser may still have an older extras pack, without the newest models: model -1)
     const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0 && model >= 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true }); };
     // where places stand this frame, world px, so the few trains shown wide out keep clear of them
-    const busy: number[] = [];
+    const busy: number[] = [], on = (q: Vec3): [number, number] => { const [u, v] = project(vp, q[0], q[1], q[2], cam.width, cam.height); return [u, v]; };
+    this.adrift = !!this.events?.sway(cam, env.time, dt, env.wind, (n) => this.scene.unit(n, this.sized, this.mpw), on);
     for (const n of this.scene.nodes) {
       const d = n.data;
       if (d.kind === 'ghost') continue;
@@ -874,7 +877,7 @@ export class Renderer {
         x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
         put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
         // (a tour's pin is airborne, as an event's is: Safari loses the page to pins in the ground shading or the mirror)
-      } else if (n.float) aloft = this.events!.fly(n, x, y, this.scene.unit(n, this.sized, this.mpw), cam.heightAt(x, y), cam, env.time, env.wind, n.marked ? 1 : mark, (l) => this.labels.has(l), (q) => { const [u, v] = project(vp, q[0], q[1], q[2], cam.width, cam.height); return [u, v]; });
+      } else if (n.float) aloft = this.events!.fly(n, x, y, this.scene.unit(n, this.sized, this.mpw), cam.heightAt(x, y), cam, env.time, n.marked ? 1 : mark, (l) => this.labels.has(l), on);
       else dyn.push({ model: d.model, airborne: d.kind === 'tour',  x, y, rot: n.temporary || d.kind === 'tour' ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind === 'tour' ? 252 : d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
       if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, airborne: !!n.home, front: n.home ? 252 : raised ? 254 : 1 });
       for (let i = start; i < dyn.length; i++) dyn[i].show = rise;

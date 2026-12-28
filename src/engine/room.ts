@@ -5,6 +5,8 @@ import type { Scene, SceneNode } from './scene.ts';
 
 /** px: as far as one steps aside; what still can't stand clear isn't shown */
 const FAR = 120;
+/** px: as far as a balloon goes to clear a landmark that isn't its own; past that it floats before it, rather than far from its spot */
+const ALOFT = 46;
 /** closer in than this it is shown all the same: it may stand on a landmark's roof, but not be missing from its own street */
 const CLOSE = 15.8;
 /** ways to step (screen: right, down), the better first: in front of a thing before beside it */
@@ -17,7 +19,7 @@ const LOW = 11.2, EACH = 0.2, STEPS = 33, SLOPE = 26;
 const NAMED = 26;
 const NONE: [number, number, number] = [0, 0, 0];
 /** units: how long a balloon's string is at least, and half its girth; and how tall it is, in halves of its girth */
-export const STRING = 5, GIRTH = 4.3;
+export const STRING = 4.2, GIRTH = 4.3;
 const TALL = 2.5;
 type Box = [x0: number, y0: number, x1: number, y1: number];
 /** `far`: px at each zoom; `shut`: no room at that one; `off`: px (right, down) still to go since the plan changed */
@@ -69,15 +71,17 @@ export class Room {
       const view = (z: number) => { let v = views.get(z); if (!v) { const p = cam.elevation ? cam.pitch : cam.leaning(z, h[0], h[1]); views.set(z, (v = { size: 512 * 2 ** z, lie: Math.cos(p), rise: Math.sin(p) })); } return v; };
       const at = (q: [number, number], z: number): [number, number] => { const { size, lie } = view(z), a = (q[0] - h[0]) * size, b = -(q[1] - h[1]) * size; return [a * right[0] + b * right[1], -(a * fwd2[0] + b * fwd2[1]) * lie]; };
       const boxes = (z: number, k: number, named: boolean) => {
-        const out: Box[] = [], { size, lie, rise } = view(z), reach = (FAR * 3) / size;
+        const out: Box[] = [], under: Box[] = [], { size, lie, rise } = view(z), reach = (FAR * 3) / size;
         for (const q of solid) {
           if (Math.abs(q.data.x - h[0]) > reach || Math.abs(q.data.y - h[1]) > reach * 1.6) continue;
           let e = sizes.get(q); if (!e) sizes.set(q, (e = []));
           const [r, up, name] = (e[k] ??= scene.due(q.data, z) > 0.5 ? this.extent(q, z) : NONE);
           if (!r) continue;
           const [u, v] = at([q.data.x, q.data.y], z), c = cut(z), w = Math.max(8, r) - c; out.push([u - w, v - up * rise * 0.94 + c, u + w, v + w * 0.62 * lie + (named ? name : 0)]);
+          // (the one it is on, or right in front of)
+          if (Math.abs(u) < w * 1.3 && Math.abs(v) < w * 1.5) under.push(out[out.length - 1]);
         }
-        return out;
+        return { out, under };
       };
       const own = (z: number, named: boolean) => { const { lie, rise } = view(z); return this.box(n, 0, 0, z, lie, rise, 2, named); };
       // (what is around it is the same whichever way it goes)
@@ -94,7 +98,8 @@ export class Room {
           // (what stands on the ground keeps off a balloon's string too, and off its name)
           if (q.float && !n.float) { const w = 2.2 * this.scene.size(q.data, z, this.mpw), foot: Box = [u - w, v - 2 * w, u + w, v + w * 0.6], name = drop(q, z), wide = Math.max(w, 44); mine.push(foot); named.push(foot); if (name) { const told: Box = [u - wide, v, u + wide, v + w * 0.6 + name]; mine.push(told); named.push(told); } }
         }
-        return { kin: mine, bare: [...boxes(z, k, false), ...mine], wide: [...boxes(z, k, true), ...named], own: own(z, false), all: own(z, true) };
+        const near = boxes(z, k, false);
+        return { kin: mine, mine: [...near.under, ...mine], bare: [...near.out, ...mine], wide: [...boxes(z, k, true).out, ...named], own: own(z, false), all: own(z, true) };
       });
       let best = Infinity, way = WAYS[0] as [number, number], far = new Float32Array(STEPS), shut = new Uint8Array(STEPS);
       const ways = n.float ? UP : WAYS;
@@ -104,9 +109,9 @@ export class Room {
           if (!o) return;
           // clear of their names too if that isn't much further
           const bare = this.slide(o.own, w, o.bare), wide = bare <= FAR && !n.float ? this.slide(o.all, w, o.wide) : bare, to = wide <= FAR && wide <= bare + NAMED ? wide : bare;
-          if (to <= FAR) f[k] = to;
+          if (to <= (n.float ? ALOFT : FAR)) f[k] = to;
           // (a balloon is always out: where there is no way round the landmarks it floats before them, clear of the others)
-          else if (n.float) f[k] = Math.min(FAR, this.slide(o.own, w, o.kin));
+          else if (n.float) { const over = this.slide(o.own, w, o.mine); f[k] = over <= FAR ? over : Math.min(FAR, this.slide(o.own, w, o.kin)); }
           else if (zs[k] <= CLOSE) no[k] = 1;
         });
         for (let k = 1; k < STEPS; k++) f[k] = Math.max(f[k], f[k - 1] - SLOPE * EACH);
