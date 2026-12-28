@@ -16,8 +16,9 @@ const LOW = 11.2, EACH = 0.2, STEPS = 33, SLOPE = 26;
 /** px more that a pin goes to be clear of a name as well */
 const NAMED = 26;
 const NONE: [number, number, number] = [0, 0, 0];
-/** units: how far over its spot a balloon's lower edge is at least, and half its size */
-export const STRING = 3.8, HALF = 4.1;
+/** units: how long a balloon's string is at least, and half its girth; and how tall it is, in halves of its girth */
+export const STRING = 5, GIRTH = 4.3;
+const TALL = 2.5;
 type Box = [x0: number, y0: number, x1: number, y1: number];
 /** `far`: px at each zoom; `shut`: no room at that one; `off`: px (right, down) still to go since the plan changed */
 type Spot = { float: boolean; way: [number, number]; far: Float32Array; shut: Uint8Array; off: [number, number] };
@@ -25,7 +26,7 @@ type Spot = { float: boolean; way: [number, number]; far: Float32Array; shut: Ui
 /** px its name takes up under it */
 function drop(n: SceneNode, zoom: number) {
   const l = n.labels.find((q) => zoom >= q.min && zoom <= q.max);
-  return !l || zoom < 13 ? 0 : l.kind === 'sign' ? 62 : l.kind === 'bullets' ? 26 : l.kind === 'event' ? (l.text.indexOf('\n') > 17 ? 48 : 34) : l.text.length > 16 ? 32 : 18;
+  return !l || zoom < 13 ? 0 : l.kind === 'sign' ? 62 : l.kind === 'bullets' ? 26 : l.kind === 'event' ? (l.text[0] === '\n' ? 22 : l.text.indexOf('\n') > 17 ? 48 : 34) : l.text.length > 16 ? 32 : 18;
 }
 /** px a pin may cut into a neighbour's box: out wide, where all of Midtown is a thumb across, more */
 const cut = (zoom: number) => 2 + 9 * clamp(13.4 - zoom, 0, 1);
@@ -37,7 +38,7 @@ export class Room {
   /** The screen box of something standing at (u, v), px right and down. */
   private box(n: SceneNode, u: number, v: number, zoom: number, lie: number, rise: number, slack: number, named = false): Box {
     const d = n.data, k = this.scene.unit(n, zoom, this.mpw) / (1 + n.pop * 0.3);
-    if (n.float) return [u - HALF * k + slack, v - (STRING + 2 * HALF) * k + slack, u + HALF * k - slack, v - STRING * k - slack];
+    if (n.float) return [u - GIRTH * k + slack, v - (STRING + TALL * GIRTH) * k + slack, u + GIRTH * k - slack, v - (STRING + 0.3 * GIRTH) * k - slack];
     const r = Math.max(8, Math.min(d.radius, 9) * k * 0.82) - slack;
     return [u - r, v - d.height * k * rise * 0.94 + slack, u + r, v + r * 0.62 * lie + (named ? drop(n, zoom) : 0)];
   }

@@ -32,3 +32,18 @@ export function soon(run: Run, now: number): string {
 }
 /** For a card or a list: "Now", "Until Jan 3", "From 7 pm", "Today", "Thu, Dec 31". */
 export const dated = (run: Run, now: number) => (now >= run[0] ? begun(run) : nyDay(run[0]) === nyDay(now) ? 'Today' : full(run[0]));
+/** The most lines a balloon has room for, and how big its letters may get with one, two and three (parts of the room's height). */
+export const BALLOON_LINES = [0.34, 0.42, 0.32];
+/** How big the letters come out: part of the room's height. */
+export const balloonSize = (lines: string[], wide = (line: string) => line.length * 0.54, room = 1.58) => Math.min(BALLOON_LINES[lines.length - 1], room / Math.max(...lines.map(wide)));
+/** A balloon's title in up to three lines: whatever way has the biggest letters. `wide`: how wide a line is, in heights of a letter; `room`: what there is. */
+export function balloonLines(text: string, wide = (line: string) => line.length * 0.54, room = 1.58): string[] {
+  const words = text.split(' ');
+  let best = [text], top = 0;
+  const go = (from: number, lines: string[]) => {
+    if (from === words.length) { const size = balloonSize(lines, wide, room) + (lines.length > 2 ? -0.01 : 0); if (size > top + 1e-3) { top = size; best = lines; } return; }
+    if (lines.length < BALLOON_LINES.length) for (let to = words.length; to > from; to--) go(to, [...lines, words.slice(from, to).join(' ')]);
+  };
+  go(0, []);
+  return best;
+}

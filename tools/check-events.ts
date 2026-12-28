@@ -5,7 +5,7 @@ import { DATA } from '../pipeline/city.ts';
 import type { EventRow } from '../pipeline/extras.ts';
 import { KINDS } from '../pipeline/models/events.ts';
 import { EXTRAS } from '../pipeline/models/extra.ts';
-import { nyDay, nyTime } from '../src/shared/events.ts';
+import { balloonLines, nyDay, nyTime } from '../src/shared/events.ts';
 
 const rows: EventRow[] = JSON.parse(readFileSync('content/nyc/events.json', 'utf8')), wrong: string[] = [], say = (e: { id: string }, what: string) => wrong.push(`${e.id}: ${what}`);
 const file = `${DATA}/boroughs.geojson`, land: number[][][][] | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).features.flatMap((f: { geometry: { coordinates: number[][][][] } }) => f.geometry.coordinates) : null;
@@ -19,7 +19,8 @@ for (const e of rows) {
   if (![1, 2, 3].includes(e.rank)) say(e, `rank ${e.rank}`);
   if (!(e.lead === undefined || (e.lead >= 1 && e.lead <= 10))) say(e, `lead ${e.lead}`);
   if (!e.links?.length || e.links.some((l) => !/^https:\/\//.test(l.url) || !l.title || !l.source)) say(e, 'a link is missing something');
-  if (/—|–/.test(`${e.name}${e.blurb}${e.when}${e.place}`)) say(e, 'a dash');
+  if (/—|–/.test(`${e.name}${e.short}${e.blurb}${e.when}${e.place}`)) say(e, 'a dash');
+  if (!e.short) say(e, 'nothing to put on its balloon'); else if (balloonLines(e.short).some((l) => l.length > 14)) say(e, `too long for a balloon: ${e.short}`);
   if (e.name.length > 48) say(e, `a long name (${e.name.length})`);
   let last = -Infinity;
   const runs = (e.days ?? [[e.start, e.end]]).map(([a, b]) => [nyTime(a), nyTime(b)]);

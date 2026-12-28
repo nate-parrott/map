@@ -1,34 +1,32 @@
-// What is on in town: from a few days before until it is over, by the clock, and a balloon on the day.
+// What is on in town: from a few days before until it is over, by the clock, and one balloon each: smaller until the day itself.
 import { type Happening, NEVER } from '../shared/format.ts';
-import { nextRun, nyDay, type Run, soon } from '../shared/events.ts';
-import { hexToRgb } from '../shared/style.ts';
+import { balloonLines, balloonSize, nextRun, nyDay, type Run, soon } from '../shared/events.ts';
+import { eventUnit } from '../shared/style.ts';
 import type { Extras } from './extras.ts';
-import type { Put } from './life.ts';
-import { HALF, STRING } from './room.ts';
-import { smoothstep } from './math.ts';
+import { type Balloons, KNOT, pose, STRING_POINTS } from './balloons.ts';
+import { GIRTH, STRING } from './room.ts';
+import { clamp, smoothstep } from './math.ts';
 import { type Scene, SceneNode } from './scene.ts';
 import type { Camera } from './camera.ts';
 
 type V3 = [number, number, number];
-const MARK: V3 = [1, 1, 1], CREAM: V3 = [0.99, 0.95, 0.87];
 /** the zoom one is out at, by rank */
 const BIRTH = [0, 11.2, 12.1, 13];
-/** units: the top of the stand */
-export const STAND = 1.5;
+/** how big one is that isn't on today */
+const LATER = 0.86;
+/** px: half as wide as this, a balloon has its title on it, in letters one can read; smaller, it is named at its foot. */
+const ink = (text: string) => 10.3 / balloonSize(balloonLines(text));
+/** the zoom from which a balloon is at least that big */
+const inked = (text: string, scale: number) => { const least = ink(text); let z = 11; while (z < 19 && eventUnit(z) * scale * GIRTH < least) z += 0.05; return z; };
 
 export class Events {
   readonly nodes: SceneNode[];
-  /** on this very day, New York's */
-  private today = new Set<SceneNode>();
-  private tint: [number, number, number][];
-  private told = -1; private stand: number; private balloon: number; private string: number;
+  private told = -1; private said: string[] = []; private least: number[] = [];
   /** `from`: where the extras' models begin among the map's */
-  constructor(private scene: Scene, private extras: Extras, from: number, private clock: () => number) {
-    this.stand = scene.modelIndex('event-stand'); this.balloon = scene.modelIndex('event-balloon'); this.string = scene.modelIndex('event-string');
-    this.tint = extras.set.events.map((e) => hexToRgb(e.color));
+  constructor(private scene: Scene, private extras: Extras, from: number, private clock: () => number, private balloons: Balloons) {
     this.nodes = extras.set.events.map((e) => {
-      const m = extras.set.models[e.model], n = new SceneNode({ id: e.id, kind: 'event', name: e.name, model: from + e.model, x: e.x, y: e.y, rot: 0, birth: NEVER, rank: e.rank, height: m.height + STAND, radius: 3.4, scale: 1, unitMeters: 0, span: 0 });
-      n.home = [e.x, e.y];
+      const n = new SceneNode({ id: e.id, kind: 'event', name: e.name, model: from + e.model, x: e.x, y: e.y, rot: 0, birth: NEVER, rank: e.rank, height: STRING + 2.5 * GIRTH, radius: 3.4, scale: 1, unitMeters: 0, span: 0 });
+      n.home = [e.x, e.y]; n.float = [0, 0];
       return n;
     });
     for (const n of this.nodes) { scene.nodes.push(n); scene.byId.set(n.data.id, n); scene.manifest.cards[n.data.id] = this.of(n.data.id)!.card; }
@@ -46,43 +44,35 @@ export class Events {
     const now = this.now, second = Math.floor(now);
     if (second === this.told) return;
     this.told = second;
-    this.today.clear();
     this.nodes.forEach((n, i) => {
       const e = this.extras.set.events[i], run = nextRun(e.runs, now), days = run ? nyDay(run[0]) - nyDay(now) : Infinity, d = n.data;
       d.birth = run && days <= e.lead ? BIRTH[e.rank] : NEVER;
-      const today = !!run && days <= 0;
-      if (today) this.today.add(n);
-      n.float = today ? n.float ?? [0, 0] : null;
-      const text = run ? `${e.name}\n${soon(run, now)}` : `${e.name}\nOver`;
-      // (its min follows the birth; a forced one names itself anyway)
-      if (n.labels[0]?.text !== text || n.labels[0].min !== d.birth) n.labels = [{ text, x: d.x, y: d.y, kind: 'event', min: d.birth, max: 24, rank: e.rank * 0.7 - 1.1 }];
+      d.scale = days <= 0 ? 1 : LATER;
+      const when = run ? soon(run, now) : 'Over', told = e.short ? Math.max(inked(e.short, d.scale), d.birth) : 24, key = `${when},${d.birth},${told}`;
+      if (this.said[i] === key) return;
+      this.said[i] = key;
+      // small, it is named at its foot; once its title can be read, only when it is on is told there. (its min follows the birth; a forced one names itself anyway)
+      const label = (text: string, min: number, max: number) => ({ text, x: d.x, y: d.y, kind: 'event' as const, min, max, rank: e.rank * 0.7 - 1.1 });
+      n.labels = [label(`${e.name}\n${when}`, d.birth, told), label(`\n${when}`, told, 24)].filter((l) => l.max > l.min || l.max === 24);
     });
   }
-  /** One of them, standing at x, y (world px). */
-  put(n: SceneNode, x: number, y: number, face: number, unit: number, put: Put, mark: number, glow: [number, number, number]) {
-    const i = this.nodes.indexOf(n);
-    // airborne: keep it. It leaves the pins out of the ground shading and the water's mirror. Drawn there, they took Safari's graphics process down
-    // on every trip to 1911 (seen in a virtual machine, whose driver gives up on an assertion; other Macs and phones weren't tried).
-    put(this.stand, x, y, face, unit, { tint: this.tint[i], lift: n.lift, front: 252, airborne: true });
-    put(n.data.model, x, y, face, unit, { tint: glow, lift: n.lift + STAND * unit, front: 252, airborne: true, mark });
-  }
-  /** One that is on today: a balloon on a string over x, y (world px), swaying on the wind. Its height on the screen, not over the ground, is what stays the same, as it does for a pin. */
-  fly(n: SceneNode, x: number, y: number, face: number, full: number, cam: Camera, time: number, wind: number, put: Put, mark: number) {
+  /** One that is out: a balloon on a string over x, y (world px), swaying on the wind. Its height on the screen, not over the ground, is what stays the same. `land`: px the ground is up there; `at`: where a point is on the screen. Returns its middle. */
+  fly(n: SceneNode, x: number, y: number, full: number, land: number, cam: Camera, time: number, wind: number, mark: number, at: (p: V3) => [number, number]): V3 {
     // (it comes by filling up as it rises)
-    const grown = smoothstep(0, 1, n.show), unit = full * grown, i = this.nodes.indexOf(n), { right, up, back, fwd2 } = cam.basis(), lie = Math.cos(cam.pitch), rise = Math.sin(cam.pitch), t = time + i * 2.3, o = { front: 252, airborne: true };
-    // the lower end of the balloon, px right and up on the screen, then in the world: it leans a little away from the viewer, more the more one looks down
+    const grown = smoothstep(0, 1, n.show), unit = full * grown, i = this.nodes.indexOf(n), { right, up, back, fwd2 } = cam.basis(), lie = Math.cos(cam.pitch), rise = Math.sin(cam.pitch), t = time + i * 2.3, radius = GIRTH * unit;
+    // the knot, px right and up on the screen, then in the world: it leans a little away from the viewer, more the more one looks down
     const u = n.float![0] * grown, v = STRING * unit - n.float![1] * grown + n.lift, long = Math.hypot(u, v), gust = 0.5 + wind;
-    const sway = long * (0.05 * gust * Math.sin(t * 0.62) + 0.03 * gust * Math.sin(t * 1.07 + 1)), bob = 0.012 * long * Math.sin(t * 0.8 + 2), high = (v + bob) * 0.8, away = (v + bob - high * rise) / lie;
-    const end = (k: number): V3 => { const s = u * k + sway * k * k, a = away * k; return [x + right[0] * s + fwd2[0] * a, y + right[1] * s + fwd2[1] * a, high * k]; };
-    const place = (from: V3, a: number, b: number, c: number): V3 => [0, 1, 2].map((q) => from[q] + (right[q] * a + up[q] * b + back[q] * c) * unit) as V3;
-    put(this.stand, x, y, face, unit * 0.36, { ...o, tint: this.tint[i] });
-    const steps = Math.min(64, Math.ceil(Math.hypot(...end(1).map((q, k) => q - [x, y, 0][k])) / (0.26 * unit)));
-    for (let k = 0; k < steps; k++) { const [a, b, c] = end((k + 0.5) / steps); put(this.string, a, b, face, unit, { ...o, tint: this.tint[i], lift: c, shadow: false }); }
-    const low = end(1), mid = place(low, 0, HALF, 0), front = place(mid, 0, 0, 1.25), m = n.data.height - STAND, size = Math.min(0.86, 4.9 / m), at = place(mid, 0, -0.2, 4.3 + m * size * lie * 0.3);
-    put(this.string, low[0], low[1], face, unit * 4.5, { ...o, tint: this.tint[i], lift: low[2] });
-    put(this.balloon, mid[0], mid[1], face, unit, { ...o, tint: this.tint[i], lift: mid[2], mark });
-    put(this.balloon, front[0], front[1], face, unit * 0.8, { ...o, tint: CREAM, lift: front[2], shadow: false });
-    put(n.data.model, at[0], at[1], face, unit * size, { ...o, tint: MARK, lift: at[2] - (m / 2) * size * unit, mark: mark * 0.5 });
+    const swing = 0.05 * gust * Math.sin(t * 0.62) + 0.03 * gust * Math.sin(t * 1.07 + 1), sway = Math.min(long, 6 * unit) * swing, bob = 0.012 * long * Math.sin(t * 0.8 + 2), high = (v + bob) * 0.8, away = (v + bob - high * rise) / lie;
+    // the string hangs a little slack, and still has the curl of its spool in it near the knot
+    const slack = (i % 2 ? 1 : -1) * 0.045 * long, curl = 0.10 * radius, line: [number, number][] = [];
+    const along = (k: number): V3 => {
+      const bump = smoothstep(0.42, 0.72, k) * (1 - smoothstep(0.80, 1, k)), turn = k * 19 + i, s = u * k + sway * k * k + slack * Math.sin(Math.PI * k) * (1.2 - 0.6 * k) + curl * bump * Math.sin(turn), a = away * k, c = curl * 0.8 * bump * Math.cos(turn);
+      return [x + right[0] * s + fwd2[0] * a + up[0] * c, y + right[1] * s + fwd2[1] * a + up[1] * c, land + high * k + up[2] * c];
+    };
+    for (let k = 0; k < STRING_POINTS; k++) line.push(at(along(1 - (1 - k / (STRING_POINTS - 1)) ** 1.35)));
+    const lean = pose(right, up, back, swing * 1.5 + clamp(u / Math.max(long, 1), -1, 1) * 0.16, 0.07 * gust * Math.sin(t * 0.41 + 3), 0.32), knot = along(1), mid = knot.map((q, k) => q + lean.up[k] * KNOT * radius) as V3, foot = at([x, y, land]);
+    const text = this.extras.set.events[i].short ?? '', least = this.least[i] ??= ink(text);
+    this.balloons.list.push({ id: n.data.id, text, mid, radius, ...lean, alpha: Math.min(1, grown * 1.6), mark, ink: smoothstep(least - 1.5, least + 1, radius), far: x * fwd2[0] + y * fwd2[1] - (this.scene.forced(n) ? 1e6 : 0), line, foot: { x: foot[0], y: foot[1], r: Math.max(3, radius * 0.24), lie } });
     return mid;
   }
 }

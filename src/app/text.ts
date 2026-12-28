@@ -1,10 +1,11 @@
 import type { TextRasterizer, Theme } from '../engine/labels.ts';
+import { balloonLines, balloonSize } from '../shared/events.ts';
 import type { LabelData, LabelKind, RouteData } from '../shared/format.ts';
 
 type Ink = { color: string; halo: string };
 type Style = { size: number; weight: number; day: Ink; night: Ink; haloWidth: number; upper?: boolean; spacing?: number };
 const CREAM = 'rgba(255,248,232,.95)', DUSK = 'rgba(16,20,36,.9)';
-const STYLES: Record<Exclude<LabelKind, 'sign' | 'bullets' | 'train' | 'event' | 'number' | 'here'>, Style> = {
+const STYLES: Record<Exclude<LabelKind, 'sign' | 'bullets' | 'train' | 'event' | 'number' | 'here' | 'balloon'>, Style> = {
   hood: { size: 12.5, weight: 600, day: { color: '#7a4c38', halo: 'rgba(255,247,229,.92)' }, night: { color: '#dcbfa8', halo: DUSK }, haloWidth: 4, upper: true, spacing: 1.6 },
   street: { size: 13, weight: 600, day: { color: '#fbf7ee', halo: 'rgba(84,78,80,.5)' }, night: { color: '#d8d3cc', halo: 'rgba(20,20,28,.5)' }, haloWidth: 2.5 },
  // a past year's railways, along the line, and their stations
@@ -49,6 +50,7 @@ export const rasterizeText: TextRasterizer = (label, density, theme) => {
   if (label.kind === 'sign' || label.kind === 'bullets') return station(label, scale, theme);
   if (label.kind === 'train') return trainSign(label, scale);
   if (label.kind === 'number' || label.kind === 'here') return stopNumber(label, scale);
+  if (label.kind === 'balloon') return balloon(label.text);
   if (label.kind === 'event') return happening(label, scale, theme);
   const s = STYLES[label.kind], ink = s[theme];
   const lines = label.kind === 'ghost' ? label.text.split('\n') : label.kind === 'street' || label.kind === 'track' ? [label.text] : wrap(s.upper ? label.text.toUpperCase() : label.text, 16);
@@ -65,9 +67,21 @@ function plain(lines: string[], font: string, size: number, spacing: number, ink
   return finish(w, h);
 }
 
+/** What is printed on a balloon: as big as its cell has room for, whatever the screen. */
+function balloon(text: string) {
+  const w = 512, h = 256, font = (px: number) => `${weight(620)} ${px}px ${face}`;
+  prep(font(100), 0);
+  const wide = (l: string) => ctx.measureText(l).width / 100, lines = balloonLines(text, wide), size = balloonSize(lines, wide) * h, lh = size * 0.98;
+  canvas.width = w; canvas.height = h;
+  prep(font(size), 0);
+  ctx.fillStyle = '#fff';
+  lines.forEach((l, i) => ctx.fillText(l, w / 2, h / 2 + lh * (i - (lines.length - 1) / 2) + size * 0.04));
+  return finish(w, h);
+}
+
 /** What is on: its name, and under it the day on a little tab. (A tour has no tab.) */
 function happening(label: LabelData, scale: number, theme: Theme) {
-  const [name, day] = label.text.split('\n'), lines = wrap(name, 17), night = theme === 'night', now = /^(Now|Today)/.test(day ?? '');
+  const [name, day] = label.text.split('\n'), lines = name ? wrap(name, 17) : [], night = theme === 'night', now = /^(Now|Today)/.test(day ?? '');
   const font = `${weight(650)} ${13 * scale}px ${face}`, small = `${weight(650)} ${10.5 * scale}px ${face}`, halo = 4.5 * scale, pad = Math.ceil(halo), lh = 14.4 * scale, tab = day ? 15 * scale : 0, side = 6.5 * scale;
   prep(small, 0);
   const dw = day ? ctx.measureText(day).width + side * 2 : 0;
