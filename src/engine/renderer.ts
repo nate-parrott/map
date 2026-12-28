@@ -822,7 +822,8 @@ export class Renderer {
     const dyn = this.dyn, z = cam.zoom, face = (-cam.bearing * Math.PI) / 180;
     dyn.length = 0;
     const near = (x: number, y: number, r: number) => this.near(vp, cam, x, y, r);
-    const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true }); };
+    // (right after a publish a browser may still have an older extras pack, without the newest models: model -1)
+    const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0 && model >= 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true }); };
     // where places stand this frame, world px, so the few trains shown wide out keep clear of them
     const busy: number[] = [];
     for (const n of this.scene.nodes) {
