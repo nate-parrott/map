@@ -1,5 +1,6 @@
 // What is on in town, and tours, stand beside whatever landmark or station is in their way, never on it; a place on the map gives way to them.
 import type { Camera } from './camera.ts';
+import { CLOTH, CLOTH_AT, POLE } from './flags.ts';
 import { clamp } from './math.ts';
 import type { Scene, SceneNode } from './scene.ts';
 
@@ -41,6 +42,7 @@ export class Room {
   private box(n: SceneNode, u: number, v: number, zoom: number, lie: number, rise: number, slack: number, named = false): Box {
     const d = n.data, k = this.scene.unit(n, zoom, this.mpw) / (1 + n.pop * 0.3);
     if (n.float) return [u - GIRTH * k + slack, v - (STRING + TALL * GIRTH) * k + slack, u + GIRTH * k - slack, v - (STRING + 0.3 * GIRTH) * k - slack];
+    if (n.flag) return [u - 0.5 * k + slack, v - (POLE + 0.5) * k + slack, u + n.flag * k - slack, v - (CLOTH_AT - CLOTH - 1) * k];
     const r = Math.max(8, Math.min(d.radius, 9) * k * 0.82) - slack;
     return [u - r, v - d.height * k * rise * 0.94 + slack, u + r, v + r * 0.62 * lie + (named ? drop(n, zoom) : 0)];
   }
@@ -67,6 +69,8 @@ export class Room {
     const { scene } = this, { right, fwd2 } = cam.basis(), was = this.spots, done: SceneNode[] = [], sizes = new Map<SceneNode, [number, number, number][]>();
     this.spots = new Map();
     for (const n of all) {
+      // (a flag stays where it is planted)
+      if (n.flag) { this.spots.set(n, { float: false, way: WAYS[0], far: new Float32Array(STEPS), shut: new Uint8Array(STEPS), off: [0, 0] }); done.push(n); continue; }
       const h = n.home!, views = new Map<number, { size: number; lie: number; rise: number }>();
       const view = (z: number) => { let v = views.get(z); if (!v) { const p = cam.elevation ? cam.pitch : cam.leaning(z, h[0], h[1]); views.set(z, (v = { size: 512 * 2 ** z, lie: Math.cos(p), rise: Math.sin(p) })); } return v; };
       const at = (q: [number, number], z: number): [number, number] => { const { size, lie } = view(z), a = (q[0] - h[0]) * size, b = -(q[1] - h[1]) * size; return [a * right[0] + b * right[1], -(a * fwd2[0] + b * fwd2[1]) * lie]; };
@@ -91,7 +95,7 @@ export class Room {
         for (const q of done) {
           const [u, v] = at(q.home!, z), s = this.spots.get(q)!;
           if (Math.abs(u) > FAR * 3 || Math.abs(v) > FAR * 3 || z < q.data.birth || s.shut[k]) continue;
-          const a = u + s.way[0] * s.far[k], b = v + s.way[1] * s.far[k]; const bare = this.box(q, a, b, z, lie, rise, 2), wide = this.box(q, a, b, z, lie, rise, 2, true), more = q.float ? 0 : (bare[2] - bare[0]) * 0.17;
+          const a = u + s.way[0] * s.far[k], b = v + s.way[1] * s.far[k]; const bare = this.box(q, a, b, z, lie, rise, 2), wide = this.box(q, a, b, z, lie, rise, 2, true), more = q.float || q.flag ? 0 : (bare[2] - bare[0]) * 0.17;
           // (from pin to pin all of a stand counts)
           for (const e of [bare, wide]) { e[1] -= more * 2.4; e[3] += more * 1.4; }
           mine.push(bare); named.push(wide);
@@ -135,7 +139,7 @@ export class Room {
     if (!all.length) { for (const n of scene.nodes) n.aside = false; return false; }
     const solid = scene.nodes.filter((n) => !n.home && !n.local && !n.data.span && (n.data.kind === 'landmark' || n.data.kind === 'station')), placed: { n: SceneNode; box: Box }[] = [];
     const key = `${solid.length},${Math.round(cam.bearing / 30)},${Math.round(cam.tilt / 8)},${all.map((n) => (n.float ? '^' : '') + n.data.id)}`;
-    if (key !== this.planned) { this.planned = key; all.sort((a, b) => Number(!!b.float) - Number(!!a.float) || a.data.rank - b.data.rank || (a.data.id < b.data.id ? -1 : 1)); this.plan(all, solid, cam); }
+    if (key !== this.planned) { this.planned = key; all.sort((a, b) => Number(!!b.flag) - Number(!!a.flag) || Number(!!b.float) - Number(!!a.float) || a.data.rank - b.data.rank || (a.data.id < b.data.id ? -1 : 1)); this.plan(all, solid, cam); }
     /** px on a screen of `size` world px, from the middle of `h` */
     const at = (x: number, y: number, h: [number, number], size: number): [number, number] => { const a = (x - h[0]) * size, b = -(y - h[1]) * size; return [a * right[0] + b * right[1], -(a * fwd2[0] + b * fwd2[1]) * lie]; };
     for (const [n, s] of this.spots) {
