@@ -51,8 +51,8 @@ fn swell(xy: vec2<f32>, k: f32, drift: vec2<f32>) -> vec4<f32> {
     let n = (w1.ba - 0.5) * 1.6 + (w2.ba - 0.5) * 0.7;
     let lit = dot(n, frame.sun_dir.xy);
     c = mix(c, c * vec3<f32>(0.80, 0.92, 0.98), smoothstep(0.35, 0.75, big.r));
-    c += vec3<f32>(0.9, 1.0, 1.0) * lit * mix(0.14, 0.06, frame.env.y);
-    c += vec3<f32>(0.12) * smoothstep(0.62, 0.80, lit + w1.r * 0.45) * (1.0 - frame.env.y * 0.5);
+    c += vec3<f32>(0.9, 1.0, 1.0) * lit * mix(0.14, 0.035, frame.env.y);
+    c += vec3<f32>(0.12) * smoothstep(0.62, 0.80, lit + w1.r * 0.45) * (1.0 - frame.env.y * 0.75);
     if (frame.cloud_b.w > 0.0) {
       // What stands by the water, upside down, broken up by the swell and drawn out downwards.
       let night = frame.env.y;
@@ -67,7 +67,7 @@ fn swell(xy: vec2<f32>, k: f32, drift: vec2<f32>) -> vec4<f32> {
       // the sky, more of it the flatter one looks along the water
       let v = normalize(frame.eye.xyz - vec3<f32>(i.world, 0.0));
       let flat_on = pow(1.0 - clamp(dot(v, normalize(vec3<f32>(n * 0.5, 1.0))), 0.0, 1.0), 2.0);
-      c += mix(vec3<f32>(0.10, 0.12, 0.10), vec3<f32>(0.13, 0.22, 0.42), night) * flat_on * (1.0 - m.a);
+      c += mix(vec3<f32>(0.10, 0.12, 0.10), vec3<f32>(0.05, 0.10, 0.22), night) * flat_on * (1.0 - m.a);
       // moonlight on the crests
       let glint = smoothstep(0.50, 0.95, dot(n, normalize(frame.sun_dir.xy)) + w2.r * 0.45);
       c += vec3<f32>(0.30, 0.40, 0.62) * glint * smoothstep(0.7, 1.0, night) * 0.35;

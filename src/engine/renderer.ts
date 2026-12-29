@@ -33,6 +33,7 @@ const OCCL_HEIGHT = 150;     // px of height the occlusion map can represent
 const FILL_AT = 140, LINE_AT = FILL_AT + 256;
 const HISTORY = FILL_AT + 32 * 4 * 4;
 const RISE = HISTORY + 16;
+const SINK = 340; // ms the everyday buildings take to go or to come back
 const NIGHT = RISE + 4;
 const WAVE = NIGHT + 24;
 const FRAME_FLOATS = WAVE + 8;
@@ -199,6 +200,11 @@ export class Renderer {
   wave: Wave | null = null;
   /** Blurred but for a strip across the middle, as on a photo of a model: close in, or at every zoom. */
   miniature: boolean | 'always' = false;
+  /** Do the buildings stand that nobody is in and that have no name? `plain`: how far down they are, 0..1 (-1: nothing has been drawn yet). */
+  everyday = true;
+  private plain = -1;
+  /** No movement for its own sake. */
+  calm = false;
   private photo: { sharp: Texture; depth: Texture; small: Texture; blurred: Texture } | null = null;
   private clearing: Clearing;
   private halo: number; private entrance: number;
@@ -461,6 +467,7 @@ export class Renderer {
           const o = (r.offset + i * INSTANCE_STRIDE) / 4, x = ox + f[o] * k * ws, y = oy - f[o + 1] * k * ws, w = f[o + 4], d = f[o + 5], box = w > 0;
           const u = clamp(((x - gx) * lx + (y - gy) * ly) / l2, 0, 1), reach = box ? Math.max(BUILDING_BASE, w, d) * s.unit * 1.5 : m.radius * f[o + 7] * s.prop * 1.5;
           if (Math.hypot(x - gx - lx * u, y - gy - ly * u) > reach || !within(part, f[o], f[o + 1])) continue;
+          if (box && !this.everyday && !(this.clearing.names(t).get(o)! <= held)) continue;
           const kind = Math.floor(f[o + 11]), fit = kind === 5 || kind === 6 ? snug(f[o + 11] - kind, cam.zoom, kind === 6) : 1;
           const grow = this.city.rise ? this.growth.factor(f[o + 3]) * this.clearing.left(t, o) : Math.min(1, (held - f[o + 3]) / GROW_ZOOMS), foot = this.city.rise ? 0.76 + 0.24 * grow : grow;
           if (grow < 0.1) continue;
@@ -542,7 +549,9 @@ export class Renderer {
     this.scene.shops(this.tiles.visible, cam.zoom);
     const reached = this.grown - this.q.hold, rising = this.city.rise && this.growth.advance(reached, dt);
     this.events?.look();
-    const stirs = this.scene.step(dt, this.grown), aside = this.room.step(cam, this.sized, dt), clears = this.clearing.update(this.tiles.visible, this.scene, this.sized, dt, dev), busy = stirs || aside || clears || this.grown !== cam.zoom || rising;
+    const to = this.everyday ? 0 : 1, sinks = this.plain !== to; this.clearing.everyday = this.everyday;
+    if (sinks) this.plain = this.plain < 0 || this.calm ? to : this.plain + Math.sign(to - this.plain) * Math.min(Math.abs(to - this.plain), dt / SINK);
+    const stirs = this.scene.step(dt, this.grown), aside = this.room.step(cam, this.sized, dt), clears = this.clearing.update(this.tiles.visible, this.scene, this.sized, dt, dev), busy = stirs || sinks || aside || clears || this.grown !== cam.zoom || rising;
     this.frame.set(this.growth.samples, HISTORY); this.frame[RISE] = this.city.rise ? 1 : 0;
 
     // ---- per-draw constants
@@ -566,20 +575,25 @@ export class Renderer {
       const { unit, prop, pow, heightBoost } = this.scaleOf(t);
       const row = (mode: number, u = unit) => [ox, oy, k * ws, 0, u, u, pow, heightBoost, ...due, mode, part];
       const d = this.pushDraw(row(0)), casing = this.pushDraw(row(1)), props = prop === unit ? d : this.pushDraw(row(0, prop));
+      // (on their way they go down into the ground, drawing in a little as they do)
+      const { plain } = this, up = 1 - plain * plain * (3 - 2 * plain), foot = 0.5 + 0.5 * up, houses = plain > 0 && plain < 1 ? this.pushDraw([ox, oy, k * ws, 0, unit * up, unit * foot, pow, (heightBoost * up) / foot, ...due, 0, part]) : d;
       tileDraws.push({ t, d, casing, props });
       const cells = t.head!.cells, seen = Array.from({ length: cells * cells }, (_, i) => {
         const cx = i % cells, cy = Math.floor(i / cells);
         return cx * n < (px + 1) * cells && (cx + 1) * n > px * cells && cy * n < (py + 1) * cells && (cy + 1) * n > py * cells && (!wave || warming || present(wave, ox + (cx / cells) * k * ws, oy - (cy / cells) * k * ws, (k * ws) / cells)) && this.tiles.inView(t, cx / cells, cy / cells, 1 / cells);
       });
       const wet = seen.map((s, i) => s && water.length > 0 && byWater(ox + ((i % cells) / cells) * k * ws, oy - (Math.floor(i / cells) / cells) * k * ws, (k * ws) / cells));
-      if (t.inst) for (const r of t.runs!) {
+      const some = t.inst && plain > 0 ? this.clearing.kept(t, dev) : null;
+      if (t.inst) for (const [r, buffer] of [...t.runs!.map((r) => [r, t.inst!] as const), ...(some?.runs.map((r) => [r, some.buffer] as const) ?? [])]) {
+        const house = buffer === t.inst && plain > 0 && t.things![r.offset / 4 + 4] > 0;
+        if (house && plain === 1) continue;
         if (!seen[r.cell] || (!this.q.trees && this.foliage.has(r.proto))) continue;
-        const isProp = this.props.has(r.proto), at = isProp ? props : d;
+        const isProp = this.props.has(r.proto), at = isProp ? props : house ? houses : d;
         const count = upperBound(r.births, held);
         if (!count) continue;
         const last = this.batches[this.batches.length - 1], full = count === r.births.length;
-        if (last && last.full && last.draw === at && last.wet === wet[r.cell] && last.model === r.proto && last.offset + last.count * INSTANCE_STRIDE === r.offset) { last.count += count; last.full = full; continue; }
-        this.batches.push({ model: r.proto, airborne: false, shadow: true, coarse: (isProp ? prop : unit) < (isProp ? 3.0 : 2.85) * meshy, buffer: t.inst, offset: r.offset, count, draw: at, wet: wet[r.cell], full });
+        if (last && last.full && last.buffer === buffer && last.draw === at && last.wet === wet[r.cell] && last.model === r.proto && last.offset + last.count * INSTANCE_STRIDE === r.offset) { last.count += count; last.full = full; continue; }
+        this.batches.push({ model: r.proto, airborne: false, shadow: true, coarse: (isProp ? prop : unit) < (isProp ? 3.0 : 2.85) * meshy, buffer, offset: r.offset, count, draw: at, wet: wet[r.cell], full });
       }
     }
     const ppm = pxPerMeter(cam.zoom, this.mpw);

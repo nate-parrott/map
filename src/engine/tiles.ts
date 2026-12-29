@@ -16,6 +16,8 @@ export type Tile = {
   misses?: number;
   head?: TileHeader; runs?: TileRun[];
   fillV?: Buffer; fillI?: Buffer; edgeV?: Buffer; edgeI?: Buffer; lineV?: Buffer; lineI?: Buffer; inst?: Buffer;
+  /** those of `inst` that have someone in them, see Clearing.kept */
+  some?: Buffer;
   /** what `inst` holds, for pointing at things: 12 floats each, see bake.ts */
   things?: Float32Array;
   /** which of its cells × cells have water in them */
@@ -218,7 +220,7 @@ export class TileSet {
     this.ready.add(t);
   }
   private free(t: Tile) {
-    for (const k of ['fillV', 'fillI', 'edgeV', 'edgeI', 'lineV', 'lineI', 'inst'] as const) { t[k]?.destroy(); t[k] = undefined; }
+    for (const k of ['fillV', 'fillI', 'edgeV', 'edgeI', 'lineV', 'lineI', 'inst', 'some'] as const) { t[k]?.destroy(); t[k] = undefined; }
     t.things = undefined;
     t.state = 'idle';
     this.ready.delete(t);

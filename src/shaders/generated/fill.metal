@@ -277,10 +277,10 @@ fragment fs_mainOutput fs_main(
         c = metal::mix(_e63, _e64 * metal::float3(0.8, 0.92, 0.98), metal::smoothstep(0.35, 0.75, _e15.x));
         metal::float3 _e75 = c;
         float _e84 = frame.env.y;
-        c = _e75 + ((metal::float3(0.9, 1.0, 1.0) * lit) * metal::mix(0.14, 0.06, _e84));
+        c = _e75 + ((metal::float3(0.9, 1.0, 1.0) * lit) * metal::mix(0.14, 0.035, _e84));
         metal::float3 _e90 = c;
         float _e104 = frame.env.y;
-        c = _e90 + ((metal::float3(0.12) * metal::smoothstep(0.62, 0.8, lit + (_e35.x * 0.45))) * (1.0 - (_e104 * 0.5)));
+        c = _e90 + ((metal::float3(0.12) * metal::smoothstep(0.62, 0.8, lit + (_e35.x * 0.45))) * (1.0 - (_e104 * 0.75)));
         float _e114 = frame.cloud_b.w;
         if (_e114 > 0.0) {
             float night = frame.env.y;
@@ -322,7 +322,7 @@ fragment fs_mainOutput fs_main(
             float flat_on = metal::pow(1.0 - metal::clamp(metal::dot(v, metal::normalize(metal::float3(n * 0.5, 1.0))), 0.0, 1.0), 2.0);
             metal::float3 _e213 = c;
             float _e225 = m.w;
-            c = _e213 + ((metal::mix(metal::float3(0.1, 0.12, 0.1), metal::float3(0.13, 0.22, 0.42), night) * flat_on) * (1.0 - _e225));
+            c = _e213 + ((metal::mix(metal::float3(0.1, 0.12, 0.1), metal::float3(0.05, 0.1, 0.22), night) * flat_on) * (1.0 - _e225));
             metal::float4 _e232 = frame.sun_dir;
             float glint = metal::smoothstep(0.5, 0.95, metal::dot(n, metal::normalize(_e232.xy)) + (_e44.x * 0.45));
             metal::float3 _e243 = c;
