@@ -185,4 +185,4 @@ export class LabelLayer {
   }
 }
 // Neighbourhood names win over almost everything: they are how you know where you are.
-const score = (p: Placed) => p.rank + { ghost: 0, event: 0, balloon: 0, city: 0, hood: -0.5, park: 0.6, landmark: -0.1, sign: 0.5, bullets: 0.7, venue: 0.9, pin: 0, street: 0, track: 0, stop: 0.4, train: -9, tour: 0, number: 0, here: 0 }[p.label.kind];
+const score = (p: Placed) => p.rank + { ghost: 0, event: 0, balloon: 0, flag: 0, city: 0, hood: -0.5, park: 0.6, landmark: -0.1, sign: 0.5, bullets: 0.7, venue: 0.9, pin: 0, street: 0, track: 0, stop: 0.4, train: -9, tour: 0, number: 0, here: 0 }[p.label.kind];

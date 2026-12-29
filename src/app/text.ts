@@ -1,11 +1,12 @@
 import type { TextRasterizer, Theme } from '../engine/labels.ts';
+import { FLAG_H, FLAG_W } from '../engine/flags.ts';
 import { balloonLines, balloonSize } from '../shared/events.ts';
 import type { LabelData, LabelKind, RouteData } from '../shared/format.ts';
 
 type Ink = { color: string; halo: string };
 type Style = { size: number; weight: number; day: Ink; night: Ink; haloWidth: number; upper?: boolean; spacing?: number };
 const CREAM = 'rgba(255,248,232,.95)', DUSK = 'rgba(16,20,36,.9)';
-const STYLES: Record<Exclude<LabelKind, 'sign' | 'bullets' | 'train' | 'event' | 'number' | 'here' | 'balloon'>, Style> = {
+const STYLES: Record<Exclude<LabelKind, 'sign' | 'bullets' | 'train' | 'event' | 'number' | 'here' | 'balloon' | 'flag'>, Style> = {
   hood: { size: 12.5, weight: 600, day: { color: '#7a4c38', halo: 'rgba(255,247,229,.92)' }, night: { color: '#dcbfa8', halo: DUSK }, haloWidth: 4, upper: true, spacing: 1.6 },
   street: { size: 13, weight: 600, day: { color: '#fbf7ee', halo: 'rgba(84,78,80,.5)' }, night: { color: '#d8d3cc', halo: 'rgba(20,20,28,.5)' }, haloWidth: 2.5 },
  // a past year's railways, along the line, and their stations
@@ -57,6 +58,7 @@ export const rasterizeText: TextRasterizer = (label, density, theme) => {
   if (label.kind === 'train') return trainSign(label, scale);
   if (label.kind === 'number' || label.kind === 'here') return stopNumber(label, scale);
   if (label.kind === 'balloon') return balloon(label.text);
+  if (label.kind === 'flag') return flag(label.text);
   if (label.kind === 'event') return happening(label, scale, theme);
   const s = STYLES[label.kind], ink = s[theme];
   const lines = label.kind === 'ghost' ? label.text.split('\n') : label.kind === 'street' || label.kind === 'track' ? [label.text] : wrap(s.upper ? label.text.toUpperCase() : label.text, 16);
@@ -83,6 +85,20 @@ function balloon(text: string) {
   ctx.fillStyle = '#fff';
   lines.forEach((l, i) => write(l, w / 2, h / 2 + lh * (i - (lines.length - 1) / 2) + size * 0.04));
   return finish(w, h);
+}
+
+/** What is on a tour's flag, in up to two lines: as tall as the cloth, and as wide as it comes out. */
+function flag(text: string) {
+  const font = (px: number) => `${weight(680)} ${px}px ${face}`, wide = (l: string) => ctx.measureText(l).width, words = text.split(' ');
+  prep(font(100), 0);
+  let lines = [text];
+  for (let i = 1; i < words.length; i++) { const two = [words.slice(0, i).join(' '), words.slice(i).join(' ')]; if (Math.max(...two.map(wide)) < Math.max(...lines.map(wide))) lines = two; }
+  const widest = Math.max(...lines.map(wide)) / 100, size = Math.min(FLAG_H * (lines.length > 1 ? 0.37 : 0.44), (FLAG_W - 4) / widest), lh = size * 1.02;
+  canvas.width = Math.ceil(widest * size) + 4; canvas.height = FLAG_H;
+  prep(font(size), 0);
+  ctx.fillStyle = '#fff';
+  lines.forEach((l, i) => ctx.fillText(l, canvas.width / 2, FLAG_H / 2 + lh * (i - (lines.length - 1) / 2) + size * 0.04));
+  return finish(canvas.width, FLAG_H);
 }
 
 /** What is on: its name, and under it the day on a little tab. (A tour has no tab.) */

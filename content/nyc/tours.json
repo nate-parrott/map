@@ -5,6 +5,7 @@
   "line": "From Walt Whitman’s ferry to a tomb on a hill: two miles along the Brooklyn waterfront, with a view for every ten minutes of walking.",
   "length": "2 miles on foot",
   "words": "brooklyn dumbo waterfront bridge vinegar hill navy yard fort greene",
+  "pin": [40.7011, -73.9967],
   "stops": [
    {
     "name": "Fulton Ferry Landing",
@@ -100,6 +101,7 @@
    -74.0102,
    15.3
   ],
+  "pin": [40.70615, -74.00835],
   "stops": [
    {
     "name": "A shore full of shells",
@@ -283,6 +285,7 @@
   "line": "From a fire tower to the floor where the Lindy Hop grew up: two miles of Harlem, with lunch at Sylvia’s on the way.",
   "length": "2 miles on foot",
   "words": "uptown harlem jazz renaissance walk 125th street lenox malcolm x",
+  "pin": [40.80365, -73.9442],
   "stops": [
    {
     "name": "The fire watchtower",
@@ -374,6 +377,7 @@
   "line": "It starts with one party in one rec room in the Bronx. By the eighth stop it has all five boroughs.",
   "length": "all five boroughs",
   "words": "hip hop rap music bronx queens brooklyn staten island nas biggie notorious wu-tang beastie boys run-dmc kool herc graffiti",
+  "pin": [40.84655, -73.92285],
   "stops": [
    {
     "name": "1520 Sedgwick Avenue",
@@ -462,6 +466,7 @@
   "line": "Eight scenes you’ve seen before, each in its own light: dawn on Fifth Avenue, noon in Bed-Stuy, one in the morning on Lexington.",
   "length": "dawn to dawn",
   "words": "movies films cinema scenes locations hollywood tiffany ghostbusters joker king kong marilyn spike lee",
+  "pin": [40.76245, -73.97428],
   "stops": [
    {
     "name": "Breakfast at Tiffany’s",

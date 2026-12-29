@@ -10,7 +10,8 @@ import type { Era } from '../shared/eras.ts';
 import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import type { Ghosts } from './ghosts.ts';
-import { BALLOON_LAYOUT, Balloons, STRING_LAYOUT } from './balloons.ts';
+import { BALLOON_LAYOUT, Balloons, pose, STRING_LAYOUT } from './balloons.ts';
+import { CLOTH, CLOTH_AT, FLAG_LAYOUT, Flags, POLE } from './flags.ts';
 import { Events } from './events.ts';
 import type { Extras } from './extras.ts';
 import { GIRTH, STRING, Room } from './room.ts';
@@ -135,6 +136,7 @@ function makePipes(device: Device) {
     // (over the city, so a building never hides them, and after the lens, so they stay sharp)
     string: pipe('balloon string', 'balloon_string', STRING_LAYOUT, 'alpha', 'off', 'none'),
     balloon: pipe('balloon', 'balloon', BALLOON_LAYOUT, 'alpha', 'off', 'back'),
+    flag: pipe('flag', 'flag', FLAG_LAYOUT, 'alpha', 'off', 'back'),
     lensIn: pipe('lens in', 'lens_in', [], 'none', 'off', 'none'),
     lensBlur: pipe('lens blur', 'lens_blur', [], 'none', 'off', 'none'),
     lensOut: pipe('lens out', 'lens_out', [], 'none', 'off', 'none'),
@@ -189,7 +191,7 @@ export class Renderer {
   /** models that aren't the city's own (see `adopt`), from this one on; shared as well */
   private extras: Extras | null = null; private extraFrom = Infinity;
   /** what is on in town, on today's map */
-  events: Events | null = null; private balloons: Balloons;
+  events: Events | null = null; private balloons: Balloons; private flags: Flags;
   /** a balloon is on its way: draw on, but nothing on the ground has changed */
   private adrift = false;
   private room: Room;
@@ -302,7 +304,7 @@ export class Renderer {
     this.life = new Life(manifest, this.net, this.mpw, era && era.year < 1945 ? null : city.runway, past);
     this.bygone = manifest.models.length - (past?.models.length ?? 0);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
-    this.labels = new LabelLayer(device, raster, scale); this.balloons = new Balloons(device, raster);
+    this.labels = new LabelLayer(device, raster, scale); this.balloons = new Balloons(device, raster); this.flags = new Flags(device, raster);
     if (past?.tracks) {
       this.tracks = new Tracks(past.tracks, past.stations ?? []);
       this.tiles.covered = this.tracks.near(26 / this.mpw);
@@ -332,7 +334,7 @@ export class Renderer {
   }
   /** Frees everything this map holds on the GPU, bar what all maps share. */
   dispose() {
-    this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.balloons.dispose(); this.develop();
+    this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.balloons.dispose(); this.flags.dispose(); this.develop();
     for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface]) t?.destroy();
     this.trail?.dispose();
     for (const b of [this.frameBuf, this.drawBuf, this.loV, this.loI, this.hiV, this.hiI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
@@ -422,7 +424,7 @@ export class Renderer {
     this.trail = g && new Trail(this.device, g, this.manifest.center);
   }
   /** The lettering changed (font, size): draw every label again. */
-  relabel() { this.labels.clear(); this.balloons.relabel(); }
+  relabel() { this.labels.clear(); this.balloons.relabel(); this.flags.relabel(); }
   pickLabel(x: number, y: number) { return this.labels.pick(x, y); }
   nodeOf(label: LabelData): SceneNode | null { return this.scene.nodes.find((n) => n.labels.includes(label)) ?? null; }
 
@@ -732,6 +734,7 @@ export class Renderer {
 
     const sea = grade(env.look?.fills.water ?? FILLS[0].color, env, 'water');
     const names = (p: RenderPass) => {
+      if (this.flags.any) { p.setPipeline(this.pipes.flag); this.bind(p, 0); this.flags.draw(p); }
       if (this.balloons.any) { p.setPipeline(this.pipes.string); this.bind(p, 0); this.balloons.drawStrings(p); p.setPipeline(this.pipes.balloon); this.bind(p, 0); this.balloons.draw(p); }
       p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.draw(p);
     };
@@ -843,7 +846,7 @@ export class Renderer {
   /** Landmarks, pins, vehicles, wildlife: gathered fresh each frame into one instance buffer. */
   private collect(cam: Camera, vp: Mat4, ppm: number, env: Env, dt: number) {
     const dyn = this.dyn, z = cam.zoom, face = (-cam.bearing * Math.PI) / 180;
-    dyn.length = 0; this.balloons.list.length = 0;
+    dyn.length = 0; this.balloons.list.length = this.flags.list.length = 0;
     const near = (x: number, y: number, r: number) => this.near(vp, cam, x, y, r);
     // (right after a publish a browser may still have an older extras pack, without the newest models: model -1)
     const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0 && model >= 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true }); };
@@ -860,7 +863,7 @@ export class Renderer {
       // it rises to its full size out of the ground, or grows into it
       const rise = this.city.rise ? smoothstep(0, 1, n.show) : 1, grow = this.city.rise ? 1 : n.show;
       const unit = this.scene.unit(n, this.sized, this.mpw) * grow;
-      const reach = Math.max(d.span * ppm * 0.6, d.radius * unit) + d.height * unit + (n.float ? Math.hypot(...n.float) + (STRING + 2.6 * GIRTH) * unit : 0);
+      const reach = Math.max(d.span * ppm * 0.6, d.radius * unit, (n.flag ?? 0) * unit) + d.height * unit + (n.float ? Math.hypot(...n.float) + (STRING + 2.6 * GIRTH) * unit : 0);
       if (!near(x, y, reach)) continue;
       // a dropped pin is its own marker: no glow, no ring
       const plain = d.model === this.scene.dropped, mark = plain ? 0 : n.marked ? 0.42 : n.selected ? 0.22 : n.matched ? 0.14 : n.hovered ? 0.1 : 0, forced = this.scene.forced(n);
@@ -890,9 +893,9 @@ export class Renderer {
         put(trade.front, x, y, d.rot, unit, { tint: this.tint(trade.color), lift: n.lift, front: bias });
         x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
         put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
-        // (a tour's pin is airborne, as an event's is: Safari loses the page to pins in the ground shading or the mirror)
       } else if (n.float) aloft = this.events!.fly(n, x, y, this.scene.unit(n, this.sized, this.mpw), cam.heightAt(x, y), cam, env.time, n.marked ? 1 : mark, (l) => this.labels.has(l), on);
-      else dyn.push({ model: d.model, airborne: d.kind === 'tour',  x, y, rot: n.temporary || d.kind === 'tour' ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind === 'tour' ? 252 : d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
+      else if (n.flag) this.plant(n, x, y, cam, on, n.marked ? 1 : mark);
+      else dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
       if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, airborne: !!n.home, front: n.home ? 252 : raised ? 254 : 1 });
       for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
       if (n.close !== undefined && n.closer > 0) {
@@ -904,6 +907,7 @@ export class Renderer {
       }
       const land = cam.heightAt(x, y) + raised * rise, [sx, sy] = project(vp, x, y, land, cam.width, cam.height), [, top] = project(vp, x, y, land + tallness * unit * rise + n.lift, cam.width, cam.height);
       n.seen = true; n.sx = sx; n.sy = sy; n.top = top; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.85);
+      if (n.flag) { n.top = n.cloth[1] - 0.8 * unit; n.half = 1.5 * unit; }
       if (aloft) { const [u, v] = project(vp, aloft[0], aloft[1], aloft[2], cam.width, cam.height); n.mid = [u, v, GIRTH * unit]; n.top = v - GIRTH * unit; }
       if (!d.span && n.show > 0.5) busy.push(x, y);
     }
@@ -917,7 +921,7 @@ export class Renderer {
 
     this.layBerths();
     if (this.wave) this.tide(this.wave);
-    this.balloons.upload();
+    this.balloons.upload(); this.flags.upload();
     dyn.sort((a, b) => Number(a.airborne) - Number(b.airborne) || a.model - b.model || Number(a.shadow) - Number(b.shadow));
     const draw = this.pushDraw([0, 0, 1, 0, 1, ppm, 1, 1, z, z, 0, 0]), dv = new DataView(this.dynData);
     for (let i = 0; i < dyn.length; i++) {
@@ -934,11 +938,20 @@ export class Renderer {
     }
     if (dyn.length) this.device.writeBuffer(this.dynBuf, 0, new Uint8Array(this.dynData, 0, dyn.length * INSTANCE_STRIDE));
   }
+  /** A tour's flag: upright on the screen but tipped a little toward the viewer, so it isn't foreshortened from above. */
+  private plant(n: SceneNode, x: number, y: number, cam: Camera, on: (q: Vec3) => [number, number], mark: number) {
+    const grown = smoothstep(0, 1, Math.min(1, n.show * 1.5)), unit = this.scene.unit(n, this.sized, this.mpw) * (0.4 + 0.6 * grown), land = cam.heightAt(x, y) + n.lift * 0.3, { right, up, back, fwd2 } = cam.basis();
+    // it unrolls once the pole stands
+    const out = 0.15 + 0.85 * smoothstep(0.35, 1, n.show), { up: axis, front } = pose(right, up, back, 0, 0.10, 0.30);
+    this.flags.list.push({ text: n.data.name, foot: [x, y, land], unit, up: axis, front, alpha: grown, mark, out, phase: frac(n.data.x * 9973) * 6.283, far: x * fwd2[0] + y * fwd2[1] - (this.scene.forced(n) ? 1e6 : 0), told: (long) => { n.flag = long; } });
+    const at = (h: number) => on([0, 1, 2].map((k) => [x, y, land][k] + axis[k] * h * unit) as Vec3), a = at(CLOTH_AT + CLOTH), b = at(CLOTH_AT - CLOTH);
+    n.cloth = [a[0] - 0.3 * unit, a[1], a[0] + n.flag! * unit * out, b[1] + 0.4 * unit];
+  }
   /** What the passing of a year does to things placed afresh: landmarks go down and come up, small ones pop. (The rest see to it themselves, see model_vertex.wgsl.) */
   private tide(w: Wave) {
     let n = 0;
     const aloft = w.leaving ? 1 - smoothstep(0.1, 0.5, w.part) : smoothstep(0.5, 0.9, w.part);
-    for (const b of this.balloons.list) b.alpha *= aloft;
+    for (const b of [...this.balloons.list, ...this.flags.list]) b.alpha *= aloft;
     for (const q of this.dyn) {
       const h = q.airborne ? aloft : up(w, q.x, q.y, q.tall ? 0.2 : frac(q.x * 0.013 + q.y * 0.017));
       if (h <= 0.01) continue;
@@ -1101,7 +1114,7 @@ export class Renderer {
     // close in, a name doesn't cover somebody else's sign
     const signs = z > REAL ? this.scene.nodes.filter((n) => n.seen && n.show > 0.5 && n.data.venue).map((n) => [n.sx - n.half * 0.55, n.top + (n.sy - n.top) * 0.3, n.sx + n.half * 0.55, n.sy] as [number, number, number, number]) : [];
     // no name is written over what's on
-    const pins = this.scene.nodes.filter((n) => n.home && n.seen && n.show > 0.5).map((n) => n.float ? [n.mid[0] - n.mid[2] * 0.85, n.mid[1] - n.mid[2] * 0.85, n.mid[0] + n.mid[2] * 0.85, n.mid[1] + n.mid[2] * 0.85] as [number, number, number, number] : [n.sx - n.half * 0.7, n.top + (n.sy - n.top) * 0.15, n.sx + n.half * 0.7, n.sy + n.half * 0.3] as [number, number, number, number]);
+    const pins = this.scene.nodes.filter((n) => n.home && n.seen && n.show > 0.5).map((n) => n.flag ? n.cloth : n.float ? [n.mid[0] - n.mid[2] * 0.85, n.mid[1] - n.mid[2] * 0.85, n.mid[0] + n.mid[2] * 0.85, n.mid[1] + n.mid[2] * 0.85] as [number, number, number, number] : [n.sx - n.half * 0.7, n.top + (n.sy - n.top) * 0.15, n.sx + n.half * 0.7, n.sy + n.half * 0.3] as [number, number, number, number]);
     this.labels.layout(out, W, H, clear, stood !== this.stood, dt, leaving, signs, pins);
     this.layoutTracks(cam, vp);
     this.stood = stood;
