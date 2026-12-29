@@ -2,7 +2,7 @@
 import type { V2 } from '../clay.ts';
 import { extra } from './extra.ts';
 
-const PAINT = '#f4b23c', TRIM = '#fbf3e2', DARK = '#4d4a55', GLASS = '#3f6c86';
+const PAINT = '#f4b23c', TRIM = '#fbf3e2', DARK = '#4d4a55', GLASS = '#3f6c86', LIT = '#ffe6a3';
 /** how high its mast ends */
 const MAST = 4.55;
 
@@ -21,12 +21,14 @@ extra('helicopter', (c) => {
   c.color(PAINT).tube([[2.74, 0, 2.5], [2.45, 0, 3.2], [1.85, 0, 3.72], [1.0, 0, 3.92]], 0.13, 6);
   c.color(TRIM).at(0.2, 0, 0, () => c.scale(1.5, 1, 1).ball(1.5, 2.06, 22, 14, 0.86));
   // side windows
-  for (const s of [-1, 1]) c.color(GLASS).at(-0.42, s * 1.3, 2.62, () => c.scale(1.05, 0.42, 0.92).ball(0.56, 0, 12, 8));
+  for (const s of [-1, 1]) c.glow(true).color(LIT).at(-0.42, s * 1.3, 2.62, () => c.scale(1.05, 0.42, 0.92).ball(0.6, 0, 12, 8)).glow(false);
   // tail: a fin, a little wing, the small rotor in its ring
   const fin: V2[] = [[-4.95, 4.75], [-4.4, 4.75], [-3.7, 3.35], [-4.25, 3.0], [-4.75, 2.35], [-5.05, 2.35]];
   c.color(PAINT).slab(fin, 0.26, { bevel: 0.08 });
   c.color(TRIM).at(-3.5, 0, 3.02, () => c.box(0.7, 2.1, 0, 0.16, { bevel: 0.05, r: 0.2 }));
   c.color(DARK).at(-4.5, -0.3, 3.55, () => { c.rotY(25); c.box(1.7, 0.1, -0.13, 0.26, { bevel: 0.03 }); c.box(0.26, 0.1, -0.85, 1.7, { bevel: 0.03 }); });
+  // lamps: under the nose, and on the fin
+  c.glow(true).color('#fff1b8').at(2.35, 0, 1.12, () => c.ball(0.42, 0, 10, 7)).color('#ff6a4a').at(-4.7, 0, 4.72, () => c.ball(0.3, 0, 8, 6)).glow(false);
   // engine and mast
   c.color(TRIM).at(-0.35, 0, 0, () => c.box(1.7, 1.15, 3.45, 0.62, { bevel: 0.2, r: 0.4 }));
   c.color(DARK).at(-0.1, 0, 0, () => c.cyl(0.17, 3.9, MAST - 3.9, { seg: 10 }));

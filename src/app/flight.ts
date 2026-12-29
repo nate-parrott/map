@@ -13,7 +13,7 @@ const CRUISE = 46, THERE = 51;
 /** degrees a second: the map going round a place, and the helicopter */
 const ROUND = 3, LOOP = 15;
 /** px a unit of the helicopter takes while it leads (it is 8 units long), and how high it flies */
-const LEADS = 7.2, ALOFT = 58;
+const LEADS = 8.6, ALOFT = 74;
 /** how far up a waiting one hovers, in its own units; closer in than this zoom they are gone */
 const HOVER = 3.2, GONE = 14.7;
 /** the farthest the map turns on one leg */
@@ -130,7 +130,7 @@ export class Flight {
       const [x, y] = [mix(0), mix(1)], vx = (x - this.at[0]) * ws, vy = (this.at[1] - y) * ws, k = 1 - Math.exp(-dt / 320);
       if (Math.hypot(vx, vy) > dt * 0.004) this.yaw += swing((Math.atan2(vy, vx) - this.yaw) / RAD) * RAD * k;
       this.at = [x, y];
-      const high = lerp(ALOFT, clamp(this.tall.up * 0.72, 44, cam.height * 0.24), on);
+      const high = lerp(ALOFT, clamp(this.tall.up * 0.9, 66, cam.height * 0.26), on);
       this.lift += (high - this.lift) * (1 - Math.exp(-dt / 700));
     }
     this.unit += (LEADS - this.unit) * (1 - Math.exp(-real / 500));
@@ -157,7 +157,7 @@ export class Flight {
         if (!n || n.show <= 0.01) return;
         const [x, y] = cam.toWorld(n.data.x, n.data.y), u = r.scene.unit(n, cam.zoom, 1) * n.show, p = i * 2.1;
         // (a slow, small drift: it hovers)
-        draw(x + Math.sin(t * 0.23 + p) * u * 0.5, y + Math.cos(t * 0.31 + p) * u * 0.35, (i % 2 ? 0.45 : 2.75) + Math.sin(t * 0.17 + p) * 0.16, u, (HOVER + Math.sin(t * 0.7 + p) * 0.18) * u + n.lift, t * 5.5 + p, n.selected ? 0.22 : n.matched ? 0.14 : n.hovered ? 0.1 : 0);
+        draw(x + Math.sin(t * 0.23 + p) * u * 0.5, y + Math.cos(t * 0.31 + p) * u * 0.35, (i % 2 ? 0.45 : 2.75) + Math.sin(t * 0.17 + p) * 0.16, u, (HOVER + Math.sin(t * 0.7 + p) * 0.18) * u + n.lift, t * 5.5 + p, n.selected ? 0.1 : n.matched || n.hovered ? 0.08 : 0);
       });
     });
   }
