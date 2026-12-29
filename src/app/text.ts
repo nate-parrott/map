@@ -40,9 +40,15 @@ const wrap = (text: string, max: number) => {
   return lines;
 };
 const prep = (font: string, spacing: number) => { ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; if ('letterSpacing' in ctx) ctx.letterSpacing = `${spacing}px`; };
-let face = '"Fredoka Variable", ui-rounded, system-ui, sans-serif', size = 1, heavier = 0;
-/** What the map is lettered in: font family, size multiplier, added weight. */
-export function setLettering(f: string, s: number, w: number) { face = f; size = s; heavier = w; centres.clear(); }
+let face = '"Quicksand Variable", ui-rounded, system-ui, sans-serif', size = 1, heavier = 180, heaviest = 700;
+/** What the map is lettered in: font family, size multiplier, added weight, the heaviest its file goes. */
+export function setLettering(f: string, s: number, w: number, most = 900) { face = f; size = s; heavier = w; heaviest = most; centres.clear(); }
+/** Fills some text. Where the face ends short of the weight asked for, a thin line round the letters makes up for it. */
+function write(text: string, x: number, y: number) {
+  const [, w, px] = /^(\d+) ([\d.]+)px/.exec(ctx.font) ?? [], over = Math.min(140, +(w ?? 0) - heaviest);
+  if (over > 0) { ctx.strokeStyle = ctx.fillStyle; ctx.lineJoin = 'round'; ctx.lineWidth = +px * over * 0.0004; ctx.strokeText(text, x, y); }
+  ctx.fillText(text, x, y);
+}
 const weight = (w: number) => Math.max(200, Math.min(900, w + heavier));
 
 export const rasterizeText: TextRasterizer = (label, density, theme) => {
@@ -63,7 +69,7 @@ function plain(lines: string[], font: string, size: number, spacing: number, ink
   canvas.width = w; canvas.height = h;
   prep(font, spacing);
   lines.forEach((l, i) => { ctx.strokeStyle = ink.halo; ctx.lineWidth = halo; ctx.strokeText(l, w / 2, pad + lh * (i + 0.52)); });
-  lines.forEach((l, i) => { ctx.fillStyle = ink.color; ctx.fillText(l, w / 2, pad + lh * (i + 0.52)); });
+  lines.forEach((l, i) => { ctx.fillStyle = ink.color; write(l, w / 2, pad + lh * (i + 0.52)); });
   return finish(w, h);
 }
 
@@ -75,7 +81,7 @@ function balloon(text: string) {
   canvas.width = w; canvas.height = h;
   prep(font(size), 0);
   ctx.fillStyle = '#fff';
-  lines.forEach((l, i) => ctx.fillText(l, w / 2, h / 2 + lh * (i - (lines.length - 1) / 2) + size * 0.04));
+  lines.forEach((l, i) => write(l, w / 2, h / 2 + lh * (i - (lines.length - 1) / 2) + size * 0.04));
   return finish(w, h);
 }
 
@@ -92,13 +98,13 @@ function happening(label: LabelData, scale: number, theme: Theme) {
   ctx.strokeStyle = night ? DUSK : 'rgba(255,250,238,.97)'; ctx.lineWidth = halo;
   lines.forEach((l, i) => ctx.strokeText(l, w / 2, pad + lh * (i + 0.52)));
   ctx.fillStyle = night ? '#ffb3cb' : '#a3224f';
-  lines.forEach((l, i) => ctx.fillText(l, w / 2, pad + lh * (i + 0.52)));
+  lines.forEach((l, i) => write(l, w / 2, pad + lh * (i + 0.52)));
   if (day) {
     const top = pad + lh * lines.length + 1.5 * scale, x = (w - dw) / 2, edge = 1.4 * scale;
     ctx.fillStyle = night ? 'rgba(16,20,36,.9)' : 'rgba(255,250,238,.97)'; ctx.beginPath(); ctx.roundRect(x - edge, top - edge, dw + edge * 2, tab + edge * 2, tab / 2 + edge); ctx.fill();
     ctx.fillStyle = now ? '#f2b632' : '#c22f63'; ctx.beginPath(); ctx.roundRect(x, top, dw, tab, tab / 2); ctx.fill();
     prep(small, 0);
-    ctx.fillStyle = now ? '#3a2410' : '#fff'; ctx.fillText(day, w / 2, top + tab * 0.54);
+    ctx.fillStyle = now ? '#3a2410' : '#fff'; write(day, w / 2, top + tab * 0.54);
   }
   return finish(w, h);
 }
@@ -115,7 +121,7 @@ function bullet(id: string, x: number, y: number, r: number, draw: boolean) {
     ctx.font = `${weight(700)} ${r * (name.length > 1 ? 1.05 : 1.42)}px ${face}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
     const c = inkCentre(name);
-    ctx.fillText(name, x + w / 2 - c.x, y - c.y);
+    write(name, x + w / 2 - c.x, y - c.y);
   }
   return w;
 }
@@ -170,7 +176,7 @@ function stopNumber(label: LabelData, scale: number) {
   ctx.fillStyle = here ? '#fff' : '#5b3a2a'; ctx.font = `${weight(700)} ${r * 1.25}px ${face}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   const ink = inkCentre(label.text);
-  ctx.fillText(label.text, c - ink.x, c - ink.y);
+  write(label.text, c - ink.x, c - ink.y);
   return finish(canvas.width, canvas.height);
 }
 function station(label: LabelData, scale: number, theme: Theme) {
@@ -194,7 +200,7 @@ function station(label: LabelData, scale: number, theme: Theme) {
   if (sign) {
     ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(m + 4 * scale, m + 3 * scale, w - m * 2 - 8 * scale, 1.1 * scale);
     ctx.fillStyle = '#fff'; y += 2 * scale;
-    for (const l of lines) { ctx.fillText(l, w / 2, y + lh * 0.52); y += lh; }
+    for (const l of lines) { write(l, w / 2, y + lh * 0.52); y += lh; }
     y += 3 * scale;
   }
   for (const row of rows) { let x = (w - rowW(row)) / 2; for (const id of row) x += bullet(id, x, y + r, r, true) + gap; y += r * 2 + gap; }

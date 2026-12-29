@@ -17,7 +17,7 @@ const early = (c: City, base: string, font: string) => {
 const pages: Plugin = {
   name: 'city-pages', apply: 'build',
   writeBundle({ dir }) {
-    const base = new URL(SITE).pathname, font = readdirSync(`${dir}/assets`).find((f) => /^fredoka-latin-wght/.test(f))!;
+    const base = new URL(SITE).pathname, font = readdirSync(`${dir}/assets`).find((f) => /^quicksand-latin-wght/.test(f))!;
     const html = readFileSync(`${dir}/index.html`, 'utf8'), page = (c: City) => html.replace(/<title>.*<\/title>/, `<title>${c.name} · Clay Map</title>`).replace(/(property="og:title" content=")[^"]*/, `$1${c.name} · Clay Map`)
       .replace(/((?:property="og:|name=")description" content=")[^"]*/g, `$1${c.blurb}`).replace(/(property="og:url" content=")[^"]*/, `$1${SITE}${c.path}`).replaceAll('og-nyc.jpg', `og-${c.id}.jpg`).replace('</head>', () => early(c, base, font));
     rmSync(`${dir}/index.html`); // GitHub Pages answers with 404.html where there is no page

@@ -1,4 +1,4 @@
-import '@fontsource-variable/fredoka';
+import '@fontsource-variable/quicksand';
 import './style.css';
 import { Camera } from '../engine/camera.ts';
 import { type Env, nightness } from '../engine/env.ts';
@@ -43,7 +43,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || params.ha
 
 // a guess at the light the first frame will have, for the page around the map
 document.documentElement.dataset.theme = !start && (params.has('time') ? params.get('time') === 'night' : sunAltitude(city.center) < -0.04) ? 'night' : 'day';
-void document.fonts.load('600 16px "Fredoka Variable"'); // (settings.apply waits for it)
+void document.fonts.load('600 16px "Quicksand Variable"'); // (settings.apply waits for it)
 const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply(), easier);
 let dpr = perf.ratio, resolution = new Resolution(dpr, perf.s.auto);
