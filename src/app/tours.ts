@@ -299,10 +299,13 @@ export class Tours {
   // ------------------------------------------------------------------ the bar
   private write(way: number) {
     const { tour, at } = this.on!, stop = tour.stops[at], last = at === tour.stops.length - 1, year = tour.stops.some((q) => q.year) ? `<em>${eraOf(stop.year)?.year ?? 'Today'}</em> · ` : '';
+    // (whoever is at one of its buttons by keyboard stays there)
+    const held = this.el.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.do : undefined;
     this.el.innerHTML = `<header><b>${at + 1}</b><div><small>${year}${esc(tour.title)}</small><h2>${stop.place ? `<button data-do="place">${esc(stop.name)}</button>` : esc(stop.name)}</h2></div><button class="x" data-do="end" aria-label="End the tour">×</button></header>
 <p aria-live="polite">${esc(stop.text)}</p>
 <footer><button data-do="back" aria-label="Back"${at ? '' : ' disabled'}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button><i role="img" aria-label="Stop ${at + 1} of ${tour.stops.length}">${tour.stops.map((_, i) => `<u${i < at ? ' class="been"' : i === at ? ' class="here"' : ''}>${tour.fly && i === at ? '<s></s>' : ''}</u>`).join('')}</i>${tour.fly ? '<button data-do="hold"></button>' : ''}<button class="go" data-do="next">${last ? 'Finish' : 'Next'}</button></footer>`;
     this.el.toggleAttribute('data-fly', !!tour.fly);
+    if (held) (this.el.querySelector<HTMLElement>(`[data-do="${held}"]:not([disabled])`) ?? this.el.querySelector<HTMLElement>('.go'))!.focus({ preventScroll: true });
     if (way && !this.s.calm) for (const q of this.el.querySelectorAll('header div, p')) q.animate([{ opacity: 0, translate: `${way * 22}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' });
   }
   /** when the last swipe ended: the click that comes with it means nothing */
