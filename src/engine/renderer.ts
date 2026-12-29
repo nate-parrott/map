@@ -91,7 +91,7 @@ const SHEET_W = 1.25, SHEET_H = 1.5, MESH = 5;
 /** Where the camera was when something was drawn for later frames. */
 type Stand = { x: number; y: number; ws: number };
 type ModelBatch = { model: number; coarse: boolean; airborne: boolean; shadow: boolean; buffer: Buffer; offset: number; count: number; draw: number; /** near enough to water to show in it */ wet: boolean; /** every instance of the run is out: the next cell's run may join on */ full: boolean };
-type Dyn = { /** 0..1: how far it has risen */ show?: number; /** px: how tall it is, if it is too big to come and go but by the ground */ tall?: number; model: number; airborne: boolean; x: number; y: number; rot: number; span: number; unit: number; lift: number; anim: number; tint: [number, number, number]; mark: number; front: number; shadow: boolean };
+type Dyn = { /** 0..1: how far it has risen */ show?: number; /** px: how tall it is, if it is too big to come and go but by the ground */ tall?: number; model: number; airborne: boolean; x: number; y: number; rot: number; span: number; unit: number; lift: number; anim: number; tint: [number, number, number]; mark: number; front: number; shadow: boolean; stays?: boolean };
 const WHITE: [number, number, number] = [1, 1, 1];
 export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
 
@@ -832,7 +832,7 @@ export class Renderer {
     dyn.length = 0; this.balloons.list.length = 0;
     const near = (x: number, y: number, r: number) => this.near(vp, cam, x, y, r);
     // (right after a publish a browser may still have an older extras pack, without the newest models: model -1)
-    const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0 && model >= 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true }); };
+    const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0 && model >= 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true, stays: o.stays }); };
     // where places stand this frame, world px, so the few trains shown wide out keep clear of them
     const busy: number[] = [], on = (q: Vec3): [number, number] => { const [u, v] = project(vp, q[0], q[1], q[2], cam.width, cam.height); return [u, v]; };
     this.adrift = !!this.events?.sway(cam, env.time, dt, env.wind, (n) => this.scene.unit(n, this.sized, this.mpw), on);
@@ -878,7 +878,7 @@ export class Renderer {
         put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
         // (a tour's pin is airborne, as an event's is: Safari loses the page to pins in the ground shading or the mirror)
       } else if (n.float) aloft = this.events!.fly(n, x, y, this.scene.unit(n, this.sized, this.mpw), cam.heightAt(x, y), cam, env.time, n.marked ? 1 : mark, (l) => this.labels.has(l), on);
-      else dyn.push({ model: d.model, airborne: d.kind === 'tour',  x, y, rot: n.temporary || d.kind === 'tour' ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind === 'tour' ? 252 : d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
+      else if (n.drawn) dyn.push({ model: d.model, airborne: d.kind === 'tour',  x, y, rot: n.temporary || d.kind === 'tour' ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind === 'tour' ? 252 : d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
       if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, airborne: !!n.home, front: n.home ? 252 : raised ? 254 : 1 });
       for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
       if (n.close !== undefined && n.closer > 0) {
@@ -926,7 +926,7 @@ export class Renderer {
     const aloft = w.leaving ? 1 - smoothstep(0.1, 0.5, w.part) : smoothstep(0.5, 0.9, w.part);
     for (const b of this.balloons.list) b.alpha *= aloft;
     for (const q of this.dyn) {
-      const h = q.airborne ? aloft : up(w, q.x, q.y, q.tall ? 0.2 : frac(q.x * 0.013 + q.y * 0.017));
+      const h = q.stays ? 1 : q.airborne ? aloft : up(w, q.x, q.y, q.tall ? 0.2 : frac(q.x * 0.013 + q.y * 0.017));
       if (h <= 0.01) continue;
       if (q.tall) q.lift -= (1 - Math.min(1, h)) * (q.tall + 4); else { q.unit *= h; q.span *= h; q.lift *= h; }
       this.dyn[n++] = q;

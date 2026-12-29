@@ -22,7 +22,7 @@ export function flown(v: Vehicle, now: number) {
   return { x: a * v.fx + b * T * c.vx0 + (1 - a) * v.x + d * T * c.vx1, y: a * v.fy + b * T * c.vy0 + (1 - a) * v.y + d * T * c.vy1, vx: da * (v.fx - v.x) + db * c.vx0 + dd * c.vx1, vy: da * (v.fy - v.y) + db * c.vy0 + dd * c.vy1, up: c.up0 + (v.up! - c.up0) * u };
 }
 /** model, world px x/y, rotation, px per unit, height px, anim, tint, casts ground shade? */
-export type Put = (model: number, x: number, y: number, rot: number, unit: number, o?: { lift?: number; anim?: number; tint?: [number, number, number]; airborne?: boolean; mark?: number; /** depth bias, see model.wgsl */ front?: number; shadow?: boolean }) => void;
+export type Put = (model: number, x: number, y: number, rot: number, unit: number, o?: { lift?: number; anim?: number; tint?: [number, number, number]; airborne?: boolean; mark?: number; /** depth bias, see model.wgsl */ front?: number; shadow?: boolean; /** goes on from one year into another */ stays?: boolean }) => void;
 
 type Flock = { x: number; y: number; a: number; n: number; seed: number; on: boolean };
 /** Something moving that can be pointed at; x, y in world px, top = px above ground. */

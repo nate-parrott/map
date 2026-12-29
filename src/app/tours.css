@@ -14,8 +14,11 @@
 #tour u { width: 7px; height: 7px; border-radius: 50%; background: var(--line); box-shadow: var(--well); }
 #tour u.been, #tour u.here { background: var(--accent); box-shadow: none; } #tour u.here { width: 12px; height: 12px; }
 #tour footer button { min-height: 44px; }
-#tour [data-do='back'] { width: 44px; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: var(--well); }
+#tour [data-do='back'], #tour [data-do='hold'] { width: 44px; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: color-mix(in srgb, var(--line) 70%, transparent); box-shadow: var(--well); }
 #tour [data-do='back']:disabled { opacity: .35; cursor: default; }
+/* on a flying tour the dot of this stop fills up while there is time to read */
+#tour[data-fly] u.here { width: 34px; border-radius: 6px; background: linear-gradient(90deg, var(--accent) calc(var(--read) * 100%), color-mix(in srgb, var(--accent) 32%, var(--line)) 0); }
+#tour[data-fly] footer > i { gap: 7px; }
 #tour svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .go { border: 0; min-height: 44px; padding: 0 24px; border-radius: 22px; cursor: pointer; font-size: calc(16px * var(--fs)); font-weight: calc(600 + var(--dw)); color: var(--paper); background: linear-gradient(color-mix(in srgb, var(--accent) 86%, #fff), var(--accent)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -2px 3px rgba(0, 0, 0, .18), 0 1px 3px rgba(70, 40, 20, .3); }
 .go:hover { filter: brightness(1.05); } .go:active { filter: brightness(.94); }

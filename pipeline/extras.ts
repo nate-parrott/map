@@ -11,6 +11,7 @@ import type { Clay } from './clay.ts';
 import { KINDS } from './models/events.ts';
 import './models/close.ts';
 import { EXTRAS } from './models/extra.ts';
+import './models/helicopter.ts';
 import './models/tours.ts';
 
 /** `short`: what its balloon says, in one to three words. `start`, `end`, `days`: New York time. `days`: each time it is on, for what comes round more than once. Days without hours are whole days. `open`: nobody says when it ends, so `end` is a guess that only takes its pin away. `lead`: days before that its pin is out. */

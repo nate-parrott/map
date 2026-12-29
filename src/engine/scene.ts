@@ -29,6 +29,8 @@ export class SceneNode {
   temporary = false;
   /** a small business that came with a tile and leaves with it */
   local = false;
+  /** false: the page draws it (a helicopter). It has its place, label and size here all the same. */
+  drawn = true;
   /** a tour that starts here: what its search result says, and what else finds it */
   tour?: { sub: string; words: string };
   constructor(readonly data: NodeData) {}
