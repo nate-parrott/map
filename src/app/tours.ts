@@ -6,6 +6,7 @@ import words from '../../content/nyc/tours.json';
 import type { Camera } from '../engine/camera.ts';
 import type { Renderer } from '../engine/renderer.ts';
 import type { SceneNode } from '../engine/scene.ts';
+import { clothLength, POLE } from '../engine/flags.ts';
 import type { Guide } from '../engine/trail.ts';
 import { type Era, eraOf } from '../shared/eras.ts';
 import { latToY, lonToX } from '../shared/geo.ts';
@@ -32,6 +33,8 @@ type Before = { x: number; y: number; zoom: number; bearing: number; tilt: numbe
 
 const FLIGHTS = flights as Tour[], TOURS = [...(words as Tour[]), ...FLIGHTS];
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+/** the zoom their flags are out from: once a neighborhood fills the screen, not over the whole city */
+const OUT = 14;
 /** px of a swipe on the bar that goes on to the next stop */
 const SWIPE = 44;
 /** ms at a stop of a flying tour before it goes on: some, and so much a letter */
@@ -86,10 +89,11 @@ export class Tours {
     for (const t of TOURS) {
       if (t.fly) continue;
       const at = t.pin ?? t.stops[0].at, x = lonToX(at[1]), y = latToY(at[0]);
-      const n = r.scene.add(`tour-${t.id}`, t.title, 'tour-map', x, y, { kind: 'tour', birth: 12, rank: 1, scale: 1 });
+      const n = r.scene.add(`tour-${t.id}`, t.title, 'tour-map', x, y, { kind: 'tour', birth: OUT, rank: 1, scale: 1, height: POLE, radius: 3 });
       n.temporary = false; n.home = [x, y];
       n.tour = { sub: `Tour · ${t.stops.length} stops`, words: `tour walk ${t.line} ${t.words ?? ''}` };
-      n.labels = [{ text: t.title, x, y, kind: 'tour', min: 12.6, max: 24, rank: 1 }];
+      // (its name is on the cloth)
+      n.labels = []; n.flag = clothLength(t.title);
     }
   }
   private offer(t: Tour, cut = false) {
@@ -170,9 +174,9 @@ export class Tours {
   }
   /** Off to the stop of a flying tour. */
   private fly(cut = false) {
-    const { tour, at } = this.on!, [lat, lon] = tour.fly!;
+    const { tour, at } = this.on!, [lat, lon] = tour.fly!, waits = this.s.renderer.scene.byId.get(`tour-${tour.id}`)?.data;
     this.held = false; this.read = 0; this.soon = null;
-    this.flight.to(tour.stops[at], tour.stops[at + 1], this.s.ui.middle(), [lonToX(lon), latToY(lat)], cut);
+    this.flight.to(tour.stops[at], tour.stops[at + 1], this.s.ui.middle(), waits ? [waits.x, waits.y] : [lonToX(lon), latToY(lat)], cut);
     this.playing(); this.s.dirty();
   }
   /** Stops a flying tour where it is, or lets it go on. */
@@ -284,8 +288,8 @@ export class Tours {
     if (this.auto && !this.s.ui.showing) {
       this.read += dt;
       const stay = STAY + stop.text.length * LETTER;
-      const part = Math.min(1, this.read / stay).toFixed(2), dot = this.el.querySelector<HTMLElement>('.here');
-      if (dot && dot.style.getPropertyValue('--read') !== part) dot.style.setProperty('--read', part);
+      const part = Math.min(1, this.read / stay).toFixed(3), dot = this.el.querySelector<HTMLElement>('.here');
+      if (dot) (dot.firstElementChild as HTMLElement).style.scale = `${part} 1`;
       // (at the last one it stays: the visitor says when it's over)
       if (this.read > stay && next) this.go(at + 1);
     }
@@ -297,7 +301,7 @@ export class Tours {
     const { tour, at } = this.on!, stop = tour.stops[at], last = at === tour.stops.length - 1, year = tour.stops.some((q) => q.year) ? `<em>${eraOf(stop.year)?.year ?? 'Today'}</em> · ` : '';
     this.el.innerHTML = `<header><b>${at + 1}</b><div><small>${year}${esc(tour.title)}</small><h2>${stop.place ? `<button data-do="place">${esc(stop.name)}</button>` : esc(stop.name)}</h2></div><button class="x" data-do="end" aria-label="End the tour">×</button></header>
 <p aria-live="polite">${esc(stop.text)}</p>
-<footer><button data-do="back" aria-label="Back"${at ? '' : ' disabled'}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button><i role="img" aria-label="Stop ${at + 1} of ${tour.stops.length}">${tour.stops.map((_, i) => `<u${i < at ? ' class="been"' : i === at ? ' class="here"' : ''}></u>`).join('')}</i>${tour.fly ? '<button data-do="hold"></button>' : ''}<button class="go" data-do="next">${last ? 'Finish' : 'Next'}</button></footer>`;
+<footer><button data-do="back" aria-label="Back"${at ? '' : ' disabled'}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button><i role="img" aria-label="Stop ${at + 1} of ${tour.stops.length}">${tour.stops.map((_, i) => `<u${i < at ? ' class="been"' : i === at ? ' class="here"' : ''}>${tour.fly && i === at ? '<s></s>' : ''}</u>`).join('')}</i>${tour.fly ? '<button data-do="hold"></button>' : ''}<button class="go" data-do="next">${last ? 'Finish' : 'Next'}</button></footer>`;
     this.el.toggleAttribute('data-fly', !!tour.fly);
     if (way && !this.s.calm) for (const q of this.el.querySelectorAll('header div, p')) q.animate([{ opacity: 0, translate: `${way * 22}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' });
   }

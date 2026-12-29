@@ -62,7 +62,7 @@ export class Search {
     // what is gone comes a little after the rest of the map, and can be switched off
     if (!this.gone.length) this.gone = this.scene.nodes.filter((n) => n.data.kind === 'ghost').map((n) => ({ hit: { key: n.data.id, name: n.data.name, sub: 'Gone', x: n.data.x, y: n.data.y, score: 0, node: n }, name: fold(n.data.name), what: '', boost: -0.5 }));
     // tours come once the map is up
-    if (!this.tours.length) this.tours = this.scene.nodes.filter((n) => n.tour).map((n) => ({ hit: { key: n.data.id, name: n.data.name, sub: n.tour!.sub, x: n.data.x, y: n.data.y, score: 0, node: n }, name: fold(n.data.name), what: fold(n.tour!.words), boost: 1.8 }));
+    if (!this.tours.length) this.tours = this.scene.nodes.filter((n) => n.tour).map((n) => ({ hit: { key: n.data.id, name: n.data.name, sub: n.tour!.sub, x: n.tour!.at?.[0] ?? n.data.x, y: n.tour!.at?.[1] ?? n.data.y, score: 0, node: n }, name: fold(n.data.name), what: fold(n.tour!.words), boost: 1.8 }));
     const words = q.split(' '), out: Hit[] = this.on(q, words);
     const sense = words.map((w) => MEANS[w] ?? MEANS[w.replace(/s$/, '')] ?? [w]);
     for (const e of this.scene.ghosts ? [...this.index, ...this.tours, ...this.gone] : [...this.index, ...this.tours]) {

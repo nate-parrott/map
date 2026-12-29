@@ -23,8 +23,12 @@ export class SceneNode {
   home: [x: number, y: number] | null = null;
   /** something that's on: a balloon on a string over its spot. px right and down on the screen that it floats clear of what is in its way (see room.ts). */
   float: [u: number, v: number] | null = null;
+  /** a tour: a flag planted at its start; how long its cloth is, in units. It stays where it is, and others make room. */
+  flag: number | null = null;
   /** its middle and half height on the screen, as last drawn */
   mid: [x: number, y: number, half: number] = [0, 0, 0];
+  /** a flag's cloth on the screen, as last drawn */
+  cloth: [x0: number, y0: number, x1: number, y1: number] = [0, 0, 0, 0];
   /** dropped pins and search results that have no place on the map of their own */
   temporary = false;
   /** a small business that came with a tile and leaves with it */
@@ -32,7 +36,7 @@ export class SceneNode {
   /** false: the page draws it (a helicopter). It has its place, label and size here all the same. */
   drawn = true;
   /** a tour that starts here: what its search result says, and what else finds it */
-  tour?: { sub: string; words: string };
+  tour?: { sub: string; words: string; /** where it is close up, if it moves */ at?: [x: number, y: number] };
   constructor(readonly data: NodeData) {}
 }
 const approach = (v: number, to: number, k: number) => { const n = v + (to - v) * k; return Math.abs(n - to) < 0.004 ? to : n; };
@@ -164,6 +168,7 @@ export class Scene {
       if (!n.seen || n.show < 0.3) continue;
       const pad = 5;
       if (n.float) { const d = Math.min(Math.hypot(x - n.mid[0], (y - n.mid[1]) * 0.94), Math.hypot(x - n.sx, y - n.sy) + n.mid[2] * 0.6); if (d < n.mid[2] + pad && d / (n.mid[2] + 10) < bd) { bd = d / (n.mid[2] + 10); best = n; } continue; }
+      if (n.flag) { const [x0, y0, x1, y1] = n.cloth, d = Math.min(Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)), Math.hypot(x - n.sx, Math.max(n.top - y, 0, y - n.sy))) / 10; if (d < 0.7 && d < bd) { bd = d; best = n; } continue; }
       if (x < n.sx - n.half - pad || x > n.sx + n.half + pad || y < n.top - pad || y > n.sy + n.half * 0.6 + pad) continue;
       const d = Math.hypot(x - n.sx, y - (n.sy + n.top) / 2) / (n.half + 10) + (n.data.span ? 1.5 : 0) + (n.data.kind === 'ghost' ? 2 : 0); // (what is there goes before what was)
       if (d < bd) { bd = d; best = n; }
