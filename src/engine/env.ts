@@ -40,7 +40,7 @@ type Night = Look & {
 // streets as rivers of lamplight, blocks sunk in deep blue
 const NIGHT: Night = {
   key: [0.10, 0.14, 0.30], sky: [0.055, 0.080, 0.19], bounce: [0.16, 0.08, 0.05],
-  water: [0.020, 0.055, 0.125], land: [0.135, 0.150, 0.29], park: [0.10, 0.21, 0.20], road: [0.98, 0.66, 0.33], paving: [0.62, 0.46, 0.36], casing: [0.30, 0.17, 0.13],
+  water: [0.008, 0.027, 0.078], land: [0.135, 0.150, 0.29], park: [0.10, 0.21, 0.20], road: [0.98, 0.66, 0.33], paving: [0.62, 0.46, 0.36], casing: [0.30, 0.17, 0.13],
   lamps: [[1, 0.36, 0.06], [1, 0.54, 0.17]], lit: 0.50, glow: 1.5, street: [1.5, 0.72, 0.24], pools: 0.34, near: [1, 0.92, 0.80], far: [0.66, 0.72, 0.92], edges: 0.5, vivid: 1.12, signs: 0.55, lines: 0.30, shadow: 0.2,
 };
 const DULL: Look = { key: [0.56, 0.57, 0.60], sky: [0.66, 0.70, 0.77], bounce: [0.42, 0.40, 0.40] };
