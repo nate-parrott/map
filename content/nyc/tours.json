@@ -5,7 +5,7 @@
   "line": "From Walt Whitman’s ferry to a tomb on a hill: two miles along the Brooklyn waterfront, with a view for every ten minutes of walking.",
   "length": "2 miles on foot",
   "words": "brooklyn dumbo waterfront bridge vinegar hill navy yard fort greene",
-  "pin": [40.70305, -73.99615],
+  "pin": [40.7011, -73.9967],
   "stops": [
    {
     "name": "Fulton Ferry Landing",
@@ -377,6 +377,7 @@
   "line": "It starts with one party in one rec room in the Bronx. By the eighth stop it has all five boroughs.",
   "length": "all five boroughs",
   "words": "hip hop rap music bronx queens brooklyn staten island nas biggie notorious wu-tang beastie boys run-dmc kool herc graffiti",
+  "pin": [40.84655, -73.92285],
   "stops": [
    {
     "name": "1520 Sedgwick Avenue",
