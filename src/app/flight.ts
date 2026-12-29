@@ -1,6 +1,7 @@
 // Flying tours: the little helicopters that wait over the water, and the flight itself. The helicopter leads, the map comes along
 // behind it and then goes slowly round the place the stop is about. The words, the bar and the years are tours.ts's.
 import type { Camera } from '../engine/camera.ts';
+import { nightness } from '../engine/env.ts';
 import { clamp, lerp, smoothstep } from '../engine/math.ts';
 import type { Renderer } from '../engine/renderer.ts';
 import { latToY, lonToX, metersPerWorld, TILE_PX } from '../shared/geo.ts';
@@ -8,6 +9,8 @@ import { eventUnit } from '../shared/style.ts';
 import type { Stop, Tour } from '../shared/tours.ts';
 
 const RAD = Math.PI / 180;
+/** the light it has of its own at night: over dark water it would be lost */
+const LAMP: [number, number, number] = [1, 0.84, 0.45];
 /** how far over the view leans, degrees: on the way, and at a place */
 const CRUISE = 46, THERE = 51;
 /** degrees a second: the map going round a place, and the helicopter */
@@ -145,11 +148,11 @@ export class Flight {
     const body = r.scene.modelIndex('helicopter'), rotor = r.scene.modelIndex('helicopter-rotor');
     r.guests.push((cam, put, near) => {
       if (current() !== r) return;
-      const t = r.env.time;
+      const t = r.env.time, dark = nightness(r.env);
       const draw = (x: number, y: number, yaw: number, unit: number, lift: number, turns: number, mark = 0, leads = false) => {
         if (!near(x, y, lift + unit * 9)) return;
-        const o = { lift, airborne: true, mark, stays: leads };
-        put(body, x, y, yaw, unit, o); put(rotor, x, y, yaw + turns, unit, { ...o, shadow: false });
+        const o = { lift, airborne: true, mark, tint: LAMP, stays: leads };
+        put(body, x, y, yaw, unit, { ...o, mark: Math.max(mark, dark * 0.7) }); put(rotor, x, y, yaw + turns, unit, { ...o, shadow: false });
       };
       if (this.goal) draw(...cam.toWorld(...this.at), this.yaw, this.unit, this.lift + Math.sin(t * 1.3) * 2.2, t * 11, 0, true);
       waiting().forEach((q, i) => {
