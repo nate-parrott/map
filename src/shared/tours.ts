@@ -10,6 +10,8 @@ export type Stop = {
   year?: string;
   time?: 'day' | 'golden' | 'night';
   weather?: 'clear' | 'cloudy' | 'rain' | 'snow' | 'fog';
+  /** on a flying tour: which way to look as it gets there, where something would be in front of it otherwise (0 is north, 90 east) */
+  face?: number;
 };
 export type Tour = {
   id: string; title: string;

@@ -67,7 +67,7 @@ export class Flight {
     const way = far > 1e-9 ? Math.atan2(dx, dy) / RAD : cam.bearing, near = Math.min(cam.zoom, stop.zoom);
     // so far out that the way there is a few screens at most
     const wide = clamp(Math.log2((size * 2) / Math.max(1e-9, far * TILE_PX)), 12.7, Math.max(12.7, near)), px = far * TILE_PX * 2 ** wide;
-    const turn = clamp(swing(way - cam.bearing), -TURN, TURN) * smoothstep(0.25, 0.9, (far * TILE_PX * 2 ** stop.zoom) / size);
+    const turn = stop.face !== undefined ? swing(stop.face - cam.bearing) : clamp(swing(way - cam.bearing), -TURN, TURN) * smoothstep(0.25, 0.9, (far * TILE_PX * 2 ** stop.zoom) / size);
     this.leg = { from: { at: here, zoom: cam.zoom, bearing: cam.bearing, pitch: cam.pitch / RAD, sx, sy, heli: [...this.at] }, way, turn, wide, ms: clamp(2800 + (px / size) * 1500 + Math.abs(cam.zoom - stop.zoom) * 450, 3800, 9500) };
     this.mid = mid; this.there = 0;
     this.part = cut || this.calm ? 1 : 0;
@@ -75,7 +75,7 @@ export class Flight {
     const on = this.goal.next, arrive = cam.bearing + turn;
     this.hand = on ? Math.sign(swing(Math.atan2(on[0] - at[0], at[1] - on[1]) / RAD - arrive)) || 1 : 1;
     this.entry = way - 90;
-    if (this.part === 1) { this.rise = 0; this.leg.turn = 0; this.leg.from.bearing = 0; this.pose(null, 1e3); this.steer(1e3, 0); }
+    if (this.part === 1) { this.rise = 0; this.leg.turn = 0; this.leg.from.bearing = stop.face ?? 0; this.pose(null, 1e3); this.steer(1e3, 0); }
   }
   /** Over, where the map is now. The helicopter goes; the ones that wait come back by themselves. */
   stop() { this.goal = this.leg = null; this.part = 1; this.spin = 0; this.cam.bearing = swing(this.cam.bearing); }
@@ -86,7 +86,7 @@ export class Flight {
   /** What the map will show in the middle of the way, and at the end of it: the tiles for that are asked for early. */
   ahead(stop: Stop): View[] {
     const c = this.cam, at: Point = [lonToX(stop.at[1]), latToY(stop.at[0])], far = Math.hypot(at[0] - c.x, at[1] - c.y), way = Math.atan2(at[0] - c.x, c.y - at[1]) / RAD;
-    const wide = clamp(Math.log2((Math.hypot(c.width, c.height) * 2) / Math.max(1e-9, far * TILE_PX)), 12.7, stop.zoom), b = c.bearing + clamp(swing(way - c.bearing), -TURN, TURN);
+    const wide = clamp(Math.log2((Math.hypot(c.width, c.height) * 2) / Math.max(1e-9, far * TILE_PX)), 12.7, stop.zoom), b = stop.face ?? c.bearing + clamp(swing(way - c.bearing), -TURN, TURN);
     const view = (x: number, y: number, zoom: number, pitch: number): View => ({ x, y, zoom, bearing: b, tilt: pitch - this.lean(zoom, x, y) });
     return [view((at[0] + c.x) / 2, (at[1] + c.y) / 2, wide, CRUISE), view(at[0], at[1], stop.zoom, THERE)];
   }

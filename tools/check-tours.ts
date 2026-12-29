@@ -37,6 +37,7 @@ for (const t of tours) {
     const me = `${t.id} / ${s.name}`;
     if (s.text.length > 300) fail(`${me}: ${s.text.length} letters`);
     if (s.zoom < 12 || s.zoom > 18) fail(`${me}: zoom ${s.zoom}`);
+    if (s.face !== undefined && (!t.fly || Math.abs(s.face) > 180)) fail(`${me}: it faces ${s.face}`);
     if (s.year && !eraOf(s.year)) fail(`${me}: no year ${s.year}`);
     if (s.year && s.time === 'night') fail(`${me}: the past has no night`);
     if (s.place && !(now.has(s.place) || (s.year && s.place in past))) fail(`${me}: no place ${s.place} in ${s.year ?? 'the present'}`);
