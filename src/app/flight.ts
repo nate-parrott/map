@@ -159,7 +159,7 @@ export class Flight {
         const n = r.scene.byId.get(`tour-${q.id}`);
         if (!n) return;
         if (q.wide) {
-          const near = smoothstep(12.1, 12.8, cam.zoom), l = n.labels![0];
+          const near = smoothstep(11.2, 11.9, cam.zoom), l = n.labels![0];
           n.data.x = l.x = lonToX(lerp(q.wide[1], q.fly![1], near)); n.data.y = l.y = latToY(lerp(q.wide[0], q.fly![0], near));
         }
         if (n.show <= 0.01) return;

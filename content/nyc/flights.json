@@ -23,7 +23,7 @@
     ],
     "zoom": 16.3,
     "year": "1865",
-    "text": "When this spire was finished in 1846, no building in the country was taller, and ships used it to find the harbor. Chicago took the national title in 1869. In New York the church kept it until 1890, when a newspaper built higher."
+    "text": "When this spire was finished in 1846, no building in the country was taller, and it was a welcome sight to ships coming into the harbor. Chicago took the national title in 1869. In New York the church kept it until 1890, when a newspaper built higher."
    },
    {
     "name": "The World’s dome",
@@ -45,7 +45,7 @@
     ],
     "zoom": 16.3,
     "year": "1911",
-    "text": "Its architect, Ernest Flagg, was a critic of skyscrapers, because they shut out the light. So he kept this tower to a sixth of its lot, and made it the tallest building in the world. From 1908 you could ride to the top for 50 cents."
+    "text": "Its architect, Ernest Flagg, was a critic of skyscrapers, because they shut out the light. He wanted towers kept to a quarter of their lots, so he built this one thin. It was the tallest building in the world, and from 1908 you could ride to the top for 50 cents."
    },
    {
     "name": "Metropolitan Life Tower",
@@ -87,7 +87,7 @@
      40.74844,
      -73.98566
     ],
-    "zoom": 16.3,
+    "zoom": 16,
     "year": "1955",
     "text": "The plan was for just four feet more than the Chrysler Building. John Raskob, who was paying for much of it, worried that Chrysler might hide one more rod in his spire, so he went up to 1,250 feet. That was enough from 1931 until 1970."
    },
@@ -98,7 +98,7 @@
      40.713,
      -74.01319
     ],
-    "zoom": 16.3,
+    "zoom": 15.6,
     "text": "The north tower of the first World Trade Center passed the Empire State Building in 1970. Both towers were destroyed on September 11, 2001. This one opened in 2014. At 1,776 feet, it is the tallest building in the United States."
    }
   ]
@@ -106,7 +106,7 @@
  {
   "id": "ballparks",
   "title": "Where they played ball",
-  "line": "Seven ballparks, five of them gone. The Yankees keep moving, the Giants need a place for two months, and somebody paints a wrecking ball.",
+  "line": "Seven ballparks, five of them gone. The Yankees keep moving, the Giants need a place for six weeks, and somebody paints a wrecking ball.",
   "length": "1865 to today",
   "words": "fly flying helicopter baseball ballpark stadium yankees mets dodgers giants shea ebbets polo grounds sports",
   "fly": [
@@ -124,7 +124,7 @@
     ],
     "zoom": 16.3,
     "year": "1865",
-    "text": "This was the first baseball park with a fence all the way around it. From 1862 you paid to come in, or you watched from the banks outside. In winter the field was flooded for skating. There was a pagoda in center field."
+    "text": "This opened in 1862, and is usually called the first baseball park with a fence all the way around it, so you had to pay to come in. In winter the field was flooded for skating. There was a pagoda in center field."
    },
    {
     "name": "Hilltop Park",
@@ -135,7 +135,7 @@
     ],
     "zoom": 16.3,
     "year": "1911",
-    "text": "Built in six weeks for the Highlanders, who are now the Yankees. From behind home plate you could see the Hudson and the cliffs of New Jersey. When the Giants’ park burned in 1911, the Highlanders let them play here for two months."
+    "text": "Built in six weeks for the Highlanders, who are now the Yankees. From behind home plate you could see the Hudson and the cliffs of New Jersey. When the Giants’ park burned in 1911, the Highlanders let them play here for six weeks."
    },
    {
     "name": "Polo Grounds",
@@ -157,7 +157,7 @@
     ],
     "zoom": 16.3,
     "year": "1955",
-    "text": "With Babe Ruth on the team, the Yankees drew bigger crowds at the Polo Grounds than the Giants did, and the Giants wanted them gone. In 1923 they opened this, just across the river. It was the country’s first stadium with three decks."
+    "text": "With Babe Ruth on the team, the Yankees drew bigger crowds at the Polo Grounds than the Giants did, and the Giants wanted them gone. In 1923 they opened this, just across the river. It was the country’s first ballpark with three decks."
    },
    {
     "name": "Ebbets Field",
@@ -168,7 +168,7 @@
     ],
     "zoom": 16.3,
     "year": "1955",
-    "text": "The Dodgers’ park went up on a garbage dump called Pigtown. When it opened in 1913, there was no flag, no press box and no key to the bleachers. The wrecking ball that came in 1960 was painted like a baseball. In 1964 it did the Polo Grounds."
+    "text": "The Dodgers’ park went up on a garbage dump called Pigtown. When it opened in 1913, there was no press box, fans waited while someone looked for a key, and the flag had to be fetched from the office. The wrecking ball that came in 1960 was painted like a baseball. In 1964 it did the Polo Grounds."
    },
    {
     "name": "Citi Field",
@@ -223,7 +223,7 @@
     ],
     "zoom": 16.3,
     "year": "1911",
-    "text": "It opened at eight in the evening on May 16, 1903, with all its lights on, and 45,000 people came in. The main ride was a trip to the Moon, in an airship named Luna. After a fire in 1944, apartments went up here. They are called Luna Park too."
+    "text": "It opened at eight in the evening on May 16, 1903, with all its lights on, and more than 40,000 people came in. The main ride was a trip to the Moon, in an airship named Luna. After a fire in 1944, apartments went up here. They are called Luna Park too."
    },
    {
     "name": "City Hall Post Office",
@@ -234,7 +234,7 @@
     ],
     "zoom": 16.3,
     "year": "1911",
-    "text": "There were 52 entries in the contest to design this post office, and the judges turned them all down. Alfred Mullett ended up with the job, and people called it Mullett’s Monstrosity. It came down in 1939. Critics now count it among his best."
+    "text": "There were 52 entries in the contest to design this post office, and the judges turned them all down. Alfred Mullett got the job, and people called it Mullett’s Monstrosity. It was torn down just before the 1939 World’s Fair. The AIA Guide calls it “a rich building inspired by Napoleon III’s Paris.”"
    },
    {
     "name": "Madison Square Garden",
@@ -295,7 +295,7 @@
  {
   "id": "islands",
   "title": "The small islands",
-  "line": "Forts, hospitals, a gateway and a glue works: what the city's small islands were for, and what became of them.",
+  "line": "Forts, hospitals, a gateway and a glue works: what the city’s small islands were for, and what became of them.",
   "length": "1865 to today",
   "words": "fly flying helicopter islands island harbor hart roosevelt blackwells north brother ellis barren governors liberty hospital quarantine",
   "fly": [
@@ -345,7 +345,7 @@
     ],
     "zoom": 16.3,
     "year": "1911",
-    "text": "Before it was a gateway it was Little Oyster Island, a place for clambakes, and in the 1760s pirates were hanged here. The busiest day at the station was April 17, 1907, when 11,747 people arrived. The last person held here left in 1954."
+    "text": "Before it was a gateway it was Little Oyster Island, named for its oyster beds, and in the 1760s pirates were hanged here. The busiest day at the station was April 17, 1907, when 11,747 people arrived. The last person held here left in 1954."
    },
    {
     "name": "Barren Island",
@@ -366,7 +366,7 @@
      -74.0193
     ],
     "zoom": 16.3,
-    "text": "The army doubled this island with dirt from digging the first subway line. The round fort was its prison until 1965. It’s been open to everyone all year since 2021, and it has new hills, made partly of apartment towers that stood here."
+    "text": "The army more than doubled this island, partly with dirt from digging the subway. The round fort was its prison until 1965. It’s been open to everyone all year since 2021, and it has new hills, made partly of apartment towers that stood here."
    },
    {
     "name": "Liberty Island",
@@ -376,7 +376,7 @@
      -74.04451
     ],
     "zoom": 16.3,
-    "text": "This island was a smallpox station too, and then a fort: the star under the statue is its walls. In 1887 the Lighthouse Board took her over, but the torch was too dim to steer by. Nobody has been allowed up to it since 1916."
+    "text": "This island was a smallpox station too, and then a fort: the star under the statue is its walls. In 1886 the Lighthouse Board took her over, but the torch was too dim to steer by. The only way up to it is a narrow 40-foot ladder, and visitors aren’t allowed."
    }
   ]
  }
