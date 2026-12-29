@@ -97,7 +97,7 @@ fn edge_at(p: vec2<f32>, long: f32) -> f32 {
     n = normalize(n + (i.across * g.x + i.along * g.y) * turn * 1.1);
     // and a thumb has been over it
     n = normalize(n + i.across * 0.05 * sin(p.x * 2.1 + 1.7 * sin(p.y * 1.3)) + i.along * 0.05 * sin(p.y * 2.6 + 1.3 * sin(p.x * 1.1)));
-    base = mix(vec3<f32>(0.016, 0.215, 0.235), vec3<f32>(1.0, 0.42, 0.03), i.state.y);
+    base = mix(vec3<f32>(0.016, 0.215, 0.235), vec3<f32>(1.0, 0.42, 0.03), smoothstep(0.5, 1.0, i.state.y)) * (1.0 + 2.6 * i.state.y * step(i.state.y, 0.5));
     if (near) {
       let channel = floor(i.title.y + 0.5);
       ink = select(select(select(sheet.a, sheet.b, channel < 2.5), sheet.g, channel < 1.5), sheet.r, channel < 0.5) * step(0.0, em.x) * step(em.x, 1.0);
