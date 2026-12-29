@@ -295,6 +295,8 @@ export class Ui {
     const [x, y] = this.cam.centerFor([mx, my], z, f.x0 + w / 2, f.y0 + h / 2 + rise);
     return [x, y, z];
   }
+  /** The middle of what is uncovered. */
+  middle(): [x: number, y: number] { const f = this.uncovered(); return [(f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2]; }
   /** The largest part of the window the search box, results and card leave free. */
   private uncovered() {
     const W = this.cam.width, H = this.cam.height, blocks = [$('#bar'), this.list].filter((e) => !e.hidden).map((e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; });

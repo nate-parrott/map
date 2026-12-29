@@ -38,6 +38,8 @@ export class Input {
   onDoubleTap: () => void = () => {};
   /** a tour's flight comes in slowly while the place it goes to is still loading */
   patient = false; private pace = 1;
+  /** a hand, or a key, is on the map */
+  onTouch: (() => void) | null = null;
   /** asked before the left (-1) and right (1) arrows move the map */
   onArrow: ((way: number) => boolean) | null = null;
   onHover: (x: number, y: number, type: string) => void = () => {};
@@ -51,7 +53,7 @@ export class Input {
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     el.addEventListener('dblclick', (e) => { this.onDoubleTap(); if ((e as PointerEvent).pointerType !== 'touch') this.zoomTo(this.cam.zoom + (e.shiftKey ? -1 : 1), e.clientX, e.clientY); });
     // WebKit reports trackpad pinches as gesture events (on touch screens, pointers already cover it)
-    el.addEventListener('gesturestart', (e) => { e.preventDefault(); if (!this.pointers.size) { this.stop(); this.gesture = { zoom: this.cam.zoom, bearing: this.cam.bearing, rotating: false }; } });
+    el.addEventListener('gesturestart', (e) => { e.preventDefault(); if (!this.pointers.size) { this.stop(); this.onTouch?.(); this.gesture = { zoom: this.cam.zoom, bearing: this.cam.bearing, rotating: false }; } });
     el.addEventListener('gesturechange', (e) => {
       e.preventDefault();
       const g = this.gesture, ev = e as Event & { scale: number; rotation: number; clientX: number; clientY: number };
@@ -99,7 +101,7 @@ export class Input {
 
   private down = (e: PointerEvent) => {
     this.el.setPointerCapture(e.pointerId);
-    this.stop();
+    this.stop(); this.onTouch?.();
     this.pressed = { t: performance.now(), x: e.clientX, y: e.clientY, moved: this.pointers.size > 0, button: e.button };
     this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (this.pointers.size === 1) {
@@ -188,7 +190,7 @@ export class Input {
   private wheel = (e: WheelEvent) => {
     e.preventDefault();
     this.fling = false;
-    this.flight = null;
+    this.flight = null; this.onTouch?.();
     const unit = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1;
     if (e.ctrlKey) {
       // trackpad pinch: direct, no easing
@@ -206,7 +208,8 @@ export class Input {
   };
   private key = (e: KeyboardEvent) => {
     if ((e.target as HTMLElement).closest?.('input, textarea')) return;
-    const { cam } = this, cx = cam.width / 2, cy = cam.height / 2, pan = (x: number, y: number) => { cam.anchor(cam.toMercator(cx, cy), cx - x, cy - y); this.dirty(); };
+    const { cam } = this, cx = cam.width / 2, cy = cam.height / 2, pan = (x: number, y: number) => { this.onTouch?.(); cam.anchor(cam.toMercator(cx, cy), cx - x, cy - y); this.dirty(); };
+    if ('+=-'.includes(e.key)) this.onTouch?.();
     if (e.key === '+' || e.key === '=') this.zoomTo((this.targetZoom ?? cam.zoom) + 0.5, cx, cy);
     else if (e.key === '-') this.zoomTo((this.targetZoom ?? cam.zoom) - 0.5, cx, cy);
     else if ((e.key === 'ArrowLeft' && this.onArrow?.(-1)) || (e.key === 'ArrowRight' && this.onArrow?.(1))) return;

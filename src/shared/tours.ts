@@ -1,4 +1,4 @@
-// A guided tour: a handful of places, and what is said at each. The words are in content/nyc/tours.json.
+// A guided tour: a handful of places, and what is said at each. The words are in content/nyc/tours.json, those of the flying ones in flights.json.
 export type Stop = {
   name: string;
   /** the place on the map it is about: lights up, and opens from the stop's name */
@@ -10,6 +10,8 @@ export type Stop = {
   year?: string;
   time?: 'day' | 'golden' | 'night';
   weather?: 'clear' | 'cloudy' | 'rain' | 'snow' | 'fog';
+  /** on a flying tour: which way to look as it gets there, where something would be in front of it otherwise (0 is north, 90 east) */
+  face?: number;
 };
 export type Tour = {
   id: string; title: string;
@@ -23,6 +25,12 @@ export type Tour = {
   path?: string; metres?: number;
   /** seen from one spot all the way, whatever its stops are about: what changes is the year */
   view?: [lat: number, lon: number, zoom: number];
+  /** flown behind a little helicopter, which waits here, over the water. It goes on by itself, and `zoom` is how close it comes to each place. */
+  fly?: [lat: number, lon: number];
+  /** where it waits when the whole city is in view, if that is somewhere roomier */
+  wide?: [lat: number, lon: number];
+  /** farther out than this zoom the water it waits over is too narrow for it */
+  from?: number;
   /** where it is advertised, if not at its first stop */
   pin?: [lat: number, lon: number];
   stops: Stop[];
