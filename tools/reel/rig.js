@@ -26,8 +26,8 @@ window.rig = async (W, H, dpr) => {
   const follow = () => { const t = trains().find((q) => q.id === lead); if (t) { c.x = t.x; c.y = t.y; } };
   const settle = async () => { for (let i = 0; i < 400; i++) { if (!r.tiles.loading && ![...r.tiles.all.values()].some((t) => t.state === 'loading')) return; await sleep(10); } };
   const out = document.createElement('canvas'); out.width = W * 1.5; out.height = H * 1.5; const OW = out.width, OH = out.height, wide = OW > OH; const x = out.getContext('2d');
-  await document.fonts.load('600 80px "Fredoka Variable"');
-  const caption = (text, a, y = 985, size = 76) => { x.save(); x.globalAlpha = a; x.font = `600 ${size}px "Fredoka Variable"`; x.textAlign = 'center'; x.fillStyle = '#fffaf0'; x.shadowColor = 'rgba(40,20,10,.55)'; x.shadowBlur = 26; x.shadowOffsetY = 3; x.fillText(text, OW / 2, y); x.shadowBlur = 5; x.fillText(text, OW / 2, y); x.restore(); };
+  await document.fonts.load('700 80px "Quicksand Variable"');
+  const caption = (text, a, y = 985, size = 76) => { x.save(); x.globalAlpha = a; x.font = `700 ${size}px "Quicksand Variable"`; x.textAlign = 'center'; x.fillStyle = '#fffaf0'; x.shadowColor = 'rgba(40,20,10,.55)'; x.shadowBlur = 26; x.shadowOffsetY = 3; x.fillText(text, OW / 2, y); x.shadowBlur = 5; x.fillText(text, OW / 2, y); x.restore(); };
   /** `t`: seconds into the shot; `phone`: a picture of the page on a phone */
   window.draw = async (s, e, u, i, warm, phone) => {
     if (warm) { for (const v of [0, .15, .3, .45, .6, .75, .9, 1, 0]) { place(s.cam, v); for (let k = 0; k < 4; k++) { r.render(c, dpr, 50); await sleep(15); await settle(); } } if (s.wait) await wait(s); else lead = null; planes(); for (let k = 0; k < 45; k++) { clock += s.rate / 30; r.env.time += 1 / 30; Object.assign(r.env, e); r.render(c, dpr, 33); if (s.follow) follow(); } await settle(); }

@@ -42,7 +42,7 @@ What isn't in git (downloads, tiles), where it came from and how to make it agai
 | `pipeline/era`, `models/era`, `content/nyc/eras` | The past years, below |
 | `src/gfx` | GPU abstraction + WebGL2 backend |
 | `src/engine` | Camera, tiles, renderer, labels; `scene` (tappable things), `transit` (routing, train positions), `trains` (smooth pacing between feed updates, trains passing each other), `life` (vehicles, boats, birds, planes, clouds), `env` (light and weather). No DOM and no WebGL. |
-| `src/app` | Browser shell: input, lettering, live feeds, sky, settings (lettering), search, cards |
+| `src/app` | Browser shell: input, lettering, live feeds, sky, settings (what's on the map; lettering and blur behind "Fonts and look"), search, cards |
 
 ## How it zooms
 
@@ -88,7 +88,8 @@ their own (`lot-gas`, `lot-wash`). `shared/trades.ts` decides from the OSM tags,
 
 - The view stays facing north. Twisting with two fingers and orbiting with a right-drag work only once "Turn and tilt the map" is on in Settings.
 - Dragging up or down from within 20 px of the right edge zooms in or out around the middle of the screen (`edge` in `app/input.ts`).
-- "Miniature blur up close" in Settings (on unless switched off) draws the map as a photo of a model from about z17 in (`BLUR_FROM` in `renderer.ts`); `?miniature` does so at every zoom. The main pass goes to textures, then `lens_in` shrinks it, `lens_blur` spreads each point to a disc and `lens_out` puts the sharp strip back. Blur goes by the ground something stands on, worked out from depth, so a tower is as sharp at its top as at its foot. Labels are drawn afterwards.
+- "Everyday buildings" in Settings (on unless switched off) leaves only landmarks and the buildings that have a place in them (`names`, `house` and `kept` in `engine/clearing.ts`). A tile's kept buildings go into a small buffer of their own (`some`), so the rest cost nothing while they're off.
+- "Miniature blur up close", under "Fonts and look" in Settings (on unless switched off) draws the map as a photo of a model from about z17 in (`BLUR_FROM` in `renderer.ts`); `?miniature` does so at every zoom. The main pass goes to textures, then `lens_in` shrinks it, `lens_blur` spreads each point to a disc and `lens_out` puts the sharp strip back. Blur goes by the ground something stands on, worked out from depth, so a tower is as sharp at its top as at its foot. Labels are drawn afterwards.
 
 ## Keeping it quick
 

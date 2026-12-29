@@ -10,7 +10,8 @@ import type { Era } from '../shared/eras.ts';
 import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import type { Ghosts } from './ghosts.ts';
-import { BALLOON_LAYOUT, Balloons, STRING_LAYOUT } from './balloons.ts';
+import { BALLOON_LAYOUT, Balloons, pose, STRING_LAYOUT } from './balloons.ts';
+import { CLOTH, CLOTH_AT, FLAG_LAYOUT, Flags, POLE } from './flags.ts';
 import { Events } from './events.ts';
 import type { Extras } from './extras.ts';
 import { GIRTH, STRING, Room } from './room.ts';
@@ -33,6 +34,7 @@ const OCCL_HEIGHT = 150;     // px of height the occlusion map can represent
 const FILL_AT = 140, LINE_AT = FILL_AT + 256;
 const HISTORY = FILL_AT + 32 * 4 * 4;
 const RISE = HISTORY + 16;
+const SINK = 340; // ms the everyday buildings take to go or to come back
 const NIGHT = RISE + 4;
 const WAVE = NIGHT + 24;
 const FRAME_FLOATS = WAVE + 8;
@@ -134,6 +136,7 @@ function makePipes(device: Device) {
     // (over the city, so a building never hides them, and after the lens, so they stay sharp)
     string: pipe('balloon string', 'balloon_string', STRING_LAYOUT, 'alpha', 'off', 'none'),
     balloon: pipe('balloon', 'balloon', BALLOON_LAYOUT, 'alpha', 'off', 'back'),
+    flag: pipe('flag', 'flag', FLAG_LAYOUT, 'alpha', 'off', 'back'),
     lensIn: pipe('lens in', 'lens_in', [], 'none', 'off', 'none'),
     lensBlur: pipe('lens blur', 'lens_blur', [], 'none', 'off', 'none'),
     lensOut: pipe('lens out', 'lens_out', [], 'none', 'off', 'none'),
@@ -188,7 +191,7 @@ export class Renderer {
   /** models that aren't the city's own (see `adopt`), from this one on; shared as well */
   private extras: Extras | null = null; private extraFrom = Infinity;
   /** what is on in town, on today's map */
-  events: Events | null = null; private balloons: Balloons;
+  events: Events | null = null; private balloons: Balloons; private flags: Flags;
   /** a balloon is on its way: draw on, but nothing on the ground has changed */
   private adrift = false;
   private room: Room;
@@ -199,6 +202,11 @@ export class Renderer {
   wave: Wave | null = null;
   /** Blurred but for a strip across the middle, as on a photo of a model: close in, or at every zoom. */
   miniature: boolean | 'always' = false;
+  /** Do the buildings stand that nobody is in and that have no name? `plain`: how far down they are, 0..1 (-1: nothing has been drawn yet). */
+  everyday = true;
+  private plain = -1;
+  /** No movement for its own sake. */
+  calm = false;
   private photo: { sharp: Texture; depth: Texture; small: Texture; blurred: Texture } | null = null;
   private clearing: Clearing;
   private halo: number; private entrance: number;
@@ -296,7 +304,7 @@ export class Renderer {
     this.life = new Life(manifest, this.net, this.mpw, era && era.year < 1945 ? null : city.runway, past);
     this.bygone = manifest.models.length - (past?.models.length ?? 0);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
-    this.labels = new LabelLayer(device, raster, scale); this.balloons = new Balloons(device, raster);
+    this.labels = new LabelLayer(device, raster, scale); this.balloons = new Balloons(device, raster); this.flags = new Flags(device, raster);
     if (past?.tracks) {
       this.tracks = new Tracks(past.tracks, past.stations ?? []);
       this.tiles.covered = this.tracks.near(26 / this.mpw);
@@ -326,7 +334,7 @@ export class Renderer {
   }
   /** Frees everything this map holds on the GPU, bar what all maps share. */
   dispose() {
-    this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.balloons.dispose(); this.develop();
+    this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.balloons.dispose(); this.flags.dispose(); this.develop();
     for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface]) t?.destroy();
     this.trail?.dispose();
     for (const b of [this.frameBuf, this.drawBuf, this.loV, this.loI, this.hiV, this.hiI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
@@ -416,7 +424,7 @@ export class Renderer {
     this.trail = g && new Trail(this.device, g, this.manifest.center);
   }
   /** The lettering changed (font, size): draw every label again. */
-  relabel() { this.labels.clear(); this.balloons.relabel(); }
+  relabel() { this.labels.clear(); this.balloons.relabel(); this.flags.relabel(); }
   pickLabel(x: number, y: number) { return this.labels.pick(x, y); }
   nodeOf(label: LabelData): SceneNode | null { return this.scene.nodes.find((n) => n.labels.includes(label)) ?? null; }
 
@@ -461,6 +469,7 @@ export class Renderer {
           const o = (r.offset + i * INSTANCE_STRIDE) / 4, x = ox + f[o] * k * ws, y = oy - f[o + 1] * k * ws, w = f[o + 4], d = f[o + 5], box = w > 0;
           const u = clamp(((x - gx) * lx + (y - gy) * ly) / l2, 0, 1), reach = box ? Math.max(BUILDING_BASE, w, d) * s.unit * 1.5 : m.radius * f[o + 7] * s.prop * 1.5;
           if (Math.hypot(x - gx - lx * u, y - gy - ly * u) > reach || !within(part, f[o], f[o + 1])) continue;
+          if (box && !this.everyday && !(this.clearing.names(t).get(o)! <= held)) continue;
           const kind = Math.floor(f[o + 11]), fit = kind === 5 || kind === 6 ? snug(f[o + 11] - kind, cam.zoom, kind === 6) : 1;
           const grow = this.city.rise ? this.growth.factor(f[o + 3]) * this.clearing.left(t, o) : Math.min(1, (held - f[o + 3]) / GROW_ZOOMS), foot = this.city.rise ? 0.76 + 0.24 * grow : grow;
           if (grow < 0.1) continue;
@@ -542,7 +551,9 @@ export class Renderer {
     this.scene.shops(this.tiles.visible, cam.zoom);
     const reached = this.grown - this.q.hold, rising = this.city.rise && this.growth.advance(reached, dt);
     this.events?.look();
-    const stirs = this.scene.step(dt, this.grown), aside = this.room.step(cam, this.sized, dt), clears = this.clearing.update(this.tiles.visible, this.scene, this.sized, dt, dev), busy = stirs || aside || clears || this.grown !== cam.zoom || rising;
+    const to = this.everyday ? 0 : 1, sinks = this.plain !== to; this.clearing.everyday = this.everyday;
+    if (sinks) this.plain = this.plain < 0 || this.calm ? to : this.plain + Math.sign(to - this.plain) * Math.min(Math.abs(to - this.plain), dt / SINK);
+    const stirs = this.scene.step(dt, this.grown), aside = this.room.step(cam, this.sized, dt), clears = this.clearing.update(this.tiles.visible, this.scene, this.sized, dt, dev), busy = stirs || sinks || aside || clears || this.grown !== cam.zoom || rising;
     this.frame.set(this.growth.samples, HISTORY); this.frame[RISE] = this.city.rise ? 1 : 0;
 
     // ---- per-draw constants
@@ -566,20 +577,25 @@ export class Renderer {
       const { unit, prop, pow, heightBoost } = this.scaleOf(t);
       const row = (mode: number, u = unit) => [ox, oy, k * ws, 0, u, u, pow, heightBoost, ...due, mode, part];
       const d = this.pushDraw(row(0)), casing = this.pushDraw(row(1)), props = prop === unit ? d : this.pushDraw(row(0, prop));
+      // (on their way they go down into the ground, drawing in a little as they do)
+      const { plain } = this, up = 1 - plain * plain * (3 - 2 * plain), foot = 0.5 + 0.5 * up, houses = plain > 0 && plain < 1 ? this.pushDraw([ox, oy, k * ws, 0, unit * up, unit * foot, pow, (heightBoost * up) / foot, ...due, 0, part]) : d;
       tileDraws.push({ t, d, casing, props });
       const cells = t.head!.cells, seen = Array.from({ length: cells * cells }, (_, i) => {
         const cx = i % cells, cy = Math.floor(i / cells);
         return cx * n < (px + 1) * cells && (cx + 1) * n > px * cells && cy * n < (py + 1) * cells && (cy + 1) * n > py * cells && (!wave || warming || present(wave, ox + (cx / cells) * k * ws, oy - (cy / cells) * k * ws, (k * ws) / cells)) && this.tiles.inView(t, cx / cells, cy / cells, 1 / cells);
       });
       const wet = seen.map((s, i) => s && water.length > 0 && byWater(ox + ((i % cells) / cells) * k * ws, oy - (Math.floor(i / cells) / cells) * k * ws, (k * ws) / cells));
-      if (t.inst) for (const r of t.runs!) {
+      const some = t.inst && plain > 0 ? this.clearing.kept(t, dev) : null;
+      if (t.inst) for (const [r, buffer] of [...t.runs!.map((r) => [r, t.inst!] as const), ...(some?.runs.map((r) => [r, some.buffer] as const) ?? [])]) {
+        const house = buffer === t.inst && plain > 0 && t.things![r.offset / 4 + 4] > 0;
+        if (house && plain === 1) continue;
         if (!seen[r.cell] || (!this.q.trees && this.foliage.has(r.proto))) continue;
-        const isProp = this.props.has(r.proto), at = isProp ? props : d;
+        const isProp = this.props.has(r.proto), at = isProp ? props : house ? houses : d;
         const count = upperBound(r.births, held);
         if (!count) continue;
         const last = this.batches[this.batches.length - 1], full = count === r.births.length;
-        if (last && last.full && last.draw === at && last.wet === wet[r.cell] && last.model === r.proto && last.offset + last.count * INSTANCE_STRIDE === r.offset) { last.count += count; last.full = full; continue; }
-        this.batches.push({ model: r.proto, airborne: false, shadow: true, coarse: (isProp ? prop : unit) < (isProp ? 3.0 : 2.85) * meshy, buffer: t.inst, offset: r.offset, count, draw: at, wet: wet[r.cell], full });
+        if (last && last.full && last.buffer === buffer && last.draw === at && last.wet === wet[r.cell] && last.model === r.proto && last.offset + last.count * INSTANCE_STRIDE === r.offset) { last.count += count; last.full = full; continue; }
+        this.batches.push({ model: r.proto, airborne: false, shadow: true, coarse: (isProp ? prop : unit) < (isProp ? 3.0 : 2.85) * meshy, buffer, offset: r.offset, count, draw: at, wet: wet[r.cell], full });
       }
     }
     const ppm = pxPerMeter(cam.zoom, this.mpw);
@@ -718,6 +734,7 @@ export class Renderer {
 
     const sea = grade(env.look?.fills.water ?? FILLS[0].color, env, 'water');
     const names = (p: RenderPass) => {
+      if (this.flags.any) { p.setPipeline(this.pipes.flag); this.bind(p, 0); this.flags.draw(p); }
       if (this.balloons.any) { p.setPipeline(this.pipes.string); this.bind(p, 0); this.balloons.drawStrings(p); p.setPipeline(this.pipes.balloon); this.bind(p, 0); this.balloons.draw(p); }
       p.setPipeline(this.pipes.label); this.bind(p, 0); this.labels.draw(p);
     };
@@ -829,7 +846,7 @@ export class Renderer {
   /** Landmarks, pins, vehicles, wildlife: gathered fresh each frame into one instance buffer. */
   private collect(cam: Camera, vp: Mat4, ppm: number, env: Env, dt: number) {
     const dyn = this.dyn, z = cam.zoom, face = (-cam.bearing * Math.PI) / 180;
-    dyn.length = 0; this.balloons.list.length = 0;
+    dyn.length = 0; this.balloons.list.length = this.flags.list.length = 0;
     const near = (x: number, y: number, r: number) => this.near(vp, cam, x, y, r);
     // (right after a publish a browser may still have an older extras pack, without the newest models: model -1)
     const put: Put = (model, x, y, rot, unit, o = {}) => { if (dyn.length < MAX_DYN && unit > 0 && model >= 0) dyn.push({ model, x, y, rot, unit, span: 0, lift: o.lift ?? 0, anim: o.anim ?? 0, tint: o.tint ?? WHITE, mark: o.mark ?? 0, airborne: !!o.airborne, front: o.front ?? 1, shadow: o.shadow ?? true }); };
@@ -846,7 +863,7 @@ export class Renderer {
       // it rises to its full size out of the ground, or grows into it
       const rise = this.city.rise ? smoothstep(0, 1, n.show) : 1, grow = this.city.rise ? 1 : n.show;
       const unit = this.scene.unit(n, this.sized, this.mpw) * grow;
-      const reach = Math.max(d.span * ppm * 0.6, d.radius * unit) + d.height * unit + (n.float ? Math.hypot(...n.float) + (STRING + 2.6 * GIRTH) * unit : 0);
+      const reach = Math.max(d.span * ppm * 0.6, d.radius * unit, (n.flag ?? 0) * unit) + d.height * unit + (n.float ? Math.hypot(...n.float) + (STRING + 2.6 * GIRTH) * unit : 0);
       if (!near(x, y, reach)) continue;
       // a dropped pin is its own marker: no glow, no ring
       const plain = d.model === this.scene.dropped, mark = plain ? 0 : n.marked ? 0.42 : n.selected ? 0.22 : n.matched ? 0.14 : n.hovered ? 0.1 : 0, forced = this.scene.forced(n);
@@ -876,9 +893,9 @@ export class Renderer {
         put(trade.front, x, y, d.rot, unit, { tint: this.tint(trade.color), lift: n.lift, front: bias });
         x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
         put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
-        // (a tour's pin is airborne, as an event's is: Safari loses the page to pins in the ground shading or the mirror)
       } else if (n.float) aloft = this.events!.fly(n, x, y, this.scene.unit(n, this.sized, this.mpw), cam.heightAt(x, y), cam, env.time, n.marked ? 1 : mark, (l) => this.labels.has(l), on);
-      else dyn.push({ model: d.model, airborne: d.kind === 'tour',  x, y, rot: n.temporary || d.kind === 'tour' ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind === 'tour' ? 252 : d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
+      else if (n.flag) this.plant(n, x, y, cam, on, n.marked ? 1 : mark);
+      else dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
       if ((n.selected || n.marked) && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, airborne: !!n.home, front: n.home ? 252 : raised ? 254 : 1 });
       for (let i = start; i < dyn.length; i++) dyn[i].show = rise;
       if (n.close !== undefined && n.closer > 0) {
@@ -890,6 +907,7 @@ export class Renderer {
       }
       const land = cam.heightAt(x, y) + raised * rise, [sx, sy] = project(vp, x, y, land, cam.width, cam.height), [, top] = project(vp, x, y, land + tallness * unit * rise + n.lift, cam.width, cam.height);
       n.seen = true; n.sx = sx; n.sy = sy; n.top = top; n.half = d.span ? Math.max(24, d.span * ppm * 0.22) : Math.max(10, Math.min(d.radius, 9) * unit * 0.85);
+      if (n.flag) { n.top = n.cloth[1] - 0.8 * unit; n.half = 1.5 * unit; }
       if (aloft) { const [u, v] = project(vp, aloft[0], aloft[1], aloft[2], cam.width, cam.height); n.mid = [u, v, GIRTH * unit]; n.top = v - GIRTH * unit; }
       if (!d.span && n.show > 0.5) busy.push(x, y);
     }
@@ -903,7 +921,7 @@ export class Renderer {
 
     this.layBerths();
     if (this.wave) this.tide(this.wave);
-    this.balloons.upload();
+    this.balloons.upload(); this.flags.upload();
     dyn.sort((a, b) => Number(a.airborne) - Number(b.airborne) || a.model - b.model || Number(a.shadow) - Number(b.shadow));
     const draw = this.pushDraw([0, 0, 1, 0, 1, ppm, 1, 1, z, z, 0, 0]), dv = new DataView(this.dynData);
     for (let i = 0; i < dyn.length; i++) {
@@ -920,11 +938,20 @@ export class Renderer {
     }
     if (dyn.length) this.device.writeBuffer(this.dynBuf, 0, new Uint8Array(this.dynData, 0, dyn.length * INSTANCE_STRIDE));
   }
+  /** A tour's flag: upright on the screen but tipped a little toward the viewer, so it isn't foreshortened from above. */
+  private plant(n: SceneNode, x: number, y: number, cam: Camera, on: (q: Vec3) => [number, number], mark: number) {
+    const grown = smoothstep(0, 1, Math.min(1, n.show * 1.5)), unit = this.scene.unit(n, this.sized, this.mpw) * (0.4 + 0.6 * grown), land = cam.heightAt(x, y) + n.lift * 0.3, { right, up, back, fwd2 } = cam.basis();
+    // it unrolls once the pole stands
+    const out = 0.15 + 0.85 * smoothstep(0.35, 1, n.show), { up: axis, front } = pose(right, up, back, 0, 0.10, 0.30);
+    this.flags.list.push({ text: n.data.name, foot: [x, y, land], unit, up: axis, front, alpha: grown, mark, out, phase: frac(n.data.x * 9973) * 6.283, far: x * fwd2[0] + y * fwd2[1] - (this.scene.forced(n) ? 1e6 : 0), told: (long) => { n.flag = long; } });
+    const at = (h: number) => on([0, 1, 2].map((k) => [x, y, land][k] + axis[k] * h * unit) as Vec3), a = at(CLOTH_AT + CLOTH), b = at(CLOTH_AT - CLOTH);
+    n.cloth = [a[0] - 0.3 * unit, a[1], a[0] + n.flag! * unit * out, b[1] + 0.4 * unit];
+  }
   /** What the passing of a year does to things placed afresh: landmarks go down and come up, small ones pop. (The rest see to it themselves, see model_vertex.wgsl.) */
   private tide(w: Wave) {
     let n = 0;
     const aloft = w.leaving ? 1 - smoothstep(0.1, 0.5, w.part) : smoothstep(0.5, 0.9, w.part);
-    for (const b of this.balloons.list) b.alpha *= aloft;
+    for (const b of [...this.balloons.list, ...this.flags.list]) b.alpha *= aloft;
     for (const q of this.dyn) {
       const h = q.airborne ? aloft : up(w, q.x, q.y, q.tall ? 0.2 : frac(q.x * 0.013 + q.y * 0.017));
       if (h <= 0.01) continue;
@@ -1087,7 +1114,7 @@ export class Renderer {
     // close in, a name doesn't cover somebody else's sign
     const signs = z > REAL ? this.scene.nodes.filter((n) => n.seen && n.show > 0.5 && n.data.venue).map((n) => [n.sx - n.half * 0.55, n.top + (n.sy - n.top) * 0.3, n.sx + n.half * 0.55, n.sy] as [number, number, number, number]) : [];
     // no name is written over what's on
-    const pins = this.scene.nodes.filter((n) => n.home && n.seen && n.show > 0.5).map((n) => n.float ? [n.mid[0] - n.mid[2] * 0.85, n.mid[1] - n.mid[2] * 0.85, n.mid[0] + n.mid[2] * 0.85, n.mid[1] + n.mid[2] * 0.85] as [number, number, number, number] : [n.sx - n.half * 0.7, n.top + (n.sy - n.top) * 0.15, n.sx + n.half * 0.7, n.sy + n.half * 0.3] as [number, number, number, number]);
+    const pins = this.scene.nodes.filter((n) => n.home && n.seen && n.show > 0.5).map((n) => n.flag ? n.cloth : n.float ? [n.mid[0] - n.mid[2] * 0.85, n.mid[1] - n.mid[2] * 0.85, n.mid[0] + n.mid[2] * 0.85, n.mid[1] + n.mid[2] * 0.85] as [number, number, number, number] : [n.sx - n.half * 0.7, n.top + (n.sy - n.top) * 0.15, n.sx + n.half * 0.7, n.sy + n.half * 0.3] as [number, number, number, number]);
     this.labels.layout(out, W, H, clear, stood !== this.stood, dt, leaving, signs, pins);
     this.layoutTracks(cam, vp);
     this.stood = stood;

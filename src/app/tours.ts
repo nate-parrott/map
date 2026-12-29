@@ -5,6 +5,7 @@ import words from '../../content/nyc/tours.json';
 import type { Camera } from '../engine/camera.ts';
 import type { Renderer } from '../engine/renderer.ts';
 import type { SceneNode } from '../engine/scene.ts';
+import { clothLength, POLE } from '../engine/flags.ts';
 import type { Guide } from '../engine/trail.ts';
 import { type Era, eraOf } from '../shared/eras.ts';
 import { latToY, lonToX } from '../shared/geo.ts';
@@ -30,6 +31,8 @@ type Before = { x: number; y: number; zoom: number; bearing: number; tilt: numbe
 
 const TOURS = words as Tour[];
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+/** the zoom their flags are out from: once a neighborhood fills the screen, not over the whole city */
+const OUT = 14;
 /** px of a swipe on the bar that goes on to the next stop */
 const SWIPE = 44;
 /** ms at a stop before the next one's year is fetched */
@@ -75,10 +78,11 @@ export class Tours {
     this.pinned = r;
     for (const t of TOURS) {
       const at = t.pin ?? t.stops[0].at, x = lonToX(at[1]), y = latToY(at[0]);
-      const n = r.scene.add(`tour-${t.id}`, t.title, 'tour-map', x, y, { kind: 'tour', birth: 12, rank: 1, scale: 1 });
+      const n = r.scene.add(`tour-${t.id}`, t.title, 'tour-map', x, y, { kind: 'tour', birth: OUT, rank: 1, scale: 1, height: POLE, radius: 3 });
       n.temporary = false; n.home = [x, y];
       n.tour = { sub: `Tour · ${t.stops.length} stops`, words: `tour walk ${t.line} ${t.words ?? ''}` };
-      n.labels = [{ text: t.title, x, y, kind: 'tour', min: 12.6, max: 24, rank: 1 }];
+      // (its name is on the cloth)
+      n.labels = []; n.flag = clothLength(t.title);
     }
   }
   private offer(t: Tour, cut = false) {

@@ -1,4 +1,4 @@
-import '@fontsource-variable/fredoka';
+import '@fontsource-variable/quicksand';
 import './style.css';
 import { Camera } from '../engine/camera.ts';
 import { type Env, nightness } from '../engine/env.ts';
@@ -43,7 +43,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || params.ha
 
 // a guess at the light the first frame will have, for the page around the map
 document.documentElement.dataset.theme = !start && (params.has('time') ? params.get('time') === 'night' : sunAltitude(city.center) < -0.04) ? 'night' : 'day';
-void document.fonts.load('600 16px "Fredoka Variable"'); // (settings.apply waits for it)
+void document.fonts.load('600 16px "Quicksand Variable"'); // (settings.apply waits for it)
 const native = devicePixelRatio || 1;
 const perf = new Perf({ ...FULL_QUALITY, shadow: mobile ? 1536 : 2048 }, native, () => apply(), easier);
 let dpr = perf.ratio, resolution = new Resolution(dpr, perf.s.auto);
@@ -98,7 +98,7 @@ const extra = city.id === 'nyc' ? new Extra(device, `${import.meta.env.BASE_URL}
 const settings = new Settings(() => { renderer.relabel(); invalidate(); }, (v) => {
   if (input.turning && !v.turning) { cam.bearing = 0; cam.tilt = 0; }
   input.turning = v.turning; renderer.miniature = params.has('miniature') ? 'always' : v.miniature;
-  renderer.scene.ghosts = v.ghosts;
+  renderer.scene.ghosts = v.ghosts; renderer.everyday = v.buildings; renderer.calm = calm;
   invalidate();
 });
 await settings.apply();
@@ -200,7 +200,7 @@ async function travel(to: Era | null, open?: string) {
   coming = fetching = null;
   const was = renderer;
   void sharpen(next);
-  next.miniature = was.miniature; next.scene.ghosts = settings.view.ghosts;
+  next.miniature = was.miniature; next.scene.ghosts = settings.view.ghosts; next.everyday = settings.view.buildings; next.calm = calm;
   if (calm) dissolve();
   renderer = next;
   enter(calm ? undefined : was.env);
@@ -288,7 +288,7 @@ function frame(t: number) {
   if (coming && !calm) {
     // under the frame that is about to be drawn, in the same light
     const { look, ...sky } = env;
-    Object.assign(coming.env, sky); coming.miniature = renderer.miniature;
+    Object.assign(coming.env, sky); coming.miniature = renderer.miniature; coming.everyday = renderer.everyday;
     configureText(coming.net.routes);
     cold = coming.warm(cam, dpr);
     configureText(renderer.net.routes);
