@@ -45,6 +45,8 @@ const MAX_DRAWS = 384;
 const BLUR = 0.0125, IN_FOCUS = 0.24, BLUR_DPR = 1.25;
 /** and the zooms between which it comes in: further out one looks for the way, not at a model */
 const BLUR_FROM = 16.4, BLUR_FULL = 17.6;
+/** px from the top that the search bar and its buttons cover */
+const SEARCH_BAR = 62;
 /** zooms from which trains and stations say which routes they are */
 const TRAIN_SIGNS = 14.6, STATION_ROUTES = 14;
 /** Objects grow and shrink this much behind the zoom: time constant in ms, and zoom levels at most. */
@@ -1098,7 +1100,8 @@ export class Renderer {
       // a forced node always names itself: prefer its sign / name over bullets
       const pick = strong ? n.labels.find((l) => l.kind !== 'bullets') : undefined;
       for (const l of pick ? [pick] : n.labels) {
-        const away = !pick && (z < l.min || z > l.max || (l.kind === 'bullets' && z < STATION_ROUTES));
+        // (nor when a balloon is on while the balloon itself is up behind the search bar: it would seem to be the next one's)
+        const away = !pick && (z < l.min || z > l.max || (l.kind === 'bullets' && z < STATION_ROUTES) || (!!n.float && n.mid[1] < SEARCH_BAR));
         if (away && !this.labels.has(l)) continue;
         (away ? leaving : out).push({ label: l, x: n.sx, y: this.footY(n, unit, cam) + (l.kind === 'sign' || l.kind === 'bullets' ? 10 : 11), rank: strong ? -2 : focus && d.station === undefined ? 9 : l.rank });
       }
