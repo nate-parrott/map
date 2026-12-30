@@ -19,7 +19,7 @@ import { GIRTH, STRING, Room } from './room.ts';
 import { Growth } from './growth.ts';
 import { railUnit } from './bygone.ts';
 import { type Guide, Trail } from './trail.ts';
-import { vehicleUnit } from '../shared/style.ts';
+import { tiny, vehicleUnit } from '../shared/style.ts';
 import { Tracks } from './tracks.ts';
 import { Life, type Put } from './life.ts';
 import { present, up, type Wave } from './passage.ts';
@@ -1139,8 +1139,8 @@ export class Renderer {
     const stood = `${cam.x},${cam.y},${cam.zoom},${cam.bearing},${cam.tilt}`;
     // close in, a name doesn't cover somebody else's sign
     const signs = z > REAL ? this.scene.nodes.filter((n) => n.seen && n.show > 0.5 && n.data.venue).map((n) => [n.sx - n.half * 0.55, n.top + (n.sy - n.top) * 0.3, n.sx + n.half * 0.55, n.sy] as [number, number, number, number]) : [];
-    // no name is written over what's on
-    const pins = this.scene.nodes.filter((n) => n.home && n.seen && n.show > 0.5).map((n) => n.flag ? n.cloth : n.float ? [n.mid[0] - n.mid[2] * 0.85, n.mid[1] - n.mid[2] * 0.85, n.mid[0] + n.mid[2] * 0.85, n.mid[1] + n.mid[2] * 0.85] as [number, number, number, number] : [n.sx - n.half * 0.7, n.top + (n.sy - n.top) * 0.15, n.sx + n.half * 0.7, n.sy + n.half * 0.3] as [number, number, number, number]);
+    // no name is written over what's on (tiny, far out, it is that which gives way)
+    const pins = this.scene.nodes.filter((n) => n.home && n.seen && n.show > 0.5 && !tiny(n.data, z)).map((n) => n.flag ? n.cloth : n.float ? [n.mid[0] - n.mid[2] * 0.85, n.mid[1] - n.mid[2] * 0.85, n.mid[0] + n.mid[2] * 0.85, n.mid[1] + n.mid[2] * 0.85] as [number, number, number, number] : [n.sx - n.half * 0.7, n.top + (n.sy - n.top) * 0.15, n.sx + n.half * 0.7, n.sy + n.half * 0.3] as [number, number, number, number]);
     this.labels.layout(out, W, H, clear, stood !== this.stood, dt, leaving, signs, pins);
     this.layoutTracks(cam, vp);
     this.stood = stood;

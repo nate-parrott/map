@@ -83,7 +83,15 @@ const VENUE_PX: Stops = [[11, 2.8], [12, 3.4], [12.8, 6], [13, 6.4], [14, 7.4], 
 export const venueUnit = (zoom: number) => stops(VENUE_PX, zoom);
 /** What is on in town stands above the venues, wide out too. */
 const EVENT_PX: Stops = [[11, 4], [12, 5.4], [13, 7], [14, 8.4], [15, 9.2], [16, 9.8], [17, 10.8], [18, 13], [19, 16]];
-export const eventUnit = (zoom: number) => stops(EVENT_PX, zoom);
+/** and far out, where there is room for no more than the look of one */
+const TINY_PX: Stops = [[10.8, 1.3], [12, 1.55], [13, 1.8]];
+/** how many zoom levels one takes to grow from tiny to its full size */
+const SWELLS = 1.1;
+/** `full`: the zoom from which a balloon has its size; before that it is tiny. A tour's flag has none. */
+export const eventUnit = (zoom: number, full?: number) => { const own = stops(EVENT_PX, zoom); if (full === undefined || zoom >= full) return own; const t = Math.max(0, 1 - (full - zoom) / SWELLS), wee = stops(TINY_PX, zoom); return wee + (own - wee) * t * t * (3 - 2 * t); };
+/** From this much before its full size on, the rest of the map makes way for it; before that it is tiny, and gives way itself. */
+export const STANDS = 0.7;
+export const tiny = (d: { kind: string; full?: number }, zoom: number) => d.kind === 'event' && zoom < d.full! - STANDS - 0.001;
 /** The helicopters of flying tours: toys over the harbor from afar, never as big as what stands around them. */
 const HELI_PX: Stops = [[10, 2.2], [11, 3.0], [12, 4.25], [13, 5.5], [14, 6.75], [15, 7.6]];
 export const heliUnit = (zoom: number) => stops(HELI_PX, zoom);

@@ -127,7 +127,7 @@ export class Scene {
   unit(n: SceneNode, zoom: number, mpw: number) { return this.size(n.data, zoom, mpw) * n.fits * (1 + n.pop * (n.home ? 0.3 : 0.42)); }
   size(d: NodeData, zoom: number, mpw: number) {
     if (d.flies) return heliUnit(zoom);
-    if (d.kind === 'event' || d.kind === 'tour') return eventUnit(zoom) * d.scale;
+    if (d.kind === 'event' || d.kind === 'tour') return eventUnit(zoom, d.full) * d.scale;
     const lot = d.base !== undefined && this.manifest.bases[d.base].lot;
     // a sign on a real building keeps its size on screen; a little building is never smaller than life
     const own = d.kind === 'landmark' || d.kind === 'ghost' ? landmarkUnit(zoom, d.unitMeters, d.scale, mpw) : d.base === undefined || lot || this.hosted(d, zoom) ? pinUnit(zoom) * d.scale : Math.max(venueUnit(zoom) * d.scale, pxPerMeter(zoom, mpw) * 1.45);
@@ -167,11 +167,11 @@ export class Scene {
     }
     return busy;
   }
-  pick(x: number, y: number): SceneNode | null {
+  /** What is at x, y. `pad`: px round a balloon that count as the balloon. */
+  pick(x: number, y: number, pad = 5): SceneNode | null {
     let best: SceneNode | null = null, bd = 1e9;
     for (const n of this.nodes) {
       if (!n.seen || n.show < 0.3) continue;
-      const pad = 5;
       if (n.float) { const d = Math.min(Math.hypot(x - n.mid[0], (y - n.mid[1]) * 0.94), Math.hypot(x - n.sx, y - n.sy) + n.mid[2] * 0.6); if (d < n.mid[2] + pad && d / (n.mid[2] + 10) < bd) { bd = d / (n.mid[2] + 10); best = n; } continue; }
       if (n.flag) { const [x0, y0, x1, y1] = n.cloth, d = Math.min(Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)), Math.hypot(x - n.sx, Math.max(n.top - y, 0, y - n.sy))) / 10; if (d < 0.7 && d < bd) { bd = d; best = n; } continue; }
       if (n.data.flies) { // small, but as easy to hit as anything
