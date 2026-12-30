@@ -11,6 +11,7 @@ import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import type { Ghosts } from './ghosts.ts';
 import { BALLOON_LAYOUT, Balloons, pose, STRING_LAYOUT } from './balloons.ts';
+import { Cabin, CABIN_LAYOUT } from './cabin.ts';
 import { CLOTH, CLOTH_AT, FLAG_LAYOUT, Flags, POLE } from './flags.ts';
 import { Events } from './events.ts';
 import type { Extras } from './extras.ts';
@@ -137,6 +138,7 @@ function makePipes(device: Device) {
     string: pipe('balloon string', 'balloon_string', STRING_LAYOUT, 'alpha', 'off', 'none'),
     balloon: pipe('balloon', 'balloon', BALLOON_LAYOUT, 'alpha', 'off', 'back'),
     flag: pipe('flag', 'flag', FLAG_LAYOUT, 'alpha', 'off', 'back'),
+    cabin: pipe('cabin', 'cabin', CABIN_LAYOUT, 'alpha', 'off', 'none'),
     lensIn: pipe('lens in', 'lens_in', [], 'none', 'off', 'none'),
     lensBlur: pipe('lens blur', 'lens_blur', [], 'none', 'off', 'none'),
     lensOut: pipe('lens out', 'lens_out', [], 'none', 'off', 'none'),
@@ -192,6 +194,8 @@ export class Renderer {
   private extras: Extras | null = null; private extraFrom = Infinity;
   /** what is on in town, on today's map */
   events: Events | null = null; private balloons: Balloons; private flags: Flags;
+  /** the helicopter one sits in, on a flying tour */
+  readonly cabin: Cabin;
   /** a balloon is on its way: draw on, but nothing on the ground has changed */
   private adrift = false;
   private room: Room;
@@ -304,7 +308,7 @@ export class Renderer {
     this.life = new Life(manifest, this.net, this.mpw, era && era.year < 1945 ? null : city.runway, past);
     this.bygone = manifest.models.length - (past?.models.length ?? 0);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
-    this.labels = new LabelLayer(device, raster, scale); this.balloons = new Balloons(device, raster); this.flags = new Flags(device, raster);
+    this.labels = new LabelLayer(device, raster, scale); this.balloons = new Balloons(device, raster); this.flags = new Flags(device, raster); this.cabin = new Cabin(device);
     if (past?.tracks) {
       this.tracks = new Tracks(past.tracks, past.stations ?? []);
       this.tiles.covered = this.tracks.near(26 / this.mpw);
@@ -334,7 +338,7 @@ export class Renderer {
   }
   /** Frees everything this map holds on the GPU, bar what all maps share. */
   dispose() {
-    this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.balloons.dispose(); this.flags.dispose(); this.develop();
+    this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.balloons.dispose(); this.flags.dispose(); this.cabin.dispose(); this.develop();
     for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface]) t?.destroy();
     this.trail?.dispose();
     for (const b of [this.frameBuf, this.drawBuf, this.loV, this.loI, this.hiV, this.hiI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
@@ -526,13 +530,13 @@ export class Renderer {
       for (const m of maps) m.flat(p);
       for (const m of maps) m.gone(p);
       top.sky(p);
-      if (!film) for (const m of maps) m.names(p);
+      if (!film) { for (const m of maps) m.names(p); top.inside(p); }
     });
     if (film) {
       const full = (p: RenderPass, pipe: Pipeline, ...from: Texture[]) => { p.setPipeline(pipe); this.bind(p, lens); from.forEach((t, i) => p.setTexture(i, t)); p.draw(3); };
       dev.pass({ label: 'lens in', target: { color: film.small } }, (p) => full(p, this.pipes.lensIn, film.sharp, film.depth));
       dev.pass({ label: 'lens blur', target: { color: film.blurred } }, (p) => full(p, this.pipes.lensBlur, film.small));
-      dev.pass({ label: 'lens out' }, (p) => { full(p, this.pipes.lensOut, film.sharp, film.depth, film.blurred); for (const m of maps) m.names(p); });
+      dev.pass({ label: 'lens out' }, (p) => { full(p, this.pipes.lensOut, film.sharp, film.depth, film.blurred); for (const m of maps) m.names(p); top.inside(p); });
     }
     dev.endFrame();
     return !!old || top.busy;
@@ -795,6 +799,7 @@ export class Renderer {
       gone: (p: RenderPass) => { if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); } },
       sky: (p: RenderPass) => { if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setTexture(2, this.grainTex); p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); } },
       names,
+      inside: (p: RenderPass) => { if (this.cabin.view) { p.setPipeline(this.pipes.cabin); this.bind(p, 0); this.cabin.draw(p); } },
     };
   }
 
@@ -921,7 +926,7 @@ export class Renderer {
 
     this.layBerths();
     if (this.wave) this.tide(this.wave);
-    this.balloons.upload(); this.flags.upload();
+    this.balloons.upload(); this.flags.upload(); this.cabin.upload();
     dyn.sort((a, b) => Number(a.airborne) - Number(b.airborne) || a.model - b.model || Number(a.shadow) - Number(b.shadow));
     const draw = this.pushDraw([0, 0, 1, 0, 1, ppm, 1, 1, z, z, 0, 0]), dv = new DataView(this.dynData);
     for (let i = 0; i < dyn.length; i++) {

@@ -322,6 +322,7 @@ function guide() {
   return (guiding ??= import('./tours.ts').then((m) => {
     void extra?.fetch();
     tours = new m.Tours({
+      years,
       get renderer() { return renderer; }, get busy() { return !!(fetching || passing); }, cam, input, ui, skies, calm, params, ahead, peek: (at) => renderer.prepare(elsewhere(at)), dirty: invalidate, travel: (to) => void travel(to),
       address() { history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`); address(); },
     });

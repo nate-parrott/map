@@ -299,7 +299,7 @@ export class Ui {
   middle(): [x: number, y: number] { const f = this.uncovered(); return [(f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2]; }
   /** The largest part of the window the search box, results and card leave free. */
   private uncovered() {
-    const W = this.cam.width, H = this.cam.height, blocks = [$('#bar'), this.list].filter((e) => !e.hidden).map((e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; });
+    const W = this.cam.width, H = this.cam.height, blocks = (document.documentElement.hasAttribute('data-flying') ? [] : [$('#bar'), this.list]).filter((e) => !e.hidden).map((e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; });
     if (this.sheet.open) blocks.push(this.sheet.box());
     else { const t = $('#tour'); if (t && !t.hidden) blocks.push({ left: t.offsetLeft, top: t.offsetTop, right: t.offsetLeft + t.offsetWidth, bottom: t.offsetTop + t.offsetHeight }); }
     const xs = [0, W, ...blocks.flatMap((b) => [b.left, b.right])], ys = [0, H, ...blocks.flatMap((b) => [b.top, b.bottom])];
