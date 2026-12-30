@@ -39,6 +39,8 @@ function drop(n: SceneNode, zoom: number) {
   const l = n.labels.find((q) => zoom >= q.min && zoom <= q.max);
   return !l || zoom < 13 ? 0 : l.kind === 'sign' ? 62 : l.kind === 'bullets' ? 26 : l.kind === 'event' ? (l.text[0] === '\n' ? 22 : l.text.indexOf('\n') > 17 ? 48 : 34) : l.text.length > 16 ? 32 : 18;
 }
+/** which names of places win over which, as in labels.ts */
+const LAST: { [kind: string]: number } = { city: 0, hood: -0.5, park: 0.6 };
 /** half as wide and as high as a name is on the screen, px, with a little air */
 function spread(l: LabelData): [number, number] {
   const lines = l.text.split('\n'), long = Math.max(...lines.map((s) => s.length));
@@ -81,7 +83,7 @@ export class Room {
   }
   /** Works out where each stands at every zoom. */
   private plan(all: SceneNode[], solid: SceneNode[], cam: Camera) {
-    const { scene } = this, areas = scene.labels.filter((l) => l.min < 13 && (l.kind === 'city' || l.kind === 'hood' || l.kind === 'park')), crafts = scene.nodes.filter((n) => n.data.flies), { right, fwd2 } = cam.basis(), was = this.spots, done: SceneNode[] = [], sizes = new Map<SceneNode, [number, number, number][]>();
+    const { scene } = this, areas = scene.labels.filter((l) => l.min < 13 && (l.kind === 'city' || l.kind === 'hood' || l.kind === 'park')).sort((a, b) => a.rank + LAST[a.kind] - b.rank - LAST[b.kind]), crafts = scene.nodes.filter((n) => n.data.flies), { right, fwd2 } = cam.basis(), was = this.spots, done: SceneNode[] = [], sizes = new Map<SceneNode, [number, number, number][]>();
     this.spots = new Map();
     for (const n of all) {
       // (a flag stays where it is planted)
@@ -104,12 +106,16 @@ export class Room {
       };
       /** What a tiny one gives way to: helicopters, and the names of places; and `all`: of landmarks too. */
       const names = (z: number, all: boolean) => {
-        const out: Box[] = [], { size, lie, rise } = view(z), reach = 260 / size;
-        const put = (l: LabelData, x: number, y: number, down: number) => {
+        const out: Box[] = [], sure: Box[] = [], { size, lie, rise } = view(z), reach = 260 / size;
+        const put = (l: LabelData, x: number, y: number, down: number, place = false) => {
           if (z < l.min - EACH * 0.6 || z > l.max + EACH * 0.6 || Math.abs(x - h[0]) > reach || Math.abs(y - h[1]) > reach) return;
-          const [u, v] = at([x, y], z), [w, t] = spread(l); out.push([u - w, v + down - t, u + w, v + down + t]);
+          const [u, v] = at([x, y], z), [w, t] = spread(l);
+          // (one that a stronger name crowds out isn't written: the names of places come strongest first, see Labels.layout)
+          if (place && sure.some((b) => u - w - 10 < b[2] && u + w + 10 > b[0] && v - t - 5 < b[3] && v + t + 5 > b[1])) return;
+          out.push([u - w, v + down - t, u + w, v + down + t]);
+          if (place && z >= l.min && z <= l.max) sure.push(out[out.length - 1]);
         };
-        if (!all) for (const l of areas) put(l, l.x, l.y, 0);
+        if (!all) for (const l of areas) put(l, l.x, l.y, 0, true);
         for (const n of all ? solid : crafts) {
           const d = n.data;
           if (Math.abs(d.x - h[0]) > reach || Math.abs(d.y - h[1]) > reach || scene.due(d, z) < 0.5) continue;
@@ -119,7 +125,7 @@ export class Room {
         }
         return out;
       };
-      const own = (z: number, named: boolean) => { const { lie, rise } = view(z); return this.box(n, 0, 0, z, lie, rise, tiny(n.data, z) ? 0 : 2, named); };
+      const own = (z: number, named: boolean) => { const { lie, rise } = view(z); return this.box(n, 0, 0, z, lie, rise, 2, named); };
       // (what is around it is the same whichever way it goes)
       const zs = Array.from({ length: STEPS }, (_, k) => LOW + k * EACH), out = zs.map((z, k) => {
         if (z < n.data.birth - 0.2) return null;

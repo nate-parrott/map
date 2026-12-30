@@ -18,6 +18,8 @@ const BIRTH = [11.2, 11.2, 12.1, 13];
 const WIDEST = 10.6;
 /** how big one is that isn't on today */
 const LATER = 0.86;
+/** One that is over within a day stands before others of its rank from this many days ahead: what runs for weeks can wait. */
+const SOON = 3;
 /** px: half as wide as this, a balloon has its title on it, in letters one can read; smaller, it is only a balloon. */
 const ink = (text: string) => 8.6 / balloonSize(balloonLines(text));
 /** the zoom from which a balloon is at least that big */
@@ -62,15 +64,15 @@ export class Events {
       n.labels = [...(told > d.birth ? [label(`${e.name}\n${when}`, NEVER, NEVER)] : []), label(`\n${when}`, told, 24)];
     });
   }
-  /** Who is out, and from which zoom. Where they crowd, one stands for the others until there is room: the biggest, then the soonest. It goes by the ground between them, so it is the same wherever one looks. */
+  /** Who is out, and from which zoom. Where they crowd, one stands for the others until there is room: the biggest, then what is on once and soon, then the soonest. It goes by the ground between them, so it is the same wherever one looks. */
   private thin(now: number) {
-    const out: { n: SceneNode; rank: number; start: number }[] = [];
+    const out: { n: SceneNode; rank: number; once: number; start: number }[] = [];
     this.nodes.forEach((n, i) => {
       const e = this.extras.set.events[i], run = nextRun(e.runs, now), days = run ? nyDay(run[0]) - nyDay(now) : Infinity, d = n.data;
       d.birth = NEVER; d.scale = days <= 0 ? 1 : LATER; d.full = BIRTH[e.rank] + STANDS;
-      if (run && days <= e.lead) out.push({ n, rank: e.rank, start: Math.max(run[0], now) });
+      if (run && days <= e.lead) out.push({ n, rank: e.rank, once: Number(days <= SOON && e.runs[e.runs.length - 1][1] - e.runs[0][0] <= 86400), start: Math.max(run[0], now) });
     });
-    out.sort((a, b) => a.rank - b.rank || a.start - b.start || (a.n.data.id < b.n.data.id ? -1 : 1));
+    out.sort((a, b) => a.rank - b.rank || b.once - a.once || a.start - b.start || (a.n.data.id < b.n.data.id ? -1 : 1));
     out.forEach(({ n: { data: d }, rank }, i) => {
       let z = BIRTH[rank];
       const wide = (q: NodeData) => eventUnit(z, q.full) * q.scale * GIRTH, crowded = () => out.slice(0, i).some(({ n: { data: q } }) => q.birth <= z && Math.hypot(q.x - d.x, q.y - d.y) * TILE_PX * 2 ** z < 1.4 * (wide(q) + wide(d)) + 6);
