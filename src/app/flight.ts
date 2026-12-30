@@ -20,6 +20,8 @@ const WIDE = 34 * RAD, LOWEST = 66;
 const CLIMB = 1500, SEAT = 1250, APPEAR = 600, AWAY = 650;
 /** how much of the climb is over when the cabin starts to open; the size of the cabin then */
 const OPENS = 0.66, SMALL = 0.2;
+/** how far up the middle of its body is, in its own units */
+const MIDDLE = 2.5;
 /** the most it banks, degrees */
 const BANK = 5;
 /** degrees a second: the map going round a place */
@@ -41,8 +43,8 @@ type Leg = {
 };
 
 /** the cabin itself: the clay of the page's own panels, by day and by night, linear */
-const DAY = [0.86, 0.76, 0.58], NIGHT = [0.040, 0.050, 0.098], DARK = [0.040, 0.032, 0.030], look = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('cabin');
-const clay = (r: Renderer) => (look === 'b' ? DARK : DAY.map((c, k) => lerp(c, NIGHT[k], nightness(r.env)))) as [number, number, number];
+const DAY = [0.86, 0.76, 0.58], NIGHT = [0.040, 0.050, 0.098];
+const clay = (r: Renderer) => DAY.map((c, k) => lerp(c, NIGHT[k], nightness(r.env))) as [number, number, number];
 
 export class Flight {
   /** 0..1 along the way; 1 at the place */
@@ -73,6 +75,8 @@ export class Flight {
   get flying() { return this.part < 1; }
   /** One sits in it: the dashboard can be read. */
   get seated() { return this.out && this.seat > 0.9; }
+  /** The helicopter is large in the view, on the way in or out. */
+  get passing() { return this.through && (this.climb ? this.climb.t > CLIMB * 0.45 : this.out ? this.seat < 0.8 : this.seat > 0 && this.seat < 0.9); }
   /** Getting out, or it is still going off. */
   get leaving() { return !this.out && (this.seat > 0 || this.off < AWAY || this.wide > 0); }
 
@@ -141,7 +145,7 @@ export class Flight {
         const zoom = lerp(from.zoom, clamp(from.zoom + 0.9, 12.4, 14.4), e), pitch = lerp(from.pitch, 54, e);
         cam.zoom = zoom; cam.tilt = pitch - this.lean(zoom, ...from.at);
         // (its middle comes to the middle, not its shadow)
-        [cam.x, cam.y] = cam.centerFor(from.at, zoom, lerp(from.sx, this.mid[0], e), lerp(from.sy, this.mid[1] + (this.lift + this.unit * 1.6) * Math.sin(cam.pitch), e));
+        [cam.x, cam.y] = cam.centerFor(from.at, zoom, lerp(from.sx, this.mid[0], e), lerp(from.sy, this.mid[1] + (this.lift + this.unit * MIDDLE) * Math.sin(cam.pitch), e));
         cam.clampCenter();
         this.left = this.stands();
       }
@@ -183,12 +187,12 @@ export class Flight {
     const { cam } = this, u = this.off / AWAY, big = Math.min(cam.width, cam.height) * 0.075;
     // up and away, getting smaller
     this.yaw = Math.PI / 2 - cam.bearing * RAD;
-    this.at = cam.toMercator(cam.width / 2, cam.height * lerp(0.56, 0.3, u * u)); this.unit = big * (1 - u) ** 1.6; this.lift = HOVER * Math.min(this.unit, 14);
+    this.at = cam.toMercator(cam.width / 2, cam.height * lerp(0.56, 0.5, u)); this.unit = big * (1 - u) ** 1.6; this.lift = HOVER * 14 + cam.height * 0.34 * u * u;
     return true;
   }
   /** The middle of the helicopter on the screen. */
   private sits(): Point {
-    const { cam } = this, [x, y] = cam.toWorld(...this.at), p = project(cam.viewProj(false), x, y, this.lift + this.unit * 1.5, cam.width, cam.height);
+    const { cam } = this, [x, y] = cam.toWorld(...this.at), p = project(cam.viewProj(false), x, y, this.lift + this.unit * MIDDLE, cam.width, cam.height);
     return [p[0], p[1]];
   }
   /** How the cabin stands in this frame; null: one is outside. */
@@ -197,8 +201,8 @@ export class Flight {
     if (seat <= 0) return null;
     const u = through ? ease(seat) : 1, [ax, ay] = u < 1 ? this.sits() : [0, 0], t = this.airy / 1000, sway = this.calm ? 0 : 1;
     return {
-      x: lerp(ax, cam.width / 2, smoothstep(0, 0.8, u)) + this.nudge, y: lerp(ay, cam.height / 2, smoothstep(0, 0.8, u)) + Math.sin(t * 0.9) * 1.6 * sway, w: cam.width, h: cam.height,
-      size: SMALL ** (1 - u), turn: (this.late - this.bank) * RAD * 0.8 * sway, alpha: through ? smoothstep(0, 0.16, seat) : smoothstep(0, 1, seat), shut: through ? 1 - smoothstep(0, 0.8, seat) ** 0.8 * 0.86 - smoothstep(0.62, 0.86, seat) * 0.14 : 0,
+      x: lerp(ax, cam.width / 2, smoothstep(0.5, 0.95, u)) + this.nudge, y: lerp(ay, cam.height / 2, smoothstep(0.5, 0.95, u)) + Math.sin(t * 0.9) * 1.6 * sway, w: cam.width, h: cam.height,
+      size: SMALL ** (1 - u), turn: (this.late - this.bank) * RAD * 0.8 * sway, alpha: through ? smoothstep(0.36, 0.56, SMALL ** (1 - u)) : smoothstep(0, 1, seat), shut: through ? 1 - smoothstep(0.56, 0.96, SMALL ** (1 - u)) : 0,
       tint: this.trim, clay: clay(r), rotor: this.calm ? 0.1 : (this.airy / 1000 * 1.9) % 1, dash: this.dash, wide: cam.width > 640,
     };
   }
@@ -237,10 +241,10 @@ export class Flight {
         if (hull) put(dark > 0.5 ? night : body, x, y, yaw, unit, { ...o, mark: Math.max(mark, dark * 0.5) });
         put(rotor, x, y, yaw + turns, unit, { ...o, shadow: false });
       };
-      if ((this.climb || this.leaving || (this.through && this.seat < 0.6)) && this.unit > 0.01) {
-        // (the cabin grows out of its back; the blades go on over it until they are past the edge of the screen)
+      if ((this.climb || this.leaving || (this.through && this.seat < 0.85)) && this.unit > 0.01) {
+        // (its body grows until the cabin takes over; the blades go on over it until they are past the edge of the screen)
         const k = this.seat > 0 ? SMALL ** -ease(this.seat) : 1;
-        draw(...cam.toWorld(...this.at), this.yaw, this.unit * k, this.lift - this.unit * (k - 1) * 1.5, t * 11, 0, true, this.seat < 0.2);
+        draw(...cam.toWorld(...this.at), this.yaw, this.unit * k, this.lift - this.unit * (k - 1) * MIDDLE, t * 11, 0, true, k * SMALL < 0.56);
       }
       waiting().forEach((q, i) => {
         const n = r.scene.byId.get(`tour-${q.id}`);

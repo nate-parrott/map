@@ -1,7 +1,7 @@
 // The inside of the helicopter of a flying tour: the windshield's frame and the dashboard, drawn last, over everything. (src/app/flight.ts says how it stands.)
 import type { Buffer, Device, RenderPass, VertexLayout } from '../gfx/device.ts';
 
-/** All in css px. `x`, `y`: its middle. `size`: 1 when one sits in it, less on the way. `shut`: how much of the glass is still the helicopter's back, 0..1.
+/** All in css px. `x`, `y`: its middle. `size`: 1 when one sits in it, less on the way. `shut`: how dark the glass is, and how much of the body is in the tour's color: 1 from outside, 0 from the seat.
  *  `tint`: of the trim and struts, `clay`: of the rest. `dash`: half the dashboard's width, its height, and the sill's beside it. `wide`: a wide window, with room for struts. */
 export type CabinView = { x: number; y: number; w: number; h: number; size: number; turn: number; alpha: number; shut: number; tint: [number, number, number]; clay: [number, number, number]; rotor: number; dash: [number, number, number]; wide: boolean };
 const FLOATS = 20;

@@ -49,7 +49,7 @@ const SETTLED = 700;
 export class Tours {
   private el = document.createElement('section');
   /** the years on the dashboard, and what is written anew at each stop */
-  private dial = document.createElement('div'); private words = document.createElement('div'); private keys = document.createElement('footer');
+  private dial = document.createElement('div'); private words = document.createElement('div'); private keys = document.createElement('footer'); private compass = document.createElement('div');
   private guides = new Map<Tour, Guide>();
   private on: { tour: Tour; at: number; before: Before } | null = null;
   /** its card is open: the way is shown already */
@@ -66,11 +66,13 @@ export class Tours {
   private flight: Flight;
   /** a flying tour: it goes on by itself; nothing moves, somebody has a hand on the map; ms at the stop so far */
   private auto = true; private held = false; private read = 0;
+  /** how the compass is turned now, degrees */
+  private points = 0;
 
   constructor(private s: Stage) {
     this.flight = new Flight(s.cam, s.calm);
     this.el.id = 'tour'; this.el.hidden = true; this.el.setAttribute('aria-label', 'Tour');
-    this.dial.className = 'dial'; this.words.className = 'words'; this.el.append(this.dial, this.words, this.keys);
+    this.dial.className = 'dial'; this.compass.className = 'compass'; this.compass.setAttribute('aria-hidden', 'true'); this.compass.innerHTML = '<svg viewBox="-24 -24 48 48"><path class="ticks" d="' + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const x = Math.sin(a * Math.PI / 180), y = Math.cos(a * Math.PI / 180), r = a % 90 ? 18.5 : 17; return `M${(x * r).toFixed(1)} ${(y * r).toFixed(1)}L${(x * 21).toFixed(1)} ${(y * 21).toFixed(1)}`; }).join('') + '"/><path class="north" d="M-4 0L0 -15L4 0Z"/><path class="south" d="M-4 0L0 15L4 0Z"/><circle r="2.2"/></svg>'; this.dial.append(this.compass); this.words.className = 'words'; this.el.append(this.dial, this.words, this.keys);
     document.querySelector('#sheet')!.after(this.el);
     new ResizeObserver(() => this.measure()).observe(this.el); addEventListener('resize', () => this.measure());
     this.el.addEventListener('click', this.click);
@@ -194,7 +196,7 @@ export class Tours {
   private measure() {
     if (!this.on?.tour.fly) return;
     const { offsetWidth: w, offsetHeight: h } = this.el, small = innerWidth <= 640, up = innerHeight - this.el.offsetTop;
-    if (h) this.flight.dash = small ? [innerWidth, up + 12, 20] : [w / 2 + 20, up + 13, 30];
+    if (h) this.flight.dash = small ? [innerWidth, up + 12, 20] : [w / 2 + 22, up + 22, 34];
     this.s.dirty();
   }
   /** Stops a flying tour where it is, or lets it go on. */
@@ -260,8 +262,10 @@ export class Tours {
     }
     if (!busy) { this.soon ??= this.later.shift() ?? null; if (this.soon && !this.s.peek(this.soon)) this.soon = null; }
     input.patient = !!this.soon;
-    const { flight } = this;
-    if (this.on?.tour.fly) { more = this.aloft(dt) || more; this.el.toggleAttribute('data-boarding', !flight.seated); r.cabin.view = flight.cabin(r); return more || !flight.seated; }
+    const { flight } = this; r.scene.hush = flight.passing;
+    if (this.on?.tour.fly) {
+      const b = Math.round(-this.s.cam.bearing * 2) / 2; if (b !== this.points) { this.points = b; this.compass.style.rotate = `${b}deg`; }
+      more = this.aloft(dt) || more; this.el.toggleAttribute('data-boarding', !flight.seated); r.cabin.view = flight.cabin(r); return more || !flight.seated; }
     if (flight.after(dt)) more = true;
     r.cabin.view = flight.cabin(r);
     if (input.flying) return true;

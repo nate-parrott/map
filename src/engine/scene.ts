@@ -51,6 +51,8 @@ export class Scene {
   touring = false;
   /** seen from a helicopter: only landmarks, streets and neighborhoods are named, and nothing that is on floats over them */
   flying = false;
+  /** a helicopter fills the view, as one climbs in or out: no names over it */
+  hush = false;
   /** the model of a dropped pin */
   readonly dropped: number;
   /** what is gone is shown too */
