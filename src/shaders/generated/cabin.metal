@@ -211,31 +211,32 @@ metal::float3 lit(
     metal::float3 base_1,
     metal::float3 n_1,
     float shine,
+    float inside,
     constant Frame& frame
 ) {
     metal::float3 c_1 = {};
     metal::float3 l = metal::float3(-0.4583529, 0.65763676, 0.59785163);
     float key = metal::pow(metal::clamp((metal::dot(n_1, l) + 0.3) / 1.3, 0.0, 1.0), 1.25);
-    metal::float4 _e19 = frame.bounce_color;
-    metal::float4 _e23 = frame.sky_color;
-    metal::float3 sky = metal::mix(_e19.xyz, _e23.xyz, (n_1.y * 0.5) + 0.5);
+    metal::float4 _e20 = frame.bounce_color;
+    metal::float4 _e24 = frame.sky_color;
+    metal::float3 sky = metal::mix(_e20.xyz, _e24.xyz, (n_1.y * 0.5) + 0.5);
     float night = frame.env.y;
-    metal::float4 _e37 = frame.sun_color;
-    c_1 = base_1 * (((_e37.xyz * key) * 0.72) + (sky * 0.8));
-    metal::float3 _e47 = c_1;
-    c_1 = _e47 + (((base_1 * metal::float3(1.0, 0.66, 0.36)) * (0.5 + (0.35 * metal::max(-(n_1.y), 0.0)))) * night);
+    metal::float4 _e38 = frame.sun_color;
+    c_1 = base_1 * (((_e38.xyz * key) * 0.72) + (sky * 0.8));
+    metal::float3 _e48 = c_1;
+    c_1 = _e48 + ((((base_1 * metal::float3(1.0, 0.66, 0.36)) * (0.5 + (0.35 * metal::max(-(n_1.y), 0.0)))) * night) * inside);
     metal::float3 h_1 = metal::normalize(l + metal::float3(0.0, 0.0, 1.0));
-    metal::float3 _e70 = c_1;
-    metal::float4 _e73 = frame.sun_color;
-    c_1 = _e70 + ((_e73.xyz * shine) * metal::pow(metal::max(metal::dot(n_1, h_1), 0.0), 14.0));
-    metal::float3 _e83 = c_1;
-    metal::float3 _e84 = c_1;
-    metal::float3 _e91 = c_1;
-    c_1 = (_e83 * (metal::float3(1.0) + (_e84 * 0.1))) / (metal::float3(1.0) + (_e91 * 0.42));
-    metal::float3 _e98 = c_1;
-    c_1 = metal::pow(metal::max(_e98, metal::float3(0.0)), metal::float3(0.45454547)) * 1.06;
-    metal::float3 _e107 = c_1;
-    return metal::min(_e107, metal::float3(1.0));
+    metal::float3 _e72 = c_1;
+    metal::float4 _e75 = frame.sun_color;
+    c_1 = _e72 + ((_e75.xyz * shine) * metal::pow(metal::max(metal::dot(n_1, h_1), 0.0), 14.0));
+    metal::float3 _e85 = c_1;
+    metal::float3 _e86 = c_1;
+    metal::float3 _e93 = c_1;
+    c_1 = (_e85 * (metal::float3(1.0) + (_e86 * 0.1))) / (metal::float3(1.0) + (_e93 * 0.42));
+    metal::float3 _e100 = c_1;
+    c_1 = metal::pow(metal::max(_e100, metal::float3(0.0)), metal::float3(0.45454547)) * 1.06;
+    metal::float3 _e109 = c_1;
+    return metal::min(_e109, metal::float3(1.0));
 }
 
 metal::float4 over(
@@ -310,7 +311,7 @@ fragment fs_mainOutput fs_main(
     metal::float3 c = {};
     metal::float2 p_7 = i.at;
     float s_2 = i.state.x;
-    metal::float2 half_3 = metal::mix((metal::float2(1.12, 1.0) * metal::min(i.place.z, i.place.w)) * 0.5, i.place.zw * 0.5, metal::smoothstep(0.3, 0.85, s_2));
+    metal::float2 half_3 = metal::mix((metal::float2(1.12, 1.0) * metal::min(i.place.z, i.place.w)) * 0.5, i.place.zw * 0.5, metal::smoothstep(0.42, 0.92, s_2));
     float wide_1 = i.dash.w;
     float shut = i.state.w;
     float _e29 = glass(p_7, half_3 * s_2, s_2, i.dash);
@@ -357,55 +358,55 @@ fragment fs_mainOutput fs_main(
             if (on > 0.0) {
                 float u = metal::clamp(_e207.x / w_1, -1.0, 1.0);
                 metal::float3 n_2 = metal::float3(((u * _e207.y) * 0.92) * -1.0, 0.12, metal::sqrt(metal::max(1.0 - ((u * u) * 0.85), 0.05)));
-                metal::float3 _e274 = lit(tint, metal::normalize(metal::float3(-(n_2.x), n_2.y, n_2.z)), 0.05, frame);
-                metal::float4 _e278 = out;
-                metal::float4 _e279 = over(metal::float4(_e274, 1.0) * on, _e278);
-                out = _e279;
+                metal::float3 _e275 = lit(tint, metal::normalize(metal::float3(-(n_2.x), n_2.y, n_2.z)), 0.05, 1.0, frame);
+                metal::float4 _e279 = out;
+                metal::float4 _e280 = over(metal::float4(_e275, 1.0) * on, _e279);
+                out = _e280;
             }
         }
     }
     if (_e29 > -(e)) {
-        float _e288 = glass(p_7 + metal::float2(0.75, 0.0), half_3 * s_2, s_2, i.dash);
-        float _e295 = glass(p_7 + metal::float2(0.0, 0.75), half_3 * s_2, s_2, i.dash);
-        g = metal::normalize(metal::float2(_e288 - _e29, _e295 - _e29) + metal::float2(0.00001));
+        float _e289 = glass(p_7 + metal::float2(0.75, 0.0), half_3 * s_2, s_2, i.dash);
+        float _e296 = glass(p_7 + metal::float2(0.0, 0.75), half_3 * s_2, s_2, i.dash);
+        g = metal::normalize(metal::float2(_e289 - _e29, _e296 - _e29) + metal::float2(0.00001));
         float k_1 = _e29 / s_2;
-        float _e316 = rbox(p_7 + metal::float2(0.0, half_3.y), metal::float2(i.dash.x, i.dash.y) * s_2, 30.0 * s_2);
-        float board = _e316 / s_2;
+        float _e317 = rbox(p_7 + metal::float2(0.0, half_3.y), metal::float2(i.dash.x, i.dash.y) * s_2, 30.0 * s_2);
+        float board = _e317 / s_2;
         float rim = metal::clamp((k_1 - 3.0) / 12.0, 0.0, 1.0);
         float lean = 1.5 * metal::pow(1.0 - rim, 1.6);
-        metal::float2 _e331 = g;
-        n = metal::float3(-(_e331) * lean, 1.0);
-        metal::float3 _e337 = n;
-        n = _e337 + metal::float3(0.055 * metal::sin((i.at.x * 0.021) + (1.7 * metal::sin(i.at.y * 0.017))), 0.055 * metal::sin((i.at.y * 0.026) + (1.3 * metal::sin(i.at.x * 0.013))), 0.0);
-        metal::float3 _e367 = n;
-        n = _e367 + (metal::float3((p_7 / (half_3 * s_2)) * 1.5, 0.0) * shut);
+        metal::float2 _e332 = g;
+        n = metal::float3(-(_e332) * lean, 1.0);
+        metal::float3 _e338 = n;
+        n = _e338 + metal::float3(0.055 * metal::sin((i.at.x * 0.021) + (1.7 * metal::sin(i.at.y * 0.017))), 0.055 * metal::sin((i.at.y * 0.026) + (1.3 * metal::sin(i.at.x * 0.013))), 0.0);
+        metal::float3 _e368 = n;
+        n = _e368 + (metal::float3((p_7 / (half_3 * s_2)) * 1.5, 0.0) * shut);
         metal::float3 clay = metal::mix(i.clay.xyz, tint, metal::smoothstep(0.0, 0.5, shut));
         base = clay;
         float on_board = metal::smoothstep(-4.0, -10.0, board) * (1.0 - metal::smoothstep(0.0, 0.2, shut));
         float groove = metal::smoothstep(3.0, 0.4, metal::abs(k_1 - 13.0)) * wide_1;
-        metal::float3 _e399 = n;
-        metal::float2 _e400 = g;
-        n = _e399 + metal::float3((((_e400 * (k_1 - 13.0)) * 0.5) * groove) * on_board, 0.0);
-        metal::float3 _e411 = base;
-        base = metal::mix(_e411, clay * 0.86, (metal::smoothstep(15.0, 16.5, k_1) * on_board) * wide_1);
-        metal::float3 _e420 = base;
-        base = metal::mix(_e420, tint, (metal::smoothstep(3.0, 2.0, metal::abs(k_1 - 13.0)) * on_board) * wide_1);
-        metal::float3 _e430 = base;
-        base = metal::mix(_e430, tint, (metal::smoothstep(1.7, 1.0, metal::abs(k_1 - 5.0)) * (1.0 - wide_1)) * (1.0 - metal::smoothstep(0.0, 0.2, shut)));
-        metal::float3 _e447 = base;
-        metal::float3 _e448 = n;
-        metal::float3 _e451 = lit(_e447, metal::normalize(_e448), 0.05, frame);
-        c = _e451;
+        metal::float3 _e400 = n;
+        metal::float2 _e401 = g;
+        n = _e400 + metal::float3((((_e401 * (k_1 - 13.0)) * 0.5) * groove) * on_board, 0.0);
+        metal::float3 _e412 = base;
+        base = metal::mix(_e412, clay * 0.86, (metal::smoothstep(15.0, 16.5, k_1) * on_board) * wide_1);
+        metal::float3 _e421 = base;
+        base = metal::mix(_e421, tint, (metal::smoothstep(3.0, 2.0, metal::abs(k_1 - 13.0)) * on_board) * wide_1);
+        metal::float3 _e431 = base;
+        base = metal::mix(_e431, tint, (metal::smoothstep(1.7, 1.0, metal::abs(k_1 - 5.0)) * (1.0 - wide_1)) * (1.0 - metal::smoothstep(0.0, 0.2, shut)));
+        metal::float3 _e448 = base;
+        metal::float3 _e449 = n;
+        metal::float3 _e456 = lit(_e448, metal::normalize(_e449), 0.05, 1.0 - (0.9 * shut), frame);
+        c = _e456;
         float tube = metal::clamp(k_1 / 3.0, 0.0, 1.0);
-        metal::float2 _e462 = g;
-        metal::float3 _e475 = lit(metal::float3(0.055, 0.045, 0.055), metal::normalize(metal::float3((-(_e462) * (1.0 - (tube * 2.0))) * 1.2, 1.0)), 0.06, frame);
-        metal::float3 _e476 = c;
-        c = metal::mix(_e475, _e476, metal::smoothstep(2.6, 3.4, k_1));
-        metal::float3 _e481 = c;
-        metal::float4 _e491 = out;
-        metal::float4 _e492 = over(metal::float4(_e481, 1.0) * metal::clamp(0.5 + (_e29 / e), 0.0, 1.0), _e491);
-        out = _e492;
+        metal::float2 _e467 = g;
+        metal::float3 _e481 = lit(metal::float3(0.055, 0.045, 0.055), metal::normalize(metal::float3((-(_e467) * (1.0 - (tube * 2.0))) * 1.2, 1.0)), 0.06, 1.0, frame);
+        metal::float3 _e482 = c;
+        c = metal::mix(_e481, _e482, metal::smoothstep(2.6, 3.4, k_1));
+        metal::float3 _e487 = c;
+        metal::float4 _e497 = out;
+        metal::float4 _e498 = over(metal::float4(_e487, 1.0) * metal::clamp(0.5 + (_e29 / e), 0.0, 1.0), _e497);
+        out = _e498;
     }
-    metal::float4 _e493 = out;
-    return fs_mainOutput { (_e493 * whole) * i.state.z };
+    metal::float4 _e499 = out;
+    return fs_mainOutput { (_e499 * whole) * i.state.z };
 }

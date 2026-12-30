@@ -196,7 +196,7 @@ export class Tours {
   private measure() {
     if (!this.on?.tour.fly) return;
     const { offsetWidth: w, offsetHeight: h } = this.el, small = innerWidth <= 640, up = innerHeight - this.el.offsetTop;
-    if (h) this.flight.dash = small ? [innerWidth, up + 12, 20] : [w / 2 + 22, up + 22, 34];
+    if (h) { this.flight.dash = small ? [innerWidth, up + 12, 20] : [w / 2 + 22, up + 22, 34]; document.documentElement.style.setProperty('--dash', `${up + 22}px`); }
     this.s.dirty();
   }
   /** Stops a flying tour where it is, or lets it go on. */

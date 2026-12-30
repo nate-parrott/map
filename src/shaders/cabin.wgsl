@@ -67,14 +67,14 @@ fn strut(p: vec2<f32>, half: vec2<f32>) -> vec2<f32> {
   let off = (q.x - a.x) * d.y - (q.y - a.y) * d.x + bow;
   return vec2<f32>(off, sign(p.x));
 }
-fn lit(base: vec3<f32>, n: vec3<f32>, shine: f32) -> vec3<f32> {
+fn lit(base: vec3<f32>, n: vec3<f32>, shine: f32, inside: f32) -> vec3<f32> {
   let l = normalize(vec3<f32>(-0.46, 0.66, 0.60));
   let key = pow(clamp((dot(n, l) + 0.30) / 1.30, 0.0, 1.0), 1.25);
   let sky = mix(frame.bounce_color.rgb, frame.sky_color.rgb, n.y * 0.5 + 0.5);
   let night = frame.env.y;
   // (inside a cabin less of the day arrives; after dark the instruments light it)
   var c = base * (frame.sun_color.rgb * key * 0.72 + sky * 0.80);
-  c += base * vec3<f32>(1.0, 0.66, 0.36) * (0.50 + 0.35 * max(-n.y, 0.0)) * night;
+  c += base * vec3<f32>(1.0, 0.66, 0.36) * (0.50 + 0.35 * max(-n.y, 0.0)) * night * inside;
   let h = normalize(l + vec3<f32>(0.0, 0.0, 1.0));
   c += frame.sun_color.rgb * shine * pow(max(dot(n, h), 0.0), 14.0);
   c = c * (1.0 + c * 0.10) / (1.0 + c * 0.42);
@@ -87,7 +87,7 @@ fn over(c: vec4<f32>, under: vec4<f32>) -> vec4<f32> { return c + under * (1.0 -
   let p = i.at;
   let s = i.state.x;
   // far off it is round, like the helicopter
-  let half = mix(vec2<f32>(1.12, 1.0) * min(i.place.z, i.place.w) * 0.5, i.place.zw * 0.5, smoothstep(0.3, 0.85, s));
+  let half = mix(vec2<f32>(1.12, 1.0) * min(i.place.z, i.place.w) * 0.5, i.place.zw * 0.5, smoothstep(0.42, 0.92, s));
   let wide = i.dash.w;
   let shut = i.state.w;
   let d = glass(p, half * s, s, i.dash);
@@ -124,7 +124,7 @@ fn over(c: vec4<f32>, under: vec4<f32>) -> vec4<f32> { return c + under * (1.0 -
       if (on > 0.0) {
         let u = clamp(t.x / w, -1.0, 1.0);
         let n = vec3<f32>(u * t.y * 0.92 * -1.0, 0.12, sqrt(max(1.0 - u * u * 0.85, 0.05)));
-        out = over(vec4<f32>(lit(tint, normalize(vec3<f32>(-n.x, n.y, n.z)), 0.05), 1.0) * on, out);
+        out = over(vec4<f32>(lit(tint, normalize(vec3<f32>(-n.x, n.y, n.z)), 0.05, 1.0), 1.0) * on, out);
       }
     }
   }
@@ -151,9 +151,9 @@ fn over(c: vec4<f32>, under: vec4<f32>) -> vec4<f32> { return c + under * (1.0 -
     // (a narrow window has it all round the glass)
     base = mix(base, tint, smoothstep(3.0, 2.0, abs(k - 13.0)) * on_board * wide);
     base = mix(base, tint, smoothstep(1.7, 1.0, abs(k - 5.0)) * (1.0 - wide) * (1.0 - smoothstep(0.0, 0.2, shut)));
-    var c = lit(base, normalize(n), 0.05);
+    var c = lit(base, normalize(n), 0.05, 1.0 - 0.9 * shut);
     let tube = clamp(k / 3.0, 0.0, 1.0);
-    let rubber = lit(vec3<f32>(0.055, 0.045, 0.055), normalize(vec3<f32>(-g * (1.0 - tube * 2.0) * 1.2, 1.0)), 0.06);
+    let rubber = lit(vec3<f32>(0.055, 0.045, 0.055), normalize(vec3<f32>(-g * (1.0 - tube * 2.0) * 1.2, 1.0)), 0.06, 1.0);
     c = mix(rubber, c, smoothstep(2.6, 3.4, k));
     out = over(vec4<f32>(c, 1.0) * clamp(0.5 + d / e, 0.0, 1.0), out);
   }

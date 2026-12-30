@@ -62,6 +62,8 @@
 @keyframes tour-in { from { opacity: 0; transform: translateY(40px); } 50% { opacity: 1; } }
 /* a card on top of it has the room */
 @media (max-width: 1180px) { #sheet:not([hidden]) ~ #tour { visibility: hidden; } }
+/* in flight a wide window has room for both: the card stands on the dashboard */
+@media (min-width: 641px) { [data-flying] #sheet { left: 26px; bottom: calc(var(--dash) + 12px); max-height: min(62vh, 560px, calc(100vh - var(--dash) - 36px)); } [data-flying] #sheet:not([hidden]) ~ #tour { visibility: visible; } }
 @media (max-width: 640px) {
   #tour { left: 8px; right: 8px; translate: none; width: auto; bottom: max(8px, env(safe-area-inset-bottom)); }
   #tour .compass { display: none; }
