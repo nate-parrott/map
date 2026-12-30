@@ -95,7 +95,7 @@ const MIRROR_REACH: [zoom: number, px: number][] = [[13, 80], [15, 190]], MIRROR
 const SHEET_W = 1.25, SHEET_H = 1.5, MESH = 5;
 /** Where the camera was when something was drawn for later frames. */
 type Stand = { x: number; y: number; ws: number };
-type ModelBatch = { model: number; coarse: boolean; airborne: boolean; shadow: boolean; buffer: Buffer; offset: number; count: number; draw: number; /** near enough to water to show in it */ wet: boolean; /** every instance of the run is out: the next cell's run may join on */ full: boolean };
+type ModelBatch = { /** seen from a helicopter, what is small or far: neither in the water nor in the shade between houses */ minor: boolean; model: number; coarse: boolean; airborne: boolean; shadow: boolean; buffer: Buffer; offset: number; count: number; draw: number; /** near enough to water to show in it */ wet: boolean; /** every instance of the run is out: the next cell's run may join on */ full: boolean };
 type Dyn = { /** 0..1: how far it has risen */ show?: number; /** px: how tall it is, if it is too big to come and go but by the ground */ tall?: number; model: number; airborne: boolean; x: number; y: number; rot: number; span: number; unit: number; lift: number; anim: number; tint: [number, number, number]; mark: number; front: number; shadow: boolean; stays?: boolean };
 const WHITE: [number, number, number] = [1, 1, 1];
 export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
@@ -226,8 +226,8 @@ export class Renderer {
   /** a past year's traffic is every model from this one on */
   private bygone: number;
   /** what the shadow and occlusion maps were last drawn for, from where, and how far they reach past the screen */
-  private shadeKey = ''; private shadeAge = 0; private shadeReach = 0;
-  private shade: Stand & { light: Mat4; occl: Mat4 } = { x: 0, y: 0, ws: 1, light: mat4(), occl: mat4() };
+  private shadeKey = ''; private shadeAge = 0; private shadeReach = 0; private owes: '' | 'shadow' | 'occlusion' = '';
+  private shade: Stand & { light: Mat4 } = { x: 0, y: 0, ws: 1, light: mat4() }; private cover: Stand & { occl: Mat4 } = { x: 0, y: 0, ws: 1, occl: mat4() };
   private sheetKey = ''; private sheetAge = 0;
   private sheet: Stand & { vp: Mat4 } = { x: 0, y: 0, ws: 1, vp: mat4() };
   private last: Stand = { x: 0, y: 0, ws: 1 };
@@ -575,13 +575,15 @@ export class Renderer {
     }
     const bank = stops(MIRROR_REACH, cam.zoom), byWater = (x: number, y: number, side: number) => { for (let i = 0; i < water.length; i += 3) if (water[i] < x + side + bank && water[i] + water[i + 2] > x - bank && water[i + 1] > y - side - bank && water[i + 1] - water[i + 2] < y + bank) return true; return false; };
     const tileDraws: { t: Tile; d: number; casing: number; props: number }[] = [], { wave } = this, warming = this.fresh < Infinity;
+    // (far above the ground in a helicopter, a tree's shadow is about a pixel)
+    const { flying } = this.scene, aloft = flying && cam.zoom < 14.5;
     for (const { t, n, x: px, y: py } of this.tiles.parts) {
       const k = 1 / 2 ** t.z, [ox, oy] = cam.toWorld(t.x * k, t.y * k);
-      if (warming) { if (!this.met.has(t) && --this.fresh < 0) continue; this.met.add(t); }
+      if (warming) { if (this.met.has(t) || --this.fresh < 0) continue; this.met.add(t); }
       else if (wave && !present(wave, ox + (px / n) * k * ws, oy - (py / n) * k * ws, (k * ws) / n)) continue;
       // which square of the tile to draw (see in_part in common.wgsl)
       const part = n > 1 ? n + 128 * (px + 128 * py) : 0;
-      const { unit, prop, pow, heightBoost } = this.scaleOf(t);
+      const { unit, prop, pow, heightBoost } = this.scaleOf(t), far = t.z < Math.floor(cam.zoom);
       const row = (mode: number, u = unit) => [ox, oy, k * ws, 0, u, u, pow, heightBoost, ...due, mode, part];
       const d = this.pushDraw(row(0)), casing = this.pushDraw(row(1)), props = prop === unit ? d : this.pushDraw(row(0, prop));
       // (on their way they go down into the ground, drawing in a little as they do)
@@ -602,7 +604,7 @@ export class Renderer {
         if (!count) continue;
         const last = this.batches[this.batches.length - 1], full = count === r.births.length;
         if (last && last.full && last.buffer === buffer && last.draw === at && last.wet === wet[r.cell] && last.model === r.proto && last.offset + last.count * INSTANCE_STRIDE === r.offset) { last.count += count; last.full = full; continue; }
-        this.batches.push({ model: r.proto, airborne: false, shadow: true, coarse: (isProp ? prop : unit) < (isProp ? 3.0 : 2.85) * meshy, buffer, offset: r.offset, count, draw: at, wet: wet[r.cell], full });
+        this.batches.push({ model: r.proto, airborne: false, shadow: !(aloft && isProp), coarse: (isProp ? prop : unit) < (isProp ? 3.0 : 2.85) * meshy, buffer, offset: r.offset, count, draw: at, wet: wet[r.cell], full, minor: flying && (isProp || far) });
       }
     }
     const ppm = pxPerMeter(cam.zoom, this.mpw);
@@ -622,10 +624,16 @@ export class Renderer {
     // What moves of its own (swaying trees, passing vehicles) has a shadow that lags as much.
     const view = `${cam.zoom},${cam.bearing},${cam.tilt},${cam.width},${cam.height},${this.tiles.parts.map((p) => `${p.t.key}/${p.n}`)}`, shadeKey = `${view},${sun}`, from = (a: Stand) => Math.hypot(cam.x - a.x, cam.y - a.y) * ws;
     const step = this.last.ws === ws ? from(this.last) : 0, slide = [(cam.x - this.last.x) * ws, -(cam.y - this.last.y) * ws];
-    const stale = wave ? wave.turn || !this.shadeKey : busy || shadeKey !== this.shadeKey || ++this.shadeAge >= (step ? KEEP_SHADE : this.q.shadeEvery) || from(this.shade) > this.shadeReach;
+    const stale = wave ? wave.turn || !this.shadeKey : busy || this.owes !== '' || shadeKey !== this.shadeKey || ++this.shadeAge >= (step ? KEEP_SHADE : this.q.shadeEvery) || from(this.shade) > this.shadeReach;
     this.last = { x: cam.x, y: cam.y, ws };
     const bias = new Float32Array([0.5, 0, 0, 0, 0, zo ? -0.5 : 0.5, 0, 0, 0, 0, zo ? 1 : 0.5, 0, 0.5, 0.5, zo ? 0 : 0.5, 1]);
+    let casts = false, covers = false;
     if (stale) {
+      // From a helicopter so much is in view that the two kinds of shade take turns.
+      const turns = flying && this.shadeKey !== '' && Math.max(from(this.shade), from(this.cover)) < 120, now = !turns ? '' : this.owes || 'shadow';
+      casts = now !== 'occlusion'; covers = now !== 'shadow';
+      // (once nothing moves any more, each has had its turn)
+      this.owes = !turns ? '' : now === 'shadow' ? 'occlusion' : shadeKey === this.shadeKey ? '' : 'shadow';
       this.shadeKey = shadeKey; this.shadeAge = 0; this.shadeReach = SLACK;
       // a quick slide would outrun the slack: reach ahead, to where the map is going
       let reach = c, [ox0, ox1, oy0, oy1] = [x0, x1, y0, y1];
@@ -637,11 +645,12 @@ export class Renderer {
       }
       const pad = 70, ow = ox1 - ox0 + pad * 2, oh = oy1 - oy0 + pad * 2, occl = mat4();
       occl[0] = 2 / ow; occl[5] = 2 / oh; occl[10] = zo ? -1 / 400 : -2 / 400; occl[12] = -(ox0 + ox1) / 2 * occl[0]; occl[13] = -(oy0 + oy1) / 2 * occl[5]; occl[14] = 1; occl[15] = 1;
-      this.shade = { ...this.last, light: this.lightMatrix(sun, reach, cam), occl };
+      if (casts) this.shade = { ...this.last, light: this.lightMatrix(sun, reach, cam) };
+      if (covers) this.cover = { ...this.last, occl };
     }
-    const { light, occl } = this.shade, since = slid(this.shade, cam);
+    const { light } = this.shade, { occl } = this.cover, since = slid(this.shade, cam);
     const f = this.frame;
-    f.set(vp, 0); f.set(light, 16); f.set(mul(bias, mul(light, since)), 32); f.set(occl, 48); f.set(mul(bias, mul(occl, since)), 64);
+    f.set(vp, 0); f.set(light, 16); f.set(mul(bias, mul(light, since)), 32); f.set(occl, 48); f.set(mul(bias, mul(occl, slid(this.cover, cam))), 64);
     f.set([...cam.eye(), (cam.x-originX)*density/WIDTH], 80);
     f.set([...sun, 1 / this.shadowTex.width], 84);
     f.set([...lit.key, (cam.y-originY)*density/HEIGHT], 88);
@@ -721,11 +730,14 @@ export class Renderer {
     if (stale) {
     // What is going down is lower by the next frame, and under the shade of its own roof if that were cast from where the roof is now: it would flicker.
     const front = (r: number) => dev.writeBuffer(this.frameBuf, (WAVE + 2) * 4, new Float32Array([r])), sinks = wave?.leaving && wave.ahead;
-    if (sinks) front(wave.r + wave.ahead);
-    if (this.q.shadow) dev.pass({ label: 'shadow', target: { depth: this.shadowTex }, clearDepth: true }, (p) => { p.setPipeline(this.pipes.shadow); this.drawModels(p, true, true, true, false, cam.zoom < 17 ? this.slim.cast : null); });
+    // (taking turns, it is four frames until the next)
+    if (sinks) front(wave.r + wave.ahead * (casts && covers ? 1 : 3));
+    if (casts && this.q.shadow) dev.pass({ label: 'shadow', target: { depth: this.shadowTex }, clearDepth: true }, (p) => { p.setPipeline(this.pipes.shadow); this.drawModels(p, true, true, true, false, cam.zoom < 17 ? this.slim.cast : null); });
+    if (covers) {
     dev.pass({ label: 'occlusion', target: { color: this.occlTex, depth: this.occlDepth }, clearColor: [0, 0, 0, 0], clearDepth: true }, (p) => { if (this.q.occlusion) { p.setPipeline(this.pipes.occl); this.drawModels(p, true, false, false, false, this.slim.above); } });
     for (const [src, dst, d] of [[this.occlTex, this.occlTmp, blurH], [this.occlTmp, this.occlTex, blurV]] as const)
       dev.pass({ label: 'blur', target: { color: dst } }, (p) => { p.setPipeline(this.pipes.blur); this.bind(p, d); p.setTexture(0, src); p.draw(3); });
+    }
     if (sinks) front(wave.r);
     }
 
@@ -783,7 +795,7 @@ export class Renderer {
     return {
       film, lens, sea, fading: fading && !hills,
       // (what was moved along is drawn once more where the map comes to rest)
-      busy: busy || this.adrift || this.labels.starved || this.labels.fading || from(this.shade) > 0 || (!!hills && from(this.sheet) > 0),
+      busy: busy || this.adrift || this.labels.starved || this.labels.fading || this.owes !== '' || from(this.shade) > 0 || from(this.cover) > 0 || (!!hills && from(this.sheet) > 0),
       land: (p: RenderPass) => { lights(p); land(p); },
       solid: (p: RenderPass) => {
         p.setTexture(3, this.elevationTex);
@@ -816,7 +828,7 @@ export class Renderer {
     for (const b of this.batches) {
       // (what blades leave in the air is see-through, so it comes last)
       if ((b.model === this.whirl) !== whirl) continue;
-      if ((b.airborne && !airborne) || (casting && !b.shadow) || (mirrored && !b.wet)) continue;
+      if ((b.airborne && !airborne) || (casting && !b.shadow) || (mirrored && !b.wet) || (b.minor && (mirrored || (coarse && !casting)))) continue;
       const near = !coarse && !b.coarse, x = b.model >= this.extraFrom ? this.extras : null, fine = near && this.hi, m = x ? x.set.models[b.model - this.extraFrom][near ? 'hi' : 'lo'] : (fine || this.lo)[b.model], { indexCount, indexOffset } = light?.[b.model] ?? m;
       if (!indexCount) continue;
       this.bind(p, b.draw);
@@ -946,7 +958,7 @@ export class Renderer {
       dv.setFloat32(o + 40, q.lift, true); dv.setFloat32(o + 44, q.anim, true);
       const last = this.batches[this.batches.length - 1];
       if (last && last.buffer === this.dynBuf && last.model === q.model && last.airborne === q.airborne) last.count++;
-      else this.batches.push({ model: q.model, coarse: q.unit < (q.model >= this.bygone && q.model < this.extraFrom ? 5 : this.trains.has(q.model) ? 3.3 : 1.4), airborne: q.airborne, shadow: q.shadow, buffer: this.dynBuf, offset: o, count: 1, draw, wet: true, full: false });
+      else this.batches.push({ model: q.model, coarse: q.unit < (q.model >= this.bygone && q.model < this.extraFrom ? 5 : this.trains.has(q.model) ? 3.3 : 1.4), airborne: q.airborne, shadow: q.shadow, buffer: this.dynBuf, offset: o, count: 1, draw, wet: true, full: false, minor: false });
     }
     if (dyn.length) this.device.writeBuffer(this.dynBuf, 0, new Uint8Array(this.dynData, 0, dyn.length * INSTANCE_STRIDE));
   }
