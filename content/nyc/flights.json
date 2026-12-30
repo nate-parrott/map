@@ -2,6 +2,7 @@
  {
   "id": "tallest",
   "title": "The race to the top",
+  "tint": "#ad6852",
   "line": "A church, a newspaper, a sewing machine company, a five-and-ten: each once had the tallest building in town, until the next one came along.",
   "length": "1865 to today",
   "words": "fly flying helicopter tallest building skyscraper skyscrapers height record history singer woolworth chrysler empire state world trade",
@@ -106,12 +107,13 @@
  {
   "id": "ballparks",
   "title": "Where they played ball",
+  "tint": "#8fa17c",
   "line": "Seven ballparks, five of them gone. The Yankees keep moving, the Giants need a place for six weeks, and somebody paints a wrecking ball.",
   "length": "1865 to today",
   "words": "fly flying helicopter baseball ballpark stadium yankees mets dodgers giants shea ebbets polo grounds sports",
   "fly": [
-   40.7085,
-   -73.9785
+   40.7078,
+   -73.9738
   ],
   "from": 12,
   "stops": [
@@ -195,6 +197,7 @@
  {
   "id": "gone",
   "title": "Big things that are gone",
+  "tint": "#eadfc8",
   "line": "A reservoir on Fifth Avenue, a post office nobody liked, a hotel built out of a family quarrel: seven places that were taken down, and one that was kept.",
   "length": "1865 to today",
   "words": "fly flying helicopter lost demolished gone vanished history penn station waldorf luna park coney island reservoir opera post office",
@@ -296,6 +299,7 @@
  {
   "id": "islands",
   "title": "The small islands",
+  "tint": "#54718f",
   "line": "Forts, hospitals, a gateway and a glue works: what the city’s small islands were for, and what became of them.",
   "length": "1865 to today",
   "words": "fly flying helicopter islands island harbor hart roosevelt blackwells north brother ellis barren governors liberty hospital quarantine",

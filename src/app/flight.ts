@@ -1,16 +1,15 @@
 // Flying tours: the little helicopters that wait over the water, and the flight itself. The helicopter leads, the map comes along
 // behind it and then goes slowly round the place the stop is about. The words, the bar and the years are tours.ts's.
 import type { Camera } from '../engine/camera.ts';
-import { nightness } from '../engine/env.ts';
 import { clamp, lerp, smoothstep } from '../engine/math.ts';
 import type { Renderer } from '../engine/renderer.ts';
 import { latToY, lonToX, metersPerWorld, TILE_PX } from '../shared/geo.ts';
-import { eventUnit } from '../shared/style.ts';
+import { heliUnit } from '../shared/style.ts';
 import type { Stop, Tour } from '../shared/tours.ts';
 
 const RAD = Math.PI / 180;
-/** the light it has of its own at night: over dark water it would be lost */
-const LAMP: [number, number, number] = [1, 0.84, 0.45];
+/** a tour's color, 0..1 */
+const tint = (t: Tour | null) => { const n = parseInt((t?.tint ?? '#eadfc8').slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map((v) => v / 255) as [number, number, number]; };
 /** how far over the view leans, degrees: on the way, and at a place */
 const CRUISE = 46, THERE = 51;
 /** degrees a second: the map going round a place, and the helicopter */
@@ -18,7 +17,7 @@ const ROUND = 3, LOOP = 15;
 /** px a unit of the helicopter takes while it leads (it is 8 units long), and how high it flies */
 const LEADS = 8.6, ALOFT = 74;
 /** how far up a waiting one hovers, in its own units; closer in than this zoom they are gone */
-const HOVER = 3.2, GONE = 14.7, BIG = 1.3;
+const HOVER = 3.2, GONE = 14.7;
 /** the farthest the map turns on one leg */
 const TURN = 115;
 
@@ -48,6 +47,8 @@ export class Flight {
   private at: Point = [0, 0]; private yaw = 0; private unit = 0; private lift = 0; private out = false; private entry = 0;
   /** what the map was last set to; it isn't there any more once somebody has moved it */
   private left = '';
+  /** the one that is flown now */
+  tour: Tour | null = null;
   constructor(private cam: Camera, private calm: boolean) {}
   get flying() { return this.part < 1; }
 
@@ -61,7 +62,7 @@ export class Flight {
       // it comes from where it waits, or from behind if that is nowhere near
       const [px, py] = cam.toWorld(...parked), b = cam.bearing * RAD, back = cam.height * 0.75 / cam.worldSize;
       this.at = Math.hypot(px, py) < size * 0.8 ? [...parked] : [here[0] - Math.sin(b) * back, here[1] + Math.cos(b) * back];
-      this.unit = eventUnit(cam.zoom) * BIG; this.lift = HOVER * this.unit; this.yaw = Math.PI / 2 - b;
+      this.unit = heliUnit(cam.zoom); this.lift = HOVER * this.unit; this.yaw = Math.PI / 2 - b;
       this.out = true;
     }
     const way = far > 1e-9 ? Math.atan2(dx, dy) / RAD : cam.bearing, near = Math.min(cam.zoom, stop.zoom);
@@ -145,16 +146,16 @@ export class Flight {
   lend(r: Renderer, waiting: () => Tour[], current: () => Renderer) {
     if (this.lent.has(r) || !r.adopted) return;
     this.lent.add(r);
-    const body = r.scene.modelIndex('helicopter'), night = r.scene.modelIndex('helicopter-night'), rotor = r.scene.modelIndex('helicopter-rotor');
+    const body = r.scene.modelIndex('helicopter'), rotor = r.scene.modelIndex('helicopter-rotor'), whirl = r.scene.modelIndex('helicopter-whirl');
     r.guests.push((cam, put, near) => {
       if (current() !== r) return;
-      const t = r.env.time, dark = nightness(r.env);
-      const draw = (x: number, y: number, yaw: number, unit: number, lift: number, turns: number, mark = 0, leads = false) => {
+      const t = r.env.time;
+      const draw = (q: Tour | null, x: number, y: number, yaw: number, unit: number, lift: number, turns: number, mark = 0, leads = false) => {
         if (!near(x, y, lift + unit * 9)) return;
-        const o = { lift, airborne: true, mark, tint: LAMP, stays: leads };
-        put(dark > 0.5 ? night : body, x, y, yaw, unit, { ...o, mark: Math.max(mark, dark * 0.5) }); put(rotor, x, y, yaw + turns, unit, { ...o, shadow: false });
+        const o = { lift, airborne: true, mark, tint: tint(q), stays: leads };
+        put(body, x, y, yaw, unit, o); put(rotor, x, y, yaw + turns, unit, { ...o, shadow: false }); put(whirl, x, y, yaw, unit, { ...o, shadow: false });
       };
-      if (this.goal) draw(...cam.toWorld(...this.at), this.yaw, this.unit, this.lift + Math.sin(t * 1.3) * 2.2, t * 11, 0, true);
+      if (this.goal) draw(this.tour, ...cam.toWorld(...this.at), this.yaw, this.unit, this.lift + Math.sin(t * 1.3) * 2.2, t * 11, 0, true);
       waiting().forEach((q, i) => {
         const n = r.scene.byId.get(`tour-${q.id}`);
         if (!n) return;
@@ -165,7 +166,7 @@ export class Flight {
         if (n.show <= 0.01) return;
         const [x, y] = cam.toWorld(n.data.x, n.data.y), u = r.scene.unit(n, cam.zoom, 1) * n.show, p = i * 2.1;
         // (a slow, small drift: it hovers)
-        draw(x + Math.sin(t * 0.23 + p) * u * 0.5, y + Math.cos(t * 0.31 + p) * u * 0.35, (i % 2 ? 0.45 : 2.75) + Math.sin(t * 0.17 + p) * 0.16, u, (HOVER + Math.sin(t * 0.7 + p) * 0.18) * u + n.lift, t * 5.5 + p, n.selected ? 0.1 : n.matched || n.hovered ? 0.08 : 0);
+        draw(q, x + Math.sin(t * 0.23 + p) * u * 0.5, y + Math.cos(t * 0.31 + p) * u * 0.35, (i % 2 ? 0.45 : 2.75) + Math.sin(t * 0.17 + p) * 0.16, u, (HOVER + Math.sin(t * 0.7 + p) * 0.18) * u + n.lift, t * 9 + p, n.selected ? 0.1 : n.matched || n.hovered ? 0.08 : 0);
       });
     });
   }
@@ -173,7 +174,7 @@ export class Flight {
   park(r: Renderer, t: Tour, sub: string) {
     // (a browser may still have an older extras pack, without helicopters)
     if (r.scene.modelIndex('helicopter') < 0) return;
-    const [lat, lon] = t.fly!, n = r.scene.add(`tour-${t.id}`, t.title, 'helicopter', lonToX(lon), latToY(lat), { kind: 'tour', birth: t.from ?? 0, away: [GONE, 99], rank: 1, scale: BIG });
+    const [lat, lon] = t.fly!, n = r.scene.add(`tour-${t.id}`, t.title, 'helicopter', lonToX(lon), latToY(lat), { kind: 'tour', birth: t.from ?? 0, away: [GONE, 99], rank: 1, scale: 1, flies: true });
     n.temporary = false; n.drawn = false;
     n.data.height += HOVER; n.data.radius = 3.4;
     n.tour = { sub, words: `flying tour helicopter ${t.line} ${t.words ?? ''}`, at: [lonToX(lon), latToY(lat)] };

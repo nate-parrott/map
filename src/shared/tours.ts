@@ -27,6 +27,8 @@ export type Tour = {
   view?: [lat: number, lon: number, zoom: number];
   /** flown behind a little helicopter, which waits here, over the water. It goes on by itself, and `zoom` is how close it comes to each place. */
   fly?: [lat: number, lon: number];
+  /** the color of that helicopter */
+  tint?: string;
   /** where it waits when the whole city is in view, if that is somewhere roomier */
   wide?: [lat: number, lon: number];
   /** farther out than this zoom the water it waits over is too narrow for it */

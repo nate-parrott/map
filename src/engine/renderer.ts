@@ -339,11 +339,12 @@ export class Renderer {
     this.trail?.dispose();
     for (const b of [this.frameBuf, this.drawBuf, this.loV, this.loI, this.hiV, this.hiI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
   }
+  private whirl = -1;
   /** Makes the extra models this map's as well: `scene.modelIndex` finds them by name. `clock`: seconds since 1970. */
   adopt(x: Extras, clock: () => number) {
     if (this.extras) return;
     this.extras = x; this.extraFrom = this.manifest.models.length;
-    this.manifest.models.push(...x.set.models);
+    this.manifest.models.push(...x.set.models); this.whirl = this.scene.modelIndex('helicopter-whirl');
     this.slim.above.push(...x.slim.above); this.slim.cast.push(...x.slim.cast);
     for (const c of x.close) { const n = this.scene.byId.get(c.id); if (n) this.clearing.know(n, this.extraFrom + c.model, c.plan); }
     if (!this.era) this.events = new Events(this.scene, x, this.extraFrom, clock, this.balloons);
@@ -792,7 +793,9 @@ export class Renderer {
         p.setPipeline(this.q.detail ? (fading ? this.pipes.rising : this.pipes.model) : fading ? this.pipes.plainRising : this.pipes.plain); this.drawModels(p, false);
       },
       flat: (p: RenderPass) => { if (!hills) paint(p); },
-      gone: (p: RenderPass) => { if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); } },
+      gone: (p: RenderPass) => {
+        if (this.batches.some((b) => b.model === this.whirl)) { lights(p); p.setPipeline(this.q.detail ? this.pipes.rising : this.pipes.plainRising); this.drawModels(p, false, true, false, false, null, true); }
+        if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); } },
       sky: (p: RenderPass) => { if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setTexture(2, this.grainTex); p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); } },
       names,
     };
@@ -802,8 +805,10 @@ export class Renderer {
     p.setUniforms(0, this.painting ? this.hills!.frame : this.frameBuf, 0, FRAME_FLOATS * 4);
     p.setUniforms(1, this.drawBuf, draw * DRAW_STRIDE, 48);
   }
-  private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false, mirrored = false, light: Slim[] | null = null) {
+  private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false, mirrored = false, light: Slim[] | null = null, whirl = false) {
     for (const b of this.batches) {
+      // (what blades leave in the air is see-through, so it comes last)
+      if ((b.model === this.whirl) !== whirl) continue;
       if ((b.airborne && !airborne) || (casting && !b.shadow) || (mirrored && !b.wet)) continue;
       const near = !coarse && !b.coarse, x = b.model >= this.extraFrom ? this.extras : null, fine = near && this.hi, m = x ? x.set.models[b.model - this.extraFrom][near ? 'hi' : 'lo'] : (fine || this.lo)[b.model], { indexCount, indexOffset } = light?.[b.model] ?? m;
       if (!indexCount) continue;

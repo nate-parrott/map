@@ -5,7 +5,7 @@ import earcut from 'earcut';
 
 export type V2 = [number, number];
 export type V3 = [number, number, number];
-export const MAT = { clay: 0, wallX: 1, wallY: 2, windows: 3, glass: 4, glassX: 5, glassY: 6, glow: 7, cloud: 8 } as const;
+export const MAT = { clay: 0, wallX: 1, wallY: 2, windows: 3, glass: 4, glassX: 5, glassY: 6, glow: 7, cloud: 8, /** a cockpit's: dark by day, faintly lit from inside by night */ bubble: 10, /** goes on and off */ blink: 11, /** what blades leave in the air, see-through */ whirl: 12 } as const;
 
 type Vert = { p: V3; n: V3; c: V3; tint: number; uv: V2; mat: number; a: V3; ao: number; /** which call of `anchor` it hangs by, and how */ part?: number; by?: (number | 's' | 'f' | null)[]; /** how far below the hip a leg's vertex is; the sign says which pair it steps with */ swing?: number };
 
@@ -375,6 +375,33 @@ export class Clay {
     }
     const m = closed ? n : n - 1;
     for (let i = 0; i < m; i++) { const A = rings[i], B = rings[(i + 1) % n]; for (let s = 0; s < seg; s++) this.quad(A[s], A[s + 1], B[s + 1], B[s]); }
+    return this;
+  }
+  /** A body along x, from its nose (`xs` go down) to its tail: at each x how wide and high it is to either side of its middle, and how high that is. `around`: degrees from its keel
+   *  (-90) to its back (90), the same on both sides. `skin` says what each patch is made of, so paint, windows and stripes lie flush. */
+  loft(xs: number[], around: number[], at: (x: number) => [wide: number, high: number, mid: number], skin: (x: number, up: number) => [hex: string, tint?: number, mat?: number]) {
+    const deg = [...around, ...around.slice(0, -1).reverse().map((a) => 180 - a)], RAD = Math.PI / 180;
+    const point = (x: number, a: number): V3 => { const [w, h, m] = at(x); return [x, Math.cos(a) * w, m + Math.sin(a) * h]; };
+    const normal = (x: number, a: number): V3 => {
+      const e = 0.004, p = point(Math.min(xs[0], x + e), a), q = point(Math.max(xs[xs.length - 1], x - e), a), [w, h] = at(x);
+      if (w < 1e-3) return [x > xs[1] ? 1 : -1, 0, 0];
+      const n = norm(cross(sub(p, q), [0, -Math.sin(a) * w, Math.cos(a) * h]));
+      return n[1] * Math.cos(a) + n[2] * Math.sin(a) < 0 ? [-n[0], -n[1], -n[2]] : n;
+    };
+    for (let i = 0; i + 1 < xs.length; i++) for (let k = 0; k + 1 < deg.length; k++) {
+      const mid = (deg[k] + deg[k + 1]) / 2, [hex, tint = 0, mat = 0] = skin((xs[i] + xs[i + 1]) / 2, mid > 90 ? 180 - mid : mid);
+      this.color(hex, tint);
+      const v = (x: number, a: number) => this.vert(point(x, a * RAD), normal(x, a * RAD), [0, 0], mat);
+      this.quad(v(xs[i], deg[k]), v(xs[i + 1], deg[k]), v(xs[i + 1], deg[k + 1]), v(xs[i], deg[k + 1]));
+    }
+    return this;
+  }
+  /** What blades turning in a circle look like: see-through, less so towards their tips. */
+  whirl(r: number, z: number, seg = 40) {
+    for (let s = 0; s < seg; s++) {
+      const v = (k: number, q: number) => { const a = (q / seg) * Math.PI * 2; return this.vert([Math.cos(a) * r * k, Math.sin(a) * r * k, z], [0, 0, 1], [k, 0], MAT.whirl); };
+      this.tri(v(0, s), v(1, s), v(1, s + 1));
+    }
     return this;
   }
   /** Hipped roof: rectangle rising to a ridge along x (ridge = 0 gives a pyramid). */

@@ -18,9 +18,11 @@ import './models/tours.ts';
 export type EventRow = { id: string; name: string; short: string; kind: string; model?: string; place: string; lon: number; lat: number; start: string; end: string; days?: [string, string][]; open?: true; lead?: number; rank: 1 | 2 | 3; when: string; blurb: string; links: Card['links'] };
 const vb: Uint8Array[] = [], ib: Uint16Array[] = [], ranges: MeshRange[] = [];
 let vOff = 0, iOff = 0;
+const made = new Map<Clay, MeshRange>();
 const mesh = (clay: Clay): MeshRange => {
+  if (made.has(clay)) return made.get(clay)!;
   const k = clay.pack(), r = { vertexOffset: vOff, indexOffset: iOff, indexCount: k.indices.length };
-  vb.push(k.vertices); ib.push(k.indices); ranges.push(r); vOff += k.vertices.byteLength; iOff += k.indices.length;
+  vb.push(k.vertices); ib.push(k.indices); ranges.push(r); vOff += k.vertices.byteLength; iOff += k.indices.length; made.set(clay, r);
   return r;
 };
 /** (an event's pin is about as big on a screen at any zoom, so it needs no lighter copy) */

@@ -1,7 +1,7 @@
 // Everything tappable: what is showing, how big, and in what state.
 import { type Host, type LabelData, type MapManifest, NEVER, type NodeData, type Tenant, type TileHeader } from '../shared/format.ts';
 import type { Overrides } from '../shared/overrides.ts';
-import { eventUnit, GROW_ZOOMS, landmarkUnit, pinUnit, POI_SCALE, pxPerMeter, REAL, venueUnit } from '../shared/style.ts';
+import { eventUnit, heliUnit, GROW_ZOOMS, landmarkUnit, pinUnit, POI_SCALE, pxPerMeter, REAL, venueUnit } from '../shared/style.ts';
 import { settle } from './density.ts';
 
 export class SceneNode {
@@ -122,6 +122,7 @@ export class Scene {
   /** px per model unit of what stands there: a landmark, or a place's sign and own little building */
   unit(n: SceneNode, zoom: number, mpw: number) { return this.size(n.data, zoom, mpw) * n.fits * (1 + n.pop * (n.home ? 0.3 : 0.42)); }
   size(d: NodeData, zoom: number, mpw: number) {
+    if (d.flies) return heliUnit(zoom);
     if (d.kind === 'event' || d.kind === 'tour') return eventUnit(zoom) * d.scale;
     const lot = d.base !== undefined && this.manifest.bases[d.base].lot;
     // a sign on a real building keeps its size on screen; a little building is never smaller than life
@@ -169,6 +170,11 @@ export class Scene {
       const pad = 5;
       if (n.float) { const d = Math.min(Math.hypot(x - n.mid[0], (y - n.mid[1]) * 0.94), Math.hypot(x - n.sx, y - n.sy) + n.mid[2] * 0.6); if (d < n.mid[2] + pad && d / (n.mid[2] + 10) < bd) { bd = d / (n.mid[2] + 10); best = n; } continue; }
       if (n.flag) { const [x0, y0, x1, y1] = n.cloth, d = Math.min(Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)), Math.hypot(x - n.sx, Math.max(n.top - y, 0, y - n.sy))) / 10; if (d < 0.7 && d < bd) { bd = d; best = n; } continue; }
+      if (n.data.flies) { // small, but as easy to hit as anything
+        const my = n.top + (n.sy - n.top) * 0.35, d = Math.max(Math.abs(x - n.sx) / Math.max(24, n.half + pad), Math.abs(y - my) / Math.max(24, (n.sy - n.top) * 0.6));
+        if (d < 1 && d < bd) { bd = d; best = n; }
+        continue;
+      }
       if (x < n.sx - n.half - pad || x > n.sx + n.half + pad || y < n.top - pad || y > n.sy + n.half * 0.6 + pad) continue;
       const d = Math.hypot(x - n.sx, y - (n.sy + n.top) / 2) / (n.half + 10) + (n.data.span ? 1.5 : 0) + (n.data.kind === 'ghost' ? 2 : 0); // (what is there goes before what was)
       if (d < bd) { bd = d; best = n; }
