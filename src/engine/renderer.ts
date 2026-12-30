@@ -1048,6 +1048,7 @@ export class Renderer {
   private footY(n: SceneNode, unit: number, cam: Camera) {
     const d = n.data;
     if (n.float) return n.sy + 1;
+    if (d.flies) return n.sy + (3.1 * Math.cos(cam.pitch) - d.flies * Math.sin(cam.pitch)) * unit; // (right under it, not down where its shadow is)
     return n.sy + (d.span ? 3 * unit : d.host || n.home || (d.base !== undefined && this.manifest.bases[d.base].lot) ? 3.3 * unit : Math.min(d.radius, 7) * 0.72 * unit) * Math.cos(cam.pitch);
   }
   /**

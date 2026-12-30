@@ -174,7 +174,7 @@ export class Flight {
   park(r: Renderer, t: Tour, sub: string) {
     // (a browser may still have an older extras pack, without helicopters)
     if (r.scene.modelIndex('helicopter') < 0) return;
-    const [lat, lon] = t.fly!, n = r.scene.add(`tour-${t.id}`, t.title, 'helicopter', lonToX(lon), latToY(lat), { kind: 'tour', birth: t.from ?? 0, away: [GONE, 99], rank: 1, scale: 1, flies: true });
+    const [lat, lon] = t.fly!, n = r.scene.add(`tour-${t.id}`, t.title, 'helicopter', lonToX(lon), latToY(lat), { kind: 'tour', birth: t.from ?? 0, away: [GONE, 99], rank: 1, scale: 1, flies: HOVER });
     n.temporary = false; n.drawn = false;
     n.data.height += HOVER; n.data.radius = 3.4;
     n.tour = { sub, words: `flying tour helicopter ${t.line} ${t.words ?? ''}`, at: [lonToX(lon), latToY(lat)] };
