@@ -343,11 +343,12 @@ export class Renderer {
     this.trail?.dispose();
     for (const b of [this.frameBuf, this.drawBuf, this.loV, this.loI, this.hiV, this.hiI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
   }
+  private whirl = -1;
   /** Makes the extra models this map's as well: `scene.modelIndex` finds them by name. `clock`: seconds since 1970. */
   adopt(x: Extras, clock: () => number) {
     if (this.extras) return;
     this.extras = x; this.extraFrom = this.manifest.models.length;
-    this.manifest.models.push(...x.set.models);
+    this.manifest.models.push(...x.set.models); this.whirl = this.scene.modelIndex('helicopter-whirl');
     this.slim.above.push(...x.slim.above); this.slim.cast.push(...x.slim.cast);
     for (const c of x.close) { const n = this.scene.byId.get(c.id); if (n) this.clearing.know(n, this.extraFrom + c.model, c.plan); }
     if (!this.era) this.events = new Events(this.scene, x, this.extraFrom, clock, this.balloons);
@@ -796,7 +797,9 @@ export class Renderer {
         p.setPipeline(this.q.detail ? (fading ? this.pipes.rising : this.pipes.model) : fading ? this.pipes.plainRising : this.pipes.plain); this.drawModels(p, false);
       },
       flat: (p: RenderPass) => { if (!hills) paint(p); },
-      gone: (p: RenderPass) => { if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); } },
+      gone: (p: RenderPass) => {
+        if (this.batches.some((b) => b.model === this.whirl)) { lights(p); p.setPipeline(this.q.detail ? this.pipes.rising : this.pipes.plainRising); this.drawModels(p, false, true, false, false, null, true); }
+        if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); } },
       sky: (p: RenderPass) => { if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setTexture(2, this.grainTex); p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); } },
       names,
       inside: (p: RenderPass) => { if (this.cabin.view) { p.setPipeline(this.pipes.cabin); this.bind(p, 0); this.cabin.draw(p); } },
@@ -807,8 +810,10 @@ export class Renderer {
     p.setUniforms(0, this.painting ? this.hills!.frame : this.frameBuf, 0, FRAME_FLOATS * 4);
     p.setUniforms(1, this.drawBuf, draw * DRAW_STRIDE, 48);
   }
-  private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false, mirrored = false, light: Slim[] | null = null) {
+  private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false, mirrored = false, light: Slim[] | null = null, whirl = false) {
     for (const b of this.batches) {
+      // (what blades leave in the air is see-through, so it comes last)
+      if ((b.model === this.whirl) !== whirl) continue;
       if ((b.airborne && !airborne) || (casting && !b.shadow) || (mirrored && !b.wet)) continue;
       const near = !coarse && !b.coarse, x = b.model >= this.extraFrom ? this.extras : null, fine = near && this.hi, m = x ? x.set.models[b.model - this.extraFrom][near ? 'hi' : 'lo'] : (fine || this.lo)[b.model], { indexCount, indexOffset } = light?.[b.model] ?? m;
       if (!indexCount) continue;
@@ -898,7 +903,7 @@ export class Renderer {
         put(trade.front, x, y, d.rot, unit, { tint: this.tint(trade.color), lift: n.lift, front: bias });
         x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
         put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
-      } else if (n.float) aloft = this.events!.fly(n, x, y, this.scene.unit(n, this.sized, this.mpw), cam.heightAt(x, y), cam, env.time, n.marked ? 1 : mark, (l) => this.labels.has(l), on);
+      } else if (n.float) aloft = this.events!.fly(n, x, y, this.scene.unit(n, this.sized, this.mpw), cam.heightAt(x, y), cam, env.time, n.marked ? 1 : mark, on);
       else if (n.flag) this.plant(n, x, y, cam, on, n.marked ? 1 : mark);
       else if (n.drawn) dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
       if ((n.selected || n.marked) && n.drawn && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, airborne: !!n.home, front: n.home ? 252 : raised ? 254 : 1 });
@@ -1048,6 +1053,7 @@ export class Renderer {
   private footY(n: SceneNode, unit: number, cam: Camera) {
     const d = n.data;
     if (n.float) return n.sy + 1;
+    if (d.flies) return n.sy + (3.1 * Math.cos(cam.pitch) - d.flies * Math.sin(cam.pitch)) * unit; // (right under it, not down where its shadow is)
     return n.sy + (d.span ? 3 * unit : d.host || n.home || (d.base !== undefined && this.manifest.bases[d.base].lot) ? 3.3 * unit : Math.min(d.radius, 7) * 0.72 * unit) * Math.cos(cam.pitch);
   }
   /**

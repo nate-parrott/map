@@ -187,7 +187,7 @@ export class Tours {
   private fly(cut = false) {
     const { tour, at } = this.on!, [lat, lon] = tour.fly!, waits = this.s.renderer.scene.byId.get(`tour-${tour.id}`)?.data;
     this.held = false; this.read = 0; this.soon = null;
-    this.measure();
+    this.measure(); this.flight.tour = tour;
     const r = this.s.renderer, n = r.scene.byId.get(`tour-${tour.id}`), reach = n && n.show > 0.3 && !r.era ? r.scene.unit(n, this.s.cam.zoom, 1) * n.show : 0;
     this.flight.to(tour.stops[at], tour.stops[at + 1], this.s.ui.middle(), waits ? [waits.x, waits.y] : [lonToX(lon), latToY(lat)], reach, cut);
     this.playing(); this.s.dirty();
