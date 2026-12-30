@@ -460,6 +460,19 @@ fn rooms(p: vec2<f32>, ext: vec2<f32>, px: f32, v: vec3<f32>, l: vec3<f32>, seed
   // Thumbed-clay surface: low-frequency normal wobble locked to the map.
   n = normalize(n + vec3<f32>(g.ba - 0.5, (g.r - 0.5) * 0.5) * 0.20);
   base *= 0.95 + g.g * 0.10;
+  if (i.material == 12u) {
+    // where blades go round: thicker towards their tips
+    let a = (0.05 + 0.17 * smoothstep(0.1, 0.92, i.uv.x)) * (1.0 - smoothstep(0.95, 1.0, i.uv.x)) * mix(1.0, 0.55, night);
+    return vec4<f32>(mix(i.color.rgb, vec3<f32>(0.42, 0.48, 0.66), night), 1.0) * a * i.opacity;
+  }
+  if (i.material == 10u) {
+    // a cockpit: the sky slides over it by day, and by night there is a little light inside
+    gloss = 1.2;
+    glow += frame.sky_color.rgb * (0.03 + 0.34 * pow(1.0 - max(dot(n, v), 0.0), 2.5)) * (1.0 - night) + vec3<f32>(1.0, 0.56, 0.20) * 0.62 * night * (1.0 - 0.5 * max(n.z, 0.0));
+  }
+  // (over dark water it would be lost: the moon's edge on it, and some light of its own)
+  if (i.material == 13u) { glow += night * (base * (0.22 + 0.5 * pow(1.0 - max(dot(n, v), 0.0), 1.6)) + vec3<f32>(0.42, 0.52, 0.80) * 0.34 * pow(1.0 - max(dot(n, v), 0.0), 3.0)); }
+  if (i.material == 11u) { let beat = fract(frame.env.x * 0.62 + i.seed * 0.37); glow += base * (0.15 + 3.0 * smoothstep(0.0, 0.06, beat) * smoothstep(0.30, 0.10, beat)) * mix(0.4, 1.0, night); }
   if (i.material == 7u) { glow += base * (night * 1.5 + 0.12); }
   let snow = frame.env.w * smoothstep(0.35, 0.75, n.z + (g.r - 0.5) * 0.5) * step(0.0, i.seed);
   base = mix(base, vec3<f32>(0.90, 0.93, 0.97), snow);

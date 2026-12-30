@@ -18,10 +18,21 @@ export class Years {
     this.wheels = [...this.el.querySelectorAll('i')];
     document.body.append(this.el);
   }
+  /** Puts the wheels on a flying tour's dashboard, where they always show the year one is in; null: back over the map. */
+  dock(slot: HTMLElement | null, era: Era | null = null) {
+    if (this.docked === !!slot) return;
+    this.docked = !!slot;
+    clearTimeout(this.timer);
+    this.el.classList.toggle('docked', this.docked); this.el.classList.remove('there', 'gone', 'wait');
+    (slot ?? document.body).append(this.el);
+    if (slot && !this.since) { this.year = this.to = era?.year ?? now; this.write(); }
+    this.el.hidden = !slot;
+  }
+  private docked = false;
   /** The year being fetched: the wheels start to turn, slower and slower the longer it takes. */
   set(from: Era | null, to: Era | null) {
     clearTimeout(this.timer);
-    if (this.el.hidden || !this.since) this.year = from?.year ?? now;
+    if (this.docked ? false : this.el.hidden || !this.since) this.year = from?.year ?? now;
     this.from = this.year; this.to = to?.year ?? now;
     this.title.textContent = `Loading ${to?.year ?? 'today'}…`; this.el.classList.remove('there', 'gone'); this.el.classList.add('wait');
     if (this.still) this.year = this.to;
@@ -53,6 +64,7 @@ export class Years {
   stay() { if (this.since) { this.since = 0; this.leave(0); } }
   private leave(after: number, then?: () => void) {
     clearTimeout(this.timer);
+    if (this.docked) { this.el.classList.remove('there', 'wait'); if (then) this.timer = window.setTimeout(then, after); return; }
     this.timer = window.setTimeout(() => { this.el.classList.add('gone'); then?.(); this.timer = window.setTimeout(() => { this.el.hidden = true; }, 350); }, after);
   }
   /** Each wheel moves on as the one after it goes from 9 to 0; the last runs with the years. */

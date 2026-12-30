@@ -11,6 +11,7 @@ import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import type { Ghosts } from './ghosts.ts';
 import { BALLOON_LAYOUT, Balloons, pose, STRING_LAYOUT } from './balloons.ts';
+import { Cabin, CABIN_LAYOUT } from './cabin.ts';
 import { CLOTH, CLOTH_AT, FLAG_LAYOUT, Flags, POLE } from './flags.ts';
 import { Events } from './events.ts';
 import type { Extras } from './extras.ts';
@@ -45,6 +46,8 @@ const MAX_DRAWS = 384;
 const BLUR = 0.0125, IN_FOCUS = 0.24, BLUR_DPR = 1.25;
 /** and the zooms between which it comes in: further out one looks for the way, not at a model */
 const BLUR_FROM = 16.4, BLUR_FULL = 17.6;
+/** px from the top that the search bar and its buttons cover */
+const SEARCH_BAR = 62;
 /** zooms from which trains and stations say which routes they are */
 const TRAIN_SIGNS = 14.6, STATION_ROUTES = 14;
 /** Objects grow and shrink this much behind the zoom: time constant in ms, and zoom levels at most. */
@@ -92,7 +95,7 @@ const MIRROR_REACH: [zoom: number, px: number][] = [[13, 80], [15, 190]], MIRROR
 const SHEET_W = 1.25, SHEET_H = 1.5, MESH = 5;
 /** Where the camera was when something was drawn for later frames. */
 type Stand = { x: number; y: number; ws: number };
-type ModelBatch = { model: number; coarse: boolean; airborne: boolean; shadow: boolean; buffer: Buffer; offset: number; count: number; draw: number; /** near enough to water to show in it */ wet: boolean; /** every instance of the run is out: the next cell's run may join on */ full: boolean };
+type ModelBatch = { /** seen from a helicopter, what is small or far: neither in the water nor in the shade between houses */ minor: boolean; model: number; coarse: boolean; airborne: boolean; shadow: boolean; buffer: Buffer; offset: number; count: number; draw: number; /** near enough to water to show in it */ wet: boolean; /** every instance of the run is out: the next cell's run may join on */ full: boolean };
 type Dyn = { /** 0..1: how far it has risen */ show?: number; /** px: how tall it is, if it is too big to come and go but by the ground */ tall?: number; model: number; airborne: boolean; x: number; y: number; rot: number; span: number; unit: number; lift: number; anim: number; tint: [number, number, number]; mark: number; front: number; shadow: boolean; stays?: boolean };
 const WHITE: [number, number, number] = [1, 1, 1];
 export const MARK_TINT: [number, number, number] = [1, 0.70, 0.16];
@@ -137,6 +140,7 @@ function makePipes(device: Device) {
     string: pipe('balloon string', 'balloon_string', STRING_LAYOUT, 'alpha', 'off', 'none'),
     balloon: pipe('balloon', 'balloon', BALLOON_LAYOUT, 'alpha', 'off', 'back'),
     flag: pipe('flag', 'flag', FLAG_LAYOUT, 'alpha', 'off', 'back'),
+    cabin: pipe('cabin', 'cabin', CABIN_LAYOUT, 'alpha', 'off', 'none'),
     lensIn: pipe('lens in', 'lens_in', [], 'none', 'off', 'none'),
     lensBlur: pipe('lens blur', 'lens_blur', [], 'none', 'off', 'none'),
     lensOut: pipe('lens out', 'lens_out', [], 'none', 'off', 'none'),
@@ -192,6 +196,8 @@ export class Renderer {
   private extras: Extras | null = null; private extraFrom = Infinity;
   /** what is on in town, on today's map */
   events: Events | null = null; private balloons: Balloons; private flags: Flags;
+  /** the helicopter one sits in, on a flying tour */
+  readonly cabin: Cabin;
   /** a balloon is on its way: draw on, but nothing on the ground has changed */
   private adrift = false;
   private room: Room;
@@ -220,8 +226,8 @@ export class Renderer {
   /** a past year's traffic is every model from this one on */
   private bygone: number;
   /** what the shadow and occlusion maps were last drawn for, from where, and how far they reach past the screen */
-  private shadeKey = ''; private shadeAge = 0; private shadeReach = 0;
-  private shade: Stand & { light: Mat4; occl: Mat4 } = { x: 0, y: 0, ws: 1, light: mat4(), occl: mat4() };
+  private shadeKey = ''; private shadeAge = 0; private shadeReach = 0; private owes: '' | 'shadow' | 'occlusion' = '';
+  private shade: Stand & { light: Mat4 } = { x: 0, y: 0, ws: 1, light: mat4() }; private cover: Stand & { occl: Mat4 } = { x: 0, y: 0, ws: 1, occl: mat4() };
   private sheetKey = ''; private sheetAge = 0;
   private sheet: Stand & { vp: Mat4 } = { x: 0, y: 0, ws: 1, vp: mat4() };
   private last: Stand = { x: 0, y: 0, ws: 1 };
@@ -304,7 +310,7 @@ export class Renderer {
     this.life = new Life(manifest, this.net, this.mpw, era && era.year < 1945 ? null : city.runway, past);
     this.bygone = manifest.models.length - (past?.models.length ?? 0);
     this.halo = this.scene.modelIndex('halo'); this.entrance = this.scene.modelIndex('entrance');
-    this.labels = new LabelLayer(device, raster, scale); this.balloons = new Balloons(device, raster); this.flags = new Flags(device, raster);
+    this.labels = new LabelLayer(device, raster, scale); this.balloons = new Balloons(device, raster); this.flags = new Flags(device, raster); this.cabin = new Cabin(device);
     if (past?.tracks) {
       this.tracks = new Tracks(past.tracks, past.stations ?? []);
       this.tiles.covered = this.tracks.near(26 / this.mpw);
@@ -334,16 +340,17 @@ export class Renderer {
   }
   /** Frees everything this map holds on the GPU, bar what all maps share. */
   dispose() {
-    this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.balloons.dispose(); this.flags.dispose(); this.develop();
+    this.stop.abort(); this.tiles.dispose(); this.labels.dispose(); this.balloons.dispose(); this.flags.dispose(); this.cabin.dispose(); this.develop();
     for (const t of [this.elevationTex, this.shadowTex, this.occlTex, this.occlTmp, this.occlDepth, this.grainTex, this.mirror?.color, this.mirror?.depth, this.surface]) t?.destroy();
     this.trail?.dispose();
     for (const b of [this.frameBuf, this.drawBuf, this.loV, this.loI, this.hiV, this.hiI, this.dynBuf, this.berthV, this.berthI, this.routeV, this.routeI, this.trackV, this.trackI, this.hills?.v, this.hills?.i, this.hills?.frame]) b?.destroy();
   }
+  private whirl = -1;
   /** Makes the extra models this map's as well: `scene.modelIndex` finds them by name. `clock`: seconds since 1970. */
   adopt(x: Extras, clock: () => number) {
     if (this.extras) return;
     this.extras = x; this.extraFrom = this.manifest.models.length;
-    this.manifest.models.push(...x.set.models);
+    this.manifest.models.push(...x.set.models); this.whirl = this.scene.modelIndex('helicopter-whirl');
     this.slim.above.push(...x.slim.above); this.slim.cast.push(...x.slim.cast);
     for (const c of x.close) { const n = this.scene.byId.get(c.id); if (n) this.clearing.know(n, this.extraFrom + c.model, c.plan); }
     if (!this.era) this.events = new Events(this.scene, x, this.extraFrom, clock, this.balloons);
@@ -526,13 +533,13 @@ export class Renderer {
       for (const m of maps) m.flat(p);
       for (const m of maps) m.gone(p);
       top.sky(p);
-      if (!film) for (const m of maps) m.names(p);
+      if (!film) { for (const m of maps) m.names(p); top.inside(p); }
     });
     if (film) {
       const full = (p: RenderPass, pipe: Pipeline, ...from: Texture[]) => { p.setPipeline(pipe); this.bind(p, lens); from.forEach((t, i) => p.setTexture(i, t)); p.draw(3); };
       dev.pass({ label: 'lens in', target: { color: film.small } }, (p) => full(p, this.pipes.lensIn, film.sharp, film.depth));
       dev.pass({ label: 'lens blur', target: { color: film.blurred } }, (p) => full(p, this.pipes.lensBlur, film.small));
-      dev.pass({ label: 'lens out' }, (p) => { full(p, this.pipes.lensOut, film.sharp, film.depth, film.blurred); for (const m of maps) m.names(p); });
+      dev.pass({ label: 'lens out' }, (p) => { full(p, this.pipes.lensOut, film.sharp, film.depth, film.blurred); for (const m of maps) m.names(p); top.inside(p); });
     }
     dev.endFrame();
     return !!old || top.busy;
@@ -568,13 +575,15 @@ export class Renderer {
     }
     const bank = stops(MIRROR_REACH, cam.zoom), byWater = (x: number, y: number, side: number) => { for (let i = 0; i < water.length; i += 3) if (water[i] < x + side + bank && water[i] + water[i + 2] > x - bank && water[i + 1] > y - side - bank && water[i + 1] - water[i + 2] < y + bank) return true; return false; };
     const tileDraws: { t: Tile; d: number; casing: number; props: number }[] = [], { wave } = this, warming = this.fresh < Infinity;
+    // (far above the ground in a helicopter, a tree's shadow is about a pixel)
+    const { flying } = this.scene, aloft = flying && cam.zoom < 14.5;
     for (const { t, n, x: px, y: py } of this.tiles.parts) {
       const k = 1 / 2 ** t.z, [ox, oy] = cam.toWorld(t.x * k, t.y * k);
-      if (warming) { if (!this.met.has(t) && --this.fresh < 0) continue; this.met.add(t); }
+      if (warming) { if (this.met.has(t) || --this.fresh < 0) continue; this.met.add(t); }
       else if (wave && !present(wave, ox + (px / n) * k * ws, oy - (py / n) * k * ws, (k * ws) / n)) continue;
       // which square of the tile to draw (see in_part in common.wgsl)
       const part = n > 1 ? n + 128 * (px + 128 * py) : 0;
-      const { unit, prop, pow, heightBoost } = this.scaleOf(t);
+      const { unit, prop, pow, heightBoost } = this.scaleOf(t), far = t.z < Math.floor(cam.zoom);
       const row = (mode: number, u = unit) => [ox, oy, k * ws, 0, u, u, pow, heightBoost, ...due, mode, part];
       const d = this.pushDraw(row(0)), casing = this.pushDraw(row(1)), props = prop === unit ? d : this.pushDraw(row(0, prop));
       // (on their way they go down into the ground, drawing in a little as they do)
@@ -595,7 +604,7 @@ export class Renderer {
         if (!count) continue;
         const last = this.batches[this.batches.length - 1], full = count === r.births.length;
         if (last && last.full && last.buffer === buffer && last.draw === at && last.wet === wet[r.cell] && last.model === r.proto && last.offset + last.count * INSTANCE_STRIDE === r.offset) { last.count += count; last.full = full; continue; }
-        this.batches.push({ model: r.proto, airborne: false, shadow: true, coarse: (isProp ? prop : unit) < (isProp ? 3.0 : 2.85) * meshy, buffer, offset: r.offset, count, draw: at, wet: wet[r.cell], full });
+        this.batches.push({ model: r.proto, airborne: false, shadow: !(aloft && isProp), coarse: (isProp ? prop : unit) < (isProp ? 3.0 : 2.85) * meshy, buffer, offset: r.offset, count, draw: at, wet: wet[r.cell], full, minor: flying && (isProp || far) });
       }
     }
     const ppm = pxPerMeter(cam.zoom, this.mpw);
@@ -615,10 +624,16 @@ export class Renderer {
     // What moves of its own (swaying trees, passing vehicles) has a shadow that lags as much.
     const view = `${cam.zoom},${cam.bearing},${cam.tilt},${cam.width},${cam.height},${this.tiles.parts.map((p) => `${p.t.key}/${p.n}`)}`, shadeKey = `${view},${sun}`, from = (a: Stand) => Math.hypot(cam.x - a.x, cam.y - a.y) * ws;
     const step = this.last.ws === ws ? from(this.last) : 0, slide = [(cam.x - this.last.x) * ws, -(cam.y - this.last.y) * ws];
-    const stale = wave ? wave.turn || !this.shadeKey : busy || shadeKey !== this.shadeKey || ++this.shadeAge >= (step ? KEEP_SHADE : this.q.shadeEvery) || from(this.shade) > this.shadeReach;
+    const stale = wave ? wave.turn || !this.shadeKey : busy || this.owes !== '' || shadeKey !== this.shadeKey || ++this.shadeAge >= (step ? KEEP_SHADE : this.q.shadeEvery) || from(this.shade) > this.shadeReach;
     this.last = { x: cam.x, y: cam.y, ws };
     const bias = new Float32Array([0.5, 0, 0, 0, 0, zo ? -0.5 : 0.5, 0, 0, 0, 0, zo ? 1 : 0.5, 0, 0.5, 0.5, zo ? 0 : 0.5, 1]);
+    let casts = false, covers = false;
     if (stale) {
+      // From a helicopter so much is in view that the two kinds of shade take turns.
+      const turns = flying && this.shadeKey !== '' && Math.max(from(this.shade), from(this.cover)) < 120, now = !turns ? '' : this.owes || 'shadow';
+      casts = now !== 'occlusion'; covers = now !== 'shadow';
+      // (once nothing moves any more, each has had its turn)
+      this.owes = !turns ? '' : now === 'shadow' ? 'occlusion' : shadeKey === this.shadeKey ? '' : 'shadow';
       this.shadeKey = shadeKey; this.shadeAge = 0; this.shadeReach = SLACK;
       // a quick slide would outrun the slack: reach ahead, to where the map is going
       let reach = c, [ox0, ox1, oy0, oy1] = [x0, x1, y0, y1];
@@ -630,11 +645,12 @@ export class Renderer {
       }
       const pad = 70, ow = ox1 - ox0 + pad * 2, oh = oy1 - oy0 + pad * 2, occl = mat4();
       occl[0] = 2 / ow; occl[5] = 2 / oh; occl[10] = zo ? -1 / 400 : -2 / 400; occl[12] = -(ox0 + ox1) / 2 * occl[0]; occl[13] = -(oy0 + oy1) / 2 * occl[5]; occl[14] = 1; occl[15] = 1;
-      this.shade = { ...this.last, light: this.lightMatrix(sun, reach, cam), occl };
+      if (casts) this.shade = { ...this.last, light: this.lightMatrix(sun, reach, cam) };
+      if (covers) this.cover = { ...this.last, occl };
     }
-    const { light, occl } = this.shade, since = slid(this.shade, cam);
+    const { light } = this.shade, { occl } = this.cover, since = slid(this.shade, cam);
     const f = this.frame;
-    f.set(vp, 0); f.set(light, 16); f.set(mul(bias, mul(light, since)), 32); f.set(occl, 48); f.set(mul(bias, mul(occl, since)), 64);
+    f.set(vp, 0); f.set(light, 16); f.set(mul(bias, mul(light, since)), 32); f.set(occl, 48); f.set(mul(bias, mul(occl, slid(this.cover, cam))), 64);
     f.set([...cam.eye(), (cam.x-originX)*density/WIDTH], 80);
     f.set([...sun, 1 / this.shadowTex.width], 84);
     f.set([...lit.key, (cam.y-originY)*density/HEIGHT], 88);
@@ -714,11 +730,14 @@ export class Renderer {
     if (stale) {
     // What is going down is lower by the next frame, and under the shade of its own roof if that were cast from where the roof is now: it would flicker.
     const front = (r: number) => dev.writeBuffer(this.frameBuf, (WAVE + 2) * 4, new Float32Array([r])), sinks = wave?.leaving && wave.ahead;
-    if (sinks) front(wave.r + wave.ahead);
-    if (this.q.shadow) dev.pass({ label: 'shadow', target: { depth: this.shadowTex }, clearDepth: true }, (p) => { p.setPipeline(this.pipes.shadow); this.drawModels(p, true, true, true, false, cam.zoom < 17 ? this.slim.cast : null); });
+    // (taking turns, it is four frames until the next)
+    if (sinks) front(wave.r + wave.ahead * (casts && covers ? 1 : 3));
+    if (casts && this.q.shadow) dev.pass({ label: 'shadow', target: { depth: this.shadowTex }, clearDepth: true }, (p) => { p.setPipeline(this.pipes.shadow); this.drawModels(p, true, true, true, false, cam.zoom < 17 ? this.slim.cast : null); });
+    if (covers) {
     dev.pass({ label: 'occlusion', target: { color: this.occlTex, depth: this.occlDepth }, clearColor: [0, 0, 0, 0], clearDepth: true }, (p) => { if (this.q.occlusion) { p.setPipeline(this.pipes.occl); this.drawModels(p, true, false, false, false, this.slim.above); } });
     for (const [src, dst, d] of [[this.occlTex, this.occlTmp, blurH], [this.occlTmp, this.occlTex, blurV]] as const)
       dev.pass({ label: 'blur', target: { color: dst } }, (p) => { p.setPipeline(this.pipes.blur); this.bind(p, d); p.setTexture(0, src); p.draw(3); });
+    }
     if (sinks) front(wave.r);
     }
 
@@ -776,7 +795,7 @@ export class Renderer {
     return {
       film, lens, sea, fading: fading && !hills,
       // (what was moved along is drawn once more where the map comes to rest)
-      busy: busy || this.adrift || this.labels.starved || this.labels.fading || from(this.shade) > 0 || (!!hills && from(this.sheet) > 0),
+      busy: busy || this.adrift || this.labels.starved || this.labels.fading || this.owes !== '' || from(this.shade) > 0 || from(this.cover) > 0 || (!!hills && from(this.sheet) > 0),
       land: (p: RenderPass) => { lights(p); land(p); },
       solid: (p: RenderPass) => {
         p.setTexture(3, this.elevationTex);
@@ -792,9 +811,12 @@ export class Renderer {
         p.setPipeline(this.q.detail ? (fading ? this.pipes.rising : this.pipes.model) : fading ? this.pipes.plainRising : this.pipes.plain); this.drawModels(p, false);
       },
       flat: (p: RenderPass) => { if (!hills) paint(p); },
-      gone: (p: RenderPass) => { if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); } },
+      gone: (p: RenderPass) => {
+        if (this.batches.some((b) => b.model === this.whirl)) { lights(p); p.setPipeline(this.q.detail ? this.pipes.rising : this.pipes.plainRising); this.drawModels(p, false, true, false, false, null, true); }
+        if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); } },
       sky: (p: RenderPass) => { if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setTexture(2, this.grainTex); p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); } },
       names,
+      inside: (p: RenderPass) => { if (this.cabin.view) { p.setPipeline(this.pipes.cabin); this.bind(p, 0); this.cabin.draw(p); } },
     };
   }
 
@@ -802,9 +824,11 @@ export class Renderer {
     p.setUniforms(0, this.painting ? this.hills!.frame : this.frameBuf, 0, FRAME_FLOATS * 4);
     p.setUniforms(1, this.drawBuf, draw * DRAW_STRIDE, 48);
   }
-  private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false, mirrored = false, light: Slim[] | null = null) {
+  private drawModels(p: RenderPass, coarse = true, airborne = true, casting = false, mirrored = false, light: Slim[] | null = null, whirl = false) {
     for (const b of this.batches) {
-      if ((b.airborne && !airborne) || (casting && !b.shadow) || (mirrored && !b.wet)) continue;
+      // (what blades leave in the air is see-through, so it comes last)
+      if ((b.model === this.whirl) !== whirl) continue;
+      if ((b.airborne && !airborne) || (casting && !b.shadow) || (mirrored && !b.wet) || (b.minor && (mirrored || (coarse && !casting)))) continue;
       const near = !coarse && !b.coarse, x = b.model >= this.extraFrom ? this.extras : null, fine = near && this.hi, m = x ? x.set.models[b.model - this.extraFrom][near ? 'hi' : 'lo'] : (fine || this.lo)[b.model], { indexCount, indexOffset } = light?.[b.model] ?? m;
       if (!indexCount) continue;
       this.bind(p, b.draw);
@@ -893,7 +917,7 @@ export class Renderer {
         put(trade.front, x, y, d.rot, unit, { tint: this.tint(trade.color), lift: n.lift, front: bias });
         x -= Math.sin(d.rot) * 3.1 * unit; y += Math.cos(d.rot) * 3.1 * unit;
         put(d.model, x, y, face, unit, { lift: n.lift + base.top * unit * rise, front: 255, mark: mark * 0.5, tint: MARK_TINT });
-      } else if (n.float) aloft = this.events!.fly(n, x, y, this.scene.unit(n, this.sized, this.mpw), cam.heightAt(x, y), cam, env.time, n.marked ? 1 : mark, (l) => this.labels.has(l), on);
+      } else if (n.float) aloft = this.events!.fly(n, x, y, this.scene.unit(n, this.sized, this.mpw), cam.heightAt(x, y), cam, env.time, n.marked ? 1 : mark, on);
       else if (n.flag) this.plant(n, x, y, cam, on, n.marked ? 1 : mark);
       else if (n.drawn) dyn.push({ model: d.model, airborne: false, x, y, rot: n.temporary ? face : d.rot, span: d.span * grow, unit, lift: n.lift, anim: 0, tint: MARK_TINT, mark, shadow: true, front: d.kind !== 'landmark' || (!d.span && forced) ? 255 : 1, tall: d.kind === 'landmark' && !(!d.span && forced) ? d.height * unit : undefined });
       if ((n.selected || n.marked) && n.drawn && !d.span && !plain) put(this.halo, x, y, 0, (Math.max(3.4, Math.min(d.radius, 7)) * unit) / 4.4, { anim: n.selected ? 4 : 0, tint: n.marked ? MARK_TINT : [1, 0.95, 0.8], lift: 0.5 + raised, airborne: !!n.home, front: n.home ? 252 : raised ? 254 : 1 });
@@ -921,7 +945,7 @@ export class Renderer {
 
     this.layBerths();
     if (this.wave) this.tide(this.wave);
-    this.balloons.upload(); this.flags.upload();
+    this.balloons.upload(); this.flags.upload(); this.cabin.upload();
     dyn.sort((a, b) => Number(a.airborne) - Number(b.airborne) || a.model - b.model || Number(a.shadow) - Number(b.shadow));
     const draw = this.pushDraw([0, 0, 1, 0, 1, ppm, 1, 1, z, z, 0, 0]), dv = new DataView(this.dynData);
     for (let i = 0; i < dyn.length; i++) {
@@ -934,7 +958,7 @@ export class Renderer {
       dv.setFloat32(o + 40, q.lift, true); dv.setFloat32(o + 44, q.anim, true);
       const last = this.batches[this.batches.length - 1];
       if (last && last.buffer === this.dynBuf && last.model === q.model && last.airborne === q.airborne) last.count++;
-      else this.batches.push({ model: q.model, coarse: q.unit < (q.model >= this.bygone && q.model < this.extraFrom ? 5 : this.trains.has(q.model) ? 3.3 : 1.4), airborne: q.airborne, shadow: q.shadow, buffer: this.dynBuf, offset: o, count: 1, draw, wet: true, full: false });
+      else this.batches.push({ model: q.model, coarse: q.unit < (q.model >= this.bygone && q.model < this.extraFrom ? 5 : this.trains.has(q.model) ? 3.3 : 1.4), airborne: q.airborne, shadow: q.shadow, buffer: this.dynBuf, offset: o, count: 1, draw, wet: true, full: false, minor: false });
     }
     if (dyn.length) this.device.writeBuffer(this.dynBuf, 0, new Uint8Array(this.dynData, 0, dyn.length * INSTANCE_STRIDE));
   }
@@ -1043,6 +1067,7 @@ export class Renderer {
   private footY(n: SceneNode, unit: number, cam: Camera) {
     const d = n.data;
     if (n.float) return n.sy + 1;
+    if (d.flies) return n.sy + (3.1 * Math.cos(cam.pitch) - d.flies * Math.sin(cam.pitch)) * unit; // (right under it, not down where its shadow is)
     return n.sy + (d.span ? 3 * unit : d.host || n.home || (d.base !== undefined && this.manifest.bases[d.base].lot) ? 3.3 * unit : Math.min(d.radius, 7) * 0.72 * unit) * Math.cos(cam.pitch);
   }
   /**
@@ -1066,18 +1091,18 @@ export class Renderer {
     const z = cam.zoom, W = cam.width, H = cam.height, out: Placed[] = [];
     this.labels.setTheme(theme);
     this.layoutStreets(cam, vp);
-    if (z > TRAIN_SIGNS) for (const v of this.life.drawn) if (v.kind === 'train' && !v.sunk && this.net.routes.has(v.route)) {
+    if (z > TRAIN_SIGNS && !this.scene.flying) for (const v of this.life.drawn) if (v.kind === 'train' && !v.sunk && this.net.routes.has(v.route)) {
       let l = this.signs.get(v.route);
       if (!l) this.signs.set(v.route, (l = { text: v.route, x: 0, y: 0, kind: 'train', min: 0, max: 24, rank: 0, routes: [v.route] }));
       const [x, y] = project(vp, v.x, v.y, cam.heightAt(v.x, v.y) + v.top, W, H);
       if (x > -20 && y > -20 && x < W + 20 && y < H + 20) out.push({ label: l, x, y: y - 4, rank: 0 });
     }
     // names that just left their zoom range still say where they are while they fade
-    const leaving: Placed[] = [], gone = (l: LabelData) => (z < l.min || z > l.max) && this.labels.has(l);
+    const leaving: Placed[] = [], { hush } = this.scene, quiet = (l: LabelData) => hush || (this.scene.flying && HUSHED.has(l.kind)), gone = (l: LabelData) => (z < l.min || z > l.max || quiet(l)) && this.labels.has(l);
     const stands = z > 14.8 ? this.scene.nodes.filter((n) => n.seen && n.show > 0 && !n.data.span) : [];
     for (const l of this.scene.labels) {
       const away = gone(l);
-      if (!away && (z < l.min || z > l.max)) continue;
+      if (!away && (z < l.min || z > l.max || quiet(l))) continue;
       const [wx, wy] = cam.toWorld(l.x, l.y);
       if (Math.abs(wx) > W * 1.6 || Math.abs(wy) > H * 2.2) continue;
       const [sx, sy] = project(vp, wx, wy, cam.heightAt(wx, wy), W, H);
@@ -1092,7 +1117,8 @@ export class Renderer {
       // a forced node always names itself: prefer its sign / name over bullets
       const pick = strong ? n.labels.find((l) => l.kind !== 'bullets') : undefined;
       for (const l of pick ? [pick] : n.labels) {
-        const away = !pick && (z < l.min || z > l.max || (l.kind === 'bullets' && z < STATION_ROUTES));
+        // (nor when a balloon is on while the balloon itself is up behind the search bar: it would seem to be the next one's)
+        const away = hush || !pick && (quiet(l) || z < l.min || z > l.max || (l.kind === 'bullets' && z < STATION_ROUTES) || (!!n.float && n.mid[1] < SEARCH_BAR));
         if (away && !this.labels.has(l)) continue;
         (away ? leaving : out).push({ label: l, x: n.sx, y: this.footY(n, unit, cam) + (l.kind === 'sign' || l.kind === 'bullets' ? 10 : 11), rank: strong ? -2 : focus && d.station === undefined ? 9 : l.rank });
       }
@@ -1121,6 +1147,8 @@ export class Renderer {
   }
 }
 
+/** what isn't named from a helicopter */
+const HUSHED = new Set<LabelData['kind']>(['sign', 'bullets', 'train', 'venue', 'pin', 'event', 'stop']);
 const mix3 = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const frac = (v: number) => v - Math.floor(v);
 /** World px as seen from the camera now → as seen from where it stood. */

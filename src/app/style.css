@@ -71,6 +71,13 @@ button { color: inherit; }
 /* the open list would cover it, and has a bar of its own */
 @media (max-height: 900px) { #years:not([hidden]) ~ #when.wait { opacity: 0; } }
 @keyframes come { from { opacity: 0; scale: .86; } }
+/* with room for it, smaller and up under the search box: the map is what changes */
+@media (min-width: 641px) {
+  #when { bottom: auto; top: calc(max(14px, env(safe-area-inset-top)) + 58px); padding: 9px; border-radius: 20px; }
+  #when div { gap: 4px; } #when span { width: 36px; height: 49px; border-radius: 11px; } #when b { height: 49px; font-size: 35px; }
+  #when.there p, #when.wait p { height: 25px; line-height: 30px; } #when p { font-size: calc(14.5px * var(--fs)); }
+  #when.wait u { height: 6px; margin: 5px 3px 1px; }
+}
 /* the map as it was, fading off the new one */
 /* touch screens: a groove down the right edge, for zooming with a thumb. The finger covers it, so the bead sits on its near side */
 #stripe { --part: clamp(120px, 34dvh, 280px); position: fixed; right: max(5px, env(safe-area-inset-right)); top: calc(50% - var(--part) / 2); width: 10px; height: var(--part); border-radius: 5px; pointer-events: none; opacity: .72; transform-origin: 100% 50%;

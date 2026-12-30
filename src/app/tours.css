@@ -31,15 +31,51 @@
 .stops button:hover { background: var(--line); }
 .stops button::before { counter-increment: stop; content: counter(stop); flex: none; width: 1.2em; text-align: right; color: var(--accent); font-weight: calc(600 + var(--dw)); font-variant-numeric: tabular-nums; }
 .stops b { flex: 1; font-weight: calc(600 + var(--dw)); } .stops i { font-style: normal; color: var(--soft); font-variant-numeric: tabular-nums; }
-/* the years go by above, out of the bar's way */
-[data-touring] #when { bottom: auto; top: 96px; }
+/* ---- a flying tour: all of it is on the dashboard, which the map draws (src/shaders/cabin.wgsl) */
+#tour .words { display: contents; } #tour .dial { display: none; }
+#tour[data-fly] { display: grid; grid-template: "dial card stops" 1fr "dial card keys" auto / 148px 1fr 204px; gap: 6px 16px; width: min(940px, calc(100vw - 72px)); left: 0; right: 0; margin: 0 auto; translate: none; bottom: 25px; padding: 0; border-radius: 0; background: none; box-shadow: none; animation: none; transition: opacity .3s, translate .45s cubic-bezier(.2, 1.2, .4, 1); }
+#tour[data-fly][data-boarding] { opacity: 0; translate: 0 26px; pointer-events: none; }
+#tour[data-fly] .dial { display: grid; place-content: center; justify-items: center; gap: 9px; grid-area: dial; }
+#tour .compass { order: -1; width: 60px; height: 60px; border-radius: 50%; background: #f8ecd4; box-shadow: 0 0 0 5px #2c2524, 0 6px 0 rgba(255, 255, 255, .22), inset 0 2px 4px rgba(60, 34, 16, .45); }
+#tour .compass svg { display: block; width: 100%; height: 100%; stroke: none; } .compass .ticks { stroke: #8a7059; stroke-width: 1.3; } .compass .north { fill: #d0523c; } .compass .south { fill: #6d5a4e; } .compass circle { fill: #f8ecd4; stroke: #3c2a22; stroke-width: 1.2; }
+#tour[data-fly] .words { display: grid; grid-area: card; align-content: center; min-height: 140px; padding: 11px 40px 12px 16px; border-radius: 17px; background: var(--paper); box-shadow: inset 0 2px 5px rgba(60, 34, 16, .34), inset 0 0 0 1px rgba(60, 34, 16, .16), 0 1px 0 rgba(255, 255, 255, .3); }
+#tour[data-fly] header { padding: 0; } #tour[data-fly] header > b { display: none; }
+#tour[data-fly] em { position: absolute; clip-path: inset(50%); }
+#tour[data-fly] p { margin-top: 5px; line-height: 1.38; max-height: 30vh; }
+#tour[data-fly] .words { position: relative; } #tour[data-fly] .x { right: 5px; top: 5px; }
+#tour[data-fly] footer { grid-area: 1 / 3 / 3 / 4; display: grid; grid-template: "i i" 26px "back hold" 46px "go go" 46px / 1fr 1fr; align-content: center; justify-items: stretch; gap: 8px 10px; margin: 0; }
+#tour[data-fly] footer > i { grid-area: i; gap: 6px; }
+#tour[data-fly] .go { grid-area: go; }
+#tour[data-fly] [data-do='back'], #tour[data-fly] [data-do='hold'] { width: auto; border-radius: 23px; color: var(--ink); background: var(--face); box-shadow: var(--lip), 0 1px 2px rgba(60, 34, 16, .4), 0 3px 6px rgba(60, 34, 16, .22); }
+#tour[data-fly] [data-do='back']:disabled { opacity: 1; color: color-mix(in srgb, var(--ink) 35%, transparent); }
+#tour[data-fly] u { background: color-mix(in srgb, var(--ink) 22%, transparent); } #tour[data-fly] u.been { background: var(--accent); }
+#tour[data-fly] u.here { width: 30px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+/* the years, on a counter of their own */
+#when.docked { position: static; translate: none; padding: 7px; border-radius: 13px; animation: none; background: #2c2524; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .28); }
+#when.docked p, #when.docked u { display: none; } #when.docked div { gap: 3px; }
+#when.docked span { width: 28px; height: 42px; border-radius: 6px; background: #f8ecd4; } #when.docked b { height: 42px; font-size: 29px; color: #3c2a22; }
+/* nothing else is in the way of the view; the credits are on the frame, under the dashboard */
+[data-flying] #attribution { left: 14px; right: 14px; bottom: 5px; padding: 0; text-align: center; line-height: 14px; background: none; color: color-mix(in srgb, var(--ink) 86%, transparent); } [data-flying] #debug { display: none; }
+#bar, #stripe { transition: opacity .3s, visibility 0s; }
+[data-flying] #bar, [data-flying] #stripe { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 @media (prefers-reduced-motion: no-preference) { #tour { animation: tour-in .42s cubic-bezier(.2, 1.3, .4, 1) backwards; } }
 @keyframes tour-in { from { opacity: 0; transform: translateY(40px); } 50% { opacity: 1; } }
 /* a card on top of it has the room */
 @media (max-width: 1180px) { #sheet:not([hidden]) ~ #tour { visibility: hidden; } }
+/* in flight a wide window has room for both: the card stands on the dashboard */
+@media (min-width: 641px) { [data-flying] #sheet { left: 26px; bottom: calc(var(--dash) + 12px); max-height: min(62vh, 560px, calc(100vh - var(--dash) - 36px)); } [data-flying] #sheet:not([hidden]) ~ #tour { visibility: visible; } }
 @media (max-width: 640px) {
   #tour { left: 8px; right: 8px; translate: none; width: auto; bottom: max(8px, env(safe-area-inset-bottom)); }
-  #tour:not([hidden]) ~ #attribution { display: none; }
-  [data-touring] #when { top: 116px; }
+  #tour .compass { display: none; }
+  #tour[data-fly] { margin: 0; left: 14px; right: 14px; width: auto; bottom: calc(max(6px, env(safe-area-inset-bottom)) + 32px); grid-template: "card card" auto "dial keys" auto / auto 1fr; gap: 9px 12px; }
+  #tour[data-fly] .words { min-height: 0; padding: 10px 14px 11px; } #tour[data-fly] header { padding-right: 30px; }
+  #tour[data-fly] footer { grid-area: keys; grid-template: "i i i" 12px "back hold go" 44px / 44px 44px 1fr; gap: 5px 8px; }
+  #tour[data-fly] .go { padding: 0 10px; }
+  #tour[data-fly] [data-do='back'], #tour[data-fly] [data-do='hold'] { width: 44px; border-radius: 50%; }
+  #when.docked { padding: 6px; } #when.docked span { width: 23px; height: 46px; } #when.docked b { height: 46px; font-size: 25px; }
+  :root:not([data-flying]) #tour:not([hidden]) ~ #attribution { display: none; }
+  [data-flying] #attribution { bottom: max(6px, env(safe-area-inset-bottom)); font-size: calc(10.5px * var(--fs)); }
+  /* the years go by above, out of the bar's way */
+  [data-touring] #when { bottom: auto; top: 116px; }
 }
 [data-loading] #tour { visibility: hidden; }

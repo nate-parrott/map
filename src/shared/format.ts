@@ -63,6 +63,8 @@ export type NodeData = {
   full?: number;
   /** steps aside between these zooms for things more useful close up */
   away?: [number, number];
+  /** a tour's helicopter: how high it hovers, in its own units */
+  flies?: number;
   /** venues: trade, which building (manifest.bases) and its wall colour; rot faces its street */
   venue?: VenueKind; base?: number; tint?: [number, number, number];
   /** venues: the building it is in, and how far along its front (m from the middle, to the right as you face out). x, y are on that front. */

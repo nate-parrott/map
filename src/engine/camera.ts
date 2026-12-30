@@ -2,8 +2,10 @@ import type { Elevation } from './elevation.ts';
 import { metersPerWorld, TILE_PX } from '../shared/geo.ts';
 import { clamp, cross, lerp, type Mat4, mul, perspective, smoothstep, type Vec3, view } from './math.ts';
 
-const FOV = (24 * Math.PI) / 180; // long lens: nearly isometric, still a touch of depth
+export const FOV = (24 * Math.PI) / 180; // long lens: nearly isometric, still a touch of depth
 const RAD = Math.PI / 180;
+/** how far over the map leans at most, degrees */
+export const LOW = 58;
 
 /**
  * World space is CSS pixels relative to the map centre at the current zoom:
@@ -14,6 +16,8 @@ export class Camera {
   /** user tilt added to the zoom-driven default */
   tilt = 0;
   width = 1; height = 1;
+  /** how wide it sees, up and down, radians; how far over it can lean, degrees; and how far it is tipped to its right, radians (all of them a flying tour's) */
+  fov = FOV; low = LOW; roll = 0;
   minZoom = 10.8; maxZoom = 19;
   bounds = { x0: 0, y0: 0, x1: 1, y1: 1 };
   /** how full of towers a place is, 0..1 */
@@ -36,16 +40,16 @@ export class Camera {
     if (this.elevation) {
       // lower, to see the hills; downtown it eases to overhead
       const wide = lerp(34, 46, smoothstep(11, 15.5, this.zoom)), dense = smoothstep(0.08, 0.72, this.towers(this.x, this.y));
-      return clamp(lerp(wide, 13, dense * smoothstep(14, 17.35, this.zoom)) + this.tilt, 0, 58) * RAD;
+      return clamp(lerp(wide, 13, dense * smoothstep(14, 17.35, this.zoom)) + this.tilt, 0, this.low) * RAD;
     }
     return this.leaning(this.zoom, this.x, this.y);
   }
   /** What the pitch is, without hills, with the middle of the view at x, y. */
   leaning(zoom: number, x: number, y: number) {
     const near = smoothstep(14.6, 16.4, zoom);
-    return clamp(lerp(24, 40, smoothstep(11, 15.5, zoom)) - (near && 19 * near * this.towers(x, y)) + this.tilt, 0, 58) * RAD;
+    return clamp(lerp(24, 40, smoothstep(11, 15.5, zoom)) - (near && 19 * near * this.towers(x, y)) + this.tilt, 0, this.low) * RAD;
   }
-  get distance() { return this.height / 2 / Math.tan(FOV / 2); }
+  get distance() { return this.height / 2 / Math.tan(this.fov / 2); }
 
   /** The nearest and farthest that is drawn. */
   get depths(): [near: number, far: number] { return [this.distance * 0.25, this.distance * 3]; }
@@ -61,13 +65,18 @@ export class Camera {
   }
   eye(): Vec3 { const { back } = this.basis(), d = this.distance; return [back[0] * d, back[1] * d, back[2] * d]; }
 
+  /** The screen's own right and up. */
+  private tipped() {
+    const { right, up, back } = this.basis(), c = Math.cos(this.roll), s = Math.sin(this.roll);
+    return { back, right: right.map((v, k) => v * c - up[k] * s) as Vec3, up: up.map((v, k) => v * c + right[k] * s) as Vec3 };
+  }
   viewProj(zeroToOne: boolean): Mat4 {
-    const { right, up, back } = this.basis();
-    return mul(perspective(FOV, this.width / this.height, ...this.depths, zeroToOne), view(right, up, back, this.eye()));
+    const { right, up, back } = this.tipped();
+    return mul(perspective(this.fov, this.width / this.height, ...this.depths, zeroToOne), view(right, up, back, this.eye()));
   }
   /** What a screen point looks along, from the eye, in world px. */
   ray(sx: number, sy: number): { from: Vec3; dir: Vec3 } {
-    const { right, up, back } = this.basis(), t = Math.tan(FOV / 2);
+    const { right, up, back } = this.tipped(), t = Math.tan(this.fov / 2);
     const nx = ((sx / this.width) * 2 - 1) * t * (this.width / this.height), ny = (1 - (sy / this.height) * 2) * t;
     return { from: this.eye(), dir: [right[0] * nx + up[0] * ny - back[0], right[1] * nx + up[1] * ny - back[1], right[2] * nx + up[2] * ny - back[2]] };
   }

@@ -1885,28 +1885,54 @@ fragment fs_mainOutput fs_main(
     n = metal::normalize(_e1334 + (metal::float3(_e70.zw - metal::float2(0.5), (_e70.x - 0.5) * 0.5) * 0.2));
     metal::float3 _e1349 = base;
     base = _e1349 * (0.95 + (_e70.y * 0.1));
-    if (i.material == 7u) {
-        metal::float3 _e1359 = glow;
-        metal::float3 _e1360 = base;
-        glow = _e1359 + (_e1360 * ((night * 1.5) + 0.12));
+    if (i.material == 12u) {
+        float a_4 = ((0.05 + (0.17 * metal::smoothstep(0.1, 0.92, i.uv.x))) * (1.0 - metal::smoothstep(0.95, 1.0, i.uv.x))) * metal::mix(1.0, 0.55, night);
+        return fs_mainOutput { (metal::float4(metal::mix(i.color.xyz, metal::float3(0.42, 0.48, 0.66), night), 1.0) * a_4) * i.opacity };
     }
-    float _e1370 = frame.env.w;
-    float _e1372 = n.z;
-    float snow = (_e1370 * metal::smoothstep(0.35, 0.75, _e1372 + ((_e70.x - 0.5) * 0.5))) * metal::step(0.0, i.seed);
-    metal::float3 _e1387 = base;
-    base = metal::mix(_e1387, metal::float3(0.9, 0.93, 0.97), snow);
-    metal::float3 _e1393 = base;
-    float _e1397 = frame.env.z;
-    base = _e1393 * (1.0 - (_e1397 * 0.22));
-    float _e1403 = gloss;
-    float _e1407 = frame.env.z;
-    gloss = _e1403 + (_e1407 * 0.35);
-    metal::float3 _e1411 = base;
-    base = metal::mix(_e1411, i.mark.xyz * i.mark.xyz, i.mark.w * 0.62);
-    metal::float3 _e1422 = glow;
-    glow = _e1422 + (((i.mark.xyz * i.mark.xyz) * i.mark.w) * 0.16);
-    metal::float3 _e1434 = n;
-    float nl = metal::dot(_e1434, l_2);
+    if (i.material == 10u) {
+        gloss = 1.2;
+        metal::float3 _e1396 = glow;
+        metal::float4 _e1399 = frame.sky_color;
+        metal::float3 _e1401 = n;
+        float _e1423 = n.z;
+        glow = _e1396 + (((_e1399.xyz * (0.03 + (0.34 * metal::pow(1.0 - metal::max(metal::dot(_e1401, v_13), 0.0), 2.5)))) * (1.0 - night)) + ((metal::float3(0.62, 0.3472, 0.124000005) * night) * (1.0 - (0.5 * metal::max(_e1423, 0.0)))));
+    }
+    if (i.material == 13u) {
+        metal::float3 _e1436 = glow;
+        metal::float3 _e1437 = base;
+        metal::float3 _e1438 = n;
+        metal::float3 _e1455 = n;
+        glow = _e1436 + (night * ((_e1437 * (0.22 + (0.5 * metal::pow(1.0 - metal::max(metal::dot(_e1438, v_13), 0.0), 1.6)))) + (metal::float3(0.1428, 0.1768, 0.272) * metal::pow(1.0 - metal::max(metal::dot(_e1455, v_13), 0.0), 3.0))));
+    }
+    if (i.material == 11u) {
+        float _e1473 = frame.env.x;
+        float beat = metal::fract((_e1473 * 0.62) + (i.seed * 0.37));
+        metal::float3 _e1481 = glow;
+        metal::float3 _e1482 = base;
+        glow = _e1481 + ((_e1482 * (0.15 + ((3.0 * metal::smoothstep(0.0, 0.06, beat)) * metal::smoothstep(0.3, 0.1, beat)))) * metal::mix(0.4, 1.0, night));
+    }
+    if (i.material == 7u) {
+        metal::float3 _e1503 = glow;
+        metal::float3 _e1504 = base;
+        glow = _e1503 + (_e1504 * ((night * 1.5) + 0.12));
+    }
+    float _e1514 = frame.env.w;
+    float _e1516 = n.z;
+    float snow = (_e1514 * metal::smoothstep(0.35, 0.75, _e1516 + ((_e70.x - 0.5) * 0.5))) * metal::step(0.0, i.seed);
+    metal::float3 _e1531 = base;
+    base = metal::mix(_e1531, metal::float3(0.9, 0.93, 0.97), snow);
+    metal::float3 _e1537 = base;
+    float _e1541 = frame.env.z;
+    base = _e1537 * (1.0 - (_e1541 * 0.22));
+    float _e1547 = gloss;
+    float _e1551 = frame.env.z;
+    gloss = _e1547 + (_e1551 * 0.35);
+    metal::float3 _e1555 = base;
+    base = metal::mix(_e1555, i.mark.xyz * i.mark.xyz, i.mark.w * 0.62);
+    metal::float3 _e1566 = glow;
+    glow = _e1566 + (((i.mark.xyz * i.mark.xyz) * i.mark.w) * 0.16);
+    metal::float3 _e1578 = n;
+    float nl = metal::dot(_e1578, l_2);
     if (!((i.seed < 0.0))) {
         local_39 = i.seed >= 1000.0;
     } else {
@@ -1918,96 +1944,96 @@ fragment fs_mainOutput fs_main(
     } else {
         local_40 = false;
     }
-    bool _e1455 = local_40;
-    if (_e1455) {
-        metal::float3 _e1457 = n;
-        float _e1461 = shadow_narrow(i.world + (_e1457 * 2.4), frame, shadow_tex, shadow_smp);
-        float _e1465 = frame.signs.w;
-        sh = metal::mix(_e1461, 0.6, _e1465);
+    bool _e1599 = local_40;
+    if (_e1599) {
+        metal::float3 _e1601 = n;
+        float _e1605 = shadow_narrow(i.world + (_e1601 * 2.4), frame, shadow_tex, shadow_smp);
+        float _e1609 = frame.signs.w;
+        sh = metal::mix(_e1605, 0.6, _e1609);
     }
-    float _e1468 = sh;
-    float _e1471 = cloud_shade(i.world.xy, frame, grain_tex, grain_smp);
-    float _e1472 = local_sun;
-    sh = _e1468 * (_e1471 * _e1472);
+    float _e1612 = sh;
+    float _e1615 = cloud_shade(i.world.xy, frame, grain_tex, grain_smp);
+    float _e1616 = local_sun;
+    sh = _e1612 * (_e1615 * _e1616);
     float wrap = metal::clamp((nl + 0.3) / 1.3, 0.0, 1.0);
-    float _e1483 = sh;
-    float key = (wrap * wrap) * metal::mix(0.3, 1.0, _e1483);
-    float _e1493 = sh;
-    float term = (metal::exp((-(nl) * nl) * 14.0) * _e1493) * 0.22;
-    metal::float3 _e1499 = n;
-    metal::float4 _e1504 = occlusion(i.world.xy + (_e1499.xy * 7.0), frame, occl_tex, occl_smp);
-    float crowd = 1.0 - ((pinned ? 0.15 : 0.62) * metal::smoothstep(-4.0, 34.0, _e1504.w - i.world.z));
-    float _e1519 = local_ao;
-    float ao = (baked * crowd) * _e1519;
-    metal::float4 _e1523 = frame.bounce_color;
-    metal::float4 _e1527 = frame.sky_color;
-    float _e1530 = n.z;
-    metal::float3 sky = metal::mix(_e1523.xyz, _e1527.xyz, (_e1530 * 0.5) + 0.5);
-    metal::float3 bounce = ((_e1504.xyz * (1.0 - (baked * 0.4))) * 0.5) * ((i.material == 9u) ? (1.0 - night) : 1.0);
-    metal::float3 _e1552 = base;
-    metal::float4 _e1555 = frame.sun_color;
-    c = _e1552 * ((_e1555.xyz * (metal::float3(key) + (term * metal::float3(1.0, 0.45, 0.25)))) + ((sky + (bounce * sky)) * ao));
+    float _e1627 = sh;
+    float key = (wrap * wrap) * metal::mix(0.3, 1.0, _e1627);
+    float _e1637 = sh;
+    float term = (metal::exp((-(nl) * nl) * 14.0) * _e1637) * 0.22;
+    metal::float3 _e1643 = n;
+    metal::float4 _e1648 = occlusion(i.world.xy + (_e1643.xy * 7.0), frame, occl_tex, occl_smp);
+    float crowd = 1.0 - ((pinned ? 0.15 : 0.62) * metal::smoothstep(-4.0, 34.0, _e1648.w - i.world.z));
+    float _e1663 = local_ao;
+    float ao = (baked * crowd) * _e1663;
+    metal::float4 _e1667 = frame.bounce_color;
+    metal::float4 _e1671 = frame.sky_color;
+    float _e1674 = n.z;
+    metal::float3 sky = metal::mix(_e1667.xyz, _e1671.xyz, (_e1674 * 0.5) + 0.5);
+    metal::float3 bounce = ((_e1648.xyz * (1.0 - (baked * 0.4))) * 0.5) * ((i.material == 9u) ? (1.0 - night) : 1.0);
+    metal::float3 _e1696 = base;
+    metal::float4 _e1699 = frame.sun_color;
+    c = _e1696 * ((_e1699.xyz * (metal::float3(key) + (term * metal::float3(1.0, 0.45, 0.25)))) + ((sky + (bounce * sky)) * ao));
     metal::float3 hv = metal::normalize(l_2 + v_13);
-    metal::float3 _e1573 = c;
-    metal::float4 _e1576 = frame.sun_color;
-    metal::float3 _e1578 = n;
-    float _e1585 = gloss;
-    float _e1587 = sh;
-    c = _e1573 + (((_e1576.xyz * metal::pow(metal::max(metal::dot(_e1578, hv), 0.0), 22.0)) * _e1585) * _e1587);
-    metal::float3 _e1590 = n;
-    float fres = metal::pow(1.0 - metal::max(metal::dot(_e1590, v_13), 0.0), 3.5);
-    metal::float3 _e1598 = c;
-    metal::float4 _e1601 = frame.sky_color;
-    c = _e1598 + (((_e1601.xyz * fres) * 0.16) * ao);
+    metal::float3 _e1717 = c;
+    metal::float4 _e1720 = frame.sun_color;
+    metal::float3 _e1722 = n;
+    float _e1729 = gloss;
+    float _e1731 = sh;
+    c = _e1717 + (((_e1720.xyz * metal::pow(metal::max(metal::dot(_e1722, hv), 0.0), 22.0)) * _e1729) * _e1731);
+    metal::float3 _e1734 = n;
+    float fres = metal::pow(1.0 - metal::max(metal::dot(_e1734, v_13), 0.0), 3.5);
+    metal::float3 _e1742 = c;
+    metal::float4 _e1745 = frame.sky_color;
+    c = _e1742 + (((_e1745.xyz * fres) * 0.16) * ao);
     bool leafy = i.material == 9u;
     if (night > 0.0) {
         local_41 = !(pinned);
     } else {
         local_41 = false;
     }
-    bool _e1617 = local_41;
-    if (_e1617) {
+    bool _e1761 = local_41;
+    if (_e1761) {
         local_42 = !(leafy);
     } else {
         local_42 = false;
     }
-    bool _e1622 = local_42;
-    if (_e1622) {
-        metal::float3 _e1623 = c;
-        metal::float3 _e1624 = base;
-        metal::float4 _e1627 = frame.street;
-        float _e1639 = frame.params.w;
-        float _e1647 = n.z;
-        c = _e1623 + ((((_e1624 * _e1627.xyz) * night) * metal::exp(-(metal::max(i.world.z, 0.0)) / metal::mix(24.0, 46.0, _e1639))) * (1.0 - (0.7 * metal::abs(_e1647))));
+    bool _e1766 = local_42;
+    if (_e1766) {
+        metal::float3 _e1767 = c;
+        metal::float3 _e1768 = base;
+        metal::float4 _e1771 = frame.street;
+        float _e1783 = frame.params.w;
+        float _e1791 = n.z;
+        c = _e1767 + ((((_e1768 * _e1771.xyz) * night) * metal::exp(-(metal::max(i.world.z, 0.0)) / metal::mix(24.0, 46.0, _e1783))) * (1.0 - (0.7 * metal::abs(_e1791))));
     }
-    metal::float3 _e1655 = c;
-    metal::float4 _e1658 = frame.sun_color;
-    float _e1664 = frame.far.w;
-    c = _e1655 + (((((_e1658.xyz * fres) * _e1664) * night) * baked) * (leafy ? 0.25 : 1.0));
+    metal::float3 _e1799 = c;
+    metal::float4 _e1802 = frame.sun_color;
+    float _e1808 = frame.far.w;
+    c = _e1799 + (((((_e1802.xyz * fres) * _e1808) * night) * baked) * (leafy ? 0.25 : 1.0));
     if (pinned) {
-        metal::float3 _e1673 = c;
-        metal::float3 _e1674 = base;
-        float _e1678 = frame.signs.x;
-        c = _e1673 + ((_e1674 * _e1678) * night);
+        metal::float3 _e1817 = c;
+        metal::float3 _e1818 = base;
+        float _e1822 = frame.signs.x;
+        c = _e1817 + ((_e1818 * _e1822) * night);
     }
-    metal::float3 _e1682 = c;
-    metal::float3 _e1683 = glow;
-    c = _e1682 + _e1683;
-    metal::float3 _e1685 = c;
-    metal::float3 _e1686 = c;
-    metal::float3 _e1693 = c;
-    c = (_e1685 * (metal::float3(1.0) + (_e1686 * 0.1))) / (metal::float3(1.0) + (_e1693 * 0.42));
-    metal::float3 _e1700 = c;
-    c = metal::pow(metal::max(_e1700, metal::float3(0.0)), metal::float3(0.45454547)) * 1.06;
-    metal::float3 _e1709 = c;
-    metal::float3 _e1716 = c;
-    float _e1720 = frame.near.w;
-    c = metal::max(metal::mix(metal::float3(metal::dot(_e1709, metal::float3(0.3, 0.59, 0.11))), _e1716, _e1720), metal::float3(0.0));
-    metal::float3 _e1725 = c;
-    float grey = metal::dot(_e1725, metal::float3(0.3, 0.59, 0.11));
-    metal::float3 _e1731 = c;
-    float _e1746 = frame.sky.w;
-    c = metal::mix(_e1731, metal::float3(grey) * metal::mix(metal::float3(0.92, 0.93, 0.98), metal::float3(0.75, 0.8, 0.95), night), (_e1746 * 0.55) * (1.0 - metal::min(1.0, i.mark.w * 4.0)));
-    metal::float3 _e1759 = c;
-    return fs_mainOutput { metal::float4(_e1759, 1.0) * i.opacity };
+    metal::float3 _e1826 = c;
+    metal::float3 _e1827 = glow;
+    c = _e1826 + _e1827;
+    metal::float3 _e1829 = c;
+    metal::float3 _e1830 = c;
+    metal::float3 _e1837 = c;
+    c = (_e1829 * (metal::float3(1.0) + (_e1830 * 0.1))) / (metal::float3(1.0) + (_e1837 * 0.42));
+    metal::float3 _e1844 = c;
+    c = metal::pow(metal::max(_e1844, metal::float3(0.0)), metal::float3(0.45454547)) * 1.06;
+    metal::float3 _e1853 = c;
+    metal::float3 _e1860 = c;
+    float _e1864 = frame.near.w;
+    c = metal::max(metal::mix(metal::float3(metal::dot(_e1853, metal::float3(0.3, 0.59, 0.11))), _e1860, _e1864), metal::float3(0.0));
+    metal::float3 _e1869 = c;
+    float grey = metal::dot(_e1869, metal::float3(0.3, 0.59, 0.11));
+    metal::float3 _e1875 = c;
+    float _e1890 = frame.sky.w;
+    c = metal::mix(_e1875, metal::float3(grey) * metal::mix(metal::float3(0.92, 0.93, 0.98), metal::float3(0.75, 0.8, 0.95), night), (_e1890 * 0.55) * (1.0 - metal::min(1.0, i.mark.w * 4.0)));
+    metal::float3 _e1903 = c;
+    return fs_mainOutput { metal::float4(_e1903, 1.0) * i.opacity };
 }
