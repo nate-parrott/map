@@ -1,5 +1,5 @@
 // What is on in town: from a few days before until it is over, by the clock, and one balloon each: smaller until the day itself.
-import { type Happening, type LabelData, NEVER } from '../shared/format.ts';
+import { type Happening, NEVER } from '../shared/format.ts';
 import { balloonLines, balloonSize, nextRun, nyDay, type Run, soon } from '../shared/events.ts';
 import { eventUnit } from '../shared/style.ts';
 import type { Extras } from './extras.ts';
@@ -15,7 +15,7 @@ type V3 = [number, number, number];
 const BIRTH = [0, 11.2, 12.1, 13];
 /** how big one is that isn't on today */
 const LATER = 0.86;
-/** px: half as wide as this, a balloon has its title on it, in letters one can read; smaller, it is named at its foot. */
+/** px: half as wide as this, a balloon has its title on it, in letters one can read; smaller, it is only a balloon. */
 const ink = (text: string) => 8.6 / balloonSize(balloonLines(text));
 /** the zoom from which a balloon is at least that big */
 const inked = (text: string, scale: number) => { const least = ink(text); let z = 11; while (z < 19 && eventUnit(z) * scale * GIRTH < least) z += 0.05; return z; };
@@ -24,8 +24,8 @@ export class Events {
   readonly nodes: SceneNode[];
   private told = -1; private said: string[] = []; private least: number[] = [];
   private swaying = new Swaying();
-  /** how much of each title shows, 0..1; and since when (s) one has had no name at its foot either */
-  private inks: number[] = []; private bare: number[] = []; private seen: number[] = [];
+  /** how much of each title shows, 0..1 */
+  private inks: number[] = []; private seen: number[] = [];
   /** `from`: where the extras' models begin among the map's */
   constructor(private scene: Scene, private extras: Extras, from: number, private clock: () => number, private balloons: Balloons) {
     this.nodes = extras.set.events.map((e) => {
@@ -55,9 +55,9 @@ export class Events {
       const when = run ? soon(run, now) : 'Over', told = e.short ? Math.max(inked(e.short, d.scale), d.birth) : 24, key = `${when},${d.birth},${told}`;
       if (this.said[i] === key) return;
       this.said[i] = key;
-      // (no name of a place comes before this one.) small, it is named at its foot; once its title can be read, only when it is on is told there. (its min follows the birth; a forced one names itself anyway)
+      // (no name of a place comes before this one.) small, nothing is written: a name at its foot only when it is chosen or found, whatever the zoom. Once its title can be read, when it is on is told there.
       const label = (text: string, min: number, max: number) => ({ text, x: d.x, y: d.y, kind: 'event' as const, min, max, rank: e.rank * 0.04 - (days <= 0 ? 1.95 : 1.8) });
-      n.labels = [label(`${e.name}\n${when}`, d.birth, told), label(`\n${when}`, told, 24)].filter((l) => l.max > l.min || l.max === 24);
+      n.labels = [...(told > d.birth ? [label(`${e.name}\n${when}`, NEVER, NEVER)] : []), label(`\n${when}`, told, 24)];
     });
   }
   /** Where one hangs once all is still, from the foot to the knot, in its own size: its height on the screen, not over the ground, is what stays the same, so it leans away from the viewer, more the more one looks down. */
@@ -78,7 +78,7 @@ export class Events {
     return this.swaying.step(pulls, time, dt, wind, right, up, (cam.bearing * Math.PI) / 180, [cam.x, cam.y, cam.worldSize]);
   }
   /** One that is out: a balloon on a string over x, y (world px). `land`: px the ground is up there; `at`: where a point is on the screen. Returns its middle. */
-  fly(n: SceneNode, x: number, y: number, full: number, land: number, cam: Camera, time: number, mark: number, named: (l: LabelData) => boolean, at: (p: V3) => [number, number]): V3 | null {
+  fly(n: SceneNode, x: number, y: number, full: number, land: number, cam: Camera, time: number, mark: number, at: (p: V3) => [number, number]): V3 | null {
     // (it comes by filling up as it rises)
     const b = this.swaying.get(n.data.id); if (!b) return null;
     const grown = smoothstep(0, 1, n.show), unit = full * grown, i = this.nodes.indexOf(n), { right, up, fwd2 } = cam.basis(), lie = Math.cos(cam.pitch), radius = GIRTH * unit, turn = (cam.bearing * Math.PI) / 180 - b.yaw;
@@ -90,10 +90,8 @@ export class Events {
     const knot = along(1), eye = cam.eye(), to = normalize([eye[0] - knot[0], eye[1] - knot[1], eye[2] - knot[2]]), sidle = normalize(cross(up, to));
     const lean = pose(sidle, cross(to, sidle), to, b.roll, turn, 0.32), mid = knot.map((q, k) => q + lean.up[k] * KNOT * radius) as V3, foot = at([x, y, land]);
     const text = this.extras.set.events[i].short ?? '', least = this.least[i] ??= ink(text);
-    // too small to read, it is blank and named at its foot; but if there was no room for the name either, small letters are better than none
-    const small = radius < least - 0.5 && n.labels[0]?.text[0] !== '\n', lost = small && !named(n.labels[0]);
-    this.bare[i] = lost ? this.bare[i] || time : 0;
-    const want = !small || (lost && time - this.bare[i] > 0.5) ? 1 : 0, dt = clamp(time - (this.seen[i] ?? -9), 0, 9);
+    // (too small to read, it is blank)
+    const want = radius < least - 0.5 ? 0 : 1, dt = clamp(time - (this.seen[i] ?? -9), 0, 9);
     this.seen[i] = time;
     const shown = (this.inks[i] = dt > 1 ? want : (this.inks[i] ?? want) + (want - (this.inks[i] ?? want)) * (1 - Math.exp(-dt * 7)));
     this.balloons.list.push({ id: n.data.id, text, mid, radius, ...lean, alpha: Math.min(1, grown * 1.6), mark, ink: shown, far: x * fwd2[0] + y * fwd2[1] - (this.scene.forced(n) ? 1e6 : 0), line, foot: { x: foot[0], y: foot[1], r: Math.max(3, radius * 0.24), lie } });
