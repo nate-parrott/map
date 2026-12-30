@@ -1071,18 +1071,18 @@ export class Renderer {
     const z = cam.zoom, W = cam.width, H = cam.height, out: Placed[] = [];
     this.labels.setTheme(theme);
     this.layoutStreets(cam, vp);
-    if (z > TRAIN_SIGNS) for (const v of this.life.drawn) if (v.kind === 'train' && !v.sunk && this.net.routes.has(v.route)) {
+    if (z > TRAIN_SIGNS && !this.scene.flying) for (const v of this.life.drawn) if (v.kind === 'train' && !v.sunk && this.net.routes.has(v.route)) {
       let l = this.signs.get(v.route);
       if (!l) this.signs.set(v.route, (l = { text: v.route, x: 0, y: 0, kind: 'train', min: 0, max: 24, rank: 0, routes: [v.route] }));
       const [x, y] = project(vp, v.x, v.y, cam.heightAt(v.x, v.y) + v.top, W, H);
       if (x > -20 && y > -20 && x < W + 20 && y < H + 20) out.push({ label: l, x, y: y - 4, rank: 0 });
     }
     // names that just left their zoom range still say where they are while they fade
-    const leaving: Placed[] = [], gone = (l: LabelData) => (z < l.min || z > l.max) && this.labels.has(l);
+    const leaving: Placed[] = [], quiet = (l: LabelData) => this.scene.flying && HUSHED.has(l.kind), gone = (l: LabelData) => (z < l.min || z > l.max || quiet(l)) && this.labels.has(l);
     const stands = z > 14.8 ? this.scene.nodes.filter((n) => n.seen && n.show > 0 && !n.data.span) : [];
     for (const l of this.scene.labels) {
       const away = gone(l);
-      if (!away && (z < l.min || z > l.max)) continue;
+      if (!away && (z < l.min || z > l.max || quiet(l))) continue;
       const [wx, wy] = cam.toWorld(l.x, l.y);
       if (Math.abs(wx) > W * 1.6 || Math.abs(wy) > H * 2.2) continue;
       const [sx, sy] = project(vp, wx, wy, cam.heightAt(wx, wy), W, H);
@@ -1097,7 +1097,7 @@ export class Renderer {
       // a forced node always names itself: prefer its sign / name over bullets
       const pick = strong ? n.labels.find((l) => l.kind !== 'bullets') : undefined;
       for (const l of pick ? [pick] : n.labels) {
-        const away = !pick && (z < l.min || z > l.max || (l.kind === 'bullets' && z < STATION_ROUTES));
+        const away = !pick && (quiet(l) || z < l.min || z > l.max || (l.kind === 'bullets' && z < STATION_ROUTES));
         if (away && !this.labels.has(l)) continue;
         (away ? leaving : out).push({ label: l, x: n.sx, y: this.footY(n, unit, cam) + (l.kind === 'sign' || l.kind === 'bullets' ? 10 : 11), rank: strong ? -2 : focus && d.station === undefined ? 9 : l.rank });
       }
@@ -1126,6 +1126,8 @@ export class Renderer {
   }
 }
 
+/** what isn't named from a helicopter */
+const HUSHED = new Set<LabelData['kind']>(['sign', 'bullets', 'train', 'venue', 'pin', 'event', 'stop']);
 const mix3 = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const frac = (v: number) => v - Math.floor(v);
 /** World px as seen from the camera now → as seen from where it stood. */

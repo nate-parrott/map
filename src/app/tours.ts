@@ -157,7 +157,7 @@ export class Tours {
     this.el.hidden = false;
     input.onArrow = (way) => { this.turn(way); return true; };
     document.documentElement.toggleAttribute('data-flying', !!t.fly);
-    if (t.fly) { this.s.years.dock(this.dial, renderer.era); this.flight.paint = paint(t.tint); this.auto = !this.s.calm; input.onTouch = () => this.hold(true); }
+    if (t.fly) { this.s.years.dock(this.dial, renderer.era); this.flight.trim = paint(t.tint); this.auto = !this.s.calm; input.onTouch = () => this.hold(true); }
     this.go(at, cut);
   }
   /** One stop on (1) or back (-1). */
@@ -247,7 +247,7 @@ export class Tours {
     this.pins();
     if (this.offered && !ui.showing) this.offered = null;
     const tour = this.on?.tour ?? this.offered, g = tour ? this.guide(tour) : null;
-    r.follow(tour?.fly ? null : g); r.scene.touring = !!this.on;
+    r.follow(tour?.fly ? null : g); r.scene.touring = !!this.on; r.scene.flying = !!this.on?.tour.fly;
     // lit up like a search result, whatever else happens to it
     const stop = this.on && this.on.tour.stops[this.on.at], n = stop?.place ? r.scene.byId.get(stop.place) ?? null : null;
     if (this.lit && this.lit !== n) this.lit.matched = false;
@@ -261,9 +261,9 @@ export class Tours {
     if (!busy) { this.soon ??= this.later.shift() ?? null; if (this.soon && !this.s.peek(this.soon)) this.soon = null; }
     input.patient = !!this.soon;
     const { flight } = this;
-    if (this.on?.tour.fly) { more = this.aloft(dt) || more; this.el.toggleAttribute('data-boarding', !flight.seated); r.cabin.view = flight.cabin(); return more || !flight.seated; }
+    if (this.on?.tour.fly) { more = this.aloft(dt) || more; this.el.toggleAttribute('data-boarding', !flight.seated); r.cabin.view = flight.cabin(r); return more || !flight.seated; }
     if (flight.after(dt)) more = true;
-    r.cabin.view = flight.cabin();
+    r.cabin.view = flight.cabin(r);
     if (input.flying) return true;
     if (this.due) {
       if (!this.due.asked) { this.due.asked = true; this.s.travel(this.due.era); }

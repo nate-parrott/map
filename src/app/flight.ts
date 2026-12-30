@@ -40,6 +40,10 @@ type Leg = {
   way: number; turn: number; wide: number; ms: number;
 };
 
+/** the cabin itself: the clay of the page's own panels, by day and by night, linear */
+const DAY = [0.86, 0.76, 0.58], NIGHT = [0.040, 0.050, 0.098], DARK = [0.040, 0.032, 0.030], look = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('cabin');
+const clay = (r: Renderer) => (look === 'b' ? DARK : DAY.map((c, k) => lerp(c, NIGHT[k], nightness(r.env)))) as [number, number, number];
+
 export class Flight {
   /** 0..1 along the way; 1 at the place */
   part = 1;
@@ -61,8 +65,8 @@ export class Flight {
   private seat = 0; private through = false; private wide = 0; private off = AWAY;
   /** the bank now, and the cabin a little behind it; its nudge, px */
   private bank = 0; private late = 0; private nudge = 0;
-  /** half the dashboard's width, its height and the sill's, px; the tour's color, linear */
-  dash: [number, number, number] = [0, 0, 0]; paint: [number, number, number] = [0.6, 0.4, 0.3];
+  /** half the dashboard's width, its height and the sill's, px; the tour's color, linear: its trim */
+  dash: [number, number, number] = [0, 0, 0]; trim: [number, number, number] = [0.6, 0.4, 0.3];
   /** what the map was last set to; it isn't there any more once somebody has moved it */
   private left = '';
   constructor(private cam: Camera, private calm: boolean) {}
@@ -188,14 +192,14 @@ export class Flight {
     return [p[0], p[1]];
   }
   /** How the cabin stands in this frame; null: one is outside. */
-  cabin(): CabinView | null {
+  cabin(r: Renderer): CabinView | null {
     const { cam, seat, through } = this;
     if (seat <= 0) return null;
     const u = through ? ease(seat) : 1, [ax, ay] = u < 1 ? this.sits() : [0, 0], t = this.airy / 1000, sway = this.calm ? 0 : 1;
     return {
       x: lerp(ax, cam.width / 2, smoothstep(0, 0.8, u)) + this.nudge, y: lerp(ay, cam.height / 2, smoothstep(0, 0.8, u)) + Math.sin(t * 0.9) * 1.6 * sway, w: cam.width, h: cam.height,
       size: SMALL ** (1 - u), turn: (this.late - this.bank) * RAD * 0.8 * sway, alpha: through ? smoothstep(0, 0.16, seat) : smoothstep(0, 1, seat), shut: through ? 1 - smoothstep(0, 0.8, seat) ** 0.8 * 0.86 - smoothstep(0.62, 0.86, seat) * 0.14 : 0,
-      tint: this.paint, rotor: this.calm ? 0.1 : (this.airy / 1000 * 1.9) % 1, dash: this.dash, wide: cam.width > 640,
+      tint: this.trim, clay: clay(r), rotor: this.calm ? 0.1 : (this.airy / 1000 * 1.9) % 1, dash: this.dash, wide: cam.width > 640,
     };
   }
   /** Sets the map. */
@@ -227,12 +231,17 @@ export class Flight {
     r.guests.push((cam, put, near) => {
       if (current() !== r) return;
       const t = r.env.time, dark = nightness(r.env);
-      const draw = (x: number, y: number, yaw: number, unit: number, lift: number, turns: number, mark = 0, leads = false) => {
+      const draw = (x: number, y: number, yaw: number, unit: number, lift: number, turns: number, mark = 0, leads = false, hull = true) => {
         if (!near(x, y, lift + unit * 9)) return;
         const o = { lift, airborne: true, mark, tint: LAMP, stays: leads };
-        put(dark > 0.5 ? night : body, x, y, yaw, unit, { ...o, mark: Math.max(mark, dark * 0.5) }); put(rotor, x, y, yaw + turns, unit, { ...o, shadow: false });
+        if (hull) put(dark > 0.5 ? night : body, x, y, yaw, unit, { ...o, mark: Math.max(mark, dark * 0.5) });
+        put(rotor, x, y, yaw + turns, unit, { ...o, shadow: false });
       };
-      if ((this.climb || this.leaving) && !(this.seat > 0.2)) draw(...cam.toWorld(...this.at), this.yaw, this.unit, this.lift, t * 11, 0, true);
+      if ((this.climb || this.leaving || (this.through && this.seat < 0.6)) && this.unit > 0.01) {
+        // (the cabin grows out of its back; the blades go on over it until they are past the edge of the screen)
+        const k = this.seat > 0 ? SMALL ** -ease(this.seat) : 1;
+        draw(...cam.toWorld(...this.at), this.yaw, this.unit * k, this.lift - this.unit * (k - 1) * 1.5, t * 11, 0, true, this.seat < 0.2);
+      }
       waiting().forEach((q, i) => {
         const n = r.scene.byId.get(`tour-${q.id}`);
         if (!n) return;

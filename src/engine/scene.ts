@@ -49,6 +49,8 @@ export class Scene {
   searching = false;
   /** on a tour: the pins of the others are out of the way */
   touring = false;
+  /** seen from a helicopter: only landmarks, streets and neighborhoods are named, and nothing that is on floats over them */
+  flying = false;
   /** the model of a dropped pin */
   readonly dropped: number;
   /** what is gone is shown too */
@@ -150,7 +152,7 @@ export class Scene {
       if (show && d.host && !this.forced(n) && front.some((f) => f.host!.id === d.host!.id && Math.abs(f.along! - d.along!) < 8)) show = 0;
       if ((n.aside || (this.searching && (d.kind === 'venue' || d.kind === 'event' || d.kind === 'tour'))) && !this.forced(n)) show = 0;
       if (d.kind === 'ghost' && (!this.ghosts || ((this.searching || n.hidden) && !this.forced(n)))) show = 0;
-      if (((n.home && n.hidden) || (this.touring && d.kind === 'tour')) && !this.forced(n)) show = 0;
+      if (((n.home && n.hidden) || (this.touring && d.kind === 'tour') || (this.flying && d.kind === 'event')) && !this.forced(n)) show = 0;
       // a dropped pin is already a marker, so it just stands there
       const plain = d.model === this.dropped, pop = plain ? 0 : n.selected ? 1 : n.matched ? 0.5 : n.hovered ? 0.35 : 0, lift = plain ? 0 : (n.selected ? 10 : 0) + (n.marked ? 11 : 0) + (n.matched ? 4 : 0);
       // growth that only follows the zoom tracks it exactly; state changes ease

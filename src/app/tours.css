@@ -46,18 +46,16 @@
 #tour[data-fly] .go { grid-area: go; }
 #tour[data-fly] [data-do='back'], #tour[data-fly] [data-do='hold'] { width: auto; border-radius: 23px; color: var(--ink); background: var(--face); box-shadow: var(--lip), 0 1px 2px rgba(60, 34, 16, .4), 0 3px 6px rgba(60, 34, 16, .22); }
 #tour[data-fly] [data-do='back']:disabled { opacity: 1; color: color-mix(in srgb, var(--ink) 35%, transparent); }
-#tour[data-fly] u { background: rgba(50, 28, 14, .34); box-shadow: inset 0 1px 1px rgba(40, 20, 10, .4); } #tour[data-fly] u.been { background: #fff6e2; }
-#tour[data-fly] u.here { width: 30px; background: rgba(50, 28, 14, .34); } #tour[data-fly] s { background: #fff6e2; }
+#tour[data-fly] u { background: color-mix(in srgb, var(--ink) 22%, transparent); } #tour[data-fly] u.been { background: var(--accent); }
+#tour[data-fly] u.here { width: 30px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
 /* the years, on a counter of their own */
 #when.docked { position: static; translate: none; padding: 7px; border-radius: 13px; animation: none; background: #2c2524; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .28); }
 #when.docked p, #when.docked u { display: none; } #when.docked div { gap: 3px; }
 #when.docked span { width: 28px; height: 42px; border-radius: 6px; background: #f8ecd4; } #when.docked b { height: 42px; font-size: 29px; color: #3c2a22; }
 /* nothing else is in the way of the view; the credits are on the frame, above */
-[data-flying] #attribution { top: 1px; right: 110px; bottom: auto; padding: 0 6px; line-height: 17px; background: none; color: #fff3df; } [data-flying] #debug { display: none; }
+[data-flying] #attribution { top: 1px; right: 110px; bottom: auto; padding: 0 6px; line-height: 17px; background: none; color: var(--soft); } [data-flying] #debug { display: none; }
 #bar, #stripe { transition: opacity .3s, visibility 0s; }
 [data-flying] #bar, [data-flying] #stripe { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
-/* the years go by above, out of the bar's way */
-[data-touring] #when { bottom: auto; top: 96px; }
 @media (prefers-reduced-motion: no-preference) { #tour { animation: tour-in .42s cubic-bezier(.2, 1.3, .4, 1) backwards; } }
 @keyframes tour-in { from { opacity: 0; transform: translateY(40px); } 50% { opacity: 1; } }
 /* a card on top of it has the room */
@@ -71,6 +69,7 @@
   #tour[data-fly] [data-do='back'], #tour[data-fly] [data-do='hold'] { width: 44px; border-radius: 50%; }
   #when.docked { padding: 6px; } #when.docked span { width: 23px; height: 46px; } #when.docked b { height: 46px; font-size: 25px; }
   #tour:not([hidden]) ~ #attribution { display: none; }
-  [data-touring] #when { top: 116px; }
+  /* the years go by above, out of the bar's way */
+  [data-touring] #when { bottom: auto; top: 116px; }
 }
 [data-loading] #tour { visibility: hidden; }

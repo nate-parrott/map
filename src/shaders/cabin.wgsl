@@ -6,6 +6,7 @@ struct VIn {
   @location(1) place: vec4<f32>,   // its middle, css px from the top left; its width and height
   @location(2) state: vec4<f32>,   // how big it is, 1 = one sits in it; how it is turned, radians; opacity; how closed the glass still is
   @location(3) tint: vec4<f32>,    // linear; w: turns of the rotor
+  @location(5) clay: vec4<f32>,    // linear
   @location(4) dash: vec4<f32>,    // half the dashboard's width, its height, the sill beside it, px; 1 = with struts
 };
 struct VOut {
@@ -15,6 +16,7 @@ struct VOut {
   @location(2) @interpolate(flat) state: vec4<f32>,
   @location(3) @interpolate(flat) tint: vec4<f32>,
   @location(4) @interpolate(flat) dash: vec4<f32>,
+  @location(5) @interpolate(flat) clay: vec4<f32>,
 };
 @vertex fn vs_main(v: VIn) -> VOut {
   var o: VOut;
@@ -28,6 +30,7 @@ struct VOut {
   o.state = v.state;
   o.tint = v.tint;
   o.dash = v.dash;
+  o.clay = v.clay;
   return o;
 }
 fn rbox(p: vec2<f32>, half: vec2<f32>, r: f32) -> f32 {
@@ -41,13 +44,13 @@ fn smax(a: f32, b: f32, k: f32) -> f32 {
 // How far a point is outside the glass; below 0 it is on it.
 fn glass(p: vec2<f32>, half: vec2<f32>, s: f32, dash: vec4<f32>) -> f32 {
   let wide = dash.w;
-  let side = mix(9.0, 17.0, wide) * s;
-  let top = mix(15.0, 21.0, wide) * s;
+  let side = mix(8.0, 11.0, wide) * s;
+  let top = mix(11.0, 9.0, wide) * s;
   let sill = dash.z * s;
-  let r = mix(64.0, 128.0, wide) * s;
+  let r = mix(60.0, 120.0, wide) * s;
   // the roof comes down a little toward the sides
   let x = p.x / half.x;
-  let q = vec2<f32>(p.x, p.y + x * x * 12.0 * s * step(0.0, p.y));
+  let q = vec2<f32>(p.x, p.y + x * x * mix(8.0, 9.0, wide) * s * step(0.0, p.y));
   let box = rbox(q - vec2<f32>(0.0, (sill - top) * 0.5), vec2<f32>(half.x - side, half.y - (sill + top) * 0.5), min(r, min(half.x, half.y) * 0.7));
   let board = rbox(p + vec2<f32>(0.0, half.y), vec2<f32>(dash.x, dash.y) * vec2<f32>(s, s), 30.0 * s);
   return smax(box, -board, 44.0 * s);
@@ -109,7 +112,7 @@ fn over(c: vec4<f32>, under: vec4<f32>) -> vec4<f32> { return c + under * (1.0 -
     out = over(vec4<f32>(vec3<f32>(0.09, 0.06, 0.08) * shade, shade), out);
     if (wide > 0.5) {
       let t = strut(p, half);
-      let w = 5.2 * s;
+      let w = 4.2 * s;
       let shaded = 0.22 * exp(-max(abs(t.x + 3.0 * s * t.y) - w, 0.0) / (6.0 * s));
       out = over(vec4<f32>(vec3<f32>(0.09, 0.06, 0.08) * shaded, shaded), out);
       let on = clamp(0.5 - (abs(t.x) - w) / e, 0.0, 1.0);
@@ -127,22 +130,25 @@ fn over(c: vec4<f32>, under: vec4<f32>) -> vec4<f32> { return c + under * (1.0 -
     let k = d / s;
     let board = rbox(p + vec2<f32>(0.0, half.y), vec2<f32>(i.dash.x, i.dash.y) * s, 30.0 * s) / s;
     // rubber round the glass, then a fat rounded edge of clay
-    let rim = clamp((k - 4.0) / 17.0, 0.0, 1.0);
+    let rim = clamp((k - 3.0) / 12.0, 0.0, 1.0);
     let lean = 1.5 * pow(1.0 - rim, 1.6);
     var n = vec3<f32>(-g * lean, 1.0);
     // a thumb has been over it
     n += vec3<f32>(0.055 * sin(p.x * 0.021 + 1.7 * sin(p.y * 0.017)), 0.055 * sin(p.y * 0.026 + 1.3 * sin(p.x * 0.013)), 0.0);
     // the back is round
     n += vec3<f32>(p / (half * s) * 1.1, 0.0) * smoothstep(0.0, 0.25, shut);
-    var base = tint;
-    // a groove, and inside it the panel the instruments sit in
-    let groove = smoothstep(1.6, 0.0, abs(k - 13.0));
-    base = mix(base, base * 0.62, groove * smoothstep(0.0, -10.0, board) * step(shut, 0.05));
-    base = mix(base, tint * 0.72, smoothstep(12.5, 14.0, k) * smoothstep(0.0, -10.0, board) * step(shut, 0.05));
+    let clay = i.clay.rgb;
+    var base = clay;
+    // round the dashboard the trim, in the tour's color, and inside it the panel the instruments sit in
+    let on_board = smoothstep(-4.0, -10.0, board) * step(shut, 0.05);
+    let groove = smoothstep(3.0, 0.4, abs(k - 13.0));
+    n += vec3<f32>(g * (k - 13.0) * 0.5 * groove * on_board, 0.0);
+    base = mix(base, clay * 0.86, smoothstep(15.0, 16.5, k) * on_board);
+    base = mix(base, tint, smoothstep(3.0, 2.0, abs(k - 13.0)) * on_board);
     var c = lit(base, normalize(n), 0.05);
-    let tube = clamp(k / 4.0, 0.0, 1.0);
+    let tube = clamp(k / 3.0, 0.0, 1.0);
     let rubber = lit(vec3<f32>(0.055, 0.045, 0.055), normalize(vec3<f32>(-g * (1.0 - tube * 2.0) * 1.2, 1.0)), 0.06);
-    c = mix(rubber, c, smoothstep(3.6, 4.6, k));
+    c = mix(rubber, c, smoothstep(2.6, 3.4, k));
     out = over(vec4<f32>(c, 1.0) * clamp(0.5 + d / e, 0.0, 1.0), out);
   }
   return out * whole * i.state.z;
