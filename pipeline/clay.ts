@@ -5,7 +5,7 @@ import earcut from 'earcut';
 
 export type V2 = [number, number];
 export type V3 = [number, number, number];
-export const MAT = { clay: 0, wallX: 1, wallY: 2, windows: 3, glass: 4, glassX: 5, glassY: 6, glow: 7, cloud: 8, /** a cockpit's: dark by day, faintly lit from inside by night */ bubble: 10, /** goes on and off */ blink: 11, /** what blades leave in the air, see-through */ whirl: 12 } as const;
+export const MAT = { clay: 0, wallX: 1, wallY: 2, windows: 3, glass: 4, glassX: 5, glassY: 6, glow: 7, cloud: 8, /** a cockpit's: dark by day, faintly lit from inside by night */ bubble: 10, /** goes on and off */ blink: 11, /** what blades leave in the air, see-through */ whirl: 12, /** paint that keeps a little light of its own after dark */ livery: 13 } as const;
 
 type Vert = { p: V3; n: V3; c: V3; tint: number; uv: V2; mat: number; a: V3; ao: number; /** which call of `anchor` it hangs by, and how */ part?: number; by?: (number | 's' | 'f' | null)[]; /** how far below the hip a leg's vertex is; the sign says which pair it steps with */ swing?: number };
 
@@ -83,7 +83,9 @@ export class Clay {
   get size() { return this.ref; }
 
   // ---- state
-  private glowing = false;
+  private glowing = false; private coat = 0;
+  /** What everything sculpted from now on is made of; without a number, clay again. */
+  finish(mat = 0) { this.coat = mat; return this; }
   /** Surfaces sculpted while on light up after dark: globes, screens, lamps. */
   glow(on: boolean) { this.glowing = on; return this; }
   /** A leg hanging from a hip at height `hip` (after any moving about): it swings as the thing goes along (animation 7). */
@@ -133,7 +135,7 @@ export class Clay {
       else if (mode === 'f') a[k] = Math.max(-1, Math.min(1, q[k] / (k === 2 ? this.ref[2] : this.ref[k] / 2))); // (it's packed as -1…1: what stands out beyond is detail)
       else if (typeof mode === 'number') a[k] = mode;
     }
-    this.verts.push({ p: q, n: nn, c: this.col, tint: this.tintW, uv, mat: mat === 0 && this.glowing ? MAT.glow : mat, a, ao: 1, part: this.part, by: this.anchorMode });
+    this.verts.push({ p: q, n: nn, c: this.col, tint: this.tintW, uv, mat: mat || (this.glowing ? MAT.glow : this.coat), a, ao: 1, part: this.part, by: this.anchorMode });
     return this.verts.length - 1;
   }
   private tri(a: number, b: number, c: number) { this.idx.push(a, b, c); }

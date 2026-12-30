@@ -7,12 +7,8 @@
   "length": "1865 to today",
   "words": "fly flying helicopter tallest building skyscraper skyscrapers height record history singer woolworth chrysler empire state world trade",
   "fly": [
-   40.6985,
-   -74.003
-  ],
-  "wide": [
-   40.6945,
-   -74.027
+   40.68,
+   -74.031
   ],
   "stops": [
    {
@@ -112,8 +108,8 @@
   "length": "1865 to today",
   "words": "fly flying helicopter baseball ballpark stadium yankees mets dodgers giants shea ebbets polo grounds sports",
   "fly": [
-   40.7078,
-   -73.9738
+   40.7058,
+   -73.9765
   ],
   "from": 12,
   "stops": [
@@ -202,8 +198,8 @@
   "length": "1865 to today",
   "words": "fly flying helicopter lost demolished gone vanished history penn station waldorf luna park coney island reservoir opera post office",
   "fly": [
-   40.7535,
-   -74.0125
+   40.754,
+   -74.0142
   ],
   "stops": [
    {
@@ -304,8 +300,8 @@
   "length": "1865 to today",
   "words": "fly flying helicopter islands island harbor hart roosevelt blackwells north brother ellis barren governors liberty hospital quarantine",
   "fly": [
-   40.67,
-   -74.04
+   40.66,
+   -74.048
   ],
   "stops": [
    {

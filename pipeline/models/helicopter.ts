@@ -35,10 +35,10 @@ export function helicopter(c: Clay, far = false) {
     // windscreen to either side of its post, then the doors' windows
     if (x > 1.12 && x < 2.87 && up > -10 && up < 84) return [GLASS, 0, MAT.bubble];
     if (x > -0.16 && x < 0.98 && up > 2 && up < 52) return [GLASS, 0, MAT.bubble];
-    return up < -33 ? [BELLY] : up < -25 && x < 2.62 ? [LINE] : [PAINT, 1];
+    return up < -33 ? [BELLY, 0, MAT.livery] : up < -25 && x < 2.62 ? [LINE] : [PAINT, 1, MAT.livery];
   });
   // the engine's housing on its back, and the mast
-  c.color(PAINT, 1).at(-0.62, 0, 0, () => c.scale(1.9, 1, 1).ball(0.66, 3.66, 20, 12, 0.72));
+  c.finish(MAT.livery).color(PAINT, 1).at(-0.62, 0, 0, () => c.scale(1.9, 1, 1).ball(0.66, 3.66, 20, 12, 0.72)).finish();
   c.color(DARK).at(-1.78, 0, 3.72, () => { c.rotY(-90); c.cyl(0.17, 0, 0.3, { seg: 10, bevel: 0.04 }); });
   c.color(DARK).cyl(0.13, 3.9, MAST - 3.9, { seg: 10, bevel: 0.03 });
   // skids that turn up in front, on two bent struts
@@ -48,8 +48,8 @@ export function helicopter(c: Clay, far = false) {
   }
   // a swept fin above and a small one below, and a little wing
   const fin: V2[] = [[-5.2, 4.62], [-4.78, 4.62], [-3.95, 3.3], [-4.7, 3.2]], keel: V2[] = [[-4.95, 3.3], [-4.3, 3.2], [-4.75, 2.5], [-5.05, 2.5]];
-  c.color(PAINT, 1).slab(fin, 0.16, { bevel: 0.06 }).slab(keel, 0.14, { bevel: 0.05 });
-  c.color(BELLY).at(-3.55, 0, 0, () => c.box(0.62, 2.0, 3.14, 0.12, { bevel: 0.05, r: 0.22 }));
+  c.finish(MAT.livery).color(PAINT, 1).slab(fin, 0.16, { bevel: 0.06 }).slab(keel, 0.14, { bevel: 0.05 });
+  c.color(BELLY).at(-3.55, 0, 0, () => c.box(0.62, 2.0, 3.14, 0.12, { bevel: 0.05, r: 0.22 })).finish();
   // the small rotor
   c.with(() => {
     c.at(TAIL.x, 0, TAIL.z).rotX(-90);

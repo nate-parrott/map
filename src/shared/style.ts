@@ -85,7 +85,7 @@ export const venueUnit = (zoom: number) => stops(VENUE_PX, zoom);
 const EVENT_PX: Stops = [[11, 4], [12, 5.4], [13, 7], [14, 8.4], [15, 9.2], [16, 9.8], [17, 10.8], [18, 13], [19, 16]];
 export const eventUnit = (zoom: number) => stops(EVENT_PX, zoom);
 /** The helicopters of flying tours: toys over the harbor from afar, never as big as what stands around them. */
-const HELI_PX: Stops = [[10, 2.0], [11, 2.6], [12, 3.3], [13, 4.3], [14, 5.4], [15, 6.2]];
+const HELI_PX: Stops = [[10, 2.2], [11, 3.0], [12, 4.25], [13, 5.5], [14, 6.75], [15, 7.6]];
 export const heliUnit = (zoom: number) => stops(HELI_PX, zoom);
 const VEHICLE_PX: Stops = [[11, 0.95], [13, 1.35], [14.5, 1.9], [16, 2.5], [17, 3.2], [18, 4.6], [19, 8]];
 /** Trains are toys: chunky enough to read as subway cars from the whole-neighbourhood view. */
