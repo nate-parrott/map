@@ -59,7 +59,7 @@ export type NodeData = {
   height: number; radius: number;
   /** landmarks: size curve multiplier, true size of one unit, bridge length */
   scale: number; unitMeters: number; span: number;
-  /** shown early (to fill a gap, or squeezed in): starts small and reaches full size at this zoom */
+  /** shown early (to fill a gap, or squeezed in; or a balloon, tiny far out): starts small and reaches full size at this zoom */
   full?: number;
   /** steps aside between these zooms for things more useful close up */
   away?: [number, number];

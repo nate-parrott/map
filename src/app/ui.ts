@@ -88,7 +88,9 @@ export class Ui {
     this.list.hidden = true;
     const label = this.r.pickLabel(x, y);
     if (label?.kind === 'number' || label?.kind === 'here') return this.onNumber(Number(label.text) - 1);
-    const named = (label && label.kind !== 'hood' && label.kind !== 'park' && label.kind !== 'city' ? this.r.nodeOf(label) : null), under = this.r.scene.pick(x, y), ride = this.mover(x, y);
+    const named = (label && label.kind !== 'hood' && label.kind !== 'park' && label.kind !== 'city' ? this.r.nodeOf(label) : null), ride = this.mover(x, y);
+    // (a tiny balloon is as easy to hit as anything, but only where nothing else is)
+    const under = this.r.scene.pick(x, y) ?? (label || ride ? null : this.r.scene.pick(x, y, 18));
     if (named) return this.select(named);
     // on a station, only a tap right on the train means the train
     if (ride && (!under || ride.d < 9)) return this.ride(ride.v, x, y);

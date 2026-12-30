@@ -16,7 +16,7 @@ struct VOut {
   @location(1) normal: vec3<f32>,
   @location(2) p: vec4<f32>,
   @location(3) title: vec4<f32>,
-  @location(4) state: vec2<f32>,
+  @location(4) state: vec3<f32>,   // opacity; marked; how tiny it is
 };
 @vertex fn vs_main(v: VIn) -> VOut {
   var o: VOut;
@@ -26,7 +26,7 @@ struct VOut {
   o.pos = frame.view_proj * vec4<f32>(o.world, 1.0);
   o.p = v.p;
   o.title = v.title;
-  o.state = vec2<f32>(v.up.w, v.front.w);
+  o.state = vec3<f32>(v.up.w, v.front.w, smoothstep(18.0, 8.0, v.mid.w));
   return o;
 }
 // The cells of the texture: two across, four down, and a title in each channel. A cell is spread over this much of the balloon, radians each way from the middle.
@@ -72,6 +72,8 @@ const FLAT: f32 = 0.62;
   let under = mix(0.62, 1.0, smoothstep(-0.9, 0.5, dot(n, vy)));
   var c = base * (frame.sun_color.rgb * (key + through * 0.30 * vec3<f32>(1.0, 0.55, 0.4)) + sky * under);
   c += base * (frame.signs.x * mix(0.75, 2.2, title) + frame.street.rgb * 1.2 * smoothstep(0.7, -0.9, n.z)) * night;
+  // (tiny, far out, it would be lost in the dark: it glows)
+  c += red * vec3<f32>(1.0, 1.5, 1.5) * 1.3 * i.state.z * night;
   // the skin's own shine: a tall soft window toward the sun, and its small echo across
   let h = normalize(l + v);
   var lean = vec2<f32>(dot(h, vx), dot(h, vy));
