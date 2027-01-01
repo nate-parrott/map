@@ -1,0 +1,30 @@
+{
+  "name": "Interborough Express",
+  "blurb": "A light rail line the MTA plans between Brooklyn and Queens: 14 miles and 18 stations, from the Brooklyn Army Terminal to Roosevelt Avenue in 32 minutes. It would share the corridor of a freight railroad that is still in use, and meet 17 subway lines and the Long Island Rail Road. None of it is built yet. The MTA published its draft environmental impact statement on December 30, 2026, and expects the final one later in 2027.",
+  "trains": "The MTA plans a train every 5 minutes at rush hour, every 10 through the day and every 15 overnight. These ghosts keep to that, but their timetable is made up.",
+  "links": [
+    { "title": "Interborough Express", "source": "MTA", "url": "https://ibx.mta.info/" },
+    { "title": "Draft environmental impact statement", "source": "MTA, December 2026", "url": "https://ibx.mta.info/deis/" }
+  ],
+  "minutes": 32,
+  "stations": [
+    { "name": "Brooklyn Army Terminal", "at": [40.64395, -74.0237], "subway": "59 St (N, R)", "other": "NYC Ferry", "door": "between 59th and 60th Streets" },
+    { "name": "4 Av", "at": [40.6376, -74.0213], "subway": "59 St (N, R), Bay Ridge Av (R)", "door": "on 4th Avenue, between 65th and 66th Streets" },
+    { "name": "8 Av", "at": [40.63458, -74.01051], "subway": "8 Av and Fort Hamilton Pkwy (N)", "door": "at 8th Avenue and 61st Street" },
+    { "name": "New Utrecht Av", "at": [40.62653, -73.99687], "subway": "New Utrecht Av/62 St (D, N)", "door": "on 14th Avenue, between 61st and 62nd Streets" },
+    { "name": "McDonald Av", "at": [40.6273, -73.97651], "subway": "Avenue I and 18 Av (F)", "door": "on McDonald Avenue, between Foster and Elmwood Avenues" },
+    { "name": "E 16 St", "at": [40.62912, -73.9621], "subway": "Avenue H and Avenue J (Q), Newkirk Plaza (B, Q)", "door": "from East 15th Street" },
+    { "name": "Flatbush-Nostrand Avs", "at": [40.63057, -73.94746], "subway": "Flatbush Av-Brooklyn College (2, 5)", "door": "off Nostrand Avenue" },
+    { "name": "Utica Av", "at": [40.63677, -73.92878], "door": "on Utica Avenue" },
+    { "name": "Remsen Av", "at": [40.64721, -73.91373], "door": "off Remsen Avenue, between Avenue D and Ditmas Avenue" },
+    { "name": "Linden Blvd", "at": [40.65894, -73.89962], "subway": "New Lots Av (L)", "door": "near Van Sinderen and New Lots Avenues" },
+    { "name": "Livonia Av", "at": [40.66404, -73.90057], "subway": "Livonia Av (L), Junius St (3)", "door": "at Livonia and Van Sinderen Avenues" },
+    { "name": "Atlantic Av", "at": [40.6766, -73.9041], "subway": "Broadway Junction (A, C, J, Z, L), Atlantic Av (L)", "other": "Long Island Rail Road at East New York", "door": "on Van Sinderen Avenue, just off Atlantic Avenue", "note": "The platform would be inside the East New York Tunnel, which the freight trains already use." },
+    { "name": "Wilson Av", "at": [40.68876, -73.90405], "subway": "Wilson Av (L)", "door": "at the Wilson Av station of the L" },
+    { "name": "Myrtle Av", "at": [40.70082, -73.89426], "door": "on the north side of Myrtle Avenue" },
+    { "name": "Metropolitan Av", "at": [40.71229, -73.88884], "subway": "Middle Village-Metropolitan Av (M)", "door": "on Metropolitan Avenue", "note": "Here the line would dip into a new tunnel of about 520 feet, under the avenue and All Faiths Cemetery. Earlier plans had it running in the street." },
+    { "name": "Eliot Av", "at": [40.72238, -73.8849], "door": "on Eliot Avenue, next to the bridge" },
+    { "name": "Grand Av", "at": [40.7306, -73.8863], "door": "on the south side of Grand Avenue, next to the park" },
+    { "name": "Roosevelt Av", "at": [40.74653, -73.89446], "subway": "74 St-Broadway (7), Jackson Hts-Roosevelt Av (E, F, M, R), 69 St (7)", "other": "Long Island Rail Road at Woodside", "door": "at the end of 71st Street and on Roosevelt Avenue" }
+  ]
+}

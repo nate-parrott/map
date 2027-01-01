@@ -14,7 +14,7 @@ import type { MapManifest } from '../shared/format.ts';
 import { WIDE } from '../shared/pack.ts';
 import { get } from './early.ts';
 import { Extra } from './extras.ts';
-import { Haunt } from './ghosts.ts';
+import { Haunt, Plans } from './ghosts.ts';
 import { loadElevation } from './elevation.ts';
 import { Input } from './input.ts';
 import { Loading } from './loading.ts';
@@ -92,6 +92,7 @@ const skies = new Skies(city.center, invalidate);
 if (params.has('time') || skyBefore.time) skies.time = skyBefore.time ?? params.get('time') as TimeMode;
 if (params.has('weather') || skyBefore.weather) skies.weather = skyBefore.weather ?? params.get('weather') as WeatherMode;
 /** what is gone, on today's map */
+const plans = city.id === 'nyc' ? new Plans(device, `${import.meta.env.BASE_URL}ghosts/ibx.json`, invalidate) : null;
 const haunt = city.id === 'nyc' ? new Haunt(device, `${import.meta.env.BASE_URL}ghosts/${city.id}.bin`, invalidate) : null;
 /** what is on in town, and models that aren't baked */
 const extra = city.id === 'nyc' ? new Extra(device, `${import.meta.env.BASE_URL}extras/${city.id}.bin`, params.get('date'), invalidate) : null;
@@ -282,6 +283,7 @@ function frame(t: number) {
   moved = moves;
   if (ratio !== dpr) { dpr = ratio; resize(); }
   if (haunt && settings.view.ghosts && !renderer.era) haunt.look(renderer, cam.zoom);
+  if (plans && !renderer.era) plans.look(renderer);
   extra?.lend(renderer);
   if (coming) extra?.lend(coming);
   const t0 = performance.now(), was = passing && pass(dt) ? passing!.was : null;

@@ -154,7 +154,7 @@ export class Scene {
       // whoever is open or marked gets the wall to themselves
       if (show && d.host && !this.forced(n) && front.some((f) => f.host!.id === d.host!.id && Math.abs(f.along! - d.along!) < 8)) show = 0;
       if ((n.aside || (this.searching && (d.kind === 'venue' || d.kind === 'event' || d.kind === 'tour'))) && !this.forced(n)) show = 0;
-      if (d.kind === 'ghost' && (!this.ghosts || ((this.searching || n.hidden) && !this.forced(n)))) show = 0;
+      if ((d.kind === 'ghost' || d.kind === 'planned') && (!this.ghosts || ((this.searching || n.hidden) && !this.forced(n)))) show = 0;
       if (((n.home && n.hidden) || (this.touring && d.kind === 'tour') || (this.flying && d.kind === 'event')) && !this.forced(n)) show = 0;
       // a dropped pin is already a marker, so it just stands there
       const plain = d.model === this.dropped, pop = plain ? 0 : n.selected ? 1 : n.matched ? 0.5 : n.hovered ? 0.35 : 0, lift = plain ? 0 : (n.selected ? 10 : 0) + (n.marked ? 11 : 0) + (n.matched ? 4 : 0);
@@ -180,7 +180,7 @@ export class Scene {
         continue;
       }
       if (x < n.sx - n.half - pad || x > n.sx + n.half + pad || y < n.top - pad || y > n.sy + n.half * 0.6 + pad) continue;
-      const d = Math.hypot(x - n.sx, y - (n.sy + n.top) / 2) / (n.half + 10) + (n.data.span ? 1.5 : 0) + (n.data.kind === 'ghost' ? 2 : 0); // (what is there goes before what was)
+      const d = Math.hypot(x - n.sx, y - (n.sy + n.top) / 2) / (n.half + 10) + (n.data.span ? 1.5 : 0) + (n.data.kind === 'ghost' ? 2 : n.data.kind === 'planned' ? 1 : 0); // (what is there goes before what was)
       if (d < bd) { bd = d; best = n; }
     }
     return best;

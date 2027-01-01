@@ -10,6 +10,7 @@ import type { Era } from '../shared/eras.ts';
 import { clearDay, type Env, grade, light as lightOf } from './env.ts';
 import { LabelLayer, type Placed, type TextRasterizer } from './labels.ts';
 import type { Ghosts } from './ghosts.ts';
+import { type Ibx, IBX_LAYOUT } from './ibx.ts';
 import { BALLOON_LAYOUT, Balloons, pose, STRING_LAYOUT } from './balloons.ts';
 import { Cabin, CABIN_LAYOUT } from './cabin.ts';
 import { CLOTH, CLOTH_AT, FLAG_LAYOUT, Flags, POLE } from './flags.ts';
@@ -125,6 +126,11 @@ function makePipes(device: Device) {
     ghost: pipe('ghost', 'ghost', MODEL_LAYOUT, 'alpha', 'test', 'back'),
     // the far side of a slightly bigger one: a line around it
     ghostLine: pipe('ghost line', 'ghost', MODEL_LAYOUT, 'alpha', 'test-write', 'front'),
+    // what isn't built yet: the light it throws, what is behind houses, its depth, its glass
+    ibxLight: pipe('ibx light', 'ibx', IBX_LAYOUT, 'alpha', 'test', 'none'),
+    ibxBehind: pipe('ibx behind', 'ibx', IBX_LAYOUT, 'alpha', 'off', 'none'),
+    ibxDepth: pipe('ibx depth', 'ibx', IBX_LAYOUT, 'keep', 'test-write', 'none'),
+    ibx: pipe('ibx', 'ibx', IBX_LAYOUT, 'alpha', 'test', 'none'),
     // (upside down, its faces wind the other way)
     mirror: pipe('mirror', 'model_mirror', MODEL_LAYOUT, 'none', 'test-write', 'front'),
     shadow: pipe('shadow', 'model_shadow', MODEL_LAYOUT, 'none', 'test-write', 'back', { constant: 3, slope: 2 }),
@@ -192,6 +198,8 @@ export class Renderer {
   readonly life: Life;
   /** what is gone, see-through; shared by every map of today, so not this one's to free */
   private ghosts: Ghosts | null = null;
+  /** the railway that isn't built yet */
+  ibx: Ibx | null = null;
   /** models that aren't the city's own (see `adopt`), from this one on; shared as well */
   private extras: Extras | null = null; private extraFrom = Infinity;
   /** what is on in town, on today's map */
@@ -360,6 +368,13 @@ export class Renderer {
   haunt(g: Ghosts) {
     this.ghosts = g;
     for (const n of g.nodes) if (!this.scene.byId.has(n.data.id)) { this.scene.nodes.push(n); this.scene.byId.set(n.data.id, n); this.manifest.cards[n.data.id] = g.of(n.data.id)!.card; }
+  }
+  /** Puts the railway that isn't built yet on the map. */
+  plan(x: Ibx) {
+    if (this.ibx === x) return;
+    this.ibx = x;
+    for (const n of x.nodes) { this.scene.nodes.push(n); this.scene.byId.set(n.data.id, n); }
+    this.scene.labels.push(...x.names);
   }
   /** What is known of something that is gone. */
   gone(id: string) { return this.ghosts?.of(id); }
@@ -612,6 +627,8 @@ export class Renderer {
     this.batches.sort((a, b) => a.model - b.model);
     this.ghosts?.collect(cam, vp, this.scene, this.sized, this.mpw, wave ? (wave.leaving ? 1 - smoothstep(0, 0.2, wave.part) : smoothstep(0.8, 1, wave.part)) : 1, this.cut(cam.zoom) || 1e6, (v) => this.pushDraw(v));
 
+    this.ibx?.collect(cam, vp, Date.now() / 1000, !this.scene.ghosts ? 0 : wave ? (wave.leaving ? 1 - smoothstep(0, 0.2, wave.part) : smoothstep(0.8, 1, wave.part)) : 1, this.life.drawn, this.life.selected, this.q.vehicles && this.life.show.vehicles, (v) => this.pushDraw(v));
+
     // ---- frame constants
     const { right, fwd2 } = cam.basis();
     // (it stands to the left, a little towards the viewer; low and further round only while time runs, see Skies)
@@ -813,7 +830,8 @@ export class Renderer {
       flat: (p: RenderPass) => { if (!hills) paint(p); },
       gone: (p: RenderPass) => {
         if (this.batches.some((b) => b.model === this.whirl)) { lights(p); p.setPipeline(this.q.detail ? this.pipes.rising : this.pipes.plainRising); this.drawModels(p, false, true, false, false, null, true); }
-        if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); } },
+        if (this.ghosts?.any) for (const [pipe, line] of [[this.pipes.ghostDepth, false], [this.pipes.ghost, false], [this.pipes.ghostLine, true]] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ghosts.draws(p, line, (q, d) => this.bind(q, d)); }
+        if (this.ibx?.any) for (const [pipe, what] of [[this.pipes.ibxLight, 'light'], [this.pipes.ibxBehind, 'behind'], [this.pipes.ibxDepth, 'glass'], [this.pipes.ibx, 'glass']] as const) { p.setTexture(3, this.elevationTex); p.setPipeline(pipe); this.ibx.draws(p, what, (q, d) => this.bind(q, d)); } },
       sky: (p: RenderPass) => { if (this.q.weather && env.rain + env.snow + env.fog > 0.02) { p.setTexture(2, this.grainTex); p.setPipeline(this.pipes.weather); this.bind(p, 0); p.draw(3); } },
       names,
       inside: (p: RenderPass) => { if (this.cabin.view) { p.setPipeline(this.pipes.cabin); this.bind(p, 0); this.cabin.draw(p); } },
@@ -879,7 +897,7 @@ export class Renderer {
     this.adrift = !!this.events?.sway(cam, env.time, dt, env.wind, (n) => this.scene.unit(n, this.sized, this.mpw), on);
     for (const n of this.scene.nodes) {
       const d = n.data;
-      if (d.kind === 'ghost') continue;
+      if (d.kind === 'ghost' || d.kind === 'planned') continue;
       n.seen = false;
       if (n.show <= 0.01) continue;
       let [x, y] = cam.toWorld(d.x, d.y);
@@ -1066,6 +1084,7 @@ export class Renderer {
   /** Where the lower edge of a place's model is on screen: its name goes under it. */
   private footY(n: SceneNode, unit: number, cam: Camera) {
     const d = n.data;
+    if (d.kind === 'planned') return n.sy + 1 + Math.min(6, 4 * cam.zoom / 16);
     if (n.float) return n.sy + 1;
     if (d.flies) return n.sy + (3.1 * Math.cos(cam.pitch) - d.flies * Math.sin(cam.pitch)) * unit; // (right under it, not down where its shadow is)
     return n.sy + (d.span ? 3 * unit : d.host || n.home || (d.base !== undefined && this.manifest.bases[d.base].lot) ? 3.3 * unit : Math.min(d.radius, 7) * 0.72 * unit) * Math.cos(cam.pitch);
@@ -1098,7 +1117,7 @@ export class Renderer {
       if (x > -20 && y > -20 && x < W + 20 && y < H + 20) out.push({ label: l, x, y: y - 4, rank: 0 });
     }
     // names that just left their zoom range still say where they are while they fade
-    const leaving: Placed[] = [], { hush } = this.scene, quiet = (l: LabelData) => hush || (this.scene.flying && HUSHED.has(l.kind)), gone = (l: LabelData) => (z < l.min || z > l.max || quiet(l)) && this.labels.has(l);
+    const leaving: Placed[] = [], { hush } = this.scene, quiet = (l: LabelData) => hush || (l.kind === 'planned' && !this.scene.ghosts) || (this.scene.flying && HUSHED.has(l.kind)), gone = (l: LabelData) => (z < l.min || z > l.max || quiet(l)) && this.labels.has(l);
     const stands = z > 14.8 ? this.scene.nodes.filter((n) => n.seen && n.show > 0 && !n.data.span) : [];
     for (const l of this.scene.labels) {
       const away = gone(l);

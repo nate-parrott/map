@@ -16,6 +16,7 @@ const STYLES: Record<Exclude<LabelKind, 'sign' | 'bullets' | 'train' | 'event' |
   park: { size: 13, weight: 500, day: { color: '#2f6a35', halo: 'rgba(246,252,226,.92)' }, night: { color: '#a5d29a', halo: DUSK }, haloWidth: 4 },
   landmark: { size: 13.5, weight: 600, day: { color: '#8a2f26', halo: 'rgba(255,250,238,.97)' }, night: { color: '#ffc59a', halo: DUSK }, haloWidth: 4.5 },
   ghost: { size: 12, weight: 550, day: { color: '#46557a', halo: 'rgba(250,251,253,.97)' }, night: { color: '#b9c8e6', halo: DUSK }, haloWidth: 4 },
+  planned: { size: 11.5, weight: 600, day: { color: '#8e1f35', halo: 'rgba(255,247,244,.96)' }, night: { color: '#ffa3aa', halo: DUSK }, haloWidth: 4 },
   venue: { size: 12, weight: 500, day: { color: '#4d3a52', halo: 'rgba(255,251,240,.96)' }, night: { color: '#e9d8f2', halo: DUSK }, haloWidth: 4 },
   tour: { size: 13, weight: 600, day: { color: '#1f6470', halo: 'rgba(250,253,248,.97)' }, night: { color: '#8fdce0', halo: DUSK }, haloWidth: 4.5 },
   pin: { size: 13.5, weight: 600, day: { color: '#b02a22', halo: 'rgba(255,251,240,.97)' }, night: { color: '#ff9c8c', halo: DUSK }, haloWidth: 4.5 },

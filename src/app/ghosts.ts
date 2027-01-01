@@ -3,7 +3,9 @@ import { Ghosts, GHOSTS_FROM } from '../engine/ghosts.ts';
 import type { Renderer } from '../engine/renderer.ts';
 import { fetchGzip } from '../engine/tiles.ts';
 import type { Device } from '../gfx/device.ts';
-import type { GhostSet } from '../shared/format.ts';
+import { Ibx } from '../engine/ibx.ts';
+import { metersPerWorld } from '../shared/geo.ts';
+import type { GhostSet, Planned } from '../shared/format.ts';
 
 export class Haunt {
   private set: Ghosts | null = null;
@@ -21,5 +23,18 @@ export class Haunt {
       this.set = new Ghosts(this.device, set, file, Math.ceil((4 + length) / 4) * 4);
       this.then();
     })().catch((e) => console.warn('no ghosts', e)));
+  }
+}
+
+/** Fetches the railway that isn't built yet. It shows from far out, so it comes as soon as the map is up. */
+export class Plans {
+  private set: Ibx | null = null;
+  private asked = false;
+  constructor(private device: Device, private url: string, private then: () => void) {}
+  look(r: Renderer) {
+    if (this.set) { r.plan(this.set); return; }
+    if (this.asked || r.tiles.missing) return;
+    this.asked = true;
+    void fetch(this.url).then(async (a) => { if (!a.ok) throw new Error(`${a.status}`); const plan: Planned = await a.json(); this.set = new Ibx(this.device, plan, r.manifest.center, metersPerWorld(r.manifest.center[1])); this.then(); }).catch((e) => console.warn('no plans', e));
   }
 }
