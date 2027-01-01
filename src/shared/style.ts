@@ -2,7 +2,7 @@
 // (collision / placement) and by the engine (uniforms), so they always agree.
 import { TILE_PX } from './geo.ts';
 
-type Stops = readonly (readonly [zoom: number, value: number])[];
+export type Stops = readonly (readonly [zoom: number, value: number])[];
 
 /** Piecewise-linear interpolation over zoom. */
 export function stops(s: Stops, z: number): number {

@@ -7,7 +7,7 @@ import type { Reach } from '../engine/transit.ts';
 import { CITIES, type City } from '../shared/cities.ts';
 import { type Era, ERAS } from '../shared/eras.ts';
 import { dated, nextRun } from '../shared/events.ts';
-import type { HoodData, LabelData, NodeData } from '../shared/format.ts';
+import type { HoodData, LabelData, Link, NodeData } from '../shared/format.ts';
 import { metersPerWorld, TILE_PX, xToLon, yToLat } from '../shared/geo.ts';
 import type { Input } from './input.ts';
 import { routeFits, type Call, type FlightRoute, type LiveFeeds, type RouteEnd } from './live.ts';
@@ -97,6 +97,7 @@ export class Ui {
     if (under) return this.select(under);
     const old = this.r.tracks, spot = this.cam.toMercator(x, y), track = !under && old ? (label?.kind === 'stop' ? { station: old.station(label), lines: old.lines(old.station(label)!) } : old.pick(spot[0], spot[1], 1 / this.cam.worldSize, this.cam.zoom)) : null;
     if (track) return this.showTrack(track.station?.name ?? null, track.lines);
+    if (label?.kind === 'planned' || this.onPlan(x, y)) return this.showPlan();
     if (label?.kind === 'hood') { const h = this.r.manifest.hoods.find((q) => q.name === label.text); if (h) return this.showHood(h); return this.showArea(label); }
     if (label?.kind === 'park') return this.showArea(label);
     if (this.selected || this.sheet.open) { this.close(); return; }
@@ -115,13 +116,15 @@ export class Ui {
     }
     let html = '';
     const ride = n ? null : this.mover(x, y);
-    $('#map').style.cursor = n || ride ? 'pointer' : '';
+    const plan = !n && !ride && this.onPlan(x, y);
+    $('#map').style.cursor = n || ride || plan ? 'pointer' : '';
     if (n && this.reach && n.data.station !== undefined && n.data.station !== this.station) html = `<b>${esc(n.data.name)}</b>${this.trip(this.reach.get(n.data.station))}`;
     else if (n) html = n.selected ? '' : `<b>${esc(n.data.name)}</b>`;
     else if (ride) {
       const c = ride.v.kind === 'train' ? this.trainCalls(ride.v.id) : null;
       html = c?.length ? `<b>${esc(ride.v.label)}</b><span>to ${esc(c[c.length - 1].name)}</span><span>${esc(c[0].name)} ${this.eta(c[0].t)}</span>` : `<b>${esc(ride.v.label)}</b>`;
     }
+    else if (plan) html = `<b>${esc(this.r.ibx!.plan.name)}</b><span>Planned</span>`;
     this.tip.hidden = !html;
     if (html) { this.tip.innerHTML = html; const w = this.tip.offsetWidth; this.tip.style.transform = `translate(${Math.min(x + 14, innerWidth - w - 8)}px, ${Math.max(8, y - this.tip.offsetHeight - 12)}px)`; }
   }
@@ -219,6 +222,7 @@ export class Ui {
       if (this.city.live) { this.ticking = () => this.arrivals(at); body += `<div class="live">${this.arrivals(at)}</div>`; }
       body += `<p class="note">${one} stations on a one-seat ride (bright lines), ${half} within 30 minutes. Fainter lines are one change away.${this.city.live ? '' : ' Times come from the timetable.'}<span class="hover"> Point at any stop for travel time.</span></p>`;
     } else if (d.kind === 'event') { const e = this.r.events!.of(d.id)!, run = nextRun(e.runs, this.r.events!.now); kicker = `Event · ${run ? dated(run, this.r.events!.now) : 'over'}`; body += `<p class="status"><b>${esc(e.when)}</b><br>${esc(e.place)}</p>`; }
+    else if (d.kind === 'planned') { kicker = 'Planned station · Light rail'; body += this.plannedStop(d); }
     else if (d.kind === 'ghost') kicker = `Gone · ${this.r.gone(d.id)!.years}`;
     else if (card?.work) kicker = [card.hood, WORK_NAME[card.work.kind]].filter(Boolean).join(' · ');
     else kicker = d.kind === 'landmark' ? (card?.built ? `Landmark · ${card.built}` : 'Landmark') : d.id.startsWith('drop-') ? 'Dropped pin' : [card?.hood, d.venue ? tradeName(d.venue) : ''].filter(Boolean).join(' · ');
@@ -235,15 +239,33 @@ export class Ui {
       else if (!was) body += this.placeLinks(d, card.address ?? '', card.website ?? '');
       body += this.lodgers(d) + this.soon(d);
       if (card.links.length) body += `<ul class="links">${card.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${l.image && l !== still ? `<img src="${esc(l.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<b>${esc(l.title)}</b><span>${esc(l.source)}</span></a></li>`).join('')}</ul>`;
-    } else if (d.station === undefined) {
+    } else if (d.station === undefined && d.kind !== 'planned') {
       body += this.before(d);
       if (d.id.startsWith('p-')) body += `${d.address ? `<p>${esc(d.address)}</p>` : ''}${this.placeLinks(d, d.address ?? '', d.website ?? '')}<p class="note">Listed in OpenStreetMap.</p>`;
       else body += this.placeLinks(d, '', '');
       body += this.lodgers(d) + this.around(d.x, d.y, d.id);
     }
-    this.show(kicker, d.name, body, d.kind === 'ghost' || n.home ? null : n, n.seen ? [n.sx, (n.sy + n.top) / 2] : null);
+    this.show(kicker, d.name, body, d.kind === 'ghost' || d.kind === 'planned' || n.home ? null : n, n.seen ? [n.sx, (n.sy + n.top) / 2] : null);
     requestAnimationFrame(() => this.reveal(d.x, d.y));
     this.dirty();
+  }
+  private onPlan(x: number, y: number) { return !!this.r.ibx?.hit(this.cam, this.cam.viewProj(false), x, y); }
+  private sources(links: Link[]) { return `<ul class="links">${links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(l.title)}</b><span>${esc(l.source)}</span></a></li>`).join('')}</ul>`; }
+  /** A station of the railway that isn't built yet. */
+  private plannedStop(d: NodeData) {
+    const { plan } = this.r.ibx!, s = this.r.ibx!.of(d.id)!, { stations, nodes } = { stations: this.r.net.stations, nodes: this.r.manifest.nodes };
+    // what it says as "59 St (N, R), Bay Ridge Av (R)", each a way to that station
+    const meets = [...(s.subway ?? '').matchAll(/([^()]+?) \(([^)]+)\)(?:, )?/g)].map(([, name, lines]) => {
+      const routes = lines.split(', '), at = stations.filter((q) => routes.some((l) => q.routes.includes(l))).sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0];
+      return `<li${at ? ` data-node="${esc(nodes[at.node].id)}"` : ''}><b>${esc(name)}</b><span class="bullets">${routes.map((l) => this.bullet(l)).join('')}</span></li>`;
+    });
+    if (s.other) meets.push(`<li><b>${esc(s.other)}</b></li>`);
+    return `<p>A stop on the <button class="link" data-plan>${esc(plan.name)}</button>, a light rail line the MTA plans between Brooklyn and Queens. The entrance would be ${esc(s.door)}.</p>${s.note ? `<p>${esc(s.note)}</p>` : ''}${meets.length ? `<h3>Close to</h3><ul class="near">${meets.join('')}</ul>` : ''}${this.sources(plan.links)}`;
+  }
+  /** The railway itself. */
+  showPlan() {
+    const { plan } = this.r.ibx!;
+    this.card('Planned · Light rail', plan.name, `<p>${esc(plan.blurb)}</p><p class="note">${esc(plan.trains)}</p><h3>Stations</h3><ul class="near">${[...plan.stations].reverse().map((s) => `<li data-node="${esc(s.id)}"><b>${esc(s.name)}</b></li>`).join('')}</ul>${this.sources(plan.links)}`, null);
   }
   get showing() { return this.sheet.open; }
   /** Opens the card of a place by its id, if this map has it. */
@@ -324,7 +346,7 @@ export class Ui {
     const M = this.mpw, dist = (n: { x: number; y: number }) => Math.hypot(n.x - x, n.y - y) * M;
     const hood = [...this.r.manifest.hoods].sort((a, b) => dist(a) - dist(b))[0], park = this.r.scene.labels.filter((l) => l.kind === 'park').sort((a, b) => dist(a) - dist(b))[0];
     const st = this.r.net.stations.map((s) => ({ s, d: dist(s) })).sort((a, b) => a.d - b.d).slice(0, 3).filter((q) => q.d < 1800);
-    const near = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station' && n.data.kind !== 'ghost' && !n.home && n.data.id !== self).map((n) => ({ n, d: dist(n.data) })).sort((a, b) => a.d - b.d).slice(0, 5).filter((q) => q.d < 900);
+    const near = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station' && n.data.kind !== 'ghost' && n.data.kind !== 'planned' && !n.home && n.data.id !== self).map((n) => ({ n, d: dist(n.data) })).sort((a, b) => a.d - b.d).slice(0, 5).filter((q) => q.d < 900);
     let h = '';
     if (hood && dist(hood) < 2500) h += `<p>In or near <button class="link" data-hood="${esc(hood.name)}">${esc(hood.name)}</button>${park && dist(park) < 300 ? `, by ${esc(park.text)}` : ''}.</p>`;
     if (st.length) h += `<ul class="near">${st.map((q) => `<li data-node="${this.r.manifest.nodes[q.s.node].id}"><b>${esc(q.s.name)}</b><span class="bullets">${q.s.routes.slice(0, 7).map((r) => this.bullet(r)).join('')}</span><i>${Math.max(1, Math.round(q.d / 80))} min walk</i></li>`).join('')}</ul>`;
@@ -337,7 +359,7 @@ export class Ui {
   }
   private showHood(h: HoodData) {
     this.deselect();
-    const M = this.mpw, inside = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station' && n.data.kind !== 'ghost' && !n.home).map((n) => ({ n, d: Math.hypot(n.data.x - h.x, n.data.y - h.y) * M, named: this.r.manifest.cards[n.data.id]?.hood === h.name }))
+    const M = this.mpw, inside = this.r.scene.nodes.filter((n) => !n.temporary && !n.local && n.data.kind !== 'station' && n.data.kind !== 'ghost' && n.data.kind !== 'planned' && !n.home).map((n) => ({ n, d: Math.hypot(n.data.x - h.x, n.data.y - h.y) * M, named: this.r.manifest.cards[n.data.id]?.hood === h.name }))
       .filter((q) => q.named || q.d < 900).sort((a, b) => Number(b.named) - Number(a.named) || a.n.data.rank - b.n.data.rank || a.d - b.d).slice(0, 7);
     let body = `<p>${esc(h.blurb)}</p>`;
     for (const f of h.facts) body += `<p class="fact">${esc(f)}</p>`;
@@ -397,7 +419,16 @@ export class Ui {
       return last;
     };
     if (v.kind === 'bygone') open(`${this.r.era?.year ?? ''}`, v.label, `<p class="status">${esc(v.note ?? '')}</p>`);
-    else if (v.kind === 'plane') {
+    else if (v.kind === 'planned') {
+      const { ibx } = this.r, { plan } = ibx!;
+      this.ticking = () => {
+        const t = ibx!.trip(v.id, Date.now() / 1000);
+        if (!t) return '<p class="note">This train has finished its run.</p>';
+        const s = plan.stations[t.next], min = Math.round(t.eta / 60);
+        return `<p class="status">${t.stands ? 'At' : 'Next stop'} <b>${esc(s.name)}</b>${t.stands ? '' : min ? ` in ${min} min` : ' in less than a minute'}</p><p>A train of the <button class="link" data-plan>${esc(plan.name)}</button>, which isn’t built yet.</p><p class="note">${esc(plan.trains)}</p>`;
+      };
+      open('Planned · Light rail', v.label, this.ticking());
+    } else if (v.kind === 'plane') {
       // where it flies from and to, once the lookup answers (the live feed doesn't say)
       // shown only while the plane is where that flight would be (see routeFits)
       let flight: FlightRoute | null = null;
@@ -454,6 +485,7 @@ export class Ui {
     if (then) { this.close(); return this.travel(ERAS.find((q) => q.id === then.dataset.year) ?? null, then.dataset.open); } // (its card opens again there)
     const tour = t.closest<HTMLElement>('[data-tour]');
     if (tour) return this.onTour(tour.dataset.tour!, Number(tour.dataset.stop));
+    if (t.closest('[data-plan]')) return this.showPlan();
     const hood = t.closest<HTMLElement>('[data-hood]');
     if (hood) { const h = this.r.manifest.hoods.find((q) => q.name === hood.dataset.hood); if (h) this.showHood(h); return; }
     const li = t.closest<HTMLElement>('[data-node]');
@@ -503,6 +535,7 @@ export class Ui {
   }
   private open(h: Hit) {
     this.list.hidden = true; // back when the box is
+    if (h.planned) { this.showPlan(); this.go(h.x, h.y, 11.6); return; }
     if (h.hood) { this.showHood(h.hood); this.go(h.x, h.y, 14.8); return; }
     const n = this.nodeFor(h);
     this.select(n);

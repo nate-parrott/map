@@ -30,7 +30,7 @@ export type TileHeader = {
 export const INSTANCE_STRIDE = 48;
 export const MODEL_STRIDE = 24;
 
-export type LabelKind = 'ghost' | 'event' | 'track' | 'stop' | 'city' | 'hood' | 'park' | 'landmark' | 'sign' | 'bullets' | 'venue' | 'pin' | 'street' | 'train' | 'tour' | 'number' | 'here' | 'balloon' | 'flag';
+export type LabelKind = 'ghost' | 'planned' | 'event' | 'track' | 'stop' | 'city' | 'hood' | 'park' | 'landmark' | 'sign' | 'bullets' | 'venue' | 'pin' | 'street' | 'train' | 'tour' | 'number' | 'here' | 'balloon' | 'flag';
 export type LabelData = {
   text: string; x: number; y: number; kind: LabelKind; min: number; max: number; rank: number;
   /** index into nodes: the label hangs off that object */
@@ -54,7 +54,7 @@ export type Host = { id: string; w: number; h: number; seed: number; fit: number
 export type Tenant = [id: string, name: string, kind: VenueKind, x: number, y: number, rot: number, website: string, address: string, along: number];
 /** Anything you can tap: landmarks, stations and venues share one list and one renderer. */
 export type NodeData = {
-  id: string; kind: 'landmark' | 'station' | 'venue' | 'ghost' | 'event' | 'tour'; name: string; model: number;
+  id: string; kind: 'landmark' | 'station' | 'venue' | 'ghost' | 'planned' | 'event' | 'tour'; name: string; model: number;
   x: number; y: number; rot: number; birth: number; rank: number;
   height: number; radius: number;
   /** landmarks: size curve multiplier, true size of one unit, bridge length */
@@ -120,6 +120,12 @@ export type Ghost = {
 };
 /** ghosts/{city}.bin, gzipped: u32 length of this as JSON, the JSON, then from the next whole word the vertices and indices, like models.bin */
 export type GhostSet = { vertexBytes: number; models: MapManifest['models']; ghosts: Ghost[] };
+/** ghosts/ibx.json: a railway that isn't built yet (pipeline/ibx). Distances are metres along it. */
+export type Planned = {
+  name: string; blurb: string; /** on a train's card */ trains: string; links: Link[]; /** end to end */ minutes: number;
+  /** world x, y */ pts: number[]; /** in tunnels, from and to */ under: [number, number][];
+  stations: { id: string; name: string; at: number; x: number; y: number; /** what one could change to */ subway?: string; other?: string; /** where its entrance would be */ door: string; note?: string }[];
+};
 /** Something on in town. Today's map shows it from `lead` days before until it is over. */
 export type Happening = {
   id: string; name: string; /** what its balloon says (packs from before balloons lack it) */ short?: string; kind: string; /** the colour of its stand */ color: string; /** index into models: what stands on it */ model: number; x: number; y: number;

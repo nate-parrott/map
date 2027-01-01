@@ -132,12 +132,12 @@ export class LabelLayer {
       const rides = c.label.kind === 'train'; // moves with its train: never collides, never blocks
       const snap = snapper(rides), x = snap(c.x - w / 2), y = snap(c.y - (c.label.kind === 'event' ? 9 : h / 2));
       if (x > width || y > height || x + w < 0 || y + h < 0) continue;
-      const here = this.shown.has(c.label), pad = (c.label.kind === 'hood' ? 9 : c.label.kind === 'bullets' ? 2 : c.label.kind === 'ghost' ? 10 : 5) - (here ? 8 : 0), give = here ? 14 : 6;
+      const here = this.shown.has(c.label), pad = (c.label.kind === 'hood' ? 9 : c.label.kind === 'bullets' ? 2 : c.label.kind === 'ghost' ? 10 : c.label.kind === 'planned' ? 7 : 5) - (here ? 8 : 0), give = here ? 14 : 6;
       if (!rides && boxes.some((b) => x - pad < b[2] && x + w + pad > b[0] && y - pad * 0.5 < b[3] && y + h + pad * 0.5 > b[1])) continue;
       if (c.rank > -2 && pins.some((b) => x + 8 < b[2] && x + w - 8 > b[0] && y + 6 < b[3] && y + h - 6 > b[1])) continue;
       // neighbourhood names make way for landmarks in the wide view
       if (c.label.kind === 'hood' && landmarks.some((b) => x + give < b[2] && x + w - give > b[0] && y + give < b[3] && y + h - give > b[1])) continue;
-      if ((c.label.kind === 'venue' || c.label.kind === 'ghost' || c.label.kind === 'park') && c.rank > -2 && signs.some((b) => x + give / 2 < b[2] && x + w - give / 2 > b[0] && y + give / 2 < b[3] && y + h - give / 2 > b[1])) continue;
+      if ((c.label.kind === 'venue' || c.label.kind === 'ghost' || c.label.kind === 'planned' || c.label.kind === 'park') && c.rank > -2 && signs.some((b) => x + give / 2 < b[2] && x + w - give / 2 > b[0] && y + give / 2 < b[3] && y + h - give / 2 > b[1])) continue;
       if (!rides) boxes.push([x, y, x + w, y + h]);
       next.add(c.label);
       if (!rides) this.boxes.push({ label: c.label, x0: x, y0: y, x1: x + w, y1: y + h });
@@ -185,4 +185,4 @@ export class LabelLayer {
   }
 }
 // Neighbourhood names win over almost everything: they are how you know where you are.
-const score = (p: Placed) => p.rank + { ghost: 0, event: 0, balloon: 0, flag: 0, city: 0, hood: -0.5, park: 0.6, landmark: -0.1, sign: 0.5, bullets: 0.7, venue: 0.9, pin: 0, street: 0, track: 0, stop: 0.4, train: -9, tour: 0, number: 0, here: 0 }[p.label.kind];
+const score = (p: Placed) => p.rank + { ghost: 0, planned: 0, event: 0, balloon: 0, flag: 0, city: 0, hood: -0.5, park: 0.6, landmark: -0.1, sign: 0.5, bullets: 0.7, venue: 0.9, pin: 0, street: 0, track: 0, stop: 0.4, train: -9, tour: 0, number: 0, here: 0 }[p.label.kind];
